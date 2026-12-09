@@ -47,6 +47,8 @@ rm -f /tmp/jk-deploy.tgz
 chmod +x ./*.sh
 
 ./bootstrap.sh </dev/null
+# Web root: keep the live build; seed a placeholder page on first deploy.
+if [ ! -e webroot/current ]; then mkdir -p webroot/placeholder && echo '<!doctype html><title>Jarz Kitchen</title><p>Web app not deployed yet.</p>' > webroot/placeholder/index.html && ln -sfn placeholder webroot/current; fi
 
 docker compose -p jarz-kitchen pull </dev/null
 docker compose -p jarz-kitchen up -d </dev/null
@@ -73,4 +75,4 @@ echo
 free -m
 REMOTE
 
-echo "deploy: finished. Probe: curl -s https://kitchen.orderjarz.com/health"
+echo "deploy: finished. Probe: curl -s https://erp.orderjarz.com/kitchen/health"

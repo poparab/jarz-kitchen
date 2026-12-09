@@ -34,9 +34,10 @@ JWT_SECRET={jwt}
 ANON_KEY={anon}
 SERVICE_ROLE_KEY={svc}
 
-PUBLIC_HOST=kitchen.orderjarz.com
-API_EXTERNAL_URL=https://kitchen.orderjarz.com
-SITE_URL=https://kitchen.orderjarz.com
+PUBLIC_HOST=erp.orderjarz.com
+BASE_PATH=/kitchen
+API_EXTERNAL_URL=https://erp.orderjarz.com/kitchen
+SITE_URL=https://erp.orderjarz.com/kitchen
 
 JWT_EXPIRY=3600
 # Set to true once both household accounts exist, then: docker compose -p jarz-kitchen up -d jk-auth

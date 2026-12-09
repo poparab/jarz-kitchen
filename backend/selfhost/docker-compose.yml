@@ -73,12 +73,12 @@ services:
       GOMEMLIMIT: 72MiB
       GOTRUE_API_HOST: 0.0.0.0
       GOTRUE_API_PORT: "9999"
-      API_EXTERNAL_URL: ${API_EXTERNAL_URL:-https://kitchen.orderjarz.com}
+      API_EXTERNAL_URL: ${API_EXTERNAL_URL:-https://erp.orderjarz.com/kitchen}
       GOTRUE_DB_DRIVER: postgres
       GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@jk-db:5432/postgres
       GOTRUE_DB_MAX_POOL_SIZE: "5"
       GOTRUE_DB_MAX_IDLE_POOL_SIZE: "2"
-      GOTRUE_SITE_URL: ${SITE_URL:-https://kitchen.orderjarz.com}
+      GOTRUE_SITE_URL: ${SITE_URL:-https://erp.orderjarz.com/kitchen}
       GOTRUE_URI_ALLOW_LIST: ""
       GOTRUE_DISABLE_SIGNUP: ${DISABLE_SIGNUP:-false}
       GOTRUE_JWT_ADMIN_ROLES: service_role
@@ -86,7 +86,7 @@ services:
       GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
       GOTRUE_JWT_EXP: ${JWT_EXPIRY:-3600}
       GOTRUE_JWT_SECRET: ${JWT_SECRET}
-      GOTRUE_JWT_ISSUER: ${API_EXTERNAL_URL:-https://kitchen.orderjarz.com}
+      GOTRUE_JWT_ISSUER: ${API_EXTERNAL_URL:-https://erp.orderjarz.com/kitchen}
       GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
       GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
       GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
@@ -105,27 +105,29 @@ services:
       - traefik.docker.network=erp_frappe_network
       - traefik.http.services.jk-auth.loadbalancer.server.port=9999
       # /auth/v1/* -> gotrue (prefix stripped)
-      - traefik.http.middlewares.jk-auth-strip.stripprefix.prefixes=/auth/v1
-      - traefik.http.routers.jk-auth-http.rule=Host(`${PUBLIC_HOST:-kitchen.orderjarz.com}`) && PathPrefix(`/auth/v1`)
+      - traefik.http.middlewares.jk-auth-strip.stripprefix.prefixes=${BASE_PATH:-/kitchen}/auth/v1
+      - traefik.http.routers.jk-auth-http.rule=Host(`${PUBLIC_HOST:-erp.orderjarz.com}`) && PathPrefix(`${BASE_PATH:-/kitchen}/auth/v1`)
       - traefik.http.routers.jk-auth-http.entrypoints=web
       - traefik.http.routers.jk-auth-http.middlewares=redirect-to-https@docker
       - traefik.http.routers.jk-auth-http.service=jk-auth
-      - traefik.http.routers.jk-auth-https.rule=Host(`${PUBLIC_HOST:-kitchen.orderjarz.com}`) && PathPrefix(`/auth/v1`)
+      - traefik.http.routers.jk-auth-https.rule=Host(`${PUBLIC_HOST:-erp.orderjarz.com}`) && PathPrefix(`${BASE_PATH:-/kitchen}/auth/v1`)
       - traefik.http.routers.jk-auth-https.entrypoints=websecure
       - traefik.http.routers.jk-auth-https.tls=true
       - traefik.http.routers.jk-auth-https.tls.certresolver=main-resolver
       - traefik.http.routers.jk-auth-https.middlewares=jk-auth-strip
       - traefik.http.routers.jk-auth-https.service=jk-auth
-      # /health -> gotrue /health (public probe, no prefix change)
-      - traefik.http.routers.jk-health-http.rule=Host(`${PUBLIC_HOST:-kitchen.orderjarz.com}`) && Path(`/health`)
+      # <base>/health -> gotrue /health (public probe)
+      - traefik.http.routers.jk-health-http.rule=Host(`${PUBLIC_HOST:-erp.orderjarz.com}`) && Path(`${BASE_PATH:-/kitchen}/health`)
       - traefik.http.routers.jk-health-http.entrypoints=web
       - traefik.http.routers.jk-health-http.middlewares=redirect-to-https@docker
       - traefik.http.routers.jk-health-http.service=jk-auth
-      - traefik.http.routers.jk-health-https.rule=Host(`${PUBLIC_HOST:-kitchen.orderjarz.com}`) && Path(`/health`)
+      - traefik.http.routers.jk-health-https.rule=Host(`${PUBLIC_HOST:-erp.orderjarz.com}`) && Path(`${BASE_PATH:-/kitchen}/health`)
       - traefik.http.routers.jk-health-https.entrypoints=websecure
       - traefik.http.routers.jk-health-https.tls=true
       - traefik.http.routers.jk-health-https.tls.certresolver=main-resolver
       - traefik.http.routers.jk-health-https.service=jk-auth
+      - traefik.http.routers.jk-health-https.middlewares=jk-health-strip
+      - traefik.http.middlewares.jk-health-strip.stripprefix.prefixes=${BASE_PATH:-/kitchen}
 
   jk-rest:
     image: postgrest/postgrest:v14.18
@@ -160,12 +162,12 @@ services:
       - traefik.docker.network=erp_frappe_network
       - traefik.http.services.jk-rest.loadbalancer.server.port=3000
       # /rest/v1/* -> postgrest (prefix stripped)
-      - traefik.http.middlewares.jk-rest-strip.stripprefix.prefixes=/rest/v1
-      - traefik.http.routers.jk-rest-http.rule=Host(`${PUBLIC_HOST:-kitchen.orderjarz.com}`) && PathPrefix(`/rest/v1`)
+      - traefik.http.middlewares.jk-rest-strip.stripprefix.prefixes=${BASE_PATH:-/kitchen}/rest/v1
+      - traefik.http.routers.jk-rest-http.rule=Host(`${PUBLIC_HOST:-erp.orderjarz.com}`) && PathPrefix(`${BASE_PATH:-/kitchen}/rest/v1`)
       - traefik.http.routers.jk-rest-http.entrypoints=web
       - traefik.http.routers.jk-rest-http.middlewares=redirect-to-https@docker
       - traefik.http.routers.jk-rest-http.service=jk-rest
-      - traefik.http.routers.jk-rest-https.rule=Host(`${PUBLIC_HOST:-kitchen.orderjarz.com}`) && PathPrefix(`/rest/v1`)
+      - traefik.http.routers.jk-rest-https.rule=Host(`${PUBLIC_HOST:-erp.orderjarz.com}`) && PathPrefix(`${BASE_PATH:-/kitchen}/rest/v1`)
       - traefik.http.routers.jk-rest-https.entrypoints=websecure
       - traefik.http.routers.jk-rest-https.tls=true
       - traefik.http.routers.jk-rest-https.tls.certresolver=main-resolver
@@ -209,7 +211,7 @@ services:
       VERIFY_JWT: "true"
       # Internal gateway, no Kong and no hairpin through the public hostname.
       SUPABASE_URL: http://jk-gw:8000
-      SUPABASE_PUBLIC_URL: https://${PUBLIC_HOST:-kitchen.orderjarz.com}
+      SUPABASE_PUBLIC_URL: https://${PUBLIC_HOST:-erp.orderjarz.com}${BASE_PATH:-/kitchen}
       SUPABASE_ANON_KEY: ${ANON_KEY}
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
@@ -236,17 +238,48 @@ services:
       - traefik.docker.network=erp_frappe_network
       - traefik.http.services.jk-functions.loadbalancer.server.port=9000
       # /functions/v1/<name> -> edge-runtime main router at /<name>
-      - traefik.http.middlewares.jk-functions-strip.stripprefix.prefixes=/functions/v1
-      - traefik.http.routers.jk-functions-http.rule=Host(`${PUBLIC_HOST:-kitchen.orderjarz.com}`) && PathPrefix(`/functions/v1`)
+      - traefik.http.middlewares.jk-functions-strip.stripprefix.prefixes=${BASE_PATH:-/kitchen}/functions/v1
+      - traefik.http.routers.jk-functions-http.rule=Host(`${PUBLIC_HOST:-erp.orderjarz.com}`) && PathPrefix(`${BASE_PATH:-/kitchen}/functions/v1`)
       - traefik.http.routers.jk-functions-http.entrypoints=web
       - traefik.http.routers.jk-functions-http.middlewares=redirect-to-https@docker
       - traefik.http.routers.jk-functions-http.service=jk-functions
-      - traefik.http.routers.jk-functions-https.rule=Host(`${PUBLIC_HOST:-kitchen.orderjarz.com}`) && PathPrefix(`/functions/v1`)
+      - traefik.http.routers.jk-functions-https.rule=Host(`${PUBLIC_HOST:-erp.orderjarz.com}`) && PathPrefix(`${BASE_PATH:-/kitchen}/functions/v1`)
       - traefik.http.routers.jk-functions-https.entrypoints=websecure
       - traefik.http.routers.jk-functions-https.tls=true
       - traefik.http.routers.jk-functions-https.tls.certresolver=main-resolver
       - traefik.http.routers.jk-functions-https.middlewares=jk-functions-strip
       - traefik.http.routers.jk-functions-https.service=jk-functions
+
+
+  # Flutter web build for the browser (served at <host><base>/). Files live in ./webroot/current
+  # (a symlink swapped atomically by deploy_web.sh), so a web deploy needs no container restart.
+  jk-web:
+    image: nginx:1.27.5-alpine
+    container_name: jk-web
+    restart: unless-stopped
+    mem_limit: 24m
+    logging: *logging
+    volumes:
+      - ./web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./webroot:/srv/webroot:ro
+    networks: [erp_frappe_network]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=erp_frappe_network
+      - traefik.http.middlewares.jk-web-strip.stripprefix.prefixes=${BASE_PATH:-/kitchen}
+      - traefik.http.middlewares.jk-web-slash.redirectregex.regex=^(https?://[^/]+${BASE_PATH:-/kitchen})$$
+      - traefik.http.middlewares.jk-web-slash.redirectregex.replacement=$${1}/
+      - traefik.http.routers.jk-web-http.rule=Host(`${PUBLIC_HOST:-erp.orderjarz.com}`) && PathPrefix(`${BASE_PATH:-/kitchen}`)
+      - traefik.http.routers.jk-web-http.entrypoints=web
+      - traefik.http.routers.jk-web-http.middlewares=redirect-to-https@docker
+      - traefik.http.routers.jk-web-http.service=jk-web
+      - traefik.http.routers.jk-web-https.rule=Host(`${PUBLIC_HOST:-erp.orderjarz.com}`) && PathPrefix(`${BASE_PATH:-/kitchen}`)
+      - traefik.http.routers.jk-web-https.entrypoints=websecure
+      - traefik.http.routers.jk-web-https.tls=true
+      - traefik.http.routers.jk-web-https.tls.certresolver=main-resolver
+      - traefik.http.routers.jk-web-https.middlewares=jk-web-slash,jk-web-strip
+      - traefik.http.routers.jk-web-https.service=jk-web
+      - traefik.http.services.jk-web.loadbalancer.server.port=80
 
 networks:
   # Private: postgres + internal traffic only. Never touches ERPNext.
