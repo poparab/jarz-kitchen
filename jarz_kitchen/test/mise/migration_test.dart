@@ -101,6 +101,30 @@ void main() {
     await db.close();
   });
 
+  // Seen live on the web build (10 Dec 2026): a database that reached v2 without the v2 columns
+  // rejected every new seed row. Opening it must add whatever is missing, for both a stored
+  // version of 2 (beforeOpen path) and a lost version of 0 (onCreate over existing tables).
+  for (final storedVersion in [2, 0]) {
+    test('v1 tables with stored user_version $storedVersion heal on open', () async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory(setup: (raw) {
+        raw.execute(_v1Components);
+        raw.execute(_v1Dishes);
+        raw.execute("INSERT INTO components (id, name, role) VALUES ('cmp-old', 'Old sauce', 'sauce')");
+        raw.execute('PRAGMA user_version = $storedVersion');
+      }));
+      await db.into(db.components).insertOnConflictUpdate(ComponentsCompanion.insert(
+          id: 'cmp-new', name: 'New dressing', role: 'dressing', freezerDays: const Value(30), yieldQty: const Value(400)));
+      final rows = await db.select(db.components).get();
+      expect(rows.map((r) => r.id), containsAll(['cmp-old', 'cmp-new']));
+      expect(rows.firstWhere((r) => r.id == 'cmp-new').yieldQty, 400);
+      expect((await db.customSelect('PRAGMA table_info("dishes")').get()).map((r) => r.read<String>('name')), contains('service_json'));
+      await db.into(db.prepBatches).insert(PrepBatchesCompanion.insert(
+          id: 'b1', componentId: 'cmp-new', name: 'New dressing', madeOn: DateTime(2026, 12, 4), useBy: DateTime(2026, 12, 11), qty: 400, qtyLeft: 400));
+      expect(await db.select(db.prepBatches).get(), hasLength(1));
+      await db.close();
+    });
+  }
+
   test('prep_batches is a synced table', () {
     expect(AppDatabase.syncedTables, contains('prep_batches'));
   });

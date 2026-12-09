@@ -45,18 +45,36 @@ class AppDatabase extends _$AppDatabase {
         onUpgrade: (m, from, to) async {
           if (from < 2) await migrateV1ToV2(m);
         },
+        // Self-healing: a database can reach v2 without the v2 columns (e.g. a web database
+        // whose stored version was lost, so drift ran onCreate with CREATE TABLE IF NOT EXISTS
+        // over the old tables). Every open checks and adds anything missing; it is a no-op once
+        // the schema is complete.
+        beforeOpen: (details) async {
+          await ensureV2Schema(createMigrator());
+        },
       );
 
   /// v1 -> v2 (mise en place): new component/dish columns + the `prep_batches` table.
-  /// Additive only; existing rows keep their data and take the column defaults.
-  Future<void> migrateV1ToV2(Migrator m) async {
-    await m.addColumn(components, components.freezerDays);
-    await m.addColumn(components, components.yieldQty);
-    await m.addColumn(components, components.yieldUnit);
-    await m.addColumn(components, components.finishJson);
-    await m.addColumn(components, components.prepJson);
-    await m.addColumn(dishes, dishes.serviceJson);
-    await m.createTable(prepBatches);
+  /// Additive and idempotent; existing rows keep their data and take the column defaults.
+  Future<void> migrateV1ToV2(Migrator m) => ensureV2Schema(m);
+
+  Future<Set<String>> _columns(String table) async =>
+      (await customSelect('PRAGMA table_info("$table")').get()).map((r) => r.read<String>('name')).toSet();
+
+  Future<void> ensureV2Schema(Migrator m) async {
+    final c = await _columns('components');
+    if (!c.contains('freezer_days')) await m.addColumn(components, components.freezerDays);
+    if (!c.contains('yield_qty')) await m.addColumn(components, components.yieldQty);
+    if (!c.contains('yield_unit')) await m.addColumn(components, components.yieldUnit);
+    if (!c.contains('finish_json')) await m.addColumn(components, components.finishJson);
+    if (!c.contains('prep_json')) await m.addColumn(components, components.prepJson);
+    final d = await _columns('dishes');
+    if (!d.contains('service_json')) await m.addColumn(dishes, dishes.serviceJson);
+    final hasBatches = (await customSelect(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'prep_batches'")
+        .get())
+        .isNotEmpty;
+    if (!hasBatches) await m.createTable(prepBatches);
   }
 
   static QueryExecutor _open() => driftDatabase(

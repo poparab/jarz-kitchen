@@ -31,6 +31,7 @@ Future<void> reseedMissing(AppDatabase db, {SeedLoader? loader}) =>
     _run(db, loader ?? assetSeedLoader, onlyMissing: true);
 
 Future<void> _run(AppDatabase db, SeedLoader load, {required bool onlyMissing}) async {
+  _failedFiles.clear();
   // Parse outside the transaction so a bad file only skips that file.
   final files = <String, List<Map<String, dynamic>>>{};
   final hashes = <String, String>{};
@@ -69,7 +70,12 @@ String _fnv(String text) {
   return '${text.length}:${h.toRadixString(16)}';
 }
 
-String _hashKey(String file) => 'seed.hash.$file';
+/// v2 prefix: devices that recorded hashes during the failed first v2 import retry once.
+/// Seed files with at least one row that failed to insert or refresh during this run;
+/// their hash is not recorded, so the next start tries again.
+final _failedFiles = <String>{};
+
+String _hashKey(String file) => 'seed.hash.v2.$file';
 
 /// When a bundled seed file changed since it was last applied, existing rows pick up the new
 /// content: every seeded component, and dishes whose source is sprint01 / scout. Dishes made or
@@ -83,7 +89,7 @@ Future<void> _refreshChanged(
 ) async {
   final stored = <String, String>{
     for (final s in await db.select(db.settings).get())
-      if (s.key.startsWith('seed.hash.')) s.key: s.value,
+      if (s.key.startsWith('seed.hash.v2.')) s.key: s.value,
   };
   for (final entry in hashes.entries) {
     final key = _hashKey(entry.key);
@@ -97,6 +103,7 @@ Future<void> _refreshChanged(
           try {
             await (db.update(db.components)..where((t) => t.id.equals(id))).write(_component(m));
           } catch (e) {
+            _failedFiles.add('components.json');
             debugPrint('Seed: could not refresh component $id ($e)');
           }
         }
@@ -116,12 +123,13 @@ Future<void> _refreshChanged(
                   ..where((t) => t.id.equals(id) & t.source.isIn(const ['sprint01', 'scout'])))
                 .write(upd);
           } catch (e) {
+            _failedFiles.add('dishes.json');
             debugPrint('Seed: could not refresh dish $id ($e)');
           }
         }
       }
     }
-    if (changed) {
+    if (changed && !_failedFiles.contains(entry.key)) {
       await db.into(db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: entry.value));
     }
   }
@@ -159,6 +167,7 @@ Future<void> _table<T extends Table, D>(
     try {
       await db.into(table).insertOnConflictUpdate(build(row));
     } catch (e) {
+      _failedFiles.add(file);
       debugPrint('Seed: bad row $id in $file ($e)');
     }
   }
