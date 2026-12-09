@@ -125,6 +125,18 @@ void main() {
     });
   }
 
+  test('healSchema adds columns dropped after open and is a no-op on a complete schema', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    await db.healSchema(); // complete schema: nothing to do, no error
+    await db.customStatement('ALTER TABLE components DROP COLUMN freezer_days');
+    await db.customStatement('DROP TABLE prep_batches');
+    await db.healSchema();
+    await db.into(db.components).insert(ComponentsCompanion.insert(id: 'c', name: 'C', role: 'sauce', freezerDays: const Value(10)));
+    expect((await db.select(db.components).getSingle()).freezerDays, 10);
+    expect(await db.select(db.prepBatches).get(), isEmpty);
+    await db.close();
+  });
+
   test('prep_batches is a synced table', () {
     expect(AppDatabase.syncedTables, contains('prep_batches'));
   });

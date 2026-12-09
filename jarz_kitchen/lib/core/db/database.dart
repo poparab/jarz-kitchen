@@ -1,6 +1,7 @@
 // SHARED CONTRACT — the drift database. Module workers must NOT edit this file.
 // Queries live in repositories inside each feature folder (or lib/core/data/).
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:drift_flutter/drift_flutter.dart';
 
 import 'tables.dart';
@@ -57,6 +58,12 @@ class AppDatabase extends _$AppDatabase {
   /// v1 -> v2 (mise en place): new component/dish columns + the `prep_batches` table.
   /// Additive and idempotent; existing rows keep their data and take the column defaults.
   Future<void> migrateV1ToV2(Migrator m) => ensureV2Schema(m);
+
+  /// Adds any missing v2 columns/tables on an already-open database. Safe to call any time.
+  Future<void> healSchema() async {
+    await ensureV2Schema(createMigrator());
+    debugPrint('Schema: v2 columns checked');
+  }
 
   Future<Set<String>> _columns(String table) async =>
       (await customSelect('PRAGMA table_info("$table")').get()).map((r) => r.read<String>('name')).toSet();

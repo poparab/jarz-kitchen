@@ -25,6 +25,14 @@ Future<void> main() async {
   final db = AppDatabase();
 
   try {
+    // On the web the database lives in a shared worker that can outlive a page reload, and
+    // drift runs its migration hooks only for the first page that opened it. Check the schema
+    // explicitly so an app update always gets its columns before seeding.
+    await db.healSchema();
+  } catch (e, st) {
+    debugPrint('Schema check failed: $e\n$st');
+  }
+  try {
     await seedIfEmpty(db);
     await reseedMissing(db);
   } catch (e, st) {
