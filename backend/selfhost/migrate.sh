@@ -68,10 +68,10 @@ apply() {  # apply <name> <command that prints the sql>
 sql_0003() {
   local f="$1"
   local has
-  has=$(q "select (to_regnamespace('storage') is not null)::int")
+  has=$(q "select count(*) from information_schema.columns where table_schema='storage' and table_name='buckets' and column_name='public'")
   if [ "$has" = 1 ]; then cat "$f"; return; fi
   grep -q '^-- AI usage log' "$f" || { echo "migrate: marker '-- AI usage log' missing in $f" >&2; return 1; }
-  echo "migrate: storage schema absent, skipping the storage part of $(basename "$f")" >&2
+  echo "migrate: storage-api tables absent, skipping the storage part of $(basename "$f")" >&2
   sed -n '/^-- AI usage log/,$p' "$f"
 }
 
