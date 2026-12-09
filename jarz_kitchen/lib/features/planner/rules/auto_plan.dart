@@ -365,11 +365,13 @@ Future<List<PlanEntriesCompanion>> draftWeek(
   final dinners = dishes.where((d) => d.mealType == 'dinner' && allowed(d)).toList();
   final appliances = parseAppliances(await getSetting(db, appliancesKey));
   final limitEggs = (await getSetting(db, herEggsKey) ?? 'limit') == 'limit';
-  final breakfasts = allowedBreakfasts(
-    dishes.where((d) => d.mealType == 'breakfast' && allowed(d)),
-    appliances: appliances,
-    limitEggs: limitEggs,
-  );
+  final breakfastPool = dishes.where((d) => d.mealType == 'breakfast' && allowed(d)).toList();
+  var breakfasts = allowedBreakfasts(breakfastPool, appliances: appliances, limitEggs: limitEggs);
+  // With no egg-free breakfast available at all, plan the egg ones rather than none;
+  // the planner's breakfast flags then show "egg on her plate".
+  if (breakfasts.isEmpty && limitEggs) {
+    breakfasts = allowedBreakfasts(breakfastPool, appliances: appliances, limitEggs: false);
+  }
 
   final stars = <String, List<int>>{};
   final verdicts = <String, int>{};

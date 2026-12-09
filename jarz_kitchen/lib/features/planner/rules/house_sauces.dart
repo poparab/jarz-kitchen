@@ -35,6 +35,8 @@ List<String> pickHouseSet({
   int sauces = houseSauceCount,
   int extras = houseExtraCount,
 }) {
+  // Shared across both pools: the extras (pickles/rubs) fill the dinners the sauces left uncovered.
+  final covered = <String>{};
   List<String> pick(Set<String> pool, int count) {
     final uses = <String, int>{};
     for (final d in dishes) {
@@ -42,7 +44,6 @@ List<String> pickHouseSet({
         if (pool.contains(c)) uses[c] = (uses[c] ?? 0) + 1;
       }
     }
-    final covered = <String>{};
     final chosen = <String>[];
     while (chosen.length < count) {
       String? best;
