@@ -58,3 +58,6 @@ _secrets/
 #   jarz_kitchen/lib/core/db/database.g.dart
 #   jarz_kitchen/web/sqlite3.wasm, jarz_kitchen/web/drift_worker.js
 #   jarz_kitchen/assets/seed/*
+
+# downloaded source data for media tools
+media_tools/fed_raw/
