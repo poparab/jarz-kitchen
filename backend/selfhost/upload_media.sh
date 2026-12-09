@@ -9,7 +9,7 @@ SSHO=(-q -o StrictHostKeyChecking=no -o ConnectTimeout=20 -i "$KEY")
 ssh "${SSHO[@]}" "$HOST" "mkdir -p $DEST/dishes $DEST/exercises"
 REMOTE=$(ssh "${SSHO[@]}" "$HOST" "cd $DEST && find . -type f -printf '%s %P\n'")
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
-( cd "$SRC" && find $(ls -d dishes exercises 2>/dev/null) -type f \( -name '*.webp' -o -name '*.gif' -o -name '*.txt' \) -printf '%s %p\n' ) | sort > "$WORK/local"
+( cd "$SRC" && find $(ls -d dishes exercises 2>/dev/null) -type f \( -name '*.webp' -o -name '*.gif' -o -name '*.txt' -o -name '*.json' \) -printf '%s %p\n' ) | sort > "$WORK/local"
 printf '%s\n' "$REMOTE" | sort > "$WORK/remote"
 comm -23 "$WORK/local" "$WORK/remote" | cut -d' ' -f2- > "$WORK/todo"
 N=$(wc -l < "$WORK/todo"); echo "upload_media: $N file(s) to send"

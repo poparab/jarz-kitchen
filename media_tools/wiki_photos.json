@@ -1,0 +1,442 @@
+{
+ "dish-a3": {
+  "file": "File:Tavuk Şiş.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tavuk_%C5%9Ei%C5%9F.jpg",
+  "author": "Garrett Ziegler",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "shish tawook"
+ },
+ "dish-lib-main-029": {
+  "file": "File:Chicken souvlaki at Hellenic 2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chicken_souvlaki_at_Hellenic_2.jpg",
+  "author": "Orderinchaos",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "chicken souvlaki"
+ },
+ "dish-a4": {
+  "file": "File:Las gambas al ajillo, típica tapa española.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Las_gambas_al_ajillo,_t%C3%ADpica_tapa_espa%C3%B1ola.jpg",
+  "author": "Juan Emilio Prades Bel",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "gambas al ajillo"
+ },
+ "dish-a5": {
+  "file": "File:2018-02-03 Chicken Piri-Piri, Albufeira (1).JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:2018-02-03_Chicken_Piri-Piri,_Albufeira_(1).JPG",
+  "author": "Kolforn (Kolforn)\nI'd appreciate if you could mail me (Kolforn@gmail.com) if you",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "piri piri chicken"
+ },
+ "dish-scout-frango-piri-piri": {
+  "file": "File:2018-02-03 Chicken Piri-Piri, Albufeira (2).JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:2018-02-03_Chicken_Piri-Piri,_Albufeira_(2).JPG",
+  "author": "Kolforn (Kolforn)\nI'd appreciate if you could mail me (Kolforn@gmail.com) if you",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "frango piri piri grilled"
+ },
+ "dish-a6": {
+  "file": "File:Adana kebab in Ankara.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Adana_kebab_in_Ankara.jpg",
+  "author": "E4024",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "adana kebab"
+ },
+ "dish-lib-main-038": {
+  "file": "File:Adana kebap in Ankara, Turkey.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Adana_kebap_in_Ankara,_Turkey.jpg",
+  "author": "E4024",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "adana kebap plate"
+ },
+ "dish-scout-adana-kebab": {
+  "file": "File:Lula kebab 2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lula_kebab_2.jpg",
+  "author": "Lesya Dolyk",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "query": "adana kebab skewer"
+ },
+ "dish-a7": {
+  "file": "File:Pollo a la brasa pierna con papas.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Pollo_a_la_brasa_pierna_con_papas.JPG",
+  "author": "Dtarazona",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "query": "pollo a la brasa"
+ },
+ "dish-scout-pollo-a-la-brasa": {
+  "file": "File:Un cuarto de Pollo a la Brasa.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Un_cuarto_de_Pollo_a_la_Brasa.JPG",
+  "author": "Dtarazona",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "query": "peruvian rotisserie chicken"
+ },
+ "dish-b6": {
+  "file": "File:Tandoori chicken Indian.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tandoori_chicken_Indian.jpg",
+  "author": "pelican",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "query": "tandoori chicken"
+ },
+ "dish-scout-tandoori-chicken": {
+  "file": "File:Chicken Tandoori 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chicken_Tandoori_01.jpg",
+  "author": "Marajozkee",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "tandoori chicken plate"
+ },
+ "dish-scout-momo-yakitori": {
+  "file": "File:Yakitori - Chicken thigh and negi.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Yakitori_-_Chicken_thigh_and_negi.jpg",
+  "author": "Schellack",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+  "query": "yakitori chicken thigh"
+ },
+ "dish-scout-teba-shio": {
+  "file": "File:Yakitori 004.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Yakitori_004.jpg",
+  "author": "Ocdp",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "query": "tebasaki chicken wings"
+ },
+ "dish-br6": {
+  "file": "File:Ful Medames.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Ful_Medames.JPG",
+  "author": "Miansari66",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "query": "ful medames"
+ },
+ "dish-lib-main-035": {
+  "file": "File:Avgolemono soup.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Avgolemono_soup.jpg",
+  "author": "robin.norwood",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "query": "avgolemono soup"
+ },
+ "dish-lib-soup-149": {
+  "file": "File:Avgolemono - Sarah Stierch.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Avgolemono_-_Sarah_Stierch.jpg",
+  "author": "Missvain",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "query": "avgolemono soup"
+ },
+ "dish-lib-main-041": {
+  "file": "File:Quinoa stuffed peppers.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Quinoa_stuffed_peppers.jpg",
+  "author": "Mark Bonica",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "query": "biber dolmasi stuffed peppers"
+ },
+ "dish-lib-main-044": {
+  "file": "File:Hünkarbeğendi.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:H%C3%BCnkarbe%C4%9Fendi.jpg",
+  "author": "E4024",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "hunkar begendi"
+ },
+ "dish-lib-main-046": {
+  "file": "File:Moroccan food-Chicken tagine with preserved lemons and olives-02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Moroccan_food-Chicken_tagine_with_preserved_lemons_and_olives-02.jpg",
+  "author": "Foodista",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "query": "chicken tagine preserved lemon olives"
+ },
+ "dish-lib-main-049": {
+  "file": "File:Tajine marocain.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tajine_marocain.jpg",
+  "author": "Bawdeep2010",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "fish tagine"
+ },
+ "dish-lib-main-075": {
+  "file": "File:Sole meuniere (4689490702).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sole_meuniere_(4689490702).jpg",
+  "author": "Jay Cross from Berkeley, California, US",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "query": "sole meuniere"
+ },
+ "dish-lib-main-084": {
+  "file": "File:Beef Fajitas Costa Rica.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Beef_Fajitas_Costa_Rica.JPG",
+  "author": "Eric T Gunther",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "query": "beef fajitas"
+ },
+ "dish-lib-main-085": {
+  "file": "File:Chicken fajitas - La Hacienda - Sarah Stierch.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chicken_fajitas_-_La_Hacienda_-_Sarah_Stierch.jpg",
+  "author": "Missvain",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "query": "chicken fajitas"
+ },
+ "dish-lib-main-090": {
+  "file": "File:Chili con carne cuisson.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chili_con_carne_cuisson.jpg",
+  "author": "Aerith",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "query": "chili con carne"
+ },
+ "dish-lib-main-091": {
+  "file": "File:Don Pancho's Mexican Food - February 2023 - Sarah Stierch 07.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Don_Pancho%27s_Mexican_Food_-_February_2023_-_Sarah_Stierch_07.jpg",
+  "author": "Missvain",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "query": "camarones a la diabla"
+ },
+ "dish-lib-main-124": {
+  "file": "File:Thai green chicken curry and roti.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Thai_green_chicken_curry_and_roti.jpg",
+  "author": "Takeaway",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "query": "thai green curry chicken"
+ },
+ "dish-lib-main-135": {
+  "file": "File:Buffalo Burgers Buffalo Chicken Wings (36082467922).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Buffalo_Burgers_Buffalo_Chicken_Wings_(36082467922).jpg",
+  "author": "Willis Lam",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "query": "buffalo wings"
+ },
+ "dish-lib-light-018": {
+  "file": "File:FoodOmelete.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:FoodOmelete.jpg",
+  "author": "Renee Comet (photographer)",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "query": "omelette"
+ },
+ "dish-lib-soup-151": {
+  "file": "File:Minestrone soup.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Minestrone_soup.jpg",
+  "author": "Katrin Morenz from Aachen, Deutschland",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "query": "minestrone"
+ },
+ "dish-lib-soup-152": {
+  "file": "File:Harira..JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Harira..JPG",
+  "author": "Miansari66",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "query": "harira"
+ },
+ "dish-lib-soup-148": {
+  "file": "File:Bowl of lentil soup with green and red lentils.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bowl_of_lentil_soup_with_green_and_red_lentils.jpg",
+  "author": "Whoisjohngalt",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "lentil soup"
+ },
+ "dish-lib-snack-020": {
+  "file": "File:Caprese salad skewer appetizers.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Caprese_salad_skewer_appetizers.jpg",
+  "author": "Larry Hoffman",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "query": "caprese skewers"
+ },
+ "dish-lib-snack-043": {
+  "file": "File:Grilled Halloumi.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Grilled_Halloumi.jpg",
+  "author": "Hmioannou",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+  "query": "grilled halloumi"
+ },
+ "dish-b2": {
+  "file": "File:Liat Portal for Foodie Disorder - Homemade Lamb Chops with Rice and Grilled Vegetables.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Homemade_Lamb_Chops_with_Rice_and_Grilled_Vegetables.jpg",
+  "author": "HaJunkiyada",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "lamb chops grilled"
+ },
+ "dish-scout-tavuk-sis": {
+  "file": "File:Şiş tavuk (or tavuk şiş).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%C5%9Ei%C5%9F_tavuk_(or_tavuk_%C5%9Fi%C5%9F).jpg",
+  "author": "E4024",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "tavuk sis"
+ },
+ "dish-scout-kabab-koobideh": {
+  "file": "File:Kabab koobideh 2012.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kabab_koobideh_2012.jpg",
+  "author": "Roozitaa",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "query": "kabab koobideh"
+ },
+ "dish-lib-main-024": {
+  "file": "File:Kafta shish kebab and grilled vegetables on salad - Cambridge, MA.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kafta_shish_kebab_and_grilled_vegetables_on_salad_-_Cambridge,_MA.jpg",
+  "author": "Daderot",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "query": "kofta kebab grilled"
+ },
+ "dish-lib-main-031": {
+  "file": "File:Greek Salad from Thessaloniki.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Greek_Salad_from_Thessaloniki.jpg",
+  "author": "Armineaghayan",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "greek salad"
+ },
+ "dish-lib-light-033": {
+  "file": "File:DSC04477trfguyh.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:DSC04477trfguyh.jpg",
+  "author": "Khaled",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "greek salad"
+ },
+ "dish-lib-main-051": {
+  "file": "File:Grilled Shrimp Skewers.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Grilled_Shrimp_Skewers.jpg",
+  "author": "Eximiousincorp",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "grilled shrimp skewers"
+ },
+ "dish-lib-main-063": {
+  "file": "File:Cioppino from Della Terra (Los Angeles), July 2022 (1).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cioppino_from_Della_Terra_(Los_Angeles),_July_2022_(1).jpg",
+  "author": "Benoît Prieur",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "query": "cioppino"
+ },
+ "dish-lib-main-064": {
+  "file": "File:Parmigiana di melanzane.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Parmigiana_di_melanzane.jpg",
+  "author": "Schellenberg",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "parmigiana di melanzane"
+ },
+ "dish-lib-main-069": {
+  "file": "File:Rack of Lamb - 28244734776.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Rack_of_Lamb_-_28244734776.jpg",
+  "author": "HarshLight",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "query": "rack of lamb herb crusted"
+ },
+ "dish-a2": {
+  "file": "File:Steak with Chimichurri Sauce (13316528445).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Steak_with_Chimichurri_Sauce_(13316528445).jpg",
+  "author": "Dominic Lockyer",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "query": "steak chimichurri"
+ },
+ "dish-scout-chimichurri-steak": {
+  "file": "File:Steak with Chimichurri Sauce (13316517035).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Steak_with_Chimichurri_Sauce_(13316517035).jpg",
+  "author": "Dominic Lockyer",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "query": "chimichurri steak"
+ },
+ "dish-lib-main-096": {
+  "file": "File:Feijoada à brasileira -02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Feijoada_%C3%A0_brasileira_-02.jpg",
+  "author": "Bradleyzm",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "feijoada"
+ },
+ "dish-lib-main-114": {
+  "file": "File:Beef Pho (M) - Milk No Sugar.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Beef_Pho_(M)_-_Milk_No_Sugar.jpg",
+  "author": "Andy Li",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "query": "beef pho"
+ },
+ "dish-lib-main-164": {
+  "file": "File:Liat Portal for Foodie Disorder - Lamb chops cooking with garlic and rosemary.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Lamb_chops_cooking_with_garlic_and_rosemary.jpg",
+  "author": "HaJunkiyada",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "lamb chops rosemary"
+ },
+ "dish-scout-carne-asada": {
+  "file": "File:Carne asada at Taqueria La Hacienda - April 2023 - Sarah Stierch.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Carne_asada_at_Taqueria_La_Hacienda_-_April_2023_-_Sarah_Stierch.jpg",
+  "author": "Missvain",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "query": "carne asada"
+ },
+ "dish-scout-katmis-mtsvadi": {
+  "file": "File:Grilled shashlik.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Grilled_shashlik.jpg",
+  "author": "Alandislands",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "mtsvadi"
+ },
+ "dish-scout-gai-yang": {
+  "file": "File:Gai yang Khuukam.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Gai_yang_Khuukam.JPG",
+  "author": "Nissy-KITAQ",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "query": "gai yang"
+ },
+ "dish-lib-main-151": {
+  "file": "File:Γαρίδες σαγανάκι 20261115 161924008.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:%CE%93%CE%B1%CF%81%CE%AF%CE%B4%CE%B5%CF%82_%CF%83%CE%B1%CE%B3%CE%B1%CE%BD%CE%AC%CE%BA%CE%B9_20261115_161924008.jpg",
+  "author": "C messier",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "shrimp saganaki"
+ },
+ "dish-br5": {
+  "file": "File:Menemen in pan.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Menemen_in_pan.jpg",
+  "author": "FakirNL",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "menemen turkish eggs"
+ },
+ "dish-lib-light-020": {
+  "file": "File:Menemen in a sahan.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Menemen_in_a_sahan.jpg",
+  "author": "E4024",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "query": "menemen turkish eggs"
+ }
+}
