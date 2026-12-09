@@ -5,6 +5,7 @@ import '../../core/db/database.dart';
 import '../../core/providers.dart';
 import '../shop/shopping_generator.dart' show expandDishLines;
 import '../../core/models/models.dart';
+import '../prep/prep_stock.dart';
 import 'dish_status.dart';
 
 /// verdict: keep | tweak | drop
@@ -14,10 +15,29 @@ class PersonVerdict {
   const PersonVerdict(this.verdict, [this.note]);
 }
 
+/// Fresh-at-service lines and steps one component adds to the Finish list.
+class ComponentFinish {
+  final String componentId;
+  final String name;
+  final String? nameAr;
+  final List<IngredientLine> lines;
+  final List<BiText> steps;
+  const ComponentFinish(this.componentId, this.name, this.nameAr, this.lines, this.steps);
+}
+
 class CookDish {
   final Dish dish;
   final List<IngredientLine> lines;
-  const CookDish(this.dish, this.lines);
+
+  /// Service card (pull / fire / finish); empty for dishes without one.
+  final ServiceCard card;
+
+  /// Component finish lines of the dish's refs (full table, as written on the component).
+  final List<ComponentFinish> finishes;
+
+  /// componentId -> the batch the dish pulls from (oldest use-by first), when one is in stock.
+  final Map<String, PrepBatch> batches;
+  const CookDish(this.dish, this.lines, {this.card = const ServiceCard(), this.finishes = const [], this.batches = const {}});
   List<CookStep> get steps => decodeList(dish.stepsJson, CookStep.fromJson);
 }
 
@@ -36,7 +56,28 @@ class CookRepository {
     final dish = await (db.select(db.dishes)..where((t) => t.id.equals(dishId) & t.deleted.equals(false))).getSingleOrNull();
     if (dish == null) return null;
     final comps = await (db.select(db.components)..where((t) => t.deleted.equals(false))).get();
-    return CookDish(dish, expandDishLines(dish, {for (final c in comps) c.id: c}));
+    final byId = {for (final c in comps) c.id: c};
+    final card = ServiceCard.parse(dish.serviceJson);
+    final finishes = <ComponentFinish>[];
+    final batches = <String, PrepBatch>{};
+    if (!card.isEmpty) {
+      final stock = await (db.select(db.prepBatches)
+            ..where((t) => t.deleted.equals(false) & t.status.equals('active') & t.qtyLeft.isBiggerThanValue(0))
+            ..orderBy([(t) => OrderingTerm.asc(t.useBy)]))
+          .get();
+      for (final b in stock) {
+        batches.putIfAbsent(b.componentId, () => b);
+      }
+      for (final ref in decodeList(dish.componentsJson, DishComponentRef.fromJson)) {
+        final c = byId[ref.componentId];
+        if (c == null) continue;
+        final lines = decodeList(c.finishJson, IngredientLine.fromJson);
+        final steps = ComponentPrep.parse(c.prepJson).finishSteps;
+        if (lines.isEmpty && steps.isEmpty) continue;
+        finishes.add(ComponentFinish(c.id, c.name, c.nameAr, lines, steps));
+      }
+    }
+    return CookDish(dish, expandDishLines(dish, byId), card: card, finishes: finishes, batches: batches);
   }
 
   /// Writes one Rating per person, appends tweak notes to the dish, marks today's plan entry cooked.
@@ -69,6 +110,14 @@ class CookRepository {
               .write(DishesCompanion(tweakNotes: Value(joined), updatedAt: Value(stamp)));
         }
       }
+      final todo = await (db.select(db.planEntries)
+            ..where((t) =>
+                t.dishId.equals(dishId) &
+                t.slot.equals('dinner') &
+                t.day.equals(day) &
+                t.deleted.equals(false) &
+                t.status.isNotIn(const ['cooked', 'skipped', 'eaten_out'])))
+          .get();
       final n = await (db.update(db.planEntries)
             ..where((t) =>
                 t.dishId.equals(dishId) &
@@ -78,6 +127,8 @@ class CookRepository {
                 t.status.isNotIn(const ['cooked', 'skipped', 'eaten_out'])))
           .write(PlanEntriesCompanion(status: const Value('cooked'), updatedAt: Value(stamp)));
       marked = n > 0;
+      // The prepped components of this dinner are used up (FIFO by use-by).
+      await PrepStockRepository(db).consumeForCookedEntries(todo, now: stamp);
       await syncDishStatus(db, dishId);
     });
     return marked;

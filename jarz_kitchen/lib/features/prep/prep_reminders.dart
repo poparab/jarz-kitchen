@@ -21,8 +21,14 @@ PlannedReminder? planSessionStartReminder(DateTime startAt, String kind, DateTim
   return PlannedReminder(
     prepStartFirstId + startAt.weekday,
     at,
-    kind == 'friday' ? 'Friday prep starts in 30 min' : 'Saturday prep starts in 30 min',
-    'Shop walk first, then portion, marinate and pack. Open the timeline.',
+    switch (kind) {
+      'friday' => 'Friday prep starts in 30 min',
+      'midweek' => 'Mid-week sauce session starts in 30 min',
+      _ => 'Saturday prep starts in 30 min',
+    },
+    kind == 'midweek'
+        ? 'Sauces, pickles and dressings for the rest of the week. Open the timeline.'
+        : 'Shop walk first, then portion, marinate and pack. Open the timeline.',
   );
 }
 

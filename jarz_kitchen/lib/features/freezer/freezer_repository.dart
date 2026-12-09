@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
+import '../../core/models/models.dart';
 import '../../core/notifications/notifications.dart';
 import '../../core/providers.dart';
 import 'freezer_logic.dart';
@@ -107,5 +108,23 @@ Future<void> scheduleThawReminders(AppDatabase db, {DateTime? now}) async {
   final bags = await FreezerRepository(db).all();
   for (final r in planThawReminders(bags, now ?? DateTime.now())) {
     await n.scheduleAt(r.id, r.at, r.title, r.body, payload: 'freezer:${r.bagId}');
+  }
+  // Tomorrow's breakfast "night before" steps (e.g. move burritos to the fridge), 21:00 tonight.
+  final t = now ?? DateTime.now();
+  final at = DateTime(t.year, t.month, t.day, 21);
+  if (at.isAfter(t)) {
+    final tomorrow = DateTime(t.year, t.month, t.day + 1);
+    final entries = await (db.select(db.planEntries)
+          ..where((e) => e.deleted.equals(false) & e.slot.equals('breakfast') & e.day.equals(tomorrow) & e.dishId.isNotNull()))
+        .get();
+    final steps = <String>[];
+    for (final e in entries) {
+      final d = await (db.select(db.dishes)..where((x) => x.id.equals(e.dishId!))).getSingleOrNull();
+      if (d == null) continue;
+      steps.addAll(ServiceCard.parse(d.serviceJson).nightBefore.map((b) => b.text));
+    }
+    if (steps.isNotEmpty) {
+      await n.scheduleAt(thawReminderLastId, at, 'Tonight: set up the breakfast for tomorrow', steps.join('; '), payload: 'prep');
+    }
   }
 }

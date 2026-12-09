@@ -33,6 +33,7 @@ Future<void> reseedMissing(AppDatabase db, {SeedLoader? loader}) =>
 Future<void> _run(AppDatabase db, SeedLoader load, {required bool onlyMissing}) async {
   // Parse outside the transaction so a bad file only skips that file.
   final files = <String, List<Map<String, dynamic>>>{};
+  final hashes = <String, String>{};
   for (final f in _files) {
     try {
       final text = await load(f);
@@ -40,6 +41,7 @@ Future<void> _run(AppDatabase db, SeedLoader load, {required bool onlyMissing}) 
       final raw = jsonDecode(text);
       if (raw is! List) continue;
       files[f] = raw.whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList();
+      hashes[f] = _fnv(text);
     } catch (e) {
       debugPrint('Seed: skipped $f ($e)');
     }
@@ -54,7 +56,75 @@ Future<void> _run(AppDatabase db, SeedLoader load, {required bool onlyMissing}) 
     await _table(db, db.dishes, 'dishes.json', files, onlyMissing, _dish);
     await _table(db, db.exercises, 'exercises.json', files, onlyMissing, _exercise);
     await _table(db, db.programs, 'programs.json', files, onlyMissing, _program);
+    await _refreshChanged(db, files, hashes, onlyMissing);
   });
+}
+
+/// FNV-1a hash of a seed file's text: tells whether the bundled file changed since last applied.
+String _fnv(String text) {
+  var h = 0x811c9dc5;
+  for (final c in text.codeUnits) {
+    h = ((h ^ c) * 0x01000193) & 0xFFFFFFFF;
+  }
+  return '${text.length}:${h.toRadixString(16)}';
+}
+
+String _hashKey(String file) => 'seed.hash.$file';
+
+/// When a bundled seed file changed since it was last applied, existing rows pick up the new
+/// content: every seeded component, and dishes whose source is sprint01 / scout. Dishes made or
+/// imported by the user, ratings, status, tweak notes and photos are never touched.
+/// On a fresh install ([onlyMissing] false) the hashes are just recorded.
+Future<void> _refreshChanged(
+  AppDatabase db,
+  Map<String, List<Map<String, dynamic>>> files,
+  Map<String, String> hashes,
+  bool onlyMissing,
+) async {
+  final stored = <String, String>{
+    for (final s in await db.select(db.settings).get())
+      if (s.key.startsWith('seed.hash.')) s.key: s.value,
+  };
+  for (final entry in hashes.entries) {
+    final key = _hashKey(entry.key);
+    final changed = stored[key] != entry.value;
+    if (changed && onlyMissing) {
+      final rows = files[entry.key] ?? const [];
+      if (entry.key == 'components.json') {
+        for (final m in rows) {
+          final id = m['id'];
+          if (id is! String || id.isEmpty) continue;
+          try {
+            await (db.update(db.components)..where((t) => t.id.equals(id))).write(_component(m));
+          } catch (e) {
+            debugPrint('Seed: could not refresh component $id ($e)');
+          }
+        }
+      } else if (entry.key == 'dishes.json') {
+        for (final m in rows) {
+          final id = m['id'];
+          if (id is! String || id.isEmpty) continue;
+          try {
+            final upd = _dish(m).copyWith(
+              status: const Value.absent(),
+              tweakNotes: const Value.absent(),
+              photoUrl: const Value.absent(),
+              source: const Value.absent(),
+              sourceUrl: const Value.absent(),
+            );
+            await (db.update(db.dishes)
+                  ..where((t) => t.id.equals(id) & t.source.isIn(const ['sprint01', 'scout'])))
+                .write(upd);
+          } catch (e) {
+            debugPrint('Seed: could not refresh dish $id ($e)');
+          }
+        }
+      }
+    }
+    if (changed) {
+      await db.into(db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: entry.value));
+    }
+  }
 }
 
 const _files = [
@@ -210,6 +280,11 @@ ComponentsCompanion _component(Map<String, dynamic> m) => ComponentsCompanion(
       freezable: _bd(m, 'freezable'),
       heat: _id(m, 'heat'),
       notes: _sn(m, 'notes'),
+      freezerDays: _in(m, 'freezerDays'),
+      yieldQty: _dn(m, 'yieldQty'),
+      yieldUnit: _sn(m, 'yieldUnit'),
+      finishJson: _j(m, 'finish'),
+      prepJson: _j(m, 'prep'),
     );
 
 DishesCompanion _dish(Map<String, dynamic> m) => DishesCompanion(
@@ -245,6 +320,7 @@ DishesCompanion _dish(Map<String, dynamic> m) => DishesCompanion(
       photoUrl: _sn(m, 'photoUrl'),
       tagsJson: _j(m, 'tags'),
       tweakNotes: _sn(m, 'tweakNotes'),
+      serviceJson: _j(m, 'service'),
     );
 
 ExercisesCompanion _exercise(Map<String, dynamic> m) => ExercisesCompanion(

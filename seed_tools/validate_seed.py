@@ -39,7 +39,7 @@ ENUM = {
     ('Ingredients', 'category'): {'poultry', 'red_meat', 'seafood', 'dairy_eggs', 'produce', 'herbs', 'legumes', 'grains_carbs', 'nuts_seeds', 'oils_fats', 'spices', 'condiments', 'bakery', 'drinks', 'other'},
     ('Ingredients', 'defaultShop'): {'butcher', 'chicken_shop', 'fish_shop', 'grocery'}, ('Ingredients', 'unit'): {'g', 'ml', 'pc'},
     ('Ingredients', 'nutritionSource'): {'usda', 'off', 'egypt_table', 'approx', 'manual', None},
-    ('Components', 'role'): {'protein', 'marinade', 'rub', 'sauce', 'side', 'salad', 'carb', 'garnish', 'base', 'drink'},
+    ('Components', 'role'): {'protein', 'marinade', 'rub', 'sauce', 'side', 'salad', 'carb', 'garnish', 'base', 'drink', 'dressing', 'pickle', 'crunch', 'oil'},
     ('Dishes', 'mealType'): {'dinner', 'breakfast', 'snack', 'soup', 'side', 'drink'},
     ('Dishes', 'proteinType'): {'chicken', 'beef', 'lamb', 'fish', 'shrimp', 'seafood', 'eggs', 'legumes', 'dairy', 'mixed', 'veg', None},
     ('Dishes', 'difficulty'): {'easy', 'medium', 'hard'}, ('Dishes', 'status'): {'want_to_try', 'active', 'keep', 'tweak', 'drop'},
@@ -125,8 +125,10 @@ def main():
 
     for c in data['components.json']:
         check_lines('component ' + c['id'], c['ingredients'], True)
-        if not all(isinstance(s, str) for s in c['steps']):
-            err('component %s: steps must be strings' % c['id'])
+        for s in c['steps']:
+            if not (isinstance(s, str) or (isinstance(s, dict) and s.get('text') and s.get('textAr') and set(s) <= {'text', 'textAr'})):
+                err('component %s: step must be a string or {text, textAr}' % c['id'])
+        check_lines('component ' + c['id'] + ' finish', c.get('finish') or [], True)
     from build_seed import violates
     unresolved = 0
     for d in data['dishes.json']:
@@ -142,8 +144,8 @@ def main():
         for ref in d['components']:
             if ref['componentId'] not in comps:
                 err('%s: unknown componentId %s' % (o, ref['componentId']))
-            if set(ref) != {'role', 'componentId'}:
-                err('%s: bad component ref keys' % o)
+            if not ({'role', 'componentId'} <= set(ref) <= {'role', 'componentId', 'qty', 'unit', 'note', 'noteAr', 'himOnly', 'optional'}):
+                err('%s: bad component ref keys %s' % (o, sorted(ref)))
         tids = {t['id'] for t in d['prepTasks']}
         if len(tids) != len(d['prepTasks']):
             err(o + ': duplicate prepTask id')
@@ -173,6 +175,8 @@ def main():
             for t in d['prepTasks']:
                 if not t.get('titleAr'):
                     err('%s: prepTask %s has no titleAr' % (o, t['id']))
+    import validate_mise
+    validate_mise.run(data, ings, err, check_lines, violates)
     for p in data['people.json']:
         if p['id'] not in ('him', 'her'):
             err('people: bad id')

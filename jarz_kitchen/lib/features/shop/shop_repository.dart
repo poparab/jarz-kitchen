@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
+import '../prep/prep_repository.dart';
 import 'shopping_generator.dart';
 
 /// Which prep week (Friday) the shop screen shows. On Thursday it jumps to the coming week.
@@ -88,7 +89,10 @@ class ShopRepository {
     final comps = await (db.select(db.components)..where((t) => t.deleted.equals(false))).get();
     final ings = await (db.select(db.ingredients)..where((t) => t.deleted.equals(false))).get();
     final pantry = await (db.select(db.pantryStocks)..where((t) => t.deleted.equals(false))).get();
+    // Component batches of the week's prep list (net of the active prep stock) for assembly dishes.
+    final prep = await PrepRepository(db).computePrepList(weekStart, ignoreOwnWeekBatches: false);
     final gen = generateNeeds(ShoppingInputs(
+      componentLines: [for (final b in prep.batches) ...b.lines],
       weekStart: weekStart,
       entries: entries,
       dishes: {for (final d in dishes) d.id: d},

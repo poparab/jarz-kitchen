@@ -19,6 +19,7 @@ import '../../core/sync/settings_repo.dart';
 import '../../core/sync/sync_providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../auth/sign_in_panel.dart';
+import '../planner/rules/breakfast_rules.dart';
 import '../security/app_lock.dart';
 import '../track/reminders.dart';
 import '../track/reminders_config.dart';
@@ -43,6 +44,7 @@ class SettingsScreen extends ConsumerWidget {
         _DeviceCard(),
         _SecurityCard(),
         _PeopleCard(),
+        _KitchenCard(),
         _BackendCard(),
         _RemindersCard(),
         _AiCard(),
@@ -75,6 +77,38 @@ class _Section extends StatelessWidget {
 void _snack(BuildContext c, String m) => ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));
 
 // ------------------------------------------------------------------ language
+
+/// Appliances the kitchen has: the planner skips breakfasts that need one that is missing.
+class _KitchenCard extends ConsumerWidget {
+  const _KitchenCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final have = parseAppliances(ref.watch(settingProvider(appliancesKey)).value);
+    String label(String a) => switch (a) {
+          'microwave' => context.tr('Microwave', 'ميكروويف'),
+          'air_fryer' => context.tr('Air fryer', 'القلاية الهوائية'),
+          'toaster' => context.tr('Toaster', 'محمصة'),
+          _ => context.tr('Electric grill', 'شواية كهربائية'),
+        };
+    return _Section(context.tr('Kitchen appliances', 'أجهزة المطبخ'), icon: Icons.microwave_outlined, [
+      Text(context.tr('Breakfasts that need a missing appliance are not planned.', 'الفطار اللي محتاج جهاز مش موجود مش هيتخطط.')),
+      const SizedBox(height: 8),
+      Wrap(spacing: 8, runSpacing: 4, children: [
+        for (final a in allAppliances)
+          FilterChip(
+            label: Text(label(a)),
+            selected: have.contains(a),
+            onSelected: (v) {
+              final next = {...have};
+              v ? next.add(a) : next.remove(a);
+              setSetting(ref.read(dbProvider), appliancesKey, jsonEncode(allAppliances.where(next.contains).toList()));
+            },
+          ),
+      ]),
+    ]);
+  }
+}
 
 class _LanguageCard extends ConsumerWidget {
   const _LanguageCard();

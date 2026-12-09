@@ -30,6 +30,12 @@ final _freezerCountProvider = StreamProvider<int>((ref) {
   return q.watchSingle();
 });
 
+final _prepStockCountProvider = StreamProvider<int>((ref) {
+  final db = ref.watch(dbProvider);
+  final q = db.prepBatches.count(where: (t) => t.deleted.equals(false) & t.status.equals('active'));
+  return q.watchSingle();
+});
+
 class _Tile {
   const _Tile(this.title, this.icon, this.route, this.color, [this.count]);
   final String title;
@@ -43,6 +49,7 @@ final _tiles = <_Tile>[
   _Tile('Library', Icons.menu_book_rounded, '/library', AppColors.ember, _dishCountProvider),
   _Tile('Shopping list', Icons.shopping_basket_rounded, '/shop', AppColors.herb, _openShoppingProvider),
   const _Tile('Prep session', Icons.timer_rounded, '/prep', AppColors.charcoal),
+  _Tile('Prep fridge', Icons.soup_kitchen_rounded, '/prep-fridge', AppColors.herb, _prepStockCountProvider),
   _Tile('Fridge & freezer', Icons.ac_unit_rounded, '/freezer', AppColors.him, _freezerCountProvider),
   const _Tile('Discover & import', Icons.travel_explore_rounded, '/discover', AppColors.saffron),
   const _Tile('Coach', Icons.psychology_alt_rounded, '/coach', AppColors.her),
@@ -54,6 +61,7 @@ String? _countLabel(BuildContext c, String route, int n) => switch (route) {
       '/shop' => n < 0
           ? c.tr('No list yet · Make it from the plan', 'مفيش قائمة لسه · اعملها من الخطة')
           : c.tr(n == 0 ? 'All done this week' : '$n to buy', n == 0 ? 'خلصت الأسبوع ده' : '$n للشراء'),
+      '/prep-fridge' => c.tr(n == 1 ? '1 jar' : '$n jars', n == 1 ? 'وعاء واحد' : '$n أوعية'),
       '/freezer' => c.tr(n == 1 ? '1 bag' : '$n bags', n == 1 ? 'كيس واحد' : '$n أكياس'),
       _ => null,
     };
@@ -62,6 +70,7 @@ String _tileTitle(BuildContext c, _Tile t) => switch (t.route) {
       '/library' => c.tr('Library', 'المكتبة'),
       '/shop' => c.tr('Shopping list', 'قائمة التسوق'),
       '/prep' => c.tr('Prep session', 'جلسة التجهيز'),
+      '/prep-fridge' => c.tr('Prep fridge', 'تلاجة التحضير'),
       '/freezer' => c.tr('Fridge & freezer', 'التلاجة والفريزر'),
       '/discover' => c.tr('Discover & import', 'اكتشف واستورد'),
       '/coach' => c.tr('Coach', 'المدرّب'),

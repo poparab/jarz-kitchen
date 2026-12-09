@@ -11,6 +11,7 @@
 //   /cook/:dishId          Cook mode        (features/cook)
 //   /prep                  Prep session     (features/prep)
 //   /freezer               Fridge & freezer (features/freezer)
+//   /prep-fridge           Prep fridge: stock of prepped components (features/prep)
 //   /train                 Train            (features/train)
 //   /train/session/:id     Live workout     (id == 'new?mode=home|gym|swim')
 //   /track                 Track            (features/track)
@@ -31,6 +32,7 @@ import '../features/library/dish_detail_screen.dart';
 import '../features/library/dish_edit_screen.dart';
 import '../features/library/library_screen.dart';
 import '../features/planner/planner_screen.dart';
+import '../features/prep/prep_fridge_screen.dart';
 import '../features/prep/prep_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shop/shop_screen.dart';
@@ -61,6 +63,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/cook/:dishId', builder: (c, s) => CookModeScreen(dishId: s.pathParameters['dishId']!)),
     GoRoute(path: '/prep', builder: (c, s) => const PrepScreen()),
     GoRoute(path: '/freezer', builder: (c, s) => const FreezerScreen()),
+    GoRoute(path: '/prep-fridge', builder: (c, s) => const PrepFridgeScreen()),
     GoRoute(
       path: '/train/session/:id',
       builder: (c, s) => WorkoutSessionScreen(

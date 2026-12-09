@@ -10,7 +10,10 @@ import '../../core/l10n/l10n.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../freezer/label_widgets.dart';
+import 'prep_list.dart';
 import 'prep_repository.dart';
+import 'prep_stock.dart';
 import 'scheduler.dart';
 
 typedef _SessionKey = ({DateTime day, String kind});
@@ -27,7 +30,15 @@ class PrepScreen extends ConsumerStatefulWidget {
 }
 
 class _PrepScreenState extends ConsumerState<PrepScreen> {
-  late String _kind = DateTime.now().weekday == DateTime.saturday ? 'saturday' : 'friday';
+  String? _kindPick;
+  String get _kind {
+    if (_kindPick != null) return _kindPick!;
+    final now = DateTime.now();
+    if (now.weekday == DateTime.saturday) return 'saturday';
+    if (now.weekday != DateTime.friday && dayIndexOfWeekday(now.weekday) == ref.read(midweekIndexProvider)) return 'midweek';
+    return 'friday';
+  }
+
   int _view = 0; // phone: 0 next up, 1 timeline, 2 by dish
   bool _building = false;
   DateTime _now = DateTime.now();
@@ -48,7 +59,7 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
   }
 
   DateTime get _weekStart => prepWeekStart(today());
-  DateTime get _day => _kind == 'friday' ? _weekStart : _weekStart.add(const Duration(days: 1));
+  DateTime get _day => sessionDayOf(_weekStart, _kind, ref.read(midweekIndexProvider));
 
   Future<void> _build({DateTime? startAt}) async {
     setState(() => _building = true);
@@ -80,6 +91,7 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(midweekIndexProvider);
     final async = ref.watch(prepSessionProvider((day: _day, kind: _kind)));
     final names = ref.watch(dishNamesProvider).value ?? const <String, String>{};
     return Scaffold(
@@ -119,13 +131,20 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
       runSpacing: AppSpace.s,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        SegmentedButton<String>(
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: SegmentedButton<String>(
+          showSelectedIcon: false,
           segments: [
             ButtonSegment(value: 'friday', label: Text('${context.tr('Fri', 'الجمعة')} ${DateFormat('d MMM').format(_weekStart)}')),
             ButtonSegment(value: 'saturday', label: Text('${context.tr('Sat', 'السبت')} ${DateFormat('d MMM').format(_weekStart.add(const Duration(days: 1)))}')),
+            ButtonSegment(
+                value: 'midweek',
+                label: Text('${context.tr('Mid', 'منتصف')} ${DateFormat('EEE d', Localizations.localeOf(context).toLanguageTag()).format(sessionDayOf(_weekStart, 'midweek', ref.read(midweekIndexProvider)))}')),
           ],
           selected: {_kind},
-          onSelectionChanged: (v) => setState(() => _kind = v.first),
+          onSelectionChanged: (v) => setState(() => _kindPick = v.first),
+          ),
         ),
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
@@ -152,7 +171,10 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
             const Icon(Icons.checklist_rtl, size: 48),
             const SizedBox(height: AppSpace.s),
             Text(
-              _kind == 'friday'
+              _kind == 'midweek'
+                  ? context.tr('No mid-week timeline yet. Build it to get the sauces, pickles and dressings for the rest of the week.',
+                      'مفيش جدول لمنتصف الأسبوع لسه. اعمله عشان صوصات ومخللات باقي الأسبوع.')
+                  : _kind == 'friday'
                   ? context.tr('No Friday timeline yet. Build it from this week\'s planned dinners and breakfasts.',
                       'مفيش جدول للجمعة لسه. اعمله من عشاء وفطار الأسبوع المخطط.')
                   : context.tr('No Saturday timeline yet. Build it to get the short prep and chef\'s night.',
@@ -168,7 +190,13 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
     final done = decodeDone(s.doneJson);
     final start = s.startAt ?? defaultStart(s.day, s.kind);
     final repo = ref.read(prepRepoProvider);
+    final mise = ref.watch(miseSnapshotProvider(s.id)).value ?? MiseSnapshot.empty;
+    final batches = mise.byTaskKey;
     void toggle(String key) => repo.setDone(s, key, !(done[key] ?? false));
+    void info(ScheduledTask t) {
+      final b = batches[t.key];
+      if (b != null) _showBatch(context, b, s, done[t.key] ?? false, () => toggle(t.key));
+    }
 
     final makespan = tasks.fold<int>(0, (m, t) => t.endMin > m ? t.endMin : m);
     final window = windowMinutes(s.kind);
@@ -193,12 +221,14 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
       onTap: toggle,
       pxPerMin: wide ? 3.2 : 2.4,
     );
-    final nextUp = _NextUp(tasks: tasks, done: done, start: start, onTap: toggle);
-    final byDish = _ByDish(tasks: tasks, done: done, start: start, names: names, onTap: toggle);
+    final nextUp = _NextUp(tasks: tasks, done: done, start: start, onTap: toggle, batches: batches, onInfo: info);
+    final byDish = _ByDish(tasks: tasks, done: done, start: start, names: names, onTap: toggle, batches: batches, onInfo: info);
+    final flags = _Flags(flags: mise.flags);
 
     if (wide) {
       return [
         summary,
+        flags,
         const SizedBox(height: AppSpace.m),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(flex: 3, child: lanes),
@@ -211,6 +241,7 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
     }
     return [
       summary,
+      flags,
       const SizedBox(height: AppSpace.m),
       SegmentedButton<int>(
         segments: [
@@ -252,7 +283,9 @@ class _Summary extends StatelessWidget {
     final doneCount = tasks.where((t) => done[t.key] ?? false).length;
     final warn = over > 0;
     final theme = Theme.of(context);
-    final windowLabel = kind == 'friday' ? context.tr('17:00-20:30, 3.5 h', '17:00-20:30، 3.5 ساعة') : context.tr('1 h', 'ساعة');
+    final windowLabel = kind == 'friday'
+        ? context.tr('17:00-20:30, 3.5 h', '17:00-20:30، 3.5 ساعة')
+        : (kind == 'midweek' ? context.tr('2 h cap', 'حد أقصى ساعتين') : context.tr('1 h', 'ساعة'));
     return Card(
       color: warn ? AppColors.saffron.withValues(alpha: 0.2) : null,
       child: Padding(
@@ -272,8 +305,11 @@ class _Summary extends StatelessWidget {
           if (warn)
             Padding(
               padding: const EdgeInsets.only(top: AppSpace.xs),
-              child: Text(context.tr('Over the window by ${_dur(over)}. Move a marinade to Thursday night or drop a sauce.',
-                  'أكتر من الوقت المتاح بـ ${_dur(over, ar: context.isArabic)}. انقل تتبيلة لليلة الخميس أو احذف صوص.')),
+              child: Text(kind == 'midweek'
+                  ? context.tr('Over the 2 h cap by ${_dur(over)}. Move a sauce to Friday or drop one from the house set.',
+                      'أكتر من حد الساعتين بـ ${_dur(over, ar: context.isArabic)}. انقل صوص للجمعة أو شيل واحد من صوصات الأسبوع.')
+                  : context.tr('Over the window by ${_dur(over)}. Move a marinade to Thursday night or drop a sauce.',
+                      'أكتر من الوقت المتاح بـ ${_dur(over, ar: context.isArabic)}. انقل تتبيلة لليلة الخميس أو احذف صوص.')),
             ),
           const SizedBox(height: AppSpace.s),
           LinearProgressIndicator(value: tasks.isEmpty ? 0 : doneCount / tasks.length, minHeight: 8),
@@ -481,7 +517,8 @@ class _TaskTile extends StatelessWidget {
   final bool done;
   final DateTime start;
   final VoidCallback onTap;
-  const _TaskTile({required this.task, required this.done, required this.start, required this.onTap});
+  final VoidCallback? onInfo;
+  const _TaskTile({required this.task, required this.done, required this.start, required this.onTap, this.onInfo});
 
   @override
   Widget build(BuildContext context) {
@@ -506,6 +543,14 @@ class _TaskTile extends StatelessWidget {
               ),
             ]),
           ),
+          if (onInfo != null)
+            IconButton(
+              tooltip: context.tr('Recipe, container and use-by', 'الوصفة والوعاء وتاريخ الاستخدام'),
+              iconSize: 28,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              onPressed: onInfo,
+              icon: const Icon(Icons.info_outline),
+            ),
         ]),
       ),
     );
@@ -517,7 +562,9 @@ class _NextUp extends StatelessWidget {
   final Map<String, bool> done;
   final DateTime start;
   final void Function(String key) onTap;
-  const _NextUp({required this.tasks, required this.done, required this.start, required this.onTap});
+  final Map<String, PlannedBatch> batches;
+  final void Function(ScheduledTask t) onInfo;
+  const _NextUp({required this.tasks, required this.done, required this.start, required this.onTap, required this.batches, required this.onInfo});
 
   @override
   Widget build(BuildContext context) {
@@ -533,7 +580,7 @@ class _NextUp extends StatelessWidget {
               child: Text(context.tr('$label next up', 'التالي: $label'), style: TextStyle(fontWeight: FontWeight.w700, color: _whoColor(who), fontSize: 16)),
             ),
             if (mine.isEmpty) Padding(padding: const EdgeInsets.all(AppSpace.s), child: Text(context.tr('Nothing left. Nice.', 'خلصنا. برافو.'))),
-            for (final t in mine.take(5)) _TaskTile(task: t, done: false, start: start, onTap: () => onTap(t.key)),
+            for (final t in mine.take(5)) _TaskTile(task: t, done: false, start: start, onTap: () => onTap(t.key), onInfo: batches.containsKey(t.key) ? () => onInfo(t) : null),
           ]),
         ),
       );
@@ -549,7 +596,9 @@ class _ByDish extends StatelessWidget {
   final DateTime start;
   final Map<String, String> names;
   final void Function(String key) onTap;
-  const _ByDish({required this.tasks, required this.done, required this.start, required this.names, required this.onTap});
+  final Map<String, PlannedBatch> batches;
+  final void Function(ScheduledTask t) onInfo;
+  const _ByDish({required this.tasks, required this.done, required this.start, required this.names, required this.onTap, required this.batches, required this.onInfo});
 
   @override
   Widget build(BuildContext context) {
@@ -561,20 +610,145 @@ class _ByDish extends StatelessWidget {
       ..sort((a, b) {
         if (a == 'session') return -1;
         if (b == 'session') return 1;
+        if (a == 'component') return -1;
+        if (b == 'component') return 1;
         return (names[a] ?? a).compareTo(names[b] ?? b);
       });
     return Column(children: [
       for (final id in ids)
         Card(
           child: ExpansionTile(
-            title: Text(id == 'session' ? context.tr('Whole session', 'الجلسة كلها') : (names[id] ?? id)),
+            title: Text(id == 'session' ? context.tr('Whole session', 'الجلسة كلها') : id == 'component' ? context.tr('Weekly mise (sauces, pickles, rubs)', 'تجهيزات الأسبوع (صوصات ومخللات وتتبيلات)') : (names[id] ?? id)),
             subtitle: Text(context.tr('${groups[id]!.where((t) => done[t.key] ?? false).length} of ${groups[id]!.length} done', 'تم ${groups[id]!.where((t) => done[t.key] ?? false).length} من ${groups[id]!.length}')),
             children: [
               for (final t in groups[id]!)
-                _TaskTile(task: t, done: done[t.key] ?? false, start: start, onTap: () => onTap(t.key)),
+                _TaskTile(task: t, done: done[t.key] ?? false, start: start, onTap: () => onTap(t.key), onInfo: batches.containsKey(t.key) ? () => onInfo(t) : null),
             ],
           ),
         ),
     ]);
   }
+}
+
+
+/// Needs the plan cannot cover: a component that no session reaches in time and cannot be frozen.
+class _Flags extends StatelessWidget {
+  final List<PrepFlag> flags;
+  const _Flags({required this.flags});
+
+  @override
+  Widget build(BuildContext context) {
+    if (flags.isEmpty) return const SizedBox.shrink();
+    final loc = Localizations.localeOf(context).toLanguageTag();
+    return Card(
+      color: AppColors.chili.withValues(alpha: 0.12),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpace.m),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.warning_amber_rounded, color: AppColors.chili),
+            const SizedBox(width: AppSpace.s),
+            Expanded(child: Text(context.tr('Not covered by any prep session', 'مش متغطي في أي جلسة تحضير'), style: Theme.of(context).textTheme.titleMedium)),
+          ]),
+          for (final f in flags)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.xs),
+              child: Text(context.tr(
+                  '${f.name} for ${f.dishName} on ${DateFormat('EEE d', loc).format(f.day)}: move this dinner earlier or make it at service.',
+                  '${f.nameAr ?? f.name} لـ ${f.dishName} يوم ${DateFormat('EEE d', loc).format(f.day)}: قدّم العشا ده أو اعمله وقت التقديم.')),
+            ),
+        ]),
+      ),
+    );
+  }
+}
+
+String _qtyLine(IngredientLine l, bool ar) {
+  final q = l.qty;
+  if (q == null) return '';
+  final v = q >= 100 ? q.round().toString() : (q == q.roundToDouble() ? q.toStringAsFixed(0) : q.toStringAsFixed(1));
+  return '$v ${l.unit ?? ''}'.trim();
+}
+
+/// Scaled recipe, steps, container and use-by of one component batch + a printable label.
+void _showBatch(BuildContext context, PlannedBatch b, PrepSession s, bool done, VoidCallback onToggle) {
+  final ar = context.isArabic;
+  final loc = Localizations.localeOf(context).toLanguageTag();
+  final df = DateFormat('EEE d MMM', loc);
+  final name = ar && (b.nameAr ?? '').isNotEmpty ? b.nameAr! : b.name;
+  final container = ar && (b.containerAr ?? '').isNotEmpty ? b.containerAr : b.container;
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    useSafeArea: true,
+    builder: (ctx) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.8,
+      maxChildSize: 0.95,
+      builder: (ctx, sc) => ListView(controller: sc, padding: const EdgeInsets.all(AppSpace.m), children: [
+        Text(name, style: Theme.of(ctx).textTheme.headlineSmall),
+        const SizedBox(height: AppSpace.xs),
+        Wrap(spacing: 8, runSpacing: 4, children: [
+          Chip(label: Text(ctx.tr('Makes ${_qtyLine(IngredientLine(name: '', qty: b.qty, unit: b.unit), ar)} (x${b.scale.toStringAsFixed(2)})', 'الكمية ${_qtyLine(IngredientLine(name: '', qty: b.qty, unit: b.unit), ar)} (×${b.scale.toStringAsFixed(2)})'))),
+          Chip(
+              avatar: Icon(b.frozen ? Icons.ac_unit : Icons.kitchen_outlined, size: 18),
+              label: Text(b.frozen ? ctx.tr('Freeze it', 'يتجمد') : ctx.tr('Fridge', 'التلاجة'))),
+          Chip(label: Text(ctx.tr('Use by ${df.format(b.useBy)}', 'يُستخدم قبل ${df.format(b.useBy)}'))),
+          Chip(avatar: const Icon(Icons.timer_outlined, size: 18), label: Text(ctx.tr('${b.activeMin} min active${b.passiveMin > 0 ? ' + ${b.passiveMin} rest' : ''}', '${b.activeMin} د شغل${b.passiveMin > 0 ? ' + ${b.passiveMin} راحة' : ''}'))),
+          if ((container ?? '').isNotEmpty) Chip(avatar: const Icon(Icons.inventory_2_outlined, size: 18), label: Text(container!)),
+        ]),
+        if (b.forDishes.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.s),
+            child: Text(ctx.tr('For: ${b.forDishes.join(', ')}', 'لـ: ${b.forDishes.join('، ')}')),
+          ),
+        const SizedBox(height: AppSpace.m),
+        Text(ctx.tr('Ingredients (scaled)', 'المكونات (بعد التكبير)'), style: Theme.of(ctx).textTheme.titleMedium),
+        for (final l in b.lines)
+          ListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(l.name), trailing: Text(l.unit == 'to_taste' ? ctx.tr('to taste', 'على الذوق') : _qtyLine(l, ar), style: const TextStyle(fontSize: 16))),
+        if (b.steps.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.s),
+          Text(ctx.tr('Steps', 'الخطوات'), style: Theme.of(ctx).textTheme.titleMedium),
+          for (var i = 0; i < b.steps.length; i++)
+            ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: CircleAvatar(radius: 12, child: Text('${i + 1}')), title: Text(b.steps[i].of(ar))),
+        ],
+        const SizedBox(height: AppSpace.m),
+        Row(children: [
+          Expanded(
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              onPressed: () {
+                Navigator.pop(ctx);
+                onToggle();
+              },
+              icon: Icon(done ? Icons.undo : Icons.check),
+              label: Text(done ? ctx.tr('Not done', 'لسه') : ctx.tr('Done, put it in the fridge', 'خلصت، حطه في التلاجة')),
+            ),
+          ),
+          const SizedBox(width: AppSpace.s),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(minimumSize: const Size(48, 52)),
+            onPressed: () {
+              final made = dateOnly(DateTime.now());
+              final bag = labelBagFor(
+                id: 'pb-${s.id}-${b.key}',
+                name: name,
+                qtyText: _qtyLine(IngredientLine(name: '', qty: b.qty, unit: b.unit), ar),
+                madeOn: made,
+                useBy: made.add(Duration(days: dayIndex(s.day, b.useBy).clamp(0, 400).toInt())),
+                location: b.location,
+                container: container,
+                atThaw: b.frozen ? ctx.tr('thaw in the fridge the night before', 'فك في التلاجة الليلة اللي قبلها') : null,
+              );
+              Navigator.push(ctx, MaterialPageRoute<void>(builder: (_) => LabelSheetPage(bags: [bag])));
+            },
+            icon: const Icon(Icons.label_outline),
+            label: Text(ctx.tr('Label', 'ملصق')),
+          ),
+        ]),
+        const SizedBox(height: AppSpace.l),
+      ]),
+    ),
+  );
 }

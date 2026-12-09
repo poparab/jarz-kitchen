@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
+import '../prep/prep_list.dart' show reheatNote;
+import '../prep/prep_stock.dart';
 import 'rules/auto_plan.dart';
 
 /// Friday that starts the week being viewed.
@@ -70,9 +72,40 @@ class PlanRepository {
         ));
   }
 
+  /// "Cook once, eat twice": adds the same dish as the next day's office lunch box (slot `lunch`,
+  /// note `reheat`). Shopping and the prep list then scale that dish by 4/3. Returns false when
+  /// the lunch slot of that day already holds something else.
+  Future<bool> cookOnceEatTwice(PlanEntry dinner) async {
+    if (dinner.dishId == null || dinner.slot != 'dinner') return false;
+    final next = dateOnly(dinner.day).add(const Duration(days: 1));
+    final existing = await _slot(next, 'lunch');
+    if (existing.any((e) => e.note != reheatNote)) return false;
+    if (existing.isNotEmpty) return true;
+    await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(
+          id: newId(),
+          day: next,
+          slot: 'lunch',
+          dishId: Value(dinner.dishId),
+          note: const Value(reheatNote),
+          updatedAt: Value(DateTime.now()),
+        ));
+    return true;
+  }
+
+  /// Removes the reheat lunch that follows [dinner].
+  Future<void> removeReheat(PlanEntry dinner) async {
+    final next = dateOnly(dinner.day).add(const Duration(days: 1));
+    final existing = await _slot(next, 'lunch');
+    await _softDelete(existing.where((e) => e.note == reheatNote && e.dishId == dinner.dishId).map((e) => e.id));
+  }
+
   Future<void> setStatus(String entryId, String status) async {
+    final before = await (db.select(db.planEntries)..where((t) => t.id.equals(entryId))).getSingleOrNull();
     await (db.update(db.planEntries)..where((t) => t.id.equals(entryId)))
         .write(PlanEntriesCompanion(status: Value(status), updatedAt: Value(DateTime.now())));
+    if (status == 'cooked' && before != null && before.status != 'cooked') {
+      await PrepStockRepository(db).consumeForCookedEntries([before]);
+    }
   }
 
   Future<void> setCarbDay(String entryId, bool v) async {

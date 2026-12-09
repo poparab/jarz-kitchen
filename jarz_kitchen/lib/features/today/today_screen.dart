@@ -19,6 +19,7 @@ import '../track/track_screen.dart' show verdictColor, verdictLabelOf;
 import '../track/track_widgets.dart';
 import '../track/trend_math.dart';
 import '../cook/dish_status.dart';
+import 'mise_cards.dart';
 import 'today_logic.dart';
 import 'today_repository.dart';
 
@@ -48,6 +49,10 @@ class TodayScreen extends ConsumerWidget {
       const _DinnerCard(),
       _RateCard(person: person),
       const _MoveBagCard(),
+      const NightBeforeCard(),
+      const UseFirstCard(),
+      const MidweekPrepCard(),
+      BreakfastFeedbackCard(person: person),
       _WeighInCard(person: person),
       if (isWeekend) _PrepDayCard(weekday: now.weekday),
       const _MealsCard(),

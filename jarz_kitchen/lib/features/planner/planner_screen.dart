@@ -9,7 +9,9 @@ import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../library/library_repository.dart';
 import '../library/library_widgets.dart';
+import '../prep/prep_list.dart' show isReheatEntry, isReheatOk;
 import 'dish_picker.dart';
+import 'house_row.dart';
 import 'plan_repository.dart';
 import 'rules/auto_plan.dart';
 import 'rules/household_rules.dart';
@@ -130,6 +132,8 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
             OutlinedButton.icon(onPressed: () => context.push('/prep'), icon: const Icon(Icons.timer_outlined), label: Text(context.tr('Prep', 'التحضير'))),
           ]),
         ),
+        HouseSaucesRow(week: week),
+        BreakfastFlagsRow(entries: entries, dishById: dishById),
         Expanded(
           child: LayoutBuilder(builder: (context, c) {
             Widget card(DateTime d) => _DayCard(
@@ -271,7 +275,19 @@ class _DayCard extends StatelessWidget {
                 Text(context.tr('Reem ${herK.round()} kcal · ${herP.round()} g', 'ريم ${herK.round()} سعرة · ${herP.round()} جم'), style: const TextStyle(fontSize: 12, color: AppColors.her, fontWeight: FontWeight.w600)),
               ]),
             ),
-          for (final slot in _slots) _SlotTile(day: day, slot: slot, entry: _entry(slot), dish: _entry(slot)?.dishId == null ? null : dishById[_entry(slot)!.dishId], onPick: () => onPick(slot), repo: repo, weekDays: weekDays),
+          for (final slot in [..._slots, if (_entry('lunch') != null) 'lunch'])
+            _SlotTile(
+              day: day,
+              slot: slot,
+              entry: _entry(slot),
+              dish: _entry(slot)?.dishId == null ? null : dishById[_entry(slot)!.dishId],
+              onPick: () => onPick(slot),
+              repo: repo,
+              weekDays: weekDays,
+              hasReheat: slot == 'dinner' &&
+                  allEntries.any((r) =>
+                      r.slot == 'lunch' && isReheatEntry(r) && r.dishId == _entry('dinner')?.dishId && r.day == day.add(const Duration(days: 1))),
+            ),
         ]),
       ),
     );
@@ -286,7 +302,8 @@ class _SlotTile extends StatelessWidget {
   final VoidCallback onPick;
   final PlanRepository repo;
   final List<DateTime> weekDays;
-  const _SlotTile({required this.day, required this.slot, required this.entry, required this.dish, required this.onPick, required this.repo, required this.weekDays});
+  final bool hasReheat;
+  const _SlotTile({required this.day, required this.slot, required this.entry, required this.dish, required this.onPick, required this.repo, required this.weekDays, this.hasReheat = false});
 
   Future<void> _openMenu(BuildContext context, PlanEntry e) async {
     final loc = Localizations.localeOf(context).toLanguageTag();
@@ -314,6 +331,13 @@ class _SlotTile extends StatelessWidget {
                   leading: const Icon(Icons.grain),
                   title: Text(e.carbDay ? ctx.tr('Remove carb day', 'شيل يوم النشويات') : ctx.tr('Make it a carb day', 'خليه يوم نشويات')),
                   onTap: () => Navigator.pop(ctx, 'carb'),
+                ),
+              if (slot == 'dinner' && dish != null && isReheatOk(dish!))
+                ListTile(
+                  leading: const Icon(Icons.restaurant_menu),
+                  title: Text(hasReheat ? ctx.tr('Remove next-day lunch', 'شيل غدا بكره') : ctx.tr('Cook once, eat twice', 'اطبخ مرة وكُل مرتين')),
+                  subtitle: Text(hasReheat ? '' : ctx.tr('Adds a lunch box for the next day and scales shopping and prep by 4/3', 'بيضيف علبة غدا المكتب بكره وبيكبّر التسوق والتحضير 4/3')),
+                  onTap: () => Navigator.pop(ctx, hasReheat ? 'unreheat' : 'reheat'),
                 ),
               const Divider(),
               head(ctx.tr('Status', 'الحالة')),
@@ -357,6 +381,13 @@ class _SlotTile extends StatelessWidget {
       if (context.mounted) context.push('/library/dish/${dish!.id}');
     } else if (v == 'carb') {
       await repo.setCarbDay(e.id, !e.carbDay);
+    } else if (v == 'reheat') {
+      final ok = await repo.cookOnceEatTwice(e);
+      if (!ok && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('The lunch slot tomorrow is already taken.', 'خانة غدا بكره مشغولة.'))));
+      }
+    } else if (v == 'unreheat') {
+      await repo.removeReheat(e);
     } else if (v == 'clear') {
       await repo.setSlot(day, slot, null);
     } else if (v.startsWith('status:')) {

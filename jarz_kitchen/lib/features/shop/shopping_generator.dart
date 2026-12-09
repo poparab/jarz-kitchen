@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import '../../core/db/database.dart';
 import '../../core/models/models.dart';
+import '../prep/prep_list.dart' show isAssembly, isReheatEntry, reheatShare;
 
 /// Shop keys stored in ShoppingItems.shop / Ingredients.defaultShop.
 const shopKeys = ['butcher', 'chicken_shop', 'fish_shop', 'grocery'];
@@ -95,9 +96,11 @@ String itemKey(String? ingredientId, String name, String? unit) =>
 /// ingredient themselves (component refs are links only), so component lines are added
 /// only for a dish that has no ingredient lines of its own — otherwise near-duplicate
 /// names ("tahini" vs "tahini paste") would be bought twice.
+/// Assembly dishes (tag `assembly`) list ONLY their own lines; their components are bought
+/// through the weekly prep list ([ShoppingInputs.componentLines]), never from here.
 List<IngredientLine> expandDishLines(Dish dish, Map<String, Component> components) {
   final own = decodeList(dish.ingredientsJson, IngredientLine.fromJson);
-  if (own.isNotEmpty) return own;
+  if (own.isNotEmpty || isAssembly(dish)) return own;
   final seen = own.map(lineKey).toSet();
   final names = own.map((l) => normName(l.name)).toSet();
   final out = [...own];
@@ -156,6 +159,10 @@ class ShoppingInputs {
   final List<Ingredient> ingredients;
   final List<PantryStock> pantry;
   final bool includeBuffer;
+
+  /// Scaled ingredient lines of the component batches the week's prep list makes (already net of
+  /// the active prep stock). Added once on top of the assembly dishes' own lines.
+  final List<IngredientLine> componentLines;
   const ShoppingInputs({
     required this.weekStart,
     required this.entries,
@@ -164,6 +171,7 @@ class ShoppingInputs {
     this.ingredients = const [],
     this.pantry = const [],
     this.includeBuffer = false,
+    this.componentLines = const [],
   });
 }
 
@@ -190,10 +198,28 @@ GeneratedList generateNeeds(ShoppingInputs inp) {
   }
 
   final dishList = <Dish>[];
-  for (final e in weekEntries(inp.entries, inp.weekStart)) {
+  // "Cook once, eat twice": a reheat lunch adds a third of the dish (4/3 in total) and belongs
+  // to the week of the day it is cooked (the day before).
+  final scales = <Dish, double>{};
+  final from = DateTime(inp.weekStart.year, inp.weekStart.month, inp.weekStart.day);
+  final to = from.add(const Duration(days: 7));
+  for (final e in inp.entries) {
+    if (e.deleted || e.dishId == null || skippedStatuses.contains(e.status)) continue;
+    final reheat = isReheatEntry(e);
+    final cook = reheat ? e.day.subtract(const Duration(days: 1)) : e.day;
+    final cd = DateTime(cook.year, cook.month, cook.day);
+    if (cd.isBefore(from) || !cd.isBefore(to)) continue;
     final d = inp.dishes[e.dishId];
-    if (d != null) dishList.add(d);
+    if (d == null) continue;
+    if (reheat) {
+      scales[d] = (scales[d] ?? 0) + reheatShare;
+    } else {
+      dishList.add(d);
+    }
   }
+  final extra = <(Dish, double)>[
+    for (final en in scales.entries) (en.key, en.value),
+  ];
 
   if (inp.includeBuffer) {
     final kebab = dishList.where(_isKebab).firstOrNull;
@@ -212,13 +238,12 @@ GeneratedList generateNeeds(ShoppingInputs inp) {
   }
 
   final totals = <String, _Acc>{};
-  for (final d in dishList) {
-    for (final l in expandDishLines(d, inp.components)) {
+  void addLine(IngredientLine l, double scale) {
       final (u0, f) = normUnit(l.unit);
-      if (u0 == 'to_taste' || l.name.trim().isEmpty) continue;
+      if (u0 == 'to_taste' || l.name.trim().isEmpty) return;
       final ing = (l.ingredientId != null ? byId[l.ingredientId] : null) ?? byName[normName(l.name)];
       var unit = u0;
-      double? qty = l.qty == null ? null : l.qty! * f;
+      double? qty = l.qty == null ? null : l.qty! * f * scale;
       if (qty != null && ing != null) {
         final (iu, _) = normUnit(ing.unit);
         if ((iu == 'g' || iu == 'pc') && unit != iu) {
@@ -247,7 +272,20 @@ GeneratedList generateNeeds(ShoppingInputs inp) {
         acc.qty += qty;
         acc.hasQty = true;
       }
+  }
+
+  for (final d in dishList) {
+    for (final l in expandDishLines(d, inp.components)) {
+      addLine(l, 1);
     }
+  }
+  for (final (d, scale) in extra) {
+    for (final l in expandDishLines(d, inp.components)) {
+      addLine(l, scale);
+    }
+  }
+  for (final l in inp.componentLines) {
+    addLine(l, 1);
   }
 
   final needs = <Need>[];

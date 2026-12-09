@@ -54,6 +54,7 @@ String packTaskId(DateTime cookDay) => 'pack-${dayStamp(cookDay)}';
 }
 
 bool _taskInSession(PrepTask t, PlannedDish dish, String kind, DateTime sessionDay) {
+  if (kind == 'midweek') return false; // the mid-week session only holds component batches
   final cook = _d(dish.day);
   final fri = kind == 'friday';
   switch (t.when) {

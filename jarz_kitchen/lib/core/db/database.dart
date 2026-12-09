@@ -18,6 +18,7 @@ part 'database.g.dart';
   PantryStocks,
   FreezerBags,
   PrepSessions,
+  PrepBatches,
   Ratings,
   WeighIns,
   DailyMetrics,
@@ -37,7 +38,26 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) await migrateV1ToV2(m);
+        },
+      );
+
+  /// v1 -> v2 (mise en place): new component/dish columns + the `prep_batches` table.
+  /// Additive only; existing rows keep their data and take the column defaults.
+  Future<void> migrateV1ToV2(Migrator m) async {
+    await m.addColumn(components, components.freezerDays);
+    await m.addColumn(components, components.yieldQty);
+    await m.addColumn(components, components.yieldUnit);
+    await m.addColumn(components, components.finishJson);
+    await m.addColumn(components, components.prepJson);
+    await m.addColumn(dishes, dishes.serviceJson);
+    await m.createTable(prepBatches);
+  }
 
   static QueryExecutor _open() => driftDatabase(
         name: 'jarz_kitchen',
@@ -51,7 +71,7 @@ class AppDatabase extends _$AppDatabase {
   static const syncedTables = <String>[
     'people', 'ingredients', 'substitutions', 'components', 'dishes',
     'plan_entries', 'shopping_items', 'pantry_stocks', 'freezer_bags',
-    'prep_sessions', 'ratings', 'weigh_ins', 'daily_metrics', 'exercises',
+    'prep_sessions', 'prep_batches', 'ratings', 'weigh_ins', 'daily_metrics', 'exercises',
     'programs', 'workout_sessions', 'workout_sets', 'import_jobs', 'coach_notes',
   ];
 }

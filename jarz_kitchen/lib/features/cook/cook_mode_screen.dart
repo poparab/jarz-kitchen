@@ -21,6 +21,7 @@ import 'cook_timers_provider.dart';
 import 'cook_voice.dart';
 import 'dish_status.dart';
 import 'doneness.dart';
+import 'service_tab.dart';
 import 'step_ingredients.dart';
 
 class CookModeScreen extends ConsumerWidget {
@@ -51,7 +52,7 @@ class _CookBody extends ConsumerStatefulWidget {
   ConsumerState<_CookBody> createState() => _CookBodyState();
 }
 
-class _CookBodyState extends ConsumerState<_CookBody> {
+class _CookBodyState extends ConsumerState<_CookBody> with SingleTickerProviderStateMixin {
   final _pages = PageController();
   final _voice = CookVoice();
   final _checked = ValueNotifier<Set<int>>({});
@@ -60,6 +61,24 @@ class _CookBodyState extends ConsumerState<_CookBody> {
   bool _mic = false;
 
   late final List<CookStep> _steps = widget.cd.steps;
+  late final bool _hasCard = !widget.cd.card.isEmpty;
+  late final TabController _tabs = TabController(length: _hasCard ? 2 : 1, vsync: this);
+
+  PreferredSizeWidget? _tabBar(BuildContext context) => _hasCard
+      ? TabBar(controller: _tabs, tabs: [
+          Tab(icon: const Icon(Icons.flash_on), text: context.tr('Service', 'التقديم')),
+          Tab(icon: const Icon(Icons.menu_book_outlined), text: context.tr('Full recipe', 'الوصفة كاملة')),
+        ])
+      : null;
+
+  /// Dishes with a service card open on the Service tab; the recipe stays on the second tab.
+  Widget _wrap(Widget recipe) => _hasCard
+      ? TabBarView(
+          controller: _tabs,
+          physics: const NeverScrollableScrollPhysics(),
+          children: [ServiceTab(cd: widget.cd, namesAr: _namesAr()), recipe],
+        )
+      : recipe;
   int get _last => _steps.length; // the extra "finish" page
 
   @override
@@ -82,6 +101,7 @@ class _CookBodyState extends ConsumerState<_CookBody> {
     _keepAwake(false);
     _voice.dispose();
     _pages.dispose();
+    _tabs.dispose();
     _checked.dispose();
     super.dispose();
   }
@@ -180,6 +200,7 @@ class _CookBodyState extends ConsumerState<_CookBody> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_dishName(context), overflow: TextOverflow.ellipsis),
+        bottom: _tabBar(context),
         actions: [
           if (voiceOk)
             IconButton(
@@ -210,7 +231,7 @@ class _CookBodyState extends ConsumerState<_CookBody> {
           }),
         ],
       ),
-      body: LayoutBuilder(builder: (context, c) {
+      body: _wrap(LayoutBuilder(builder: (context, c) {
         final wide = c.maxWidth >= 840;
         final main = Column(children: [
           const _TimerStrip(),
@@ -283,7 +304,7 @@ class _CookBodyState extends ConsumerState<_CookBody> {
           const VerticalDivider(width: 1),
           SizedBox(width: 340, child: _Checklist(lines: widget.cd.lines, checked: _checked, namesAr: namesAr)),
         ]);
-      }),
+      })),
     );
   }
 }

@@ -51,35 +51,42 @@
   "keepsDays": 5,
   "freezable": false,
   "heat": 0,
-  "notes": "Serving: 20 g per plate."
+  "notes": "Serving: 20 g per plate.",
+  "prep": {
+   "activeMin": 6,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Loosen with a spoon of ice water if it has set.",
+     "textAr": "فكّها بملعقة مية متلجة لو تقلت."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 280,
+  "finish": []
  },
  {
   "id": "cmp-chimichurri",
-  "name": "Chimichurri",
-  "nameAr": "شيميتشوري",
+  "name": "Chimichurri base (herbs at service)",
+  "nameAr": "قاعدة شيميتشوري (الأعشاب وقت التقديم)",
   "role": "sauce",
   "ingredients": [
-   {
-    "ingredientId": "ing-parsley",
-    "name": "Parsley",
-    "qty": 60,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-oregano-fresh",
-    "name": "Fresh oregano",
-    "qty": 10,
-    "unit": "g"
-   },
    {
     "ingredientId": "ing-garlic",
     "name": "Garlic",
     "qty": 15,
-    "unit": "g"
+    "unit": "g",
+    "note": "grated"
    },
    {
     "ingredientId": "ing-red-pepper-flakes",
-    "name": "Red pepper flakes",
+    "name": "Red pepper flakes (pul biber / dried shatta)",
     "qty": 4,
     "unit": "g"
    },
@@ -91,7 +98,7 @@
    },
    {
     "ingredientId": "ing-olive-oil",
-    "name": "Olive oil",
+    "name": "Olive oil (extra virgin / light)",
     "qty": 90,
     "unit": "g",
     "finisher": true
@@ -100,6 +107,12 @@
     "ingredientId": "ing-water",
     "name": "Water",
     "qty": 20,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 2,
     "unit": "g"
    },
    {
@@ -110,14 +123,52 @@
    }
   ],
   "steps": [
-   "Chop the herbs and garlic by hand; do not blend.",
-   "Stir with the chili flakes, vinegar, oil, water and salt.",
-   "Rest 20 min."
+   {
+    "text": "Grate the garlic into the vinegar and let it sit 5 min.",
+    "textAr": "اشرش الثوم في الخل واسيبه 5 دقايق."
+   },
+   {
+    "text": "Stir in the oil, water, chili flakes, dried oregano and salt. Jar it. Keeps 7 days.",
+    "textAr": "قلّب معاه الزيت والمية والشطة المجروشة والأوريجانو الناشف والملح. احفظه في برطمان. بيعيش 7 أيام."
+   }
   ],
   "keepsDays": 7,
   "freezable": false,
   "heat": 2,
-  "notes": "Serving: 15 g per plate. Bold heat (4 g flakes)."
+  "notes": "Base without fresh herbs keeps 7 days; the herbs go in at service (they turn dull in vinegar after 2-3 days). Full table use: 40 g base + the finish herbs.",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Chop 20 g parsley and 2 g fresh oregano very fine and stir into the base; rest 5 min.",
+     "textAr": "قطّع 20 جم بقدونس و2 جم أوريجانو طازة ناعم جداً وقلّبهم في القاعدة واسيبها 5 دقايق."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 178,
+  "finish": [
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 20,
+    "unit": "g",
+    "note": "finely chopped"
+   },
+   {
+    "ingredientId": "ing-oregano-fresh",
+    "name": "Oregano (fresh)",
+    "qty": 2,
+    "unit": "g",
+    "note": "finely chopped"
+   }
+  ]
  },
  {
   "id": "cmp-toum",
@@ -158,13 +209,36 @@
    }
   ],
   "steps": [
-   "Blend garlic, salt and a little lemon juice to a paste.",
-   "Stream in the oil very slowly, alternating with lemon juice and ice water, until fluffy white."
+   {
+    "text": "Blend garlic, salt and a little lemon juice to a paste.",
+    "textAr": "اضرب الثوم والملح وشوية ليمون لحد ما يبقى معجون."
+   },
+   {
+    "text": "Stream in the oil very slowly, alternating with lemon juice and ice water, until fluffy white.",
+    "textAr": "نزّل الزيت خيط رفيع جداً بالتبادل مع الليمون والمية المتلجة لحد ما يبقى أبيض ورغوي."
+   },
+   {
+    "text": "Jar and refrigerate. Acidified, so it keeps 14 days; always a clean spoon.",
+    "textAr": "احفظه في برطمان في التلاجة. بسبب الليمون بيعيش 14 يوم؛ دايماً بمعلقة نضيفة."
+   }
   ],
-  "keepsDays": 25,
+  "keepsDays": 14,
   "freezable": false,
   "heat": 1,
-  "notes": "Very calorie-dense: stretch his portion with 2 parts Greek yogurt. Serving: 10 g."
+  "notes": "Very calorie-dense: stretch his portion with 2 parts Greek yogurt. Serving: 10 g.",
+  "prep": {
+   "activeMin": 12,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 395,
+  "finish": []
  },
  {
   "id": "cmp-peri-peri-sauce",
@@ -236,24 +310,43 @@
    }
   ],
   "steps": [
-   "Take the last third of the peri-peri paste.",
-   "Blend smooth with the lemon juice and vinegar."
+   {
+    "text": "Blend the chili, garlic, spices, oil, lemon juice and vinegar smooth.",
+    "textAr": "اضرب الشطة والثوم والتوابل والزيت والليمون والخل ناعم."
+   },
+   {
+    "text": "Simmer 5 min on low, cool, bottle. Cooked chili sauce keeps 14 days.",
+    "textAr": "سيّحه 5 دقايق على نار هادية، بردّه وعبّيه. صوص الشطة المطبوخ بيعيش 14 يوم."
+   }
   ],
-  "keepsDays": 7,
+  "keepsDays": 14,
   "freezable": false,
   "heat": 3,
-  "notes": "Serving: 10 g per plate."
+  "notes": "Serving: 10 g per plate.",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Squeeze bottle",
+   "containerAr": "زجاجة ضغط"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 118,
+  "finish": []
  },
  {
   "id": "cmp-aji-verde",
-  "name": "Aji verde",
-  "nameAr": "أجي فيردي",
+  "name": "Aji verde base (cilantro at service)",
+  "nameAr": "قاعدة أجي فيردي (الكزبرة وقت التقديم)",
   "role": "sauce",
   "ingredients": [
    {
-    "ingredientId": "ing-cilantro",
-    "name": "Cilantro",
-    "qty": 40,
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt (full-fat)",
+    "qty": 120,
     "unit": "g"
    },
    {
@@ -269,14 +362,8 @@
     "unit": "g"
    },
    {
-    "ingredientId": "ing-greek-yogurt",
-    "name": "Greek yogurt",
-    "qty": 120,
-    "unit": "g"
-   },
-   {
     "ingredientId": "ing-parmesan",
-    "name": "Parmesan",
+    "name": "Parmesan (aged)",
     "qty": 10,
     "unit": "g",
     "finisher": true
@@ -289,7 +376,7 @@
    },
    {
     "ingredientId": "ing-olive-oil",
-    "name": "Olive oil",
+    "name": "Olive oil (extra virgin / light)",
     "qty": 10,
     "unit": "g",
     "finisher": true
@@ -297,97 +384,145 @@
    {
     "ingredientId": "ing-salt",
     "name": "Salt",
-    "unit": "to_taste"
+    "qty": 2,
+    "unit": "g"
    }
   ],
   "steps": [
-   "Blend everything until smooth and green."
+   {
+    "text": "Blend the yogurt, chili, garlic, parmesan, lime juice and oil smooth. Salt.",
+    "textAr": "اضرب الزبادي والشطة الخضرا والثوم والبارميزان وعصير الليمون الأخضر والزيت ناعم. ملّح."
+   },
+   {
+    "text": "Jar; yogurt sauce keeps 4 days (pasteurized yogurt only).",
+    "textAr": "احفظه في برطمان؛ صوص الزبادي بيعيش 4 أيام (زبادي مبستر بس)."
+   }
   ],
-  "keepsDays": 5,
+  "keepsDays": 4,
   "freezable": false,
   "heat": 2,
-  "notes": "Serving: 20 g per plate (him 40 g, her 20 g with the brasa)."
+  "notes": "Serving: 20 g per plate (him 40 g, her 20 g with the brasa).",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Stick-blend or chop 25 g cilantro into the base for 20 seconds until green.",
+     "textAr": "اضرب أو قطّع 25 جم كزبرة في القاعدة 20 ثانية لحد ما تخضّر."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 178,
+  "finish": [
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro (kosbara)",
+    "qty": 25,
+    "unit": "g",
+    "note": "finely chopped"
+   }
+  ]
  },
  {
   "id": "cmp-mast-o-khiar",
-  "name": "Mast-o-khiar / tzatziki",
-  "nameAr": "ماست وخيار",
+  "name": "Cucumber yogurt (mast-o-khiar / cacik / raita)",
+  "nameAr": "ماست وخيار (مست أو خيار / جاجيك / رايتا)",
   "role": "sauce",
   "ingredients": [
    {
     "ingredientId": "ing-greek-yogurt",
-    "name": "Greek yogurt",
+    "name": "Greek yogurt (full-fat)",
     "qty": 200,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-cucumber",
-    "name": "Cucumber",
-    "qty": 150,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-mint",
-    "name": "Mint",
-    "qty": 8,
     "unit": "g"
    },
    {
     "ingredientId": "ing-garlic",
     "name": "Garlic",
     "qty": 3,
+    "unit": "g",
+    "note": "grated"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 2,
     "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Stir the grated garlic and salt into the yogurt. Jar. Keeps 4 days (pasteurized yogurt only).",
+    "textAr": "قلّب الثوم المبشور والملح في الزبادي. احفظه في برطمان. بيعيش 4 أيام (زبادي مبستر بس)."
+   }
+  ],
+  "keepsDays": 4,
+  "freezable": false,
+  "heat": 0,
+  "notes": "One base, three names: mast-o-khiar (walnuts), cacik (mint, olive oil), raita (cumin). The cucumber goes in at service so the sauce stays thick.",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Grate the cucumber, squeeze it dry, fold into the yogurt with the mint; walnuts on top (Persian) or a pinch of cumin (raita).",
+     "textAr": "اشرش الخيار واعصره كويس وقلّبه مع الزبادي والنعناع؛ العين الجمل فوقه (فارسي) أو رشة كمون (رايتا)."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 205,
+  "finish": [
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 150,
+    "unit": "g",
+    "note": "grated and squeezed dry"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 6,
+    "unit": "g",
+    "note": "chopped"
    },
    {
     "ingredientId": "ing-walnuts",
     "name": "Walnuts",
     "qty": 15,
     "unit": "g",
+    "note": "chopped",
     "finisher": true
-   },
-   {
-    "ingredientId": "ing-salt",
-    "name": "Salt",
-    "unit": "to_taste"
    }
-  ],
-  "steps": [
-   "Grate the cucumber and squeeze it dry.",
-   "Fold into the yogurt with mint, garlic and salt; top with walnuts (Persian) or a little olive oil (Greek)."
-  ],
-  "keepsDays": 3,
-  "freezable": false,
-  "heat": 0,
-  "notes": "Serving: 60 g."
+  ]
  },
  {
   "id": "cmp-chermoula",
-  "name": "Chermoula",
-  "nameAr": "شرمولة",
+  "name": "Chermoula base (herbs at service)",
+  "nameAr": "قاعدة شرمولة (الأعشاب وقت التقديم)",
   "role": "sauce",
   "ingredients": [
    {
-    "ingredientId": "ing-cilantro",
-    "name": "Cilantro",
-    "qty": 30,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-parsley",
-    "name": "Parsley",
-    "qty": 30,
-    "unit": "g"
-   },
-   {
     "ingredientId": "ing-garlic",
     "name": "Garlic",
-    "qty": 12,
+    "qty": 16,
     "unit": "g"
    },
    {
     "ingredientId": "ing-cumin",
-    "name": "Cumin",
-    "qty": 4,
+    "name": "Cumin (ground)",
+    "qty": 5,
     "unit": "g"
    },
    {
@@ -404,14 +539,14 @@
    },
    {
     "ingredientId": "ing-red-pepper-flakes",
-    "name": "Red pepper flakes",
-    "qty": 1,
+    "name": "Red pepper flakes (pul biber / dried shatta)",
+    "qty": 2,
     "unit": "g"
    },
    {
     "ingredientId": "ing-olive-oil",
-    "name": "Olive oil",
-    "qty": 35,
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 40,
     "unit": "g",
     "finisher": true
    },
@@ -424,18 +559,57 @@
    {
     "ingredientId": "ing-salt",
     "name": "Salt",
-    "qty": 4,
+    "qty": 5,
     "unit": "g"
    }
   ],
   "steps": [
-   "Blend or pulse everything to a coarse paste.",
-   "For freezing on fish, leave out the lemon juice and add it at thaw."
+   {
+    "text": "Blend the garlic with the oil, spices, lemon and salt to a paste. Garlic in oil: fridge 4 days, or freeze flat.",
+    "textAr": "اضرب الثوم مع الزيت والتوابل والليمون والملح لحد ما يبقى معجون. ثوم في زيت: التلاجة 4 أيام أو فريزر مسطّح."
+   },
+   {
+    "text": "Use it as the marinade; the herbs are added fresh at service.",
+    "textAr": "استخدمه كتتبيلة؛ والأعشاب بتتضاف طازة وقت التقديم."
+   }
   ],
-  "keepsDays": 5,
+  "keepsDays": 4,
   "freezable": true,
   "heat": 1,
-  "notes": "Serving: 20 g."
+  "notes": "Serving: 20 g.",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Chop 30 g cilantro and 30 g parsley fine and stir into 40 g of the base for the spoon-over sauce.",
+     "textAr": "قطّع 30 جم كزبرة و30 جم بقدونس ناعم وقلّبهم في 40 جم من القاعدة لصوص الفوق."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": 90,
+  "yieldUnit": "g",
+  "yieldQty": 99,
+  "finish": [
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro (kosbara)",
+    "qty": 30,
+    "unit": "g",
+    "note": "finely chopped"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 30,
+    "unit": "g",
+    "note": "finely chopped"
+   }
+  ]
  },
  {
   "id": "cmp-smoky-yogurt",
@@ -505,24 +679,31 @@
   "keepsDays": 4,
   "freezable": false,
   "heat": 2,
-  "notes": "Serving: 40 g."
+  "notes": "Serving: 40 g.",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 95,
+  "finish": []
  },
  {
   "id": "cmp-mint-coriander-chutney",
-  "name": "Mint-coriander chutney",
-  "nameAr": "شطنية نعناع وكزبرة",
+  "name": "Mint-coriander chutney base (herbs at service)",
+  "nameAr": "قاعدة شطنية نعناع وكزبرة (الأعشاب وقت التقديم)",
   "role": "sauce",
   "ingredients": [
    {
-    "ingredientId": "ing-mint",
-    "name": "Mint",
-    "qty": 30,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-cilantro",
-    "name": "Cilantro",
-    "qty": 40,
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt (full-fat)",
+    "qty": 100,
     "unit": "g"
    },
    {
@@ -539,7 +720,7 @@
    },
    {
     "ingredientId": "ing-ginger",
-    "name": "Ginger",
+    "name": "Ginger (fresh)",
     "qty": 4,
     "unit": "g"
    },
@@ -550,36 +731,67 @@
     "unit": "g"
    },
    {
-    "ingredientId": "ing-greek-yogurt",
-    "name": "Greek yogurt",
-    "qty": 100,
-    "unit": "g"
-   },
-   {
     "ingredientId": "ing-cumin",
-    "name": "Cumin",
+    "name": "Cumin (ground)",
     "qty": 1,
     "unit": "g"
    },
    {
     "ingredientId": "ing-salt",
     "name": "Salt",
-    "unit": "to_taste"
+    "qty": 2,
+    "unit": "g"
    }
   ],
   "steps": [
-   "Blend everything smooth."
+   {
+    "text": "Blend the yogurt with chili, garlic, ginger, lemon, cumin and salt. Jar; keeps 4 days.",
+    "textAr": "اضرب الزبادي مع الشطة والثوم والجنزبيل والليمون والكمون والملح. برطمان؛ بيعيش 4 أيام."
+   }
   ],
   "keepsDays": 4,
   "freezable": false,
   "heat": 2,
-  "notes": "Serving: 20 g (him 40 g, her 20 g with tandoori)."
+  "notes": "Serving: 20 g (him 40 g, her 20 g with tandoori).",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Blend or chop 14 g mint and 18 g cilantro into 70 g of the base until bright green.",
+     "textAr": "اضرب أو قطّع 14 جم نعناع و18 جم كزبرة في 70 جم من القاعدة لحد ما يخضّر."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 139,
+  "finish": [
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 14,
+    "unit": "g",
+    "note": "chopped"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro (kosbara)",
+    "qty": 18,
+    "unit": "g",
+    "note": "chopped"
+   }
+  ]
  },
  {
   "id": "cmp-pink-pickled-onions",
   "name": "Pink pickled onions",
   "nameAr": "بصل مخلل وردي",
-  "role": "garnish",
+  "role": "pickle",
   "ingredients": [
    {
     "ingredientId": "ing-red-onion",
@@ -607,13 +819,32 @@
    }
   ],
   "steps": [
-   "Slice the onion very thin.",
-   "Toss with lime juice, salt and honey; ready in 30 min."
+   {
+    "text": "Slice the onion paper-thin.",
+    "textAr": "قطّع البصل شرايح رفيعة جداً."
+   },
+   {
+    "text": "Toss with lime juice, salt and honey; ready in 30 min, keeps 21 days.",
+    "textAr": "قلّبه مع عصير الليمون الأخضر والملح والعسل؛ بيجهز في نص ساعة ويعيش 21 يوم."
+   }
   ],
-  "keepsDays": 7,
+  "keepsDays": 21,
   "freezable": false,
   "heat": 0,
-  "notes": null
+  "notes": null,
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 30,
+   "resource": "hands",
+   "who": "her",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 300,
+  "finish": []
  },
  {
   "id": "cmp-garlic-herb-butter-coins",
@@ -656,10 +887,23 @@
    "Mix soft butter with garlic, parsley, zest and salt.",
    "Roll into a log, freeze, slice 10 g coins. One coin per steak."
   ],
-  "keepsDays": 5,
+  "keepsDays": 4,
   "freezable": true,
   "heat": 0,
-  "notes": "Butter is a finisher; 10 g per coin."
+  "notes": "Garlic in butter: fridge 4 days, so the log is frozen the same day and coins are cut from frozen.",
+  "prep": {
+   "activeMin": 10,
+   "passiveMin": 30,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 90,
+  "yieldUnit": "g",
+  "yieldQty": 122,
+  "finish": []
  },
  {
   "id": "cmp-shatta",
@@ -712,13 +956,26 @@
   "keepsDays": 14,
   "freezable": false,
   "heat": 3,
-  "notes": "About 12 kcal per 10 g."
+  "notes": "About 12 kcal per 10 g.",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Squeeze bottle",
+   "containerAr": "زجاجة ضغط"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 75,
+  "finish": []
  },
  {
   "id": "cmp-roasted-spiced-chickpeas",
   "name": "Roasted spiced chickpeas",
   "nameAr": "حمص محمص بالتوابل",
-  "role": "garnish",
+  "role": "crunch",
   "ingredients": [
    {
     "ingredientId": "ing-chickpeas-cooked",
@@ -761,7 +1018,20 @@
   "keepsDays": 7,
   "freezable": false,
   "heat": 1,
-  "notes": "Snack bag: 40 g, about 150 kcal."
+  "notes": "Snack bag: 40 g, about 150 kcal.",
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 20,
+   "resource": "oven",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Airtight jar, kept dry",
+   "containerAr": "برطمان محكم الغلق وناشف"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 380,
+  "finish": []
  },
  {
   "id": "cmp-zaatar",
@@ -800,10 +1070,23 @@
   "steps": [
    "Mix and store airtight."
   ],
-  "keepsDays": 180,
+  "keepsDays": 60,
   "freezable": false,
   "heat": 0,
-  "notes": "Keeps 6 months."
+  "notes": "Keeps 6 months.",
+  "prep": {
+   "activeMin": 3,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Airtight jar, kept dry",
+   "containerAr": "برطمان محكم الغلق وناشف"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 36,
+  "finish": []
  },
  {
   "id": "cmp-baharat",
@@ -858,10 +1141,23 @@
    "Grind everything together.",
    "Store airtight."
   ],
-  "keepsDays": 90,
+  "keepsDays": 60,
   "freezable": false,
   "heat": 1,
-  "notes": "Keeps 3 months."
+  "notes": "Keeps 3 months.",
+  "prep": {
+   "activeMin": 3,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Airtight jar, kept dry",
+   "containerAr": "برطمان محكم الغلق وناشف"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 30,
+  "finish": []
  },
  {
   "id": "cmp-shawarma-spice",
@@ -915,10 +1211,23 @@
   "steps": [
    "Mix and store airtight."
   ],
-  "keepsDays": 90,
+  "keepsDays": 60,
   "freezable": false,
   "heat": 1,
-  "notes": "Keeps 3 months."
+  "notes": "Keeps 3 months.",
+  "prep": {
+   "activeMin": 3,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Airtight jar, kept dry",
+   "containerAr": "برطمان محكم الغلق وناشف"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 30,
+  "finish": []
  },
  {
   "id": "cmp-five-spice",
@@ -961,10 +1270,23 @@
   "steps": [
    "Grind equal parts."
   ],
-  "keepsDays": 90,
+  "keepsDays": 60,
   "freezable": false,
   "heat": 1,
-  "notes": "Keeps 3 months."
+  "notes": "Keeps 3 months.",
+  "prep": {
+   "activeMin": 3,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Airtight jar, kept dry",
+   "containerAr": "برطمان محكم الغلق وناشف"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 20,
+  "finish": []
  },
  {
   "id": "cmp-curry-blend",
@@ -1001,10 +1323,23 @@
   "steps": [
    "Keep it to three spices plus heat; no 10-spice walls."
   ],
-  "keepsDays": 90,
+  "keepsDays": 60,
   "freezable": false,
   "heat": 1,
-  "notes": "Keeps 3 months."
+  "notes": "Keeps 3 months.",
+  "prep": {
+   "activeMin": 3,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Airtight jar, kept dry",
+   "containerAr": "برطمان محكم الغلق وناشف"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 25,
+  "finish": []
  },
  {
   "id": "cmp-labneh",
@@ -1034,7 +1369,20 @@
   "keepsDays": 7,
   "freezable": false,
   "heat": 0,
-  "notes": "Keeps 1 week fresh."
+  "notes": "Keeps 1 week fresh.",
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 1440,
+   "resource": "passive",
+   "who": "her",
+   "finishSteps": [],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 520,
+  "finish": []
  },
  {
   "id": "cmp-greek-yogurt-from-milk",
@@ -1066,7 +1414,20 @@
   "keepsDays": 7,
   "freezable": false,
   "heat": 0,
-  "notes": null
+  "notes": null,
+  "prep": {
+   "activeMin": 10,
+   "passiveMin": 480,
+   "resource": "passive",
+   "who": "her",
+   "finishSteps": [],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 1000,
+  "finish": []
  },
  {
   "id": "cmp-ricotta",
@@ -1095,7 +1456,20 @@
   "keepsDays": 5,
   "freezable": false,
   "heat": 0,
-  "notes": null
+  "notes": null,
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 10,
+   "resource": "burner",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 180,
+  "finish": []
  },
  {
   "id": "cmp-fresh-tomato-sauce",
@@ -1129,10 +1503,23 @@
    "Blend.",
    "Freeze in 300 ml portions (6 months)."
   ],
-  "keepsDays": 7,
+  "keepsDays": 5,
   "freezable": true,
   "heat": 0,
-  "notes": "Fridge 1 week."
+  "notes": "Fridge 1 week.",
+  "prep": {
+   "activeMin": 10,
+   "passiveMin": 45,
+   "resource": "oven",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 180,
+  "yieldUnit": "g",
+  "yieldQty": 900,
+  "finish": []
  },
  {
   "id": "cmp-harissa",
@@ -1184,10 +1571,23 @@
    "Blend with garlic, spices, oil and salt.",
    "Store under a layer of oil."
   ],
-  "keepsDays": 30,
+  "keepsDays": 14,
   "freezable": false,
   "heat": 3,
-  "notes": "Monthly batch; 5–10 g on the side."
+  "notes": "Monthly batch; 5–10 g on the side.",
+  "prep": {
+   "activeMin": 10,
+   "passiveMin": 20,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 150,
+  "finish": []
  },
  {
   "id": "cmp-pomegranate-molasses",
@@ -1217,68 +1617,101 @@
   "steps": [
    "Simmer everything about 1 hour until reduced to about 250 ml."
   ],
-  "keepsDays": 90,
+  "keepsDays": 30,
   "freezable": false,
   "heat": 0,
-  "notes": "Keeps 3 months."
+  "notes": "Keeps 3 months.",
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 60,
+   "resource": "burner",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Squeeze bottle",
+   "containerAr": "زجاجة ضغط"
+  },
+  "freezerDays": null,
+  "yieldUnit": "ml",
+  "yieldQty": 250,
+  "finish": []
  },
  {
   "id": "cmp-garlic-confit",
   "name": "Garlic confit",
   "nameAr": "ثوم كونفي",
-  "role": "garnish",
+  "role": "oil",
   "ingredients": [
    {
     "ingredientId": "ing-garlic",
     "name": "Garlic",
     "qty": 150,
-    "unit": "g",
-    "note": "peeled"
+    "unit": "g"
    },
    {
     "ingredientId": "ing-olive-oil",
-    "name": "Olive oil",
-    "unit": "to_taste",
-    "note": "to cover",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 100,
+    "unit": "g",
     "finisher": true
    }
   ],
   "steps": [
-   "Cover the garlic with olive oil.",
-   "Oven 95 °C for 90 min."
+   {
+    "text": "Cover the peeled garlic with the olive oil in an oven dish.",
+    "textAr": "غطّي الثوم المقشر بزيت الزيتون في طبق فرن."
+   },
+   {
+    "text": "Oven 95 °C for 90 min. Cool, jar under the oil. Fridge 4 days only (botulism risk) or freeze in cubes; never room temperature.",
+    "textAr": "فرن 95 درجة 90 دقيقة. بردّه وعبّيه تحت الزيت. التلاجة 4 أيام بس (خطر البوتيولزم) أو فريزر مكعبات؛ ما يتسابش برا التلاجة أبداً."
+   }
   ],
-  "keepsDays": 30,
-  "freezable": false,
+  "keepsDays": 4,
+  "freezable": true,
   "heat": 0,
-  "notes": "Fridge 1 month."
+  "notes": "Fridge 1 month.",
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 90,
+   "resource": "oven",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 250,
+  "finish": []
  },
  {
   "id": "cmp-mixed-pickles",
   "name": "Mixed pickles (mekhaleel)",
   "nameAr": "مخلل مشكل",
-  "role": "garnish",
+  "role": "pickle",
   "ingredients": [
    {
     "ingredientId": "ing-cucumber",
     "name": "Cucumber",
-    "unit": "to_taste",
-    "note": "cut"
+    "qty": 300,
+    "unit": "g"
    },
    {
     "ingredientId": "ing-carrot",
     "name": "Carrots",
-    "unit": "to_taste"
+    "qty": 150,
+    "unit": "g"
    },
    {
     "ingredientId": "ing-cauliflower",
     "name": "Cauliflower",
-    "unit": "to_taste"
+    "qty": 200,
+    "unit": "g"
    },
    {
     "ingredientId": "ing-apple-cider-vinegar",
     "name": "Apple cider vinegar",
     "qty": 240,
-    "unit": "ml"
+    "unit": "g"
    },
    {
     "ingredientId": "ing-water",
@@ -1289,14 +1722,14 @@
    {
     "ingredientId": "ing-salt",
     "name": "Salt",
-    "qty": 2,
-    "unit": "tbsp",
-    "note": "per liter"
+    "qty": 30,
+    "unit": "g"
    },
    {
     "ingredientId": "ing-garlic",
     "name": "Garlic",
-    "unit": "to_taste"
+    "qty": 15,
+    "unit": "g"
    },
    {
     "ingredientId": "ing-bay-leaves",
@@ -1310,34 +1743,47 @@
    "Cover with 1:1 water and vinegar, salt, garlic and bay.",
    "Fridge 5 days, then eat."
   ],
-  "keepsDays": 60,
+  "keepsDays": 21,
   "freezable": false,
   "heat": 0,
-  "notes": "Keeps 2 months."
+  "notes": "Keeps 2 months.",
+  "prep": {
+   "activeMin": 15,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "her",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 1100,
+  "finish": []
  },
  {
   "id": "cmp-preserved-lemons",
   "name": "Preserved lemons",
   "nameAr": "ليمون مخلل",
-  "role": "garnish",
+  "role": "pickle",
   "ingredients": [
    {
     "ingredientId": "ing-lemon",
-    "name": "Lemons",
+    "name": "Lemon",
     "qty": 6,
     "unit": "pc"
    },
    {
     "ingredientId": "ing-salt",
     "name": "Salt",
-    "unit": "to_taste",
-    "note": "coarse"
+    "qty": 90,
+    "unit": "g"
    },
    {
     "ingredientId": "ing-lemon-juice",
     "name": "Lemon juice",
-    "unit": "to_taste",
-    "note": "to cover"
+    "qty": 120,
+    "unit": "g"
    }
   ],
   "steps": [
@@ -1348,7 +1794,20 @@
   "keepsDays": 180,
   "freezable": false,
   "heat": 0,
-  "notes": "Keeps 6+ months."
+  "notes": "Fermented/salt-cured for 3 weeks, then months in the fridge: the one component outside the quick-pickle bound.",
+  "prep": {
+   "activeMin": 15,
+   "passiveMin": 30240,
+   "resource": "passive",
+   "who": "her",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "pc",
+  "yieldQty": 6,
+  "finish": []
  },
  {
   "id": "cmp-sun-dried-tomatoes",
@@ -1359,30 +1818,50 @@
    {
     "ingredientId": "ing-tomato",
     "name": "Tomato",
-    "unit": "to_taste",
-    "note": "halved cherry tomatoes"
+    "qty": 1000,
+    "unit": "g"
    },
    {
     "ingredientId": "ing-olive-oil",
-    "name": "Olive oil",
-    "unit": "to_taste",
-    "note": "to cover",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 60,
+    "unit": "g",
     "finisher": true
    },
    {
     "ingredientId": "ing-thyme",
-    "name": "Thyme",
-    "unit": "to_taste"
+    "name": "Thyme (fresh)",
+    "qty": 3,
+    "unit": "g"
    }
   ],
   "steps": [
-   "Oven 95 °C for 6–8 h.",
-   "Pack in olive oil with herbs."
+   {
+    "text": "Halve the tomatoes, salt lightly, oven 95 °C for 6-8 h until leathery.",
+    "textAr": "نصّف الطماطم وملّحها خفيف، فرن 95 درجة من 6 لـ 8 ساعات لحد ما تبقى جلدية."
+   },
+   {
+    "text": "Pack under the olive oil with thyme. Oil-packed: fridge 7 days, or freeze.",
+    "textAr": "عبّيها تحت زيت الزيتون مع الزعتر. في الزيت: التلاجة 7 أيام أو فريزر."
+   }
   ],
-  "keepsDays": 60,
-  "freezable": false,
+  "keepsDays": 7,
+  "freezable": true,
   "heat": 0,
-  "notes": "Keeps 2 months."
+  "notes": "Keeps 2 months.",
+  "prep": {
+   "activeMin": 10,
+   "passiveMin": 420,
+   "resource": "oven",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 170,
+  "finish": []
  },
  {
   "id": "cmp-ful-medames",
@@ -1418,10 +1897,55 @@
    "Pressure cook 30 min with water, garlic, cumin and salt.",
    "Portion into 150 g tubs; freezer 3 months."
   ],
-  "keepsDays": 5,
+  "keepsDays": 4,
   "freezable": true,
   "heat": 0,
-  "notes": "Fridge 5 days."
+  "notes": "Fridge 5 days.",
+  "prep": {
+   "activeMin": 10,
+   "passiveMin": 120,
+   "resource": "burner",
+   "who": "him",
+   "finishSteps": [
+    {
+     "text": "Microwave 2 min, then stir in the olive oil, lemon, cumin and chopped parsley.",
+     "textAr": "سخّنه في الميكروويف دقيقتين وقلّب فيه زيت الزيتون والليمون والكمون والبقدونس المفروم."
+    }
+   ],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": 90,
+  "yieldUnit": "g",
+  "yieldQty": 2200,
+  "finish": [
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 24,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 10,
+    "unit": "g",
+    "note": "chopped"
+   }
+  ]
  },
  {
   "id": "cmp-chickpeas-batch",
@@ -1452,10 +1976,23 @@
    "Soak overnight.",
    "Pressure cook 25 min with bay leaf and salt."
   ],
-  "keepsDays": 5,
+  "keepsDays": 4,
   "freezable": true,
   "heat": 0,
-  "notes": "Fridge 5 days, freezer 3 months."
+  "notes": "Fridge 5 days, freezer 3 months.",
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 90,
+   "resource": "burner",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": 90,
+  "yieldUnit": "g",
+  "yieldQty": 1100,
+  "finish": []
  },
  {
   "id": "cmp-roast-chicken",
@@ -1485,10 +2022,23 @@
    "Oven 200 °C for 1 h; check 74 °C at the thigh.",
    "Shred for several dishes."
   ],
-  "keepsDays": 4,
+  "keepsDays": 3,
   "freezable": true,
   "heat": 0,
-  "notes": "Eat cooked cold chicken within 3 days (her)."
+  "notes": "Eat cooked cold chicken within 3 days (her).",
+  "prep": {
+   "activeMin": 10,
+   "passiveMin": 65,
+   "resource": "oven",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "pc",
+  "yieldQty": 1,
+  "finish": []
  },
  {
   "id": "cmp-poached-chicken-breast",
@@ -1521,7 +2071,20 @@
   "keepsDays": 3,
   "freezable": true,
   "heat": 0,
-  "notes": "Cooked cold chicken: eat within 3 days."
+  "notes": "Cooked cold chicken: eat within 3 days.",
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 20,
+   "resource": "burner",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "pc",
+  "yieldQty": 4,
+  "finish": []
  },
  {
   "id": "cmp-bone-broth",
@@ -1562,10 +2125,23 @@
    "Slow cooker 12 h or pressure cooker 2 h.",
    "Strain; freeze in portions (6 months)."
   ],
-  "keepsDays": 5,
+  "keepsDays": 4,
   "freezable": true,
   "heat": 0,
-  "notes": null
+  "notes": null,
+  "prep": {
+   "activeMin": 10,
+   "passiveMin": 600,
+   "resource": "passive",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": 90,
+  "yieldUnit": "ml",
+  "yieldQty": 2000,
+  "finish": []
  },
  {
   "id": "cmp-hummus",
@@ -1615,10 +2191,42 @@
   "steps": [
    "Blend everything with an ice cube until very smooth."
   ],
-  "keepsDays": 5,
+  "keepsDays": 4,
   "freezable": false,
   "heat": 0,
-  "notes": "Tahini and oil are finishers; measure the serving."
+  "notes": "Tahini and oil are finishers; measure the serving.",
+  "prep": {
+   "activeMin": 10,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Swirl a spoon of olive oil and a pinch of paprika on top.",
+     "textAr": "اعمل دوّامة بملعقة زيت زيتون ورشة بابريكا فوقه."
+    }
+   ],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 420,
+  "finish": [
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 1,
+    "unit": "g"
+   }
+  ]
  },
  {
   "id": "cmp-tatbeela-rub",
@@ -1702,81 +2310,120 @@
    "Mix everything into a paste; no bran (ردة).",
    "Rub into the cavity and slashes; rest 10 min."
   ],
-  "keepsDays": 2,
+  "keepsDays": 3,
   "freezable": false,
   "heat": 2,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Fish rub paste (no bran). Garlic and lemon in oil: use within 3 days.",
+  "prep": {
+   "activeMin": 3,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Airtight jar, kept dry",
+   "containerAr": "برطمان محكم الغلق وناشف"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 150,
+  "finish": []
  },
  {
   "id": "cmp-salata-baladi",
-  "name": "Salata baladi",
+  "name": "Salata baladi dressing + veg",
   "nameAr": "سلطة بلدي",
   "role": "salad",
   "ingredients": [
    {
-    "ingredientId": "ing-tomato",
-    "name": "Tomato",
-    "qty": 350,
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 90,
     "unit": "g"
    },
    {
-    "ingredientId": "ing-cucumber",
-    "name": "Cucumber",
-    "qty": 300,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-onion",
-    "name": "Onion",
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
     "qty": 60,
-    "unit": "g"
+    "unit": "g",
+    "finisher": true
    },
    {
-    "ingredientId": "ing-parsley",
-    "name": "Parsley",
-    "qty": 15,
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 3,
     "unit": "g"
    },
    {
     "ingredientId": "ing-green-chili",
     "name": "Green chili",
-    "qty": 5,
+    "qty": 12,
     "unit": "g",
-    "note": "(optional)"
-   },
-   {
-    "ingredientId": "ing-cumin",
-    "name": "Cumin",
-    "qty": 1,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-lemon-juice",
-    "name": "Lemon juice",
-    "qty": 25,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-olive-oil",
-    "name": "Olive oil",
-    "qty": 10,
-    "unit": "g",
-    "finisher": true
+    "note": "finely chopped"
    },
    {
     "ingredientId": "ing-salt",
     "name": "Salt",
-    "unit": "to_taste"
+    "qty": 5,
+    "unit": "g"
    }
   ],
   "steps": [
-   "Chop everything small.",
-   "Dress with lemon, oil, cumin and salt just before serving."
+   {
+    "text": "Whisk the lemon, oil, cumin, chopped green chili and salt. Jar; keeps 7 days.",
+    "textAr": "اخفق الليمون والزيت والكمون والشطة الخضرا المفرومة والملح. برطمان؛ بيعيش 7 أيام."
+   }
   ],
-  "keepsDays": 1,
+  "keepsDays": 7,
   "freezable": false,
   "heat": 1,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Dice the tomato, cucumber and onion small, add the parsley, and dress with 40 g of the dressing just before serving.",
+     "textAr": "قطّع الطماطم والخيار والبصل مكعبات صغيرة وضيف البقدونس وتبّلهم بـ 40 جم من الصوص قبل التقديم على طول."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 170,
+  "finish": [
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 350,
+    "unit": "g",
+    "note": "diced"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 300,
+    "unit": "g",
+    "note": "diced"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion",
+    "qty": 60,
+    "unit": "g",
+    "note": "finely chopped"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 15,
+    "unit": "g",
+    "note": "chopped"
+   }
+  ]
  },
  {
   "id": "cmp-ensalada-criolla",
@@ -1785,50 +2432,81 @@
   "role": "salad",
   "ingredients": [
    {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 50,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk vinegar, oil, oregano and salt. Jar; keeps 7 days.",
+    "textAr": "اخفق الخل والزيت والأوريجانو والملح. برطمان؛ بيعيش 7 أيام."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Slice the tomato and onion, toss with the parsley and 25 g of the dressing.",
+     "textAr": "قطّع الطماطم والبصل وقلّبهم مع البقدونس و25 جم من الصوص."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 114,
+  "finish": [
+   {
     "ingredientId": "ing-tomato",
     "name": "Tomato",
     "qty": 300,
-    "unit": "g"
+    "unit": "g",
+    "note": "sliced"
    },
    {
     "ingredientId": "ing-red-onion",
     "name": "Red onion",
     "qty": 40,
     "unit": "g",
-    "note": "thin"
+    "note": "thinly sliced"
    },
    {
     "ingredientId": "ing-parsley",
-    "name": "Parsley",
+    "name": "Parsley (flat-leaf)",
     "qty": 10,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-apple-cider-vinegar",
-    "name": "Apple cider vinegar",
-    "qty": 10,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-olive-oil",
-    "name": "Olive oil",
-    "qty": 8,
     "unit": "g",
-    "finisher": true
-   },
-   {
-    "ingredientId": "ing-salt",
-    "name": "Salt",
-    "unit": "to_taste"
+    "note": "chopped"
    }
-  ],
-  "steps": [
-   "Slice the tomato and onion; toss with parsley, vinegar, oil and salt."
-  ],
-  "keepsDays": 1,
-  "freezable": false,
-  "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table)."
+  ]
  },
  {
   "id": "cmp-shish-tawook-marinade",
@@ -1908,101 +2586,141 @@
   "steps": [
    "Whisk everything; add the cubed chicken; fridge up to 48 h."
   ],
-  "keepsDays": 2,
+  "keepsDays": 3,
   "freezable": false,
   "heat": 1,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Marinate the chicken in it up to 48 h in the fridge, never longer.",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 190,
+  "finish": []
  },
  {
   "id": "cmp-fattoush",
-  "name": "Fattoush (no bread)",
+  "name": "Fattoush dressing + veg (no bread)",
   "nameAr": "فتوش",
   "role": "salad",
   "ingredients": [
    {
-    "ingredientId": "ing-romaine",
-    "name": "Romaine",
-    "qty": 250,
+    "ingredientId": "ing-pomegranate-molasses",
+    "name": "Pomegranate molasses",
+    "qty": 24,
     "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 90,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "name": "Sumac",
+    "qty": 9,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 4,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk molasses, lemon, oil, sumac and salt. Jar; keeps 7 days.",
+    "textAr": "اخفق الدبس والليمون والزيت والسماق والملح. برطمان؛ بيعيش 7 أيام."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Toss the cut veg and herbs with 50 g of the dressing; add the toasted pumpkin seeds at the last second for crunch.",
+     "textAr": "قلّب الخضار المقطعة والأعشاب بـ 50 جم من الصوص؛ وضيف لب القرع المحمّص في آخر لحظة للقرمشة."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 187,
+  "finish": [
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine lettuce",
+    "qty": 250,
+    "unit": "g",
+    "note": "torn"
    },
    {
     "ingredientId": "ing-tomato",
     "name": "Tomato",
     "qty": 250,
-    "unit": "g"
+    "unit": "g",
+    "note": "diced"
    },
    {
     "ingredientId": "ing-cucumber",
     "name": "Cucumber",
     "qty": 250,
-    "unit": "g"
+    "unit": "g",
+    "note": "diced"
    },
    {
     "ingredientId": "ing-radish",
     "name": "Radish",
     "qty": 80,
     "unit": "g",
-    "note": "(or more cucumber)"
+    "note": "sliced"
    },
    {
     "ingredientId": "ing-parsley",
-    "name": "Parsley",
+    "name": "Parsley (flat-leaf)",
     "qty": 15,
-    "unit": "g"
+    "unit": "g",
+    "note": "chopped"
    },
    {
     "ingredientId": "ing-mint",
     "name": "Mint",
     "qty": 10,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-sumac",
-    "name": "Sumac",
-    "qty": 3,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-pomegranate-molasses",
-    "name": "Pomegranate molasses",
-    "qty": 8,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-lemon-juice",
-    "name": "Lemon juice",
-    "qty": 20,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-olive-oil",
-    "name": "Olive oil",
-    "qty": 12,
     "unit": "g",
-    "finisher": true
-   },
-   {
-    "ingredientId": "ing-salt",
-    "name": "Salt",
-    "unit": "to_taste"
+    "note": "chopped"
    },
    {
     "ingredientId": "ing-pumpkin-seeds",
-    "name": "Toasted pumpkin seeds",
+    "name": "Pumpkin seeds (pepitas)",
     "qty": 20,
     "unit": "g",
-    "note": "(the crunch)",
+    "note": "toasted",
     "finisher": true
    }
-  ],
-  "steps": [
-   "Toss the vegetables and herbs with sumac, molasses, lemon and oil.",
-   "Add toasted pumpkin seeds at the last second for crunch."
-  ],
-  "keepsDays": 1,
-  "freezable": false,
-  "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table)."
+  ]
  },
  {
   "id": "cmp-peri-peri-paste",
@@ -2012,78 +2730,81 @@
   "ingredients": [
    {
     "ingredientId": "ing-red-chili",
-    "name": "Red chili",
-    "qty": 30,
-    "unit": "g",
-    "note": "shatta; bold amount; medium 10 g; medium"
+    "name": "Red chili (shatta)",
+    "qty": 20,
+    "unit": "g"
    },
    {
     "ingredientId": "ing-garlic",
     "name": "Garlic",
-    "qty": 25,
+    "qty": 17,
     "unit": "g"
    },
    {
     "ingredientId": "ing-smoked-paprika",
     "name": "Smoked paprika",
-    "qty": 8,
+    "qty": 5,
     "unit": "g"
    },
    {
     "ingredientId": "ing-sweet-paprika",
     "name": "Sweet paprika",
-    "qty": 5,
+    "qty": 3,
     "unit": "g"
    },
    {
     "ingredientId": "ing-dried-oregano",
     "name": "Dried oregano",
-    "qty": 3,
+    "qty": 2,
     "unit": "g"
    },
    {
     "ingredientId": "ing-black-pepper",
     "name": "Black pepper",
-    "qty": 2,
+    "qty": 1,
     "unit": "g"
    },
    {
     "ingredientId": "ing-olive-oil",
-    "name": "Olive oil",
-    "qty": 30,
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 20,
     "unit": "g",
     "finisher": true
    },
    {
     "ingredientId": "ing-salt",
     "name": "Salt",
-    "qty": 9,
+    "qty": 6,
     "unit": "g"
-   },
-   {
-    "ingredientId": "ing-lemon-juice",
-    "name": "Lemon juice",
-    "qty": 50,
-    "unit": "g",
-    "note": "side sauce only"
-   },
-   {
-    "ingredientId": "ing-apple-cider-vinegar",
-    "name": "Apple cider vinegar",
-    "qty": 20,
-    "unit": "g",
-    "note": "side sauce only"
    }
   ],
   "steps": [
-   "Blend into a paste.",
-   "Two-thirds, without acid, goes on the chicken; freeze flat.",
-   "The last third becomes the side sauce."
+   {
+    "text": "Blend into a paste (no acid). It goes on the chicken and freezes flat; garlic in oil, so 4 days in the fridge.",
+    "textAr": "اضرب الكل معجون (من غير حمض). بيتحط على الفراخ ويتجمّد مسطّح؛ ثوم في زيت يعني 4 أيام في التلاجة."
+   },
+   {
+    "text": "Add the lemon juice to the bag at thaw.",
+    "textAr": "ضيف عصير الليمون للكيس وقت الفك."
+   }
   ],
-  "keepsDays": 7,
+  "keepsDays": 4,
   "freezable": true,
   "heat": 3,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Marinade half of the peri-peri pair; the side sauce is cmp-peri-peri-sauce.",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 90,
+  "yieldUnit": "g",
+  "yieldQty": 74,
+  "finish": []
  },
  {
   "id": "cmp-salada-mista",
@@ -2092,28 +2813,86 @@
   "role": "salad",
   "ingredients": [
    {
-    "ingredientId": "ing-romaine",
-    "name": "Romaine",
-    "qty": 200,
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 45,
     "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 30,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 4,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk vinegar, oil, oregano and salt. Jar; keeps 7 days.",
+    "textAr": "اخفق الخل والزيت والأوريجانو والملح. برطمان؛ بيعيش 7 أيام."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Chop the veg and dress with 20 g of the dressing at the table.",
+     "textAr": "قطّع الخضار وتبّلها بـ 20 جم من الصوص على السفرة."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 82,
+  "finish": [
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine lettuce",
+    "qty": 200,
+    "unit": "g",
+    "note": "chopped"
    },
    {
     "ingredientId": "ing-tomato",
     "name": "Tomato",
     "qty": 250,
-    "unit": "g"
+    "unit": "g",
+    "note": "wedges"
    },
    {
     "ingredientId": "ing-cucumber",
     "name": "Cucumber",
     "qty": 200,
-    "unit": "g"
+    "unit": "g",
+    "note": "sliced"
    },
    {
     "ingredientId": "ing-bell-pepper",
-    "name": "Green pepper",
+    "name": "Bell pepper",
     "qty": 100,
-    "unit": "g"
+    "unit": "g",
+    "note": "sliced"
    },
    {
     "ingredientId": "ing-red-onion",
@@ -2126,143 +2905,137 @@
     "ingredientId": "ing-olives-black",
     "name": "Black olives",
     "qty": 30,
-    "unit": "g",
-    "note": "rinsed"
-   },
-   {
-    "ingredientId": "ing-apple-cider-vinegar",
-    "name": "Apple cider vinegar",
-    "qty": 15,
     "unit": "g"
-   },
-   {
-    "ingredientId": "ing-olive-oil",
-    "name": "Olive oil",
-    "qty": 10,
-    "unit": "g",
-    "finisher": true
-   },
-   {
-    "ingredientId": "ing-dried-oregano",
-    "name": "Dried oregano",
-    "qty": 1,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-salt",
-    "name": "Salt",
-    "unit": "to_taste"
    }
-  ],
-  "steps": [
-   "Chop the vegetables; dress at the table."
-  ],
-  "keepsDays": 1,
-  "freezable": false,
-  "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table)."
+  ]
  },
  {
   "id": "cmp-ezme",
-  "name": "Ezme",
+  "name": "Ezme dressing + veg",
   "nameAr": "إزمه",
   "role": "salad",
   "ingredients": [
    {
-    "ingredientId": "ing-tomato",
-    "name": "Tomato",
-    "qty": 300,
-    "unit": "g",
-    "note": "finely chopped and drained"
-   },
-   {
-    "ingredientId": "ing-bell-pepper",
-    "name": "Red bell pepper",
-    "qty": 120,
+    "ingredientId": "ing-pomegranate-molasses",
+    "name": "Pomegranate molasses",
+    "qty": 36,
     "unit": "g"
    },
    {
-    "ingredientId": "ing-onion",
-    "name": "Onion",
-    "qty": 50,
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 45,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 30,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes (pul biber / dried shatta)",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "name": "Sumac",
+    "qty": 6,
     "unit": "g"
    },
    {
     "ingredientId": "ing-green-chili",
     "name": "Green chili",
     "qty": 10,
+    "unit": "g",
+    "note": "finely chopped"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 4,
     "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk molasses, lemon, oil, flakes, sumac, chopped chili and salt. Jar; keeps 7 days.",
+    "textAr": "اخفق الدبس والليمون والزيت والشطة المجروشة والسماق والشطة المفرومة والملح. برطمان؛ بيعيش 7 أيام."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 2,
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Dice the tomato very fine and drain it 5 min, toss with the veg and herbs and 45 g of the dressing.",
+     "textAr": "قطّع الطماطم ناعم جداً وصفّيها 5 دقايق، وقلّبها مع الخضار والأعشاب و45 جم من الصوص."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 134,
+  "finish": [
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 300,
+    "unit": "g",
+    "note": "finely diced"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Bell pepper",
+    "qty": 120,
+    "unit": "g",
+    "note": "finely diced"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion",
+    "qty": 50,
+    "unit": "g",
+    "note": "finely chopped"
    },
    {
     "ingredientId": "ing-parsley",
-    "name": "Parsley",
+    "name": "Parsley (flat-leaf)",
     "qty": 15,
-    "unit": "g"
+    "unit": "g",
+    "note": "chopped"
    },
    {
     "ingredientId": "ing-mint",
     "name": "Mint",
     "qty": 5,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-pomegranate-molasses",
-    "name": "Pomegranate molasses",
-    "qty": 12,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-lemon-juice",
-    "name": "Lemon juice",
-    "qty": 15,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-olive-oil",
-    "name": "Olive oil",
-    "qty": 10,
     "unit": "g",
-    "finisher": true
-   },
-   {
-    "ingredientId": "ing-red-pepper-flakes",
-    "name": "Red pepper flakes",
-    "qty": 1,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-sumac",
-    "name": "Sumac",
-    "qty": 2,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-salt",
-    "name": "Salt",
-    "unit": "to_taste"
+    "note": "chopped"
    }
-  ],
-  "steps": [
-   "Chop the tomato very fine and drain.",
-   "Toss with the rest; she can prepare it the afternoon before."
-  ],
-  "keepsDays": 2,
-  "freezable": false,
-  "heat": 2,
-  "notes": "Quantities as in the dish it came from (full table)."
+  ]
  },
  {
   "id": "cmp-sumac-onions",
   "name": "Sumac onions",
   "nameAr": "بصل بالسماق",
-  "role": "garnish",
+  "role": "pickle",
   "ingredients": [
    {
     "ingredientId": "ing-red-onion",
     "name": "Red onion",
     "qty": 150,
-    "unit": "g",
-    "note": "very thin"
+    "unit": "g"
    },
    {
     "ingredientId": "ing-sumac",
@@ -2271,25 +3044,54 @@
     "unit": "g"
    },
    {
-    "ingredientId": "ing-parsley",
-    "name": "Parsley",
-    "qty": 10,
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
     "unit": "g"
    },
    {
     "ingredientId": "ing-salt",
     "name": "Salt",
-    "unit": "to_taste",
-    "note": "a pinch"
+    "qty": 2,
+    "unit": "g"
    }
   ],
   "steps": [
-   "Slice very thin and toss with sumac, parsley and a pinch of salt."
+   {
+    "text": "Slice the onion paper-thin and massage with sumac, lemon and salt. Jar; keeps 10 days.",
+    "textAr": "قطّع البصل شرايح رفيعة جداً ودلّكه بالسماق والليمون والملح. برطمان؛ بيعيش 10 أيام."
+   }
   ],
-  "keepsDays": 1,
+  "keepsDays": 10,
   "freezable": false,
   "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 6,
+   "passiveMin": 20,
+   "resource": "hands",
+   "who": "her",
+   "finishSteps": [
+    {
+     "text": "Fold in the chopped parsley just before serving.",
+     "textAr": "قلّب البقدونس المفروم قبل التقديم على طول."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 186,
+  "finish": [
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 10,
+    "unit": "g",
+    "note": "chopped"
+   }
+  ]
  },
  {
   "id": "cmp-garlic-yogurt",
@@ -2318,10 +3120,35 @@
   "steps": [
    "Stir the grated garlic and salt into the yogurt."
   ],
-  "keepsDays": 3,
+  "keepsDays": 4,
   "freezable": false,
   "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Squeeze a little lemon over the top just before serving.",
+     "textAr": "اعصر شوية ليمون فوقه قبل التقديم."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 153,
+  "finish": [
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 10,
+    "unit": "g"
+   }
+  ]
  },
  {
   "id": "cmp-brasa-marinade",
@@ -2389,10 +3216,23 @@
    "Mix, rub on the chicken (no acid), freeze flat.",
    "Add 30 g lime juice at thaw."
   ],
-  "keepsDays": 2,
+  "keepsDays": 4,
   "freezable": true,
   "heat": 2,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Garlic in oil, no acid: 4 days fridge or freeze flat; add 30 g lime juice at thaw.",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 76,
+  "finish": []
  },
  {
   "id": "cmp-kababgy-lamb-marinade",
@@ -2469,10 +3309,23 @@
    "Mix; coat the chops; fridge overnight (up to 24 h).",
    "Salt at the grill."
   ],
-  "keepsDays": 1,
+  "keepsDays": 2,
   "freezable": false,
   "heat": 1,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 155,
+  "finish": []
  },
  {
   "id": "cmp-baba-ghanoug",
@@ -2524,7 +3377,20 @@
   "keepsDays": 2,
   "freezable": false,
   "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Roasted eggplant dip; short life, make it Friday for Saturday chef's night.",
+  "prep": {
+   "activeMin": 10,
+   "passiveMin": 30,
+   "resource": "oven",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 640,
+  "finish": []
  },
  {
   "id": "cmp-alexandrian-soup-base",
@@ -2625,10 +3491,23 @@
    "Add paste and spices, then tomatoes and stock.",
    "Simmer 20 min."
   ],
-  "keepsDays": 3,
+  "keepsDays": 4,
   "freezable": true,
   "heat": 2,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 20,
+   "passiveMin": 25,
+   "resource": "burner",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": 90,
+  "yieldUnit": "ml",
+  "yieldQty": 2000,
+  "finish": []
  },
  {
   "id": "cmp-joojeh-marinade",
@@ -2691,63 +3570,23 @@
    "Bloom the saffron in hot water.",
    "Mix with the rest; marinate the chicken; fridge up to 48 h."
   ],
-  "keepsDays": 2,
-  "freezable": false,
-  "heat": 1,
-  "notes": "Quantities as in the dish it came from (full table)."
- },
- {
-  "id": "cmp-mast-o-khiar-dinner",
-  "name": "Mast-o-khiar (dinner portion)",
-  "nameAr": "ماست وخيار",
-  "role": "sauce",
-  "ingredients": [
-   {
-    "ingredientId": "ing-greek-yogurt",
-    "name": "Greek yogurt",
-    "qty": 200,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-cucumber",
-    "name": "Cucumber",
-    "qty": 150,
-    "unit": "g",
-    "note": "grated and squeezed"
-   },
-   {
-    "ingredientId": "ing-mint",
-    "name": "Mint",
-    "qty": 8,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-garlic",
-    "name": "Garlic",
-    "qty": 3,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-walnuts",
-    "name": "Walnuts",
-    "qty": 15,
-    "unit": "g",
-    "note": "chopped",
-    "finisher": true
-   },
-   {
-    "ingredientId": "ing-salt",
-    "name": "Salt",
-    "unit": "to_taste"
-   }
-  ],
-  "steps": [
-   "Fold everything together."
-  ],
   "keepsDays": 3,
   "freezable": false,
-  "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "heat": 1,
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 231,
+  "finish": []
  },
  {
   "id": "cmp-bulgogi-marinade",
@@ -2817,65 +3656,100 @@
   "steps": [
    "Mix everything; coat the sliced beef; freeze flat."
   ],
-  "keepsDays": 2,
+  "keepsDays": 3,
   "freezable": true,
   "heat": 1,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 269,
+  "finish": []
  },
  {
   "id": "cmp-cucumber-quick-kimchi",
-  "name": "Cucumber quick-kimchi",
+  "name": "Cucumber quick-kimchi dressing + cucumber",
   "nameAr": "كيمتشي خيار سريع",
   "role": "salad",
   "ingredients": [
    {
-    "ingredientId": "ing-cucumber",
-    "name": "Cucumber",
-    "qty": 400,
-    "unit": "g",
-    "note": "sliced; salted 3 g for 10 min and drained"
-   },
-   {
     "ingredientId": "ing-rice-vinegar",
     "name": "Rice vinegar",
-    "qty": 20,
+    "qty": 60,
     "unit": "g"
    },
    {
     "ingredientId": "ing-garlic",
     "name": "Garlic",
-    "qty": 5,
-    "unit": "g"
+    "qty": 15,
+    "unit": "g",
+    "note": "grated"
    },
    {
     "ingredientId": "ing-red-pepper-flakes",
-    "name": "Red pepper flakes",
-    "qty": 2,
-    "unit": "g",
-    "note": "(gochugaru swap)"
+    "name": "Red pepper flakes (pul biber / dried shatta)",
+    "qty": 6,
+    "unit": "g"
    },
    {
     "ingredientId": "ing-sesame-oil",
-    "name": "Sesame oil",
-    "qty": 3,
+    "name": "Toasted sesame oil",
+    "qty": 9,
     "unit": "g",
     "finisher": true
    },
    {
     "ingredientId": "ing-sesame-seeds",
-    "name": "Sesame seeds",
-    "unit": "to_taste",
+    "name": "Sesame seeds (white)",
+    "qty": 6,
+    "unit": "g",
     "finisher": true
    }
   ],
   "steps": [
-   "Salt the cucumber 10 min and drain.",
-   "Toss with vinegar, garlic, flakes and sesame oil."
+   {
+    "text": "Stir vinegar, grated garlic, chili flakes, sesame oil and seeds. Jar; keeps 7 days.",
+    "textAr": "قلّب الخل والثوم المبشور والشطة المجروشة وزيت السمسم والسمسم. برطمان؛ بيعيش 7 أيام."
+   }
   ],
-  "keepsDays": 2,
+  "keepsDays": 7,
   "freezable": false,
   "heat": 2,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Cut the cucumber, salt 10 min, drain, toss with 35 g of the dressing.",
+     "textAr": "قطّع الخيار وملّحه 10 دقايق وصفّيه وقلّبه بـ 35 جم من الصوص."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 96,
+  "finish": [
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 400,
+    "unit": "g",
+    "note": "salted and drained"
+   }
+  ]
  },
  {
   "id": "cmp-bulgogi-wrap-sauce",
@@ -2916,7 +3790,20 @@
   "keepsDays": 5,
   "freezable": false,
   "heat": 2,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Squeeze bottle",
+   "containerAr": "زجاجة ضغط"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 41,
+  "finish": []
  },
  {
   "id": "cmp-tandoori-marinade",
@@ -3015,10 +3902,23 @@
    "Mix everything (no lemon); coat the thighs; freeze flat.",
    "Add lemon juice at thaw."
   ],
-  "keepsDays": 2,
+  "keepsDays": 3,
   "freezable": true,
   "heat": 2,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 220,
+  "finish": []
  },
  {
   "id": "cmp-kachumber",
@@ -3027,61 +3927,88 @@
   "role": "salad",
   "ingredients": [
    {
-    "ingredientId": "ing-cucumber",
-    "name": "Cucumber",
-    "qty": 300,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-tomato",
-    "name": "Tomato",
-    "qty": 300,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-red-onion",
-    "name": "Red onion",
-    "qty": 60,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-cilantro",
-    "name": "Cilantro",
-    "qty": 10,
-    "unit": "g"
-   },
-   {
     "ingredientId": "ing-lemon-juice",
     "name": "Lemon juice",
-    "qty": 20,
+    "qty": 80,
     "unit": "g"
    },
    {
     "ingredientId": "ing-cumin",
-    "name": "Toasted cumin",
-    "qty": 1,
+    "name": "Cumin (ground)",
+    "qty": 2,
     "unit": "g"
    },
    {
     "ingredientId": "ing-salt",
     "name": "Salt",
-    "unit": "to_taste"
+    "qty": 4,
+    "unit": "g"
    },
    {
-    "ingredientId": "ing-cauliflower",
-    "name": "Cauliflower florets",
-    "qty": 500,
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili",
+    "qty": 10,
     "unit": "g",
-    "note": "olive oil 10 g, turmeric 1 g, cumin 1 g"
+    "note": "finely chopped"
    }
   ],
   "steps": [
-   "Chop the vegetables and toss with cilantro, lemon, cumin and salt."
+   {
+    "text": "Stir lemon juice, toasted cumin, chopped chili and salt. Jar; keeps 7 days.",
+    "textAr": "قلّب الليمون والكمون المحمّص والشطة المفرومة والملح. برطمان؛ بيعيش 7 أيام."
+   }
   ],
-  "keepsDays": 1,
+  "keepsDays": 7,
   "freezable": false,
   "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Dice everything small and toss with 30 g of the dressing.",
+     "textAr": "قطّع كل حاجة مكعبات صغيرة وقلّبها بـ 30 جم من الصوص."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 96,
+  "finish": [
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 300,
+    "unit": "g",
+    "note": "diced"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 300,
+    "unit": "g",
+    "note": "diced"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion",
+    "qty": 60,
+    "unit": "g",
+    "note": "diced"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro (kosbara)",
+    "qty": 10,
+    "unit": "g",
+    "note": "chopped"
+   }
+  ]
  },
  {
   "id": "cmp-tare",
@@ -3134,91 +4061,152 @@
   "keepsDays": 14,
   "freezable": false,
   "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 10,
+   "passiveMin": 5,
+   "resource": "burner",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Squeeze bottle",
+   "containerAr": "زجاجة ضغط"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 80,
+  "finish": []
  },
  {
   "id": "cmp-sunomono",
-  "name": "Sunomono (cucumber salad)",
+  "name": "Sunomono dressing + cucumber",
   "nameAr": "سلطة خيار ياباني",
   "role": "salad",
   "ingredients": [
+   {
+    "ingredientId": "ing-rice-vinegar",
+    "name": "Rice vinegar",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-stevia",
+    "name": "Stevia (pure)",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "name": "Sesame seeds (white)",
+    "qty": 15,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Stir vinegar, stevia, sesame and salt. Jar; keeps 14 days.",
+    "textAr": "قلّب الخل والستيفيا والسمسم والملح. برطمان؛ بيعيش 14 يوم."
+   }
+  ],
+  "keepsDays": 14,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Slice the cucumber paper-thin, salt 10 min, drain and dress with 30 g.",
+     "textAr": "قطّع الخيار شرايح رفيعة جداً وملّحه 10 دقايق وصفّيه وتبّله بـ 30 جم."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 119,
+  "finish": [
    {
     "ingredientId": "ing-cucumber",
     "name": "Cucumber",
     "qty": 400,
     "unit": "g",
-    "note": "paper-thin; salted 3 g and drained"
+    "note": "paper-thin salted and drained"
+   }
+  ]
+ },
+ {
+  "id": "cmp-sesame-spinach",
+  "name": "Sesame dressing for spinach",
+  "nameAr": "سبانخ بالسمسم",
+  "role": "dressing",
+  "ingredients": [
+   {
+    "ingredientId": "ing-tahini",
+    "name": "Tahini",
+    "qty": 45,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "name": "Soy sauce (light)",
+    "qty": 18,
+    "unit": "g"
    },
    {
     "ingredientId": "ing-rice-vinegar",
     "name": "Rice vinegar",
-    "qty": 25,
+    "qty": 15,
     "unit": "g"
-   },
-   {
-    "ingredientId": "ing-stevia",
-    "name": "Stevia",
-    "unit": "to_taste",
-    "note": "a pinch"
-   },
-   {
-    "ingredientId": "ing-sesame-seeds",
-    "name": "Sesame seeds",
-    "qty": 4,
-    "unit": "g",
-    "finisher": true
    }
   ],
   "steps": [
-   "Salt the paper-thin cucumber 10 min and drain.",
-   "Dress with vinegar, stevia and sesame."
+   {
+    "text": "Whisk tahini, soy sauce and rice vinegar with a spoon of water. Jar; keeps 5 days.",
+    "textAr": "اخفق الطحينة والصويا صوص وخل الأرز مع معلقة مية. برطمان؛ بيعيش 5 أيام."
+   }
   ],
-  "keepsDays": 2,
+  "keepsDays": 5,
   "freezable": false,
   "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table)."
- },
- {
-  "id": "cmp-sesame-spinach",
-  "name": "Sesame spinach",
-  "nameAr": "سبانخ بالسمسم",
-  "role": "side",
-  "ingredients": [
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Wilt the spinach 1 min in a dry pan, squeeze, toss with 26 g of the dressing.",
+     "textAr": "ذبّل السبانخ دقيقة في مقلاة ناشفة واعصرها وقلّبها بـ 26 جم من الصوص."
+    }
+   ],
+   "container": "Squeeze bottle",
+   "containerAr": "زجاجة ضغط"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 78,
+  "finish": [
    {
     "ingredientId": "ing-spinach",
     "name": "Spinach",
     "qty": 300,
     "unit": "g",
     "note": "wilted"
-   },
-   {
-    "ingredientId": "ing-tahini",
-    "name": "Tahini",
-    "qty": 15,
-    "unit": "g",
-    "finisher": true
-   },
-   {
-    "ingredientId": "ing-soy-sauce",
-    "name": "Soy sauce",
-    "qty": 6,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-rice-vinegar",
-    "name": "Rice vinegar",
-    "qty": 5,
-    "unit": "g"
    }
-  ],
-  "steps": [
-   "Wilt the spinach and squeeze dry.",
-   "Toss with tahini, soy sauce and rice vinegar."
-  ],
-  "keepsDays": 2,
-  "freezable": false,
-  "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table)."
+  ]
  },
  {
   "id": "cmp-pulled-beef-rub",
@@ -3226,13 +4214,6 @@
   "nameAr": "تتبيلة لحم مسحب",
   "role": "rub",
   "ingredients": [
-   {
-    "ingredientId": "ing-beef-shoulder",
-    "name": "Beef shoulder",
-    "qty": 1500,
-    "unit": "g",
-    "note": "5–6 cm chunks"
-   },
    {
     "ingredientId": "ing-salt",
     "name": "Salt",
@@ -3247,7 +4228,7 @@
    },
    {
     "ingredientId": "ing-cumin",
-    "name": "Cumin",
+    "name": "Cumin (ground)",
     "qty": 6,
     "unit": "g"
    },
@@ -3277,65 +4258,3136 @@
    }
   ],
   "steps": [
-   "Mix the spices; rub on the beef; uncovered in the fridge overnight if possible."
+   {
+    "text": "Mix the spices and salt; keep dry in a jar (60 days). The beef goes in the dish, not in the jar.",
+    "textAr": "اخلط التوابل والملح؛ احفظها ناشفة في برطمان (60 يوم). اللحمة في الطبق مش في البرطمان."
+   }
   ],
-  "keepsDays": 2,
+  "keepsDays": 60,
   "freezable": false,
   "heat": 3,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 3,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Airtight jar, kept dry",
+   "containerAr": "برطمان محكم الغلق وناشف"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 42,
+  "finish": []
  },
  {
   "id": "cmp-pico-de-gallo",
-  "name": "Pico de gallo",
+  "name": "Pico de gallo (lime-chili base + veg)",
   "nameAr": "بيكو دي جايو",
   "role": "salad",
   "ingredients": [
    {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili",
+    "qty": 20,
+    "unit": "g",
+    "note": "finely chopped"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 6,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Stir lime juice, finely chopped chili and salt. Jar; keeps 7 days.",
+    "textAr": "قلّب عصير الليمون الأخضر والشطة المفرومة ناعم والملح. برطمان؛ بيعيش 7 أيام."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 2,
+  "notes": "Quantities as in the dish it came from (full table).",
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Dice the tomato and onion, add the cilantro and 35 g of the lime-chili base; salt at the table.",
+     "textAr": "قطّع الطماطم والبصل وضيف الكزبرة و35 جم من قاعدة الليمون والشطة؛ الملح على السفرة."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 126,
+  "finish": [
+   {
     "ingredientId": "ing-tomato",
-    "name": "Tomatoes",
+    "name": "Tomato",
     "qty": 350,
     "unit": "g",
-    "note": "seeded and diced"
+    "note": "diced"
    },
    {
     "ingredientId": "ing-red-onion",
     "name": "Red onion",
     "qty": 80,
     "unit": "g",
-    "note": "finely diced"
+    "note": "diced"
    },
    {
     "ingredientId": "ing-cilantro",
-    "name": "Cilantro",
+    "name": "Cilantro (kosbara)",
     "qty": 20,
+    "unit": "g",
+    "note": "chopped"
+   }
+  ]
+ },
+ {
+  "id": "cmp-lemon-vinaigrette",
+  "name": "Lemon vinaigrette (garlic at service)",
+  "nameAr": "فينيجريت ليمون (الثوم وقت التقديم)",
+  "role": "dressing",
+  "ingredients": [
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 120,
     "unit": "g"
    },
    {
-    "ingredientId": "ing-green-chili",
-    "name": "Green chilies",
-    "qty": 2,
-    "unit": "pc"
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 150,
+    "unit": "g",
+    "finisher": true
    },
    {
-    "ingredientId": "ing-lime-juice",
-    "name": "Lime juice",
-    "qty": 25,
+    "ingredientId": "ing-dijon",
+    "name": "Dijon mustard",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey (raw)",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 1,
     "unit": "g"
    },
    {
     "ingredientId": "ing-salt",
     "name": "Salt",
-    "qty": 3,
-    "unit": "g",
-    "note": "at the table"
+    "qty": 4,
+    "unit": "g"
    }
   ],
   "steps": [
-   "Dice and mix; salt at the table."
+   {
+    "text": "Whisk the lemon juice with the mustard, honey, pepper and salt, then the oil in a thin stream.",
+    "textAr": "اخفق الليمون مع الدجون والعسل والفلفل والملح وبعدين الزيت خيط رفيع."
+   },
+   {
+    "text": "Jar. Keeps 7 days without the garlic.",
+    "textAr": "برطمان. بيعيش 7 أيام من غير الثوم."
+   }
   ],
-  "keepsDays": 1,
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 0,
+  "notes": null,
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Grate 3 g garlic into the 50 g of dressing you use and stir.",
+     "textAr": "اشرش 3 جم ثوم في الـ 50 جم صوص اللي هتستخدمهم وقلّب."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 291,
+  "finish": [
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 3,
+    "unit": "g",
+    "note": "grated"
+   }
+  ]
+ },
+ {
+  "id": "cmp-sumac-lemon-dressing",
+  "name": "Sumac-lemon dressing",
+  "nameAr": "صوص سماق وليمون",
+  "role": "dressing",
+  "ingredients": [
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 120,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "name": "Sumac",
+    "qty": 12,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey (raw)",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 4,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk everything; the sumac settles, shake before use.",
+    "textAr": "اخفق كل حاجة؛ السماق بيرسب، رجّ قبل الاستخدام."
+   },
+   {
+    "text": "Jar; keeps 7 days.",
+    "textAr": "برطمان؛ بيعيش 7 أيام."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 0,
+  "notes": null,
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 240,
+  "finish": []
+ },
+ {
+  "id": "cmp-pomegranate-dressing",
+  "name": "Pomegranate-molasses dressing",
+  "nameAr": "صوص دبس الرمان",
+  "role": "dressing",
+  "ingredients": [
+   {
+    "ingredientId": "ing-pomegranate-molasses",
+    "name": "Pomegranate molasses",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 120,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "name": "Sumac",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes (pul biber / dried shatta)",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 4,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk molasses, lemon, sumac, flakes and salt, then the oil.",
+    "textAr": "اخفق الدبس والليمون والسماق والشطة والملح وبعدين الزيت."
+   },
+   {
+    "text": "Jar; keeps 7 days.",
+    "textAr": "برطمان؛ بيعيش 7 أيام."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 0,
+  "notes": null,
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 249,
+  "finish": []
+ },
+ {
+  "id": "cmp-lime-chili-dressing",
+  "name": "Lime-chili dressing",
+  "nameAr": "صوص ليمون أخضر وشطة",
+  "role": "dressing",
+  "ingredients": [
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 100,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili",
+    "qty": 15,
+    "unit": "g",
+    "note": "finely chopped"
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey (raw)",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk lime juice, honey, cumin and salt; add the oil and the chopped chili.",
+    "textAr": "اخفق الليمون الأخضر والعسل والكمون والملح؛ وضيف الزيت والشطة المفرومة."
+   },
+   {
+    "text": "Jar; keeps 7 days.",
+    "textAr": "برطمان؛ بيعيش 7 أيام."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 1,
+  "notes": null,
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 226,
+  "finish": []
+ },
+ {
+  "id": "cmp-herb-oil",
+  "name": "Herb oil",
+  "nameAr": "زيت أعشاب",
+  "role": "oil",
+  "ingredients": [
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro (kosbara)",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 200,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Blanch the herbs 10 seconds, shock in ice water, squeeze very dry.",
+    "textAr": "سلّق الأعشاب 10 ثواني وحطها في مية متلجة واعصرها ناشفة جداً."
+   },
+   {
+    "text": "Blend with the oil and salt 1 min, strain through a fine sieve. Fridge 4 days only (herbs in oil), or freeze in cubes.",
+    "textAr": "اضربها مع الزيت والملح دقيقة وصفّيها بمصفاة ناعمة. التلاجة 4 أيام بس (أعشاب في زيت) أو فريزر مكعبات."
+   }
+  ],
+  "keepsDays": 4,
+  "freezable": true,
+  "heat": 0,
+  "notes": "Drizzle on grilled fish, soups and steak for a bright green finish.",
+  "prep": {
+   "activeMin": 12,
+   "passiveMin": 5,
+   "resource": "burner",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Squeeze bottle",
+   "containerAr": "زجاجة ضغط"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 293,
+  "finish": []
+ },
+ {
+  "id": "cmp-gremolata",
+  "name": "Gremolata (zest-garlic base, parsley at service)",
+  "nameAr": "جريمولاتا (قاعدة الليمون والثوم والبقدونس وقت التقديم)",
+  "role": "garnish",
+  "ingredients": [
+   {
+    "ingredientId": "ing-lemon",
+    "name": "Lemon",
+    "qty": 2,
+    "unit": "pc",
+    "note": "zest only"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 12,
+    "unit": "g",
+    "note": "grated"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 25,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 2,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Zest the lemons with a microplane, mix with the grated garlic, oil and salt. Keeps 3 days.",
+    "textAr": "بشّر قشر الليمون ناعم واخلطه مع الثوم المبشور والزيت والملح. بيعيش 3 أيام."
+   }
+  ],
+  "keepsDays": 3,
+  "freezable": false,
+  "heat": 0,
+  "notes": null,
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "her",
+   "finishSteps": [
+    {
+     "text": "Chop 30 g parsley very fine and fold into the base; spoon over grilled meat or fish.",
+     "textAr": "قطّع 30 جم بقدونس ناعم جداً وقلّبه في القاعدة؛ واحطها على اللحمة أو السمك المشوي."
+    }
+   ],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 39,
+  "finish": [
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 30,
+    "unit": "g",
+    "note": "finely chopped"
+   }
+  ]
+ },
+ {
+  "id": "cmp-zhoug-base",
+  "name": "Zhoug base (herbs at service)",
+  "nameAr": "قاعدة زحاوق (الأعشاب وقت التقديم)",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Coriander (ground)",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cardamom",
+    "name": "Cardamom",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 40,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 80,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 4,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Blend the chilies, garlic, spices, lemon, oil and salt to a coarse paste. Garlic in oil: fridge 4 days or freeze.",
+    "textAr": "اضرب الشطة والثوم والتوابل والليمون والزيت والملح معجون خشن. ثوم في زيت: التلاجة 4 أيام أو فريزر."
+   }
+  ],
+  "keepsDays": 4,
+  "freezable": true,
+  "heat": 3,
+  "notes": "Yemeni-Israeli green chili sauce; very hot, a teaspoon is enough per plate.",
+  "prep": {
+   "activeMin": 10,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Blitz 40 g cilantro and 20 g parsley into 50 g of the base for 20 seconds.",
+     "textAr": "اضرب 40 جم كزبرة و20 جم بقدونس في 50 جم من القاعدة 20 ثانية."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 211,
+  "finish": [
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro (kosbara)",
+    "qty": 40,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 20,
+    "unit": "g"
+   }
+  ]
+ },
+ {
+  "id": "cmp-green-tahini",
+  "name": "Green tahini (herbs at service)",
+  "nameAr": "طحينة خضرا (الأعشاب وقت التقديم)",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-tahini",
+    "name": "Tahini",
+    "qty": 120,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Water",
+    "qty": 100,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk the tahini with lemon and garlic (it seizes), then ice water until pale and pourable. Keeps 5 days.",
+    "textAr": "اخفق الطحينة مع الليمون والثوم (هتتشد) وبعدين مية متلجة لحد ما تبقى فاتحة وسايحة. بتعيش 5 أيام."
+   }
+  ],
+  "keepsDays": 5,
+  "freezable": false,
+  "heat": 0,
+  "notes": null,
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Stick-blend 25 g parsley and 15 g cilantro into 80 g of the tahini sauce for 20 seconds.",
+     "textAr": "اضرب 25 جم بقدونس و15 جم كزبرة في 80 جم من الطحينة 20 ثانية."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 288,
+  "finish": [
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 25,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro (kosbara)",
+    "qty": 15,
+    "unit": "g"
+   }
+  ]
+ },
+ {
+  "id": "cmp-dukkah",
+  "name": "Dukkah",
+  "nameAr": "دقة",
+  "role": "crunch",
+  "ingredients": [
+   {
+    "ingredientId": "ing-hazelnuts",
+    "name": "Hazelnuts",
+    "qty": 60,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "name": "Sesame seeds (white)",
+    "qty": 40,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-coriander-seeds",
+    "name": "Coriander seeds (whole)",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 4,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Toast the hazelnuts, sesame and coriander seeds separately in the oven at 170 °C for 8 min.",
+    "textAr": "حمّص البندق والسمسم وحب الكزبرة كل واحد لوحده في الفرن على 170 درجة 8 دقايق."
+   },
+   {
+    "text": "Pulse coarse with the cumin, pepper and salt (do not make a paste). Airtight, 30 days; freezer 90.",
+    "textAr": "اجرش خشن مع الكمون والفلفل والملح (مش معجون). محكم الغلق 30 يوم؛ فريزر 90."
+   }
+  ],
+  "keepsDays": 30,
+  "freezable": true,
+  "heat": 0,
+  "notes": "Egyptian nut-and-spice crunch for eggs, labneh, grilled chicken or fish: a spoon on top at service.",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 12,
+   "resource": "oven",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Airtight jar, kept dry",
+   "containerAr": "برطمان محكم الغلق وناشف"
+  },
+  "freezerDays": 90,
+  "yieldUnit": "g",
+  "yieldQty": 136,
+  "finish": []
+ },
+ {
+  "id": "cmp-crispy-garlic-chips",
+  "name": "Crispy garlic chips",
+  "nameAr": "ثوم مقرمش",
+  "role": "crunch",
+  "ingredients": [
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 100,
+    "unit": "g",
+    "note": "sliced thin"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 60,
+    "unit": "g",
+    "note": "for frying, most stays in the pan",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Slice the garlic paper-thin, fry in the oil on low until pale gold (3-4 min), lift out onto paper.",
+    "textAr": "قطّع الثوم شرايح رفيعة جداً وحمّره في الزيت على نار هادية لحد ما يبقى دهبي فاتح (3 لـ 4 دقايق) وارفعه على ورق مطبخ."
+   },
+   {
+    "text": "Salt, cool fully, store dry. Do not keep the garlic oil: use it the same day or discard.",
+    "textAr": "ملّحه وسيبه يبرد خالص واحفظه ناشف. ما تحتفظش بزيت الثوم: استخدمه نفس اليوم أو ارميه."
+   }
+  ],
+  "keepsDays": 5,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Dry and drained; the frying oil is not part of the component (garlic in oil would be a 4-day item).",
+  "prep": {
+   "activeMin": 10,
+   "passiveMin": 5,
+   "resource": "burner",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Airtight jar, kept dry",
+   "containerAr": "برطمان محكم الغلق وناشف"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 40,
+  "finish": []
+ },
+ {
+  "id": "cmp-crispy-onions",
+  "name": "Crispy onions",
+  "nameAr": "بصل مقرمش",
+  "role": "crunch",
+  "ingredients": [
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion",
+    "qty": 300,
+    "unit": "g",
+    "note": "sliced thin"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 25,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Slice the onion very thin, toss with the oil and salt.",
+    "textAr": "قطّع البصل رفيع جداً وقلّبه بالزيت والملح."
+   },
+   {
+    "text": "Air fryer 170 °C, 14-16 min, shaking every 4 min until deep gold. Cool on paper, store dry.",
+    "textAr": "قلاية هوائية 170 درجة من 14 لـ 16 دقيقة مع رج كل 4 دقايق لحد ما يبقى دهبي غامق. بردّه على ورق وخزّنه ناشف."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Stands in for fried shallots (shallots are not in the pantry).",
+  "prep": {
+   "activeMin": 6,
+   "passiveMin": 16,
+   "resource": "oven",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Airtight jar, kept dry",
+   "containerAr": "برطمان محكم الغلق وناشف"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 70,
+  "finish": []
+ },
+ {
+  "id": "cmp-seed-crunch",
+  "name": "Toasted seed crunch",
+  "nameAr": "مقرمشات بذور محمّصة",
+  "role": "crunch",
+  "ingredients": [
+   {
+    "ingredientId": "ing-pumpkin-seeds",
+    "name": "Pumpkin seeds (pepitas)",
+    "qty": 60,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-sunflower-seeds",
+    "name": "Sunflower seeds",
+    "qty": 40,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "name": "Sesame seeds (white)",
+    "qty": 20,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "name": "Sumac",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 5,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Toss the seeds with the oil, sumac, paprika and salt.",
+    "textAr": "قلّب البذور مع الزيت والسماق والبابريكا والملح."
+   },
+   {
+    "text": "Dry pan or oven 170 °C 8 min, stirring, until popping and golden. Cool, jar; 21 days.",
+    "textAr": "مقلاة ناشفة أو فرن 170 درجة 8 دقايق مع التقليب لحد ما تفرقع وتدهّب. بردها واحفظها؛ 21 يوم."
+   }
+  ],
+  "keepsDays": 21,
+  "freezable": false,
+  "heat": 0,
+  "notes": null,
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 10,
+   "resource": "oven",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Airtight jar, kept dry",
+   "containerAr": "برطمان محكم الغلق وناشف"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 133,
+  "finish": []
+ },
+ {
+  "id": "cmp-pickled-chilies",
+  "name": "Quick-pickled chilies",
+  "nameAr": "شطة خضرا مخللة سريعة",
+  "role": "pickle",
+  "ingredients": [
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili",
+    "qty": 200,
+    "unit": "g",
+    "note": "sliced"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Water",
+    "qty": 100,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey (raw)",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Slice the chilies into rings (gloves), pack in a jar with the garlic.",
+    "textAr": "قطّع الشطة حلقات (بجوانتي) وحطها في برطمان مع الثوم."
+   },
+   {
+    "text": "Warm vinegar, water, salt and honey until dissolved, pour over, cool. Ready in 1 h; 21 days.",
+    "textAr": "سخّن الخل والمية والملح والعسل لحد ما يدوبوا وصبّهم فوقها وسيبهم يبردوا. جاهزة بعد ساعة؛ 21 يوم."
+   }
+  ],
+  "keepsDays": 21,
   "freezable": false,
   "heat": 2,
-  "notes": "Quantities as in the dish it came from (full table)."
+  "notes": "Bold heat for tacos, kebabs and eggs.",
+  "prep": {
+   "activeMin": 10,
+   "passiveMin": 60,
+   "resource": "hands",
+   "who": "her",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 450,
+  "finish": []
+ },
+ {
+  "id": "cmp-pickled-turnips",
+  "name": "Pink pickled turnips (mekhaleel lift)",
+  "nameAr": "مخلل لفت بالشمندر",
+  "role": "pickle",
+  "ingredients": [
+   {
+    "ingredientId": "ing-turnip",
+    "name": "Turnip (lift)",
+    "qty": 500,
+    "unit": "g",
+    "note": "sticks"
+   },
+   {
+    "ingredientId": "ing-beetroot",
+    "name": "Beetroot (shamandar)",
+    "qty": 80,
+    "unit": "g",
+    "note": "sliced"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 200,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Water",
+    "qty": 300,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 25,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 10,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cut the turnip into sticks, pack in a jar with the beet slices and garlic.",
+    "textAr": "قطّع اللفت أصابع وحطه في برطمان مع شرايح الشمندر والثوم."
+   },
+   {
+    "text": "Dissolve the salt in warm water, add vinegar, pour over. Ready in 3-5 days (the beet turns it pink); keeps 21 days.",
+    "textAr": "دوّب الملح في مية دافية وضيف الخل وصبّهم فوقه. بيجهز في 3 لـ 5 أيام (الشمندر بيلوّنه وردي)؛ بيعيش 21 يوم."
+   }
+  ],
+  "keepsDays": 21,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Takes the place of pickled red cabbage (no cabbage in this house).",
+  "prep": {
+   "activeMin": 12,
+   "passiveMin": 4320,
+   "resource": "hands",
+   "who": "her",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 1050,
+  "finish": []
+ },
+ {
+  "id": "cmp-preserved-lemon-salsa",
+  "name": "Preserved-lemon salsa (herbs at service)",
+  "nameAr": "سالسا ليمون مخلل (الأعشاب وقت التقديم)",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-preserved-lemon",
+    "name": "Preserved lemon",
+    "qty": 40,
+    "unit": "g",
+    "note": "rind only, finely diced"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 60,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 4,
+    "unit": "g",
+    "note": "grated"
+   },
+   {
+    "ingredientId": "ing-red-chili",
+    "name": "Red chili (shatta)",
+    "qty": 8,
+    "unit": "g",
+    "note": "chopped"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 1,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Rinse the preserved lemon, discard the pulp, dice the rind very fine and mix with the oil, garlic, chili and cumin. Keeps 7 days.",
+    "textAr": "اغسل الليمون المخلل وارمي اللب وقطّع القشرة ناعم جداً واخلطها مع الزيت والثوم والشطة والكمون. بيعيش 7 أيام."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 0,
+  "notes": null,
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Fold in 20 g parsley and 5 g mint; spoon over fish or lamb.",
+     "textAr": "قلّب 20 جم بقدونس و5 جم نعناع؛ واحطها على السمك أو الضاني."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 113,
+  "finish": [
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 20,
+    "unit": "g",
+    "note": "chopped"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 5,
+    "unit": "g",
+    "note": "chopped"
+   }
+  ]
+ },
+ {
+  "id": "cmp-harissa-yogurt",
+  "name": "Harissa yogurt",
+  "nameAr": "زبادي بالهريسة",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt (full-fat)",
+    "qty": 200,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-harissa",
+    "name": "Harissa paste",
+    "qty": 40,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 1,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Fold the harissa, lemon and salt into the yogurt; do not whisk. Keeps 4 days (pasteurized yogurt).",
+    "textAr": "قلّب الهريسة والليمون والملح في الزبادي؛ من غير خفق. بيعيش 4 أيام (زبادي مبستر)."
+   }
+  ],
+  "keepsDays": 4,
+  "freezable": false,
+  "heat": 2,
+  "notes": null,
+  "prep": {
+   "activeMin": 4,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 256,
+  "finish": []
+ },
+ {
+  "id": "cmp-chili-garlic-crisp-oil",
+  "name": "Chili-garlic crisp oil",
+  "nameAr": "زيت شطة وثوم مقرمش",
+  "role": "oil",
+  "ingredients": [
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 150,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 30,
+    "unit": "g",
+    "note": "sliced thin"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes (pul biber / dried shatta)",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "name": "Sesame seeds (white)",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Warm the oil with the sliced garlic on low until the garlic is pale gold (4 min).",
+    "textAr": "سخّن الزيت مع الثوم المقطع على نار هادية لحد ما الثوم يبقى دهبي فاتح (4 دقايق)."
+   },
+   {
+    "text": "Pour over the flakes, sesame and salt in a heatproof jar; it sizzles. Fridge 4 days (garlic in oil) or freeze.",
+    "textAr": "صبّه على الشطة المجروشة والسمسم والملح في برطمان يستحمل الحرارة؛ هيزّ. التلاجة 4 أيام (ثوم في زيت) أو فريزر."
+   }
+  ],
+  "keepsDays": 4,
+  "freezable": true,
+  "heat": 3,
+  "notes": "A spoon over eggs, noodles-style veg, grilled fish or labneh.",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 10,
+   "resource": "burner",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 208,
+  "finish": []
+ },
+ {
+  "id": "cmp-kebab-spice",
+  "name": "Kebab spice",
+  "nameAr": "بهارات كباب",
+  "role": "rub",
+  "ingredients": [
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Coriander (ground)",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-allspice",
+    "name": "Allspice (ground)",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "name": "Sumac",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-nutmeg",
+    "name": "Nutmeg",
+    "qty": 1,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix and store airtight; 60 days. About 12 g per 750 g of mince.",
+    "textAr": "اخلط واحفظ في برطمان محكم؛ 60 يوم. حوالي 12 جم لكل 750 جم لحمة مفرومة."
+   }
+  ],
+  "keepsDays": 60,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Shared by the kofta and kebab dishes.",
+  "prep": {
+   "activeMin": 3,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Airtight jar, kept dry",
+   "containerAr": "برطمان محكم الغلق وناشف"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 51,
+  "finish": []
+ },
+ {
+  "id": "cmp-tandoori-dry-mix",
+  "name": "Tandoori dry mix",
+  "nameAr": "بهارات تندوري ناشفة",
+  "role": "rub",
+  "ingredients": [
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Coriander (ground)",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-turmeric",
+    "name": "Turmeric",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-ground-ginger",
+    "name": "Ground ginger",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cardamom",
+    "name": "Cardamom",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cloves",
+    "name": "Cloves",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 4,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix and store airtight; 60 days. 14 g per 750 g of protein, with yogurt and garlic added at the marinade.",
+    "textAr": "اخلط واحفظ في برطمان محكم؛ 60 يوم. 14 جم لكل 750 جم بروتين، مع الزبادي والثوم وقت التتبيل."
+   }
+  ],
+  "keepsDays": 60,
+  "freezable": false,
+  "heat": 2,
+  "notes": null,
+  "prep": {
+   "activeMin": 3,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Airtight jar, kept dry",
+   "containerAr": "برطمان محكم الغلق وناشف"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 63,
+  "finish": []
+ },
+ {
+  "id": "cmp-saffron-butter",
+  "name": "Saffron butter",
+  "nameAr": "زبدة بالزعفران",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-butter",
+    "name": "Butter (unsalted)",
+    "qty": 100,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-saffron",
+    "name": "Saffron",
+    "qty": 0.5,
+    "unit": "g",
+    "note": "bloomed in 1 tbsp hot water"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 1,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Bloom the saffron in the hot water 10 min, whisk into the soft butter with lemon and salt.",
+    "textAr": "نقّع الزعفران في المية السخنة 10 دقايق واخفقه في الزبدة الطرية مع الليمون والملح."
+   },
+   {
+    "text": "Roll into a log; fridge 7 days or freeze coins. Melt to baste kebabs.",
+    "textAr": "لفّها زي الأسطوانة؛ التلاجة 7 أيام أو فريزر قطع. دوّبها للدهان على الكباب."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": true,
+  "heat": 0,
+  "notes": null,
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 10,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 90,
+  "yieldUnit": "g",
+  "yieldQty": 112,
+  "finish": []
+ },
+ {
+  "id": "cmp-nam-jim-jaew",
+  "name": "Nam jim jaew (onion and herbs at service)",
+  "nameAr": "صوص نام جيم جاو (البصل والأعشاب وقت التقديم)",
+  "role": "dressing",
+  "ingredients": [
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 40,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-fish-sauce",
+    "name": "Fish sauce",
+    "qty": 25,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes (pul biber / dried shatta)",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-pomegranate-molasses",
+    "name": "Pomegranate molasses",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-erythritol",
+    "name": "Erythritol",
+    "qty": 3,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Stir lime juice, fish sauce, flakes, molasses and erythritol until dissolved. Keeps 7 days.",
+    "textAr": "قلّب الليمون الأخضر وصوص السمك والشطة والدبس والإريثريتول لحد ما يدوبوا. بيعيش 7 أيام."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 3,
+  "notes": null,
+  "prep": {
+   "activeMin": 5,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Fold the sliced onion, mint and cilantro into the dressing at service.",
+     "textAr": "قلّب البصل المقطع والنعناع والكزبرة في الصوص وقت التقديم."
+    }
+   ],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 86,
+  "finish": [
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion",
+    "qty": 40,
+    "unit": "g",
+    "note": "thinly sliced"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro (kosbara)",
+    "qty": 10,
+    "unit": "g"
+   }
+  ]
+ },
+ {
+  "id": "cmp-lemon-garlic-marinade",
+  "name": "Lemon-garlic yogurt marinade",
+  "nameAr": "تتبيلة زبادي بالليمون والثوم",
+  "role": "marinade",
+  "ingredients": [
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt (full-fat)",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 24,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 25,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 40,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 8,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk everything. Chicken marinates 12-48 h in the fridge. Base keeps 3 days.",
+    "textAr": "اخفق كل حاجة. الفراخ بتتتبّل من 12 لـ 48 ساعة في التلاجة. القاعدة بتعيش 3 أيام."
+   }
+  ],
+  "keepsDays": 3,
+  "freezable": false,
+  "heat": 0,
+  "notes": null,
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 200,
+  "finish": []
+ },
+ {
+  "id": "cmp-red-pepper-marinade",
+  "name": "Red-pepper and harissa marinade",
+  "nameAr": "تتبيلة فلفل أحمر وهريسة",
+  "role": "marinade",
+  "ingredients": [
+   {
+    "ingredientId": "ing-tomato-paste",
+    "name": "Tomato paste",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-harissa",
+    "name": "Harissa paste",
+    "qty": 18,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes (pul biber / dried shatta)",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 16,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 28,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 8,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix everything to a thick paste; coats chicken thighs or beef cubes (Turkish tavuk sis, Peruvian anticuchos). Keeps 7 days; frozen on the meat the lemon/vinegar stays in.",
+    "textAr": "اخلط كل حاجة معجون تقيل؛ بيتحط على الفراخ أو مكعبات اللحمة (تافوك شيش تركي، أنتيكوتشو بيرو). بيعيش 7 أيام."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": true,
+  "heat": 3,
+  "notes": null,
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 135,
+  "finish": []
+ },
+ {
+  "id": "cmp-citrus-asada-marinade",
+  "name": "Citrus asada marinade",
+  "nameAr": "تتبيلة أسادا بالحمضيات",
+  "role": "marinade",
+  "ingredients": [
+   {
+    "ingredientId": "ing-orange-juice",
+    "name": "Orange juice (fresh)",
+    "qty": 50,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 18,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 7,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes (pul biber / dried shatta)",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-allspice",
+    "name": "Allspice (ground)",
+    "qty": 1.5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 25,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 8,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk everything. Chicken thighs 4-12 h; steak 2-4 h only (acid turns beef mushy). Base keeps 3 days.",
+    "textAr": "اخفق كل حاجة. الفراخ من 4 لـ 12 ساعة؛ الستيك من ساعتين لـ 4 بس (الحمض بيفرّم اللحمة). القاعدة بتعيش 3 أيام."
+   }
+  ],
+  "keepsDays": 3,
+  "freezable": true,
+  "heat": 2,
+  "notes": null,
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 164,
+  "finish": []
+ },
+ {
+  "id": "cmp-gai-yang-marinade",
+  "name": "Gai yang marinade",
+  "nameAr": "تتبيلة جاي يانج",
+  "role": "marinade",
+  "ingredients": [
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 25,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-ginger",
+    "name": "Ginger (fresh)",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro (kosbara)",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-fish-sauce",
+    "name": "Fish sauce",
+    "qty": 25,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-soy-sauce-dark",
+    "name": "Soy sauce (dark)",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Coriander (ground)",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-avocado-oil",
+    "name": "Avocado oil",
+    "qty": 20,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-erythritol",
+    "name": "Erythritol",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 30,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Blend everything to a green paste. Chicken thighs 4-24 h. Base keeps 3 days (fresh cilantro).",
+    "textAr": "اضرب كل حاجة معجون أخضر. فخاد الفراخ من 4 لـ 24 ساعة. القاعدة بتعيش 3 أيام (كزبرة طازة)."
+   }
+  ],
+  "keepsDays": 3,
+  "freezable": true,
+  "heat": 1,
+  "notes": null,
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 190,
+  "finish": []
+ },
+ {
+  "id": "cmp-crying-tiger-marinade",
+  "name": "Soy-pepper steak marinade",
+  "nameAr": "تتبيلة صويا وفلفل للستيك",
+  "role": "marinade",
+  "ingredients": [
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "name": "Soy sauce (light)",
+    "qty": 25,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-soy-sauce-dark",
+    "name": "Soy sauce (dark)",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-avocado-oil",
+    "name": "Avocado oil",
+    "qty": 15,
+    "unit": "g",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix; coat the steak 30 min to 2 h. Garlic in oil/soy: 7 days fridge or freeze.",
+    "textAr": "اخلط؛ دهن الستيك من نص ساعة لساعتين. ثوم في زيت وصويا: 7 أيام تلاجة أو فريزر."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": true,
+  "heat": 0,
+  "notes": null,
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 69,
+  "finish": []
+ },
+ {
+  "id": "cmp-pomegranate-marinade",
+  "name": "Pomegranate-onion marinade",
+  "nameAr": "تتبيلة رمان وبصل",
+  "role": "marinade",
+  "ingredients": [
+   {
+    "ingredientId": "ing-pomegranate-juice",
+    "name": "Pomegranate juice (unsweetened)",
+    "qty": 100,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion",
+    "qty": 100,
+    "unit": "g",
+    "note": "grated"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "name": "Sumac",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 25,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 8,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix everything; chicken marinates 6-24 h. Base keeps 3 days.",
+    "textAr": "اخلط كل حاجة؛ الفراخ بتتتبّل من 6 لـ 24 ساعة. القاعدة بتعيش 3 أيام."
+   }
+  ],
+  "keepsDays": 3,
+  "freezable": true,
+  "heat": 0,
+  "notes": null,
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 260,
+  "finish": []
+ },
+ {
+  "id": "cmp-korean-chili-paste",
+  "name": "Korean-style chili paste",
+  "nameAr": "معجون شطة كوري",
+  "role": "marinade",
+  "ingredients": [
+   {
+    "ingredientId": "ing-harissa",
+    "name": "Harissa paste",
+    "qty": 40,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes (pul biber / dried shatta)",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "name": "Soy sauce (light)",
+    "qty": 25,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-ginger",
+    "name": "Ginger (fresh)",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sesame-oil",
+    "name": "Toasted sesame oil",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-rice-vinegar",
+    "name": "Rice vinegar",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-erythritol",
+    "name": "Erythritol",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 15,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix to a thick paste (a gochujang stand-in; no alcohol, no mirin). Keeps 14 days.",
+    "textAr": "اخلط معجون تقيل (بديل جوتشوجانج؛ من غير كحول ولا مرين). بيعيش 14 يوم."
+   }
+  ],
+  "keepsDays": 14,
+  "freezable": false,
+  "heat": 3,
+  "notes": null,
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Glass jar with lid",
+   "containerAr": "برطمان زجاج بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 145,
+  "finish": []
+ },
+ {
+  "id": "cmp-ras-el-hanout-rub",
+  "name": "Ras el hanout rub",
+  "nameAr": "بهارات راس الحانوت",
+  "role": "rub",
+  "ingredients": [
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-ground-ginger",
+    "name": "Ground ginger",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-allspice",
+    "name": "Allspice (ground)",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-turmeric",
+    "name": "Turmeric",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Coriander (ground)",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 9,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix; store dry 60 days. 31 g per 1.5 kg of lamb chops, rubbed with 30 g oil at the bag.",
+    "textAr": "اخلط؛ احفظه ناشف 60 يوم. 31 جم لكل 1.5 كجم ريش ضاني، مع 30 جم زيت وقت التعبئة."
+   }
+  ],
+  "keepsDays": 60,
+  "freezable": false,
+  "heat": 0,
+  "notes": null,
+  "prep": {
+   "activeMin": 3,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Airtight jar, kept dry",
+   "containerAr": "برطمان محكم الغلق وناشف"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 31,
+  "finish": []
+ },
+ {
+  "id": "cmp-shichimi-mix",
+  "name": "Shichimi-style chili-sesame mix",
+  "nameAr": "خلطة شيتشيمي (شطة وسمسم)",
+  "role": "rub",
+  "ingredients": [
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes (pul biber / dried shatta)",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "name": "Sesame seeds (white)",
+    "qty": 6,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-sesame-seeds-black",
+    "name": "Sesame seeds (black)",
+    "qty": 2,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 1,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix; store dry 60 days. A pinch over grilled chicken and cucumber.",
+    "textAr": "اخلط؛ احفظه ناشف 60 يوم. رشة على الفراخ المشوية والخيار."
+   }
+  ],
+  "keepsDays": 60,
+  "freezable": false,
+  "heat": 2,
+  "notes": null,
+  "prep": {
+   "activeMin": 3,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Airtight jar, kept dry",
+   "containerAr": "برطمان محكم الغلق وناشف"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 13,
+  "finish": []
+ },
+ {
+  "id": "cmp-boiled-eggs",
+  "name": "Boiled eggs (weekly batch)",
+  "nameAr": "بيض مسلوق (دفعة الأسبوع)",
+  "role": "base",
+  "ingredients": [
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs (large)",
+    "qty": 12,
+    "unit": "pc"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Lower the eggs into boiling water and cook 10 min, fully set (no soft yolks). Ice bath 5 min.",
+    "textAr": "نزّل البيض في مية بتغلي وسيبه 10 دقايق مستوي تماماً (من غير صفار سايح). حطه في مية متلجة 5 دقايق."
+   },
+   {
+    "text": "Keep in the shell: fridge 7 days. Peeled: 5 days. Cook Friday, and again in the mid-week session if the batch runs out.",
+    "textAr": "سيبه بقشره في التلاجة 7 أيام. مقشّر: 5 أيام. اسلقه الجمعة ومرة تانية في جلسة نص الأسبوع لو خلص."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Him only, optional: the extra protein on the side. Never on her plate (Reem dislikes eggs).",
+  "prep": {
+   "activeMin": 2,
+   "passiveMin": 12,
+   "resource": "burner",
+   "who": "either",
+   "finishSteps": [
+    {
+     "text": "Peel 2 eggs for him and add salt and a pinch of cumin.",
+     "textAr": "قشّر بيضتين له وملّح ورش كمون."
+    }
+   ],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": null,
+  "yieldUnit": "pc",
+  "yieldQty": 12,
+  "finish": []
+ },
+ {
+  "id": "cmp-greens-kit",
+  "name": "Washed greens and herbs kit",
+  "nameAr": "كيت الخضرة المغسولة والأعشاب",
+  "role": "salad",
+  "ingredients": [
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine lettuce",
+    "qty": 300,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-arugula",
+    "name": "Arugula / watercress (gargir)",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 15,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Wash the greens and herbs in cold water, spin very dry.",
+    "textAr": "اغسل الخضرة والأعشاب بميّة باردة ونشّفها في المنشّفة الدوّارة جداً."
+   },
+   {
+    "text": "Box with a paper towel on top; fridge 5 days. Refresh the box in the mid-week session.",
+    "textAr": "حطها في علبة ومنديل ورق فوقها؛ التلاجة 5 أيام. جدّد العلبة في جلسة نص الأسبوع."
+   }
+  ],
+  "keepsDays": 5,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Shared by breakfast and dinner salads.",
+  "prep": {
+   "activeMin": 15,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "her",
+   "finishSteps": [],
+   "container": "Box lined with paper towel",
+   "containerAr": "علبة مبطّنة بمنديل ورق"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 445,
+  "finish": []
+ },
+ {
+  "id": "cmp-cut-veg-kit",
+  "name": "Cut sturdy veg kit",
+  "nameAr": "كيت الخضار المقطّعة",
+  "role": "salad",
+  "ingredients": [
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Bell pepper",
+    "qty": 300,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-carrot",
+    "name": "Carrots",
+    "qty": 200,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-radish",
+    "name": "Radish",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion",
+    "qty": 100,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cut the peppers into strips, carrots into sticks, radishes into rounds, onion into thin half-moons.",
+    "textAr": "قطّع الفلفل شرايح والجزر أصابع والفجل دوائر والبصل أنصاف دوائر رفيعة."
+   },
+   {
+    "text": "Box dry; fridge 4 days. Tomatoes and cucumbers are cut fresh each morning, never in the kit.",
+    "textAr": "خزّنها ناشفة في علبة؛ التلاجة 4 أيام. الطماطم والخيار بتتقطع طازة كل صبح مش في الكيت."
+   }
+  ],
+  "keepsDays": 4,
+  "freezable": false,
+  "heat": 0,
+  "notes": null,
+  "prep": {
+   "activeMin": 15,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "her",
+   "finishSteps": [],
+   "container": "Box lined with paper towel",
+   "containerAr": "علبة مبطّنة بمنديل ورق"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 700,
+  "finish": []
+ },
+ {
+  "id": "cmp-baladi-dressing",
+  "name": "Baladi lemon-cumin dressing",
+  "nameAr": "صوص بلدي ليمون وكمون",
+  "role": "dressing",
+  "ingredients": [
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 90,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 60,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili",
+    "qty": 12,
+    "unit": "g",
+    "note": "finely chopped"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk the lemon, oil, cumin, chopped chili and salt. Jar; keeps 7 days.",
+    "textAr": "اخفق الليمون والزيت والكمون والشطة المفرومة والملح. برطمان؛ بيعيش 7 أيام."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 0,
+  "notes": null,
+  "prep": {
+   "activeMin": 4,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Squeeze bottle",
+   "containerAr": "زجاجة ضغط"
+  },
+  "freezerDays": null,
+  "yieldUnit": "g",
+  "yieldQty": 170,
+  "finish": []
+ },
+ {
+  "id": "cmp-taameya-mix",
+  "name": "Ta'meya mix (shaped raw and frozen)",
+  "nameAr": "عجينة طعمية (متشكّلة وني ومجمّدة)",
+  "role": "base",
+  "ingredients": [
+   {
+    "ingredientId": "ing-fava-dry",
+    "name": "Fava beans (dry, for ful)",
+    "qty": 400,
+    "unit": "g",
+    "note": "soaked overnight"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro (kosbara)",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-dill",
+    "name": "Dill (shabat)",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Coriander (ground)",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "name": "Sesame seeds (white)",
+    "qty": 20,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes (pul biber / dried shatta)",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 8,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Soak the dry fava beans overnight, drain well.",
+    "textAr": "انقع الفول الناشف ليلة وصفّيه كويس."
+   },
+   {
+    "text": "Grind coarse in a food processor with the herbs, onion, garlic and spices; no water, no baking soda needed for the air fryer.",
+    "textAr": "اطحنه خشن في محضّر الطعام مع الأعشاب والبصل والثوم والتوابل؛ من غير مية."
+   },
+   {
+    "text": "Shape 24 patties, freeze flat on a tray, then bag. Fridge 2 days raw, freezer 60 days. Cook straight from frozen.",
+    "textAr": "شكّل 24 قرص وجمّدهم مسطّحين على صينية وبعدين كيّسهم. التلاجة يومين وني، الفريزر 60 يوم. اطبخهم على طول من الفريزر."
+   }
+  ],
+  "keepsDays": 2,
+  "freezable": true,
+  "heat": 0,
+  "notes": "Raw patties go into the air fryer frozen: 190 C, 10 min.",
+  "prep": {
+   "activeMin": 25,
+   "passiveMin": 480,
+   "resource": "hands",
+   "who": "her",
+   "finishSteps": [],
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 900,
+  "finish": []
+ },
+ {
+  "id": "cmp-burrito-beef-filling",
+  "name": "Burrito beef filling",
+  "nameAr": "حشوة بريتو لحمة",
+  "role": "base",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-mince",
+    "name": "Beef mince (lean)",
+    "qty": 500,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-tomato-paste",
+    "name": "Tomato paste",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Bell pepper",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Soften the onion and pepper in the oil 5 min, add garlic and spices 1 min.",
+    "textAr": "سوّي البصل والفلفل في الزيت 5 دقايق وضيف الثوم والتوابل دقيقة."
+   },
+   {
+    "text": "Brown the mince 8 min with the tomato paste and salt until dry and crumbly (71 °C). Cool fully before rolling. Fridge 4 days, freezer 90.",
+    "textAr": "حمّر اللحمة المفرومة 8 دقايق مع معجون الطماطم والملح لحد ما تنشف وتتفتت (71 درجة). بردها خالص قبل اللف. التلاجة 4 أيام، الفريزر 90."
+   }
+  ],
+  "keepsDays": 4,
+  "freezable": true,
+  "heat": 1,
+  "notes": null,
+  "prep": {
+   "activeMin": 20,
+   "passiveMin": 0,
+   "resource": "burner",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": 90,
+  "yieldUnit": "g",
+  "yieldQty": 700,
+  "finish": []
+ },
+ {
+  "id": "cmp-burrito-chicken-filling",
+  "name": "Burrito chicken filling",
+  "nameAr": "حشوة بريتو فراخ",
+  "role": "base",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "name": "Chicken thighs, boneless skinless",
+    "qty": 500,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion",
+    "qty": 80,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Bell pepper",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Dice the thighs; soften onion and pepper 5 min, add garlic and spices 1 min.",
+    "textAr": "قطّع الفخاد مكعبات؛ سوّي البصل والفلفل 5 دقايق وضيف الثوم والتوابل دقيقة."
+   },
+   {
+    "text": "Cook the chicken 10 min to 74 °C, add lime and salt, chop small. Cool fully before rolling. Fridge 3 days (cooked chicken), freezer 90.",
+    "textAr": "اطبخ الفراخ 10 دقايق لحد 74 درجة وضيف الليمون والملح وفرمها صغير. بردها خالص قبل اللف. التلاجة 3 أيام (فراخ مطبوخة)، الفريزر 90."
+   }
+  ],
+  "keepsDays": 3,
+  "freezable": true,
+  "heat": 1,
+  "notes": null,
+  "prep": {
+   "activeMin": 20,
+   "passiveMin": 0,
+   "resource": "burner",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": 90,
+  "yieldUnit": "g",
+  "yieldQty": 560,
+  "finish": []
+ },
+ {
+  "id": "cmp-hawawshi-filling",
+  "name": "Hawawshi spiced beef (raw)",
+  "nameAr": "حشوة حواوشي (لحمة نية متبّلة)",
+  "role": "base",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-mince",
+    "name": "Beef mince (lean)",
+    "qty": 500,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Bell pepper",
+    "qty": 80,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Coriander (ground)",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 6,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Grate the onion and squeeze dry; chop the parsley, pepper and chili small.",
+    "textAr": "اشرش البصل واعصره؛ وقطّع البقدونس والفلفل والشطة صغير."
+   },
+   {
+    "text": "Knead everything with the mince and salt. Raw mince: use the same day or freeze assembled in the bread.",
+    "textAr": "اعجن كل حاجة مع اللحمة المفرومة والملح. لحمة نية: استخدمها نفس اليوم أو جمّدها محشية في العيش."
+   }
+  ],
+  "keepsDays": 1,
+  "freezable": true,
+  "heat": 1,
+  "notes": null,
+  "prep": {
+   "activeMin": 15,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 790,
+  "finish": []
+ },
+ {
+  "id": "cmp-shakshuka-base",
+  "name": "Shakshuka tomato base (no egg)",
+  "nameAr": "قاعدة شكشوكة طماطم (من غير بيض)",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-canned-tomatoes",
+    "name": "Canned whole tomatoes",
+    "qty": 800,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Bell pepper",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-tomato-paste",
+    "name": "Tomato paste",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes (pul biber / dried shatta)",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 20,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Soften the onion and pepper in the oil 8 min, add garlic, paste and spices 1 min.",
+    "textAr": "سوّي البصل والفلفل في الزيت 8 دقايق وضيف الثوم والمعجون والتوابل دقيقة."
+   },
+   {
+    "text": "Add the tomatoes and simmer 20 min until thick. Mid-week session. Fridge 4 days, freezer 90.",
+    "textAr": "ضيف الطماطم وسيّحها 20 دقيقة لحد ما تتخن. في جلسة نص الأسبوع. التلاجة 4 أيام، الفريزر 90."
+   }
+  ],
+  "keepsDays": 4,
+  "freezable": true,
+  "heat": 2,
+  "notes": null,
+  "prep": {
+   "activeMin": 12,
+   "passiveMin": 25,
+   "resource": "burner",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": 90,
+  "yieldUnit": "g",
+  "yieldQty": 1000,
+  "finish": []
+ },
+ {
+  "id": "cmp-shawarma-chicken",
+  "name": "Shawarma chicken (sliced)",
+  "nameAr": "شاورما فراخ مقطّعة",
+  "role": "protein",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "name": "Chicken thighs, boneless skinless",
+    "qty": 750,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-shawarma-spice",
+    "name": "Shawarma spice (DIY blend)",
+    "qty": 12,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt (full-fat)",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 15,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 6,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Marinate the thighs with the spice, garlic, lemon, yogurt, oil and salt 2 h or overnight.",
+    "textAr": "تتّبل الفخاد بالبهارات والثوم والليمون والزبادي والزيت والملح ساعتين أو ليلة."
+   },
+   {
+    "text": "Air fryer 200 °C, 14-16 min to 74 °C, rest, slice thin. Fridge 3 days, freezer 60.",
+    "textAr": "قلاية هوائية 200 درجة من 14 لـ 16 دقيقة لحد 74 درجة، سيّبها ترتاح وقطّعها رفيع. التلاجة 3 أيام، الفريزر 60."
+   }
+  ],
+  "keepsDays": 3,
+  "freezable": true,
+  "heat": 1,
+  "notes": "Cooked during Friday prep (same marinade idea as the dinner shawarma/shish dishes).",
+  "prep": {
+   "activeMin": 12,
+   "passiveMin": 20,
+   "resource": "oven",
+   "who": "him",
+   "finishSteps": [],
+   "container": "Lidded tub",
+   "containerAr": "علبة بغطا"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 640,
+  "finish": []
  }
 ]

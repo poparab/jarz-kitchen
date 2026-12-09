@@ -15,6 +15,10 @@ import 'package:drift/drift.dart';
 import '../../../core/db/database.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
+import '../../prep/prep_list.dart' show isAssembly;
+import '../../../core/data/settings_repo.dart';
+import 'breakfast_rules.dart';
+import 'house_sauces.dart';
 import 'household_rules.dart';
 
 /// Settings key written by the TRAIN worker: {"swimDays":[1..7],"gymDays":[],"homeDays":[]}.
@@ -73,6 +77,16 @@ class DraftInput {
   final Set<DateTime> lockedBreakfastDays;
   final List<int> swimDays;
   final Set<DateTime> lockedCarbDays;
+
+  /// House sauces of the week (component ids) and, per candidate dinner, the component ids it
+  /// uses. Dishes using house components get a small preference.
+  final Set<String> houseIds;
+  final Map<String, List<String>> dishComponents;
+
+  /// Breakfast ids that already have a rating (everything else is "never tried") and how many
+  /// never-tried breakfasts this week may include.
+  final Set<String> triedBreakfastIds;
+  final int newBreakfastBudget;
   const DraftInput({
     required this.friday,
     required this.dinners,
@@ -84,6 +98,10 @@ class DraftInput {
     this.lockedBreakfastDays = const {},
     this.swimDays = const [],
     this.lockedCarbDays = const {},
+    this.houseIds = const {},
+    this.dishComponents = const {},
+    this.triedBreakfastIds = const {},
+    this.newBreakfastBudget = 1,
   });
 }
 
@@ -166,6 +184,7 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     if (day.weekday == DateTime.friday && cooksItself(d)) s += 2;
     if (day.weekday == DateTime.saturday && d.difficulty != 'easy') s += 0.8;
     if (day.weekday == DateTime.saturday && (d.proteinType == 'beef' || d.proteinType == 'lamb')) s += 0.4;
+    s += houseBonus(inp.dishComponents[d.id] ?? const [], inp.houseIds);
     return s + rng.nextDouble() * 0.6;
   }
 
@@ -259,7 +278,38 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
 
   // ---- breakfasts: office Sun-Thu, home Fri/Sat, rotating -----------------------
   final breakfasts = <DateTime, String>{};
-  if (inp.breakfasts.isNotEmpty) {
+  final v2 = inp.breakfasts.where(isBreakfastV2).toList();
+  if (v2.isNotEmpty) {
+    // New-style breakfasts: two batches alternate by day, so no breakfast is on two days in a row.
+    // Never-tried ones are limited by the novelty budget; liked ones come first.
+    double bscore(Dish d) {
+      var s = switch (d.status) { 'keep' => 1.0, 'tweak' => -0.3, _ => 0.0 };
+      final avg = inp.avgStars[d.id];
+      if (avg != null) s += (avg - 3) * 0.4;
+      s += (inp.verdictScore[d.id] ?? 0) * 0.15;
+      return s + rng.nextDouble() * 0.6;
+    }
+
+    final ranked = [...v2]..sort((a, b) => a.id.compareTo(b.id));
+    final sc = {for (final d in ranked) d.id: bscore(d)};
+    ranked.sort((a, b) => sc[b.id]!.compareTo(sc[a.id]!));
+    final picked = <Dish>[];
+    var fresh = 0;
+    for (final d in ranked) {
+      if (picked.length >= 2) break;
+      final isNew = !inp.triedBreakfastIds.contains(d.id);
+      if (isNew && fresh >= inp.newBreakfastBudget) continue;
+      if (isNew) fresh++;
+      picked.add(d);
+    }
+    if (picked.isEmpty) picked.add(ranked.first);
+    var k = 0;
+    for (final day in days) {
+      if (inp.lockedBreakfastDays.contains(day)) continue;
+      breakfasts[day] = picked[k % picked.length].id;
+      k++;
+    }
+  } else if (inp.breakfasts.isNotEmpty) {
     bool tag(Dish d, String t) => decodeStrings(d.tagsJson).map((e) => e.toLowerCase()).contains(t);
     final used = <String>{};
     for (final day in days) {
@@ -313,13 +363,19 @@ Future<List<PlanEntriesCompanion>> draftWeek(
   bool allowed(Dish d) =>
       okStatus.contains(d.status) && !hasBlock(checkDish(d, people: people, ingredients: ings, components: comps));
   final dinners = dishes.where((d) => d.mealType == 'dinner' && allowed(d)).toList();
-  final breakfasts = dishes.where((d) => d.mealType == 'breakfast' && allowed(d)).toList();
+  final appliances = parseAppliances(await getSetting(db, appliancesKey));
+  final limitEggs = (await getSetting(db, herEggsKey) ?? 'limit') == 'limit';
+  final breakfasts = allowedBreakfasts(
+    dishes.where((d) => d.mealType == 'breakfast' && allowed(d)),
+    appliances: appliances,
+    limitEggs: limitEggs,
+  );
 
   final stars = <String, List<int>>{};
   final verdicts = <String, int>{};
   for (final r in ratings) {
     if (r.stars != null) (stars[r.dishId] ??= []).add(r.stars!);
-    verdicts[r.dishId] = (verdicts[r.dishId] ?? 0) + (r.verdict == 'keep' ? 1 : r.verdict == 'tweak' ? -1 : r.verdict == 'drop' ? -3 : 0);
+    verdicts[r.dishId] = (verdicts[r.dishId] ?? 0) + (switch (r.verdict) { 'keep' || 'again' => 1, 'tweak' => -1, 'drop' => -3, 'no' || 'weird' => -2, _ => 0 });
   }
   final recentFrom = fri.subtract(const Duration(days: 14));
   final recent = <String>{
@@ -348,8 +404,33 @@ Future<List<PlanEntriesCompanion>> draftWeek(
   }
   final swim = await readSwimDays(db);
 
+  // House sauces: keep the week's set when it exists, else pick the one that covers the most
+  // candidate assembly dinners (and remember it so the planner shows it).
+  final dishComps = <String, List<String>>{
+    for (final d in dinners)
+      if (isAssembly(d)) d.id: [for (final r in decodeList(d.componentsJson, DishComponentRef.fromJson)) r.componentId],
+  };
+  var house = await readHouseSet(db, fri);
+  if (house == null && dishComps.isNotEmpty) {
+    house = pickHouseSet(
+      dishes: [for (final e in dishComps.entries) HouseDish(e.key, e.value)],
+      sauceIds: {for (final c in comps.values) if (houseSauceRoles.contains(c.role)) c.id},
+      extraIds: {for (final c in comps.values) if (houseExtraRoles.contains(c.role)) c.id},
+    );
+    if (house.isNotEmpty) await writeHouseSet(db, fri, house);
+  }
+
+  final bfIds = {for (final d in dishes) if (d.mealType == 'breakfast') d.id};
+  final tried = {for (final r in ratings) if (bfIds.contains(r.dishId)) r.dishId};
+  final bfVerdicts = [
+    for (final r in (ratings.where((r) => bfIds.contains(r.dishId)).toList()..sort((a, b) => a.day.compareTo(b.day)))) r.verdict
+  ];
+  final base = int.tryParse(await getSetting(db, newPerWeekKey) ?? '') ?? defaultNewPerWeek;
+
   final res = chooseWeek(
     DraftInput(
+      triedBreakfastIds: tried,
+      newBreakfastBudget: noveltyBudget(base, bfVerdicts),
       friday: fri,
       dinners: dinners,
       breakfasts: breakfasts,
@@ -360,6 +441,8 @@ Future<List<PlanEntriesCompanion>> draftWeek(
       lockedBreakfastDays: lockedBreakfast,
       swimDays: swim,
       lockedCarbDays: lockedCarb,
+      houseIds: (house ?? const <String>[]).toSet(),
+      dishComponents: dishComps,
     ),
     seed: seed,
   );

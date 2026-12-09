@@ -3,22 +3,55 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/data/settings_repo.dart';
 import '../../core/db/database.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../freezer/freezer_logic.dart';
 import '../freezer/freezer_repository.dart';
+import 'prep_list.dart';
 import 'prep_reminders.dart';
 import 'scheduler.dart';
 import 'session_builder.dart';
 
-/// Default session start (local): Friday 17:00, Saturday 10:00.
-DateTime defaultStart(DateTime day, String kind) =>
-    DateTime(day.year, day.month, day.day, kind == 'friday' ? 17 : 10);
+/// Default session start (local): Friday 17:00, mid-week 19:30, Saturday 10:00.
+DateTime defaultStart(DateTime day, String kind) => switch (kind) {
+      'friday' => DateTime(day.year, day.month, day.day, 17),
+      'midweek' => DateTime(day.year, day.month, day.day, 19, 30),
+      _ => DateTime(day.year, day.month, day.day, 10),
+    };
 
 /// The session window used for the overrun warning (Friday 17:00-20:30; Saturday <= 1 h
-/// of prep plus the chef's-night cook).
-int windowMinutes(String kind) => kind == 'friday' ? 210 : 60;
+/// of prep plus the chef's-night cook; mid-week capped at 2 h).
+int windowMinutes(String kind) => switch (kind) {
+      'friday' => 210,
+      'midweek' => midweekCapMin,
+      _ => 60,
+    };
+
+/// Date of a session of the prep week starting at [weekStart] (a Friday).
+DateTime sessionDayOf(DateTime weekStart, String kind, int midweekIdx) {
+  final w = dateOnly(weekStart);
+  final i = switch (kind) { 'friday' => 0, 'saturday' => 1, _ => midweekIdx };
+  return DateTime(w.year, w.month, w.day + i);
+}
+
+/// Settings key holding the component-batch details (and flags) of one prep session.
+String miseSettingKey(String sessionId) => 'prep.mise.$sessionId';
+
+/// Live mid-week weekday setting (DateTime weekday, default Tuesday) as a day index.
+final midweekIndexProvider = Provider<int>((ref) {
+  final v = ref.watch(settingProvider(midweekDaySettingKey)).value;
+  return midweekIndexFromWeekday(int.tryParse(v ?? ''));
+});
+
+/// Component batches of a session (by PrepSession id), kept in Settings.
+final miseSnapshotProvider = StreamProvider.family<MiseSnapshot, String>((ref, sessionId) {
+  final db = ref.watch(dbProvider);
+  return (db.select(db.settings)..where((t) => t.key.equals(miseSettingKey(sessionId))))
+      .watchSingleOrNull()
+      .map((r) => MiseSnapshot.decode(r?.value));
+});
 
 class BuiltSession {
   final PrepSession row;
@@ -66,6 +99,40 @@ class PrepRepository {
     return out;
   }
 
+  /// Mid-week session day index from the setting.
+  Future<int> midweekIndex() async =>
+      midweekIndexFromWeekday(int.tryParse(await getSetting(db, midweekDaySettingKey) ?? ''));
+
+  /// The week's component batches (sauces, pickles, rubs...) from the plan, existing stock and
+  /// the mid-week day. Batches made in this week's own sessions are ignored as stock so that
+  /// rebuilding a session gives the same list.
+  Future<PrepList> computePrepList(DateTime weekStart, {bool ignoreOwnWeekBatches = true}) async {
+    final from = dateOnly(weekStart);
+    final to = from.add(const Duration(days: 7));
+    final entries = await (db.select(db.planEntries)
+          ..where((e) => e.deleted.equals(false) & e.day.isBiggerOrEqualValue(from.subtract(const Duration(days: 1))) & e.day.isSmallerThanValue(to.add(const Duration(days: 1)))))
+        .get();
+    final dishes = {for (final d in await (db.select(db.dishes)..where((t) => t.deleted.equals(false))).get()) d.id: d};
+    final comps = {
+      for (final c in await (db.select(db.components)..where((t) => t.deleted.equals(false))).get()) c.id: MiseComponent.fromRow(c),
+    };
+    final weekSessions = await (db.select(db.prepSessions)
+          ..where((s) => s.deleted.equals(false) & s.day.isBiggerOrEqualValue(from) & s.day.isSmallerThanValue(to)))
+        .get();
+    final own = weekSessions.map((s) => s.id).toSet();
+    final stock = [
+      for (final b in await (db.select(db.prepBatches)..where((t) => t.deleted.equals(false) & t.status.equals('active'))).get())
+        if (b.qtyLeft > 0 && !(ignoreOwnWeekBatches && own.contains(b.sessionId))) StockBatch.fromRow(b),
+    ];
+    return buildPrepList(
+      weekStart: from,
+      needs: needsFromPlan(weekStart: from, entries: entries, dishes: dishes, components: comps),
+      components: comps,
+      stock: stock,
+      midweekIndex: await midweekIndex(),
+    );
+  }
+
   Stream<PrepSession?> watchSession(DateTime day, String kind) =>
       (db.select(db.prepSessions)..where((s) => s.deleted.equals(false) & s.kind.equals(kind) & s.day.equals(dateOnly(day))))
           .watchSingleOrNull();
@@ -82,10 +149,14 @@ class PrepRepository {
     int burners = 4,
     bool reminders = true,
   }) async {
-    final day = kind == 'friday' ? dateOnly(weekStart) : dateOnly(weekStart).add(const Duration(days: 1));
+    final day = sessionDayOf(weekStart, kind, await midweekIndex());
     final planned = await plannedForWeek(weekStart);
-    final tasks = buildSessionTasks(kind: kind, sessionDay: day, planned: planned);
-    final result = scheduleSession(tasks, config: SchedulerConfig(burners: burners));
+    final mise = await computePrepList(weekStart);
+    final tasks = [
+      ...buildSessionTasks(kind: kind, sessionDay: day, planned: planned),
+      ...miseSessionTasks(mise, kind),
+    ];
+    final result = scheduleSession(tasks, config: SchedulerConfig(burners: burners, shopWalkMin: kind == 'midweek' ? 0 : 30));
     final start = startAt ?? defaultStart(day, kind);
     final json = encodeList(result.tasks);
     final existing = await sessionFor(day, kind);
@@ -111,6 +182,7 @@ class PrepRepository {
       await schedulePrepReminders(startAt: start, kind: kind, planned: planned);
     }
     final row = (await sessionFor(day, kind))!;
+    await setSetting(db, miseSettingKey(row.id), MiseSnapshot(mise.forSession(kind), mise.flags).encode());
     return BuiltSession(row, result);
   }
 
@@ -129,6 +201,10 @@ class PrepRepository {
     }
     await (db.update(db.prepSessions)..where((s) => s.id.equals(session.id)))
         .write(PrepSessionsCompanion(doneJson: Value(jsonEncode(map)), updatedAt: Value(DateTime.now())));
+    final batchKey = batchKeyOfTask(key);
+    if (batchKey != null) {
+      await _syncComponentBatch(session, batchKey, done);
+    }
     final pack = parsePackKey(key);
     if (pack != null) {
       if (done) {
@@ -136,6 +212,45 @@ class PrepRepository {
       } else {
         await removeBagForPack(pack.dishId, pack.cookDay);
       }
+    }
+  }
+
+  /// Ticking a component task puts the jar in the fridge (or freezer) stock; un-ticking takes it
+  /// out again unless some of it was already used. The batch id is derived from the session and
+  /// the batch key, so ticking twice never duplicates it.
+  Future<void> _syncComponentBatch(PrepSession session, String batchKey, bool done, {DateTime? now}) async {
+    final snap = MiseSnapshot.decode(await getSetting(db, miseSettingKey(session.id)));
+    final b = snap.batches.where((x) => x.key == batchKey).firstOrNull;
+    if (b == null) return;
+    final id = 'pb-${session.id}-$batchKey';
+    final existing = await (db.select(db.prepBatches)..where((t) => t.id.equals(id))).getSingleOrNull();
+    final stamp = Value(DateTime.now());
+    if (done) {
+      if (existing != null) {
+        if (existing.deleted) {
+          await (db.update(db.prepBatches)..where((t) => t.id.equals(id)))
+              .write(PrepBatchesCompanion(deleted: const Value(false), status: const Value('active'), updatedAt: stamp));
+        }
+        return;
+      }
+      final madeOn = dateOnly(now ?? DateTime.now());
+      final shelf = dayIndex(session.day, b.useBy);
+      await db.into(db.prepBatches).insert(PrepBatchesCompanion.insert(
+            id: id,
+            updatedAt: stamp,
+            componentId: b.componentId,
+            name: b.name,
+            madeOn: madeOn,
+            useBy: madeOn.add(Duration(days: shelf < 0 ? 0 : shelf)),
+            qty: b.qty,
+            qtyLeft: b.qty,
+            unit: Value(b.unit),
+            location: Value(b.location),
+            sessionId: Value(session.id),
+          ));
+    } else if (existing != null && !existing.deleted && existing.qtyLeft >= existing.qty - 1e-6) {
+      await (db.update(db.prepBatches)..where((t) => t.id.equals(id)))
+          .write(PrepBatchesCompanion(deleted: const Value(true), updatedAt: stamp));
     }
   }
 

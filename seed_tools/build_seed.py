@@ -12,6 +12,7 @@ import catalog
 from catalog import CATALOG, BY_KEY, resolve
 from lines import mk, parse_segment, parse_group, cap
 import content as C
+import mise_components, mise_dishes, mise_breakfast
 
 DIET = HERE.parent.parent
 OUT = HERE.parent / 'jarz_kitchen' / 'assets' / 'seed'
@@ -100,6 +101,11 @@ def build_substitutions(subs):
 
 
 # =============================================================== nutrition
+# edible share of bone-in / whole weights (CLAUDE.md: lamb about half bone and fat)
+EDIBLE = {'lamb-chops': 0.5, 'lamb-shank': 0.5, 'chicken-thigh-bone-in': 0.65, 'chicken-thigh-bone-in-skin-on': 0.65, 'chicken-leg-quarter': 0.65,
+          'chicken-wings': 0.65, 'whole-chicken': 0.65, 'sea-bream': 0.45, 'sea-bass': 0.45}
+
+
 def nutrition(lines):
     tot = dict(kcal=0.0, p=0.0, c=0.0, fib=0.0)
     seen = 0
@@ -112,7 +118,7 @@ def nutrition(lines):
             continue
         u = l.get('unit')
         if u in ('g', 'ml'):
-            g = l['qty']
+            g = l['qty'] * EDIBLE.get(e['key'], 1.0)
         elif u == 'pc' and e['gpp']:
             g = l['qty'] * e['gpp']
         else:
@@ -128,6 +134,24 @@ def nutrition(lines):
 def per_portion(lines):
     t, _ = nutrition(lines)
     return dict(kcalPerPortion=round(t['kcal'] / 3), proteinPerPortion=round(t['p'] / 3, 1), carbsPerPortion=round(t['c'] / 3, 1), fiberPerPortion=round(t['fib'] / 3, 1))
+
+
+def assembly_nutrition(dish, comps):
+    """Per-portion nutrition of an assembly: own lines + each component's share (qty / yieldQty) + its finish lines (per full-table use)."""
+    tot, _ = nutrition(dish['ingredients'])
+    for r in dish['components']:
+        if r.get('himOnly'):
+            continue  # optional him-only extras are not part of the per-portion (her 1x) numbers
+        c = comps[r['componentId']]
+        t, _ = nutrition(c['ingredients'])
+        share = (r['qty'] / c['yieldQty']) if r.get('qty') and c.get('yieldQty') else 1.0
+        for k in tot:
+            tot[k] += t[k] * share
+        tf, _ = nutrition(c.get('finish') or [])
+        for k in tot:
+            tot[k] += tf[k]
+    n = dish.pop('_portions', 3)
+    dish.update(kcalPerPortion=round(tot['kcal'] / n), proteinPerPortion=round(tot['p'] / n, 1), carbsPerPortion=round(tot['c'] / n, 1), fiberPerPortion=round(tot['fib'] / n, 1))
 
 
 # =============================================================== components
@@ -491,11 +515,13 @@ def build_library():
 
 # =============================================================== scouted dishes (seed_tools/scout_*.json)
 def load_scout_ingredients():
-    """Register extra ingredients from scout_ingredients.json in the catalog (keys: see catalog.I)."""
-    p = HERE / 'scout_ingredients.json'
-    if not p.exists():
-        return
-    for e in json.loads(p.read_text(encoding='utf8')):
+    """Register extra ingredients from scout_ingredients.json and mise_ingredients.json in the catalog (keys: see catalog.I)."""
+    items = []
+    for fn in ('scout_ingredients.json', 'mise_ingredients.json'):
+        p = HERE / fn
+        if p.exists():
+            items += json.loads(p.read_text(encoding='utf8'))
+    for e in items:
         if e['key'] in BY_KEY:
             continue
         catalog.I(e['key'], e['en'], e['ar'], e['cat'], e['shop'], e['unit'], e['kcal'], e['p'], e['c'], e['f'], e['fib'], e.get('kws', []),
@@ -661,6 +687,16 @@ def main():
         assert d['id'] not in ids, d['id']
     dishes += scouts
     apply_arabic(dishes)
+    mise_components.apply(COMPONENTS)
+    n_asm = mise_dishes.apply(dishes, COMPONENTS, nutrition, make_step)
+    n_bf = mise_breakfast.apply(dishes, COMPONENTS, make_step)
+    for d in dishes:
+        if 'assembly' in d['tags']:
+            assembly_nutrition(d, COMPONENTS)
+    egg_report = mise_breakfast.add_eggs(dishes, COMPONENTS)
+    print('assembly dishes:', n_asm, '| breakfasts:', n_bf)
+    for k, v in egg_report.items():
+        print('  BF', k, 'her P %.1f | him P %.1f | eggs %d' % v)
     comps = list(COMPONENTS.values())
     write('people.json', people)
     write('ingredients.json', ingredients)

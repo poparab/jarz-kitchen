@@ -87,6 +87,18 @@ class Components extends Table with Synced {
   BoolColumn get freezable => boolean().withDefault(const Constant(false))();
   IntColumn get heat => integer().withDefault(const Constant(0))();
   TextColumn get notes => text().nullable()();
+  // ---- schema v2 (mise en place) ----
+  /// Days in the freezer when [freezable].
+  IntColumn get freezerDays => integer().nullable()();
+  /// Amount one recipe (as written in ingredientsJson) makes, in [yieldUnit].
+  RealColumn get yieldQty => real().nullable()();
+  /// g | ml | pc
+  TextColumn get yieldUnit => text().nullable()();
+  /// JSON List<IngredientLine>: added at service, per full-table use.
+  TextColumn get finishJson => text().nullable().withDefault(const Constant('[]'))();
+  /// JSON ComponentPrep object (see models.dart). The three v2 JSON columns are nullable in Dart
+  /// (so old test fixtures keep compiling) but always hold their default in the database.
+  TextColumn get prepJson => text().nullable().withDefault(const Constant('{}'))();
 }
 
 @DataClassName('Dish')
@@ -139,6 +151,8 @@ class Dishes extends Table with Synced {
   /// JSON List<String>
   TextColumn get tagsJson => text().withDefault(const Constant('[]'))();
   TextColumn get tweakNotes => text().nullable()();
+  /// JSON ServiceCard object (pull / fire / finish), see models.dart. Schema v2.
+  TextColumn get serviceJson => text().nullable().withDefault(const Constant('{}'))();
 }
 
 /// One slot in the plan calendar.
@@ -208,13 +222,31 @@ class FreezerBags extends Table with Synced {
 @DataClassName('PrepSession')
 class PrepSessions extends Table with Synced {
   DateTimeColumn get day => dateTime()();
-  /// friday | saturday
+  /// friday | saturday | midweek
   TextColumn get kind => text()();
   /// JSON List<ScheduledTask>
   TextColumn get timelineJson => text().withDefault(const Constant('[]'))();
   /// JSON Map<taskId, bool> done flags
   TextColumn get doneJson => text().withDefault(const Constant('{}'))();
   DateTimeColumn get startAt => dateTime().nullable()();
+}
+
+/// Stock of prepped components (sauces, pickles, rubs...) made in prep sessions. Schema v2.
+@DataClassName('PrepBatch')
+class PrepBatches extends Table with Synced {
+  TextColumn get componentId => text()();
+  TextColumn get name => text()();
+  DateTimeColumn get madeOn => dateTime()();
+  DateTimeColumn get useBy => dateTime()();
+  RealColumn get qty => real()();
+  RealColumn get qtyLeft => real()();
+  /// g | ml | pc
+  TextColumn get unit => text().withDefault(const Constant('g'))();
+  /// fridge | freezer
+  TextColumn get location => text().withDefault(const Constant('fridge'))();
+  TextColumn get sessionId => text().nullable()();
+  /// active | used | discarded
+  TextColumn get status => text().withDefault(const Constant('active'))();
 }
 
 @DataClassName('Rating')

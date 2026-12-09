@@ -13,7 +13,30 @@ List<T> decodeList<T>(String? json, T Function(Map<String, dynamic>) f) {
 List<String> decodeStrings(String? json) {
   if (json == null || json.isEmpty) return const [];
   final raw = jsonDecode(json);
-  return raw is List ? raw.map((e) => e.toString()).toList() : const [];
+  // Steps may be plain strings or {text, textAr} objects (schema v2 seeds).
+  return raw is List ? raw.map((e) => e is Map ? (e['text'] ?? '').toString() : e.toString()).toList() : const [];
+}
+
+/// A text with an optional Arabic version (component steps, finish lines...).
+class BiText implements JsonModel {
+  final String text;
+  final String? textAr;
+  const BiText(this.text, [this.textAr]);
+  factory BiText.fromJson(Map<String, dynamic> j) => BiText(j['text'] as String? ?? '', j['textAr'] as String?);
+  String of(bool arabic) => arabic && (textAr ?? '').isNotEmpty ? textAr! : text;
+  @override
+  Map<String, dynamic> toJson() => {'text': text, if (textAr != null) 'textAr': textAr};
+}
+
+/// Decodes a steps column whose items are strings or `{text, textAr}` objects.
+List<BiText> decodeBiTexts(String? json) {
+  if (json == null || json.isEmpty) return const [];
+  final raw = jsonDecode(json);
+  if (raw is! List) return const [];
+  return [
+    for (final e in raw)
+      if (e is Map) BiText.fromJson(Map<String, dynamic>.from(e)) else BiText(e.toString()),
+  ];
 }
 
 String encodeList(List<Object> items) =>
@@ -63,11 +86,207 @@ class IngredientLine implements JsonModel {
 class DishComponentRef implements JsonModel {
   final String role;
   final String componentId;
-  const DishComponentRef({required this.role, required this.componentId});
-  factory DishComponentRef.fromJson(Map<String, dynamic> j) =>
-      DishComponentRef(role: j['role'] as String? ?? 'side', componentId: j['componentId'] as String? ?? '');
+  /// Amount of the component used for this dinner, full table (3 portions). Optional.
+  final double? qty;
+  /// g | ml | pc (same unit as the component's yield).
+  final String? unit;
+  final String? note;
+  final String? noteAr;
+
+  /// Top-up on his plate only (e.g. boiled eggs); never on hers.
+  final bool himOnly;
+
+  /// Optional extra: still bought and prepped, excluded from nutrition.
+  final bool optional;
+  const DishComponentRef({required this.role, required this.componentId, this.qty, this.unit, this.note, this.noteAr, this.himOnly = false, this.optional = false});
+  factory DishComponentRef.fromJson(Map<String, dynamic> j) => DishComponentRef(
+        role: j['role'] as String? ?? 'side',
+        componentId: j['componentId'] as String? ?? '',
+        qty: _d(j['qty']),
+        unit: j['unit'] as String?,
+        note: j['note'] as String?,
+        noteAr: j['noteAr'] as String?,
+        himOnly: j['himOnly'] as bool? ?? false,
+        optional: j['optional'] as bool? ?? false,
+      );
   @override
-  Map<String, dynamic> toJson() => {'role': role, 'componentId': componentId};
+  Map<String, dynamic> toJson() => {
+        'role': role,
+        if (himOnly) 'himOnly': true,
+        if (optional) 'optional': true,
+        'componentId': componentId,
+        if (qty != null) 'qty': qty,
+        if (unit != null) 'unit': unit,
+        if (note != null) 'note': note,
+        if (noteAr != null) 'noteAr': noteAr,
+      };
+}
+
+/// One line of the Pull list on a service card.
+class PullItem implements JsonModel {
+  final String? componentId;
+  final String text;
+  final String? textAr;
+  const PullItem({this.componentId, required this.text, this.textAr});
+  factory PullItem.fromJson(Map<String, dynamic> j) =>
+      PullItem(componentId: j['componentId'] as String?, text: j['text'] as String? ?? '', textAr: j['textAr'] as String?);
+  @override
+  Map<String, dynamic> toJson() => {
+        if (componentId != null) 'componentId': componentId,
+        'text': text,
+        if (textAr != null) 'textAr': textAr,
+      };
+}
+
+/// One step of the Fire timeline: [atMin] minutes after the start of service.
+class FireStep implements JsonModel {
+  final int atMin;
+  final String text;
+  final String? textAr;
+  final int? minutes;
+  final String? timerLabel;
+  final int? tempC;
+  const FireStep({this.atMin = 0, required this.text, this.textAr, this.minutes, this.timerLabel, this.tempC});
+  factory FireStep.fromJson(Map<String, dynamic> j) => FireStep(
+        atMin: _i(j['atMin']) ?? 0,
+        text: j['text'] as String? ?? '',
+        textAr: j['textAr'] as String?,
+        minutes: _i(j['minutes']),
+        timerLabel: j['timerLabel'] as String?,
+        tempC: _i(j['tempC']),
+      );
+  @override
+  Map<String, dynamic> toJson() => {
+        'atMin': atMin,
+        'text': text,
+        if (textAr != null) 'textAr': textAr,
+        if (minutes != null) 'minutes': minutes,
+        if (timerLabel != null) 'timerLabel': timerLabel,
+        if (tempC != null) 'tempC': tempC,
+      };
+}
+
+/// Service card of an assembly dish (column `serviceJson`): pull -> fire -> finish.
+class ServiceCard implements JsonModel {
+  final int? activeMin;
+  final List<PullItem> pull;
+  final List<FireStep> fire;
+  final List<BiText> finish;
+  final String? herNote;
+  final String? herNoteAr;
+
+  /// Breakfast extras: grab | set_and_forget | fresh.
+  final String? mode;
+
+  /// none | microwave | air_fryer | toaster | electric_grill | stove.
+  final String? appliance;
+
+  /// Hands-off minutes while the appliance works.
+  final int? waitMin;
+
+  /// Steps for the evening before ("Move 2 burritos from freezer to fridge").
+  final List<BiText> nightBefore;
+  const ServiceCard({
+    this.activeMin,
+    this.pull = const [],
+    this.fire = const [],
+    this.finish = const [],
+    this.herNote,
+    this.herNoteAr,
+    this.mode,
+    this.appliance,
+    this.waitMin,
+    this.nightBefore = const [],
+  });
+  bool get isEmpty =>
+      pull.isEmpty && fire.isEmpty && finish.isEmpty && (herNote ?? '').isEmpty && nightBefore.isEmpty && (mode ?? '').isEmpty;
+  factory ServiceCard.fromJson(Map<String, dynamic> j) => ServiceCard(
+        activeMin: _i(j['activeMin']),
+        pull: _list(j['pull'], PullItem.fromJson),
+        fire: _list(j['fire'], FireStep.fromJson)..sort((a, b) => a.atMin.compareTo(b.atMin)),
+        finish: _list(j['finish'], BiText.fromJson),
+        herNote: j['herNote'] as String?,
+        herNoteAr: j['herNoteAr'] as String?,
+        mode: j['mode'] as String?,
+        appliance: j['appliance'] as String?,
+        waitMin: _i(j['waitMin']),
+        nightBefore: _list(j['nightBefore'], BiText.fromJson),
+      );
+  static ServiceCard parse(String? json) {
+    if (json == null || json.isEmpty) return const ServiceCard();
+    try {
+      final raw = jsonDecode(json);
+      return raw is Map ? ServiceCard.fromJson(Map<String, dynamic>.from(raw)) : const ServiceCard();
+    } catch (_) {
+      return const ServiceCard();
+    }
+  }
+  @override
+  Map<String, dynamic> toJson() => {
+        if (activeMin != null) 'activeMin': activeMin,
+        'pull': pull.map((e) => e.toJson()).toList(),
+        'fire': fire.map((e) => e.toJson()).toList(),
+        'finish': finish.map((e) => e.toJson()).toList(),
+        if (herNote != null) 'herNote': herNote,
+        if (herNoteAr != null) 'herNoteAr': herNoteAr,
+        if (mode != null) 'mode': mode,
+        if (appliance != null) 'appliance': appliance,
+        if (waitMin != null) 'waitMin': waitMin,
+        if (nightBefore.isNotEmpty) 'nightBefore': nightBefore.map((e) => e.toJson()).toList(),
+      };
+}
+
+List<T> _list<T>(Object? raw, T Function(Map<String, dynamic>) f) =>
+    raw is List ? [for (final m in raw) if (m is Map) f(Map<String, dynamic>.from(m))] : <T>[];
+
+/// Component prep info (column `prepJson`): minutes are for ONE recipe yield.
+class ComponentPrep implements JsonModel {
+  final int activeMin;
+  final int passiveMin;
+  /// hands | burner | oven | passive
+  final String resource;
+  /// him | her | either
+  final String who;
+  final List<BiText> finishSteps;
+  final String? container;
+  final String? containerAr;
+  const ComponentPrep({
+    this.activeMin = 10,
+    this.passiveMin = 0,
+    this.resource = 'hands',
+    this.who = 'either',
+    this.finishSteps = const [],
+    this.container,
+    this.containerAr,
+  });
+  factory ComponentPrep.fromJson(Map<String, dynamic> j) => ComponentPrep(
+        activeMin: _i(j['activeMin']) ?? 10,
+        passiveMin: _i(j['passiveMin']) ?? 0,
+        resource: j['resource'] as String? ?? 'hands',
+        who: j['who'] as String? ?? 'either',
+        finishSteps: _list(j['finishSteps'], BiText.fromJson),
+        container: j['container'] as String?,
+        containerAr: j['containerAr'] as String?,
+      );
+  static ComponentPrep parse(String? json) {
+    if (json == null || json.isEmpty) return const ComponentPrep();
+    try {
+      final raw = jsonDecode(json);
+      return raw is Map ? ComponentPrep.fromJson(Map<String, dynamic>.from(raw)) : const ComponentPrep();
+    } catch (_) {
+      return const ComponentPrep();
+    }
+  }
+  @override
+  Map<String, dynamic> toJson() => {
+        'activeMin': activeMin,
+        'passiveMin': passiveMin,
+        'resource': resource,
+        'who': who,
+        'finishSteps': finishSteps.map((e) => e.toJson()).toList(),
+        if (container != null) 'container': container,
+        if (containerAr != null) 'containerAr': containerAr,
+      };
 }
 
 class CookStep implements JsonModel {

@@ -16,7 +16,12 @@ import '../../core/models/models.dart';
 class SessionTask {
   final String dishId;
   final PrepTask task;
-  const SessionTask(this.dishId, this.task);
+
+  /// Kitchen order among tasks that are ready at the same time (smaller = earlier): 0 long jobs
+  /// (legumes, broth, oven), 1 sauces, 2 proteins and dish tasks (default), 3 pickles, 4 veg,
+  /// 5 labels. A maxWaitMin deadline still wins over the rank.
+  final int rank;
+  const SessionTask(this.dishId, this.task, {this.rank = 2});
   String get key => '$dishId:${task.id}';
 }
 
@@ -185,6 +190,8 @@ ScheduleResult scheduleSession(List<SessionTask> input, {SchedulerConfig config 
         final c = da.compareTo(db);
         if (c != 0) return c;
       }
+      final rk = byKey[a]!.rank.compareTo(byKey[b]!.rank);
+      if (rk != 0) return rk;
       final r = remaining[b]!.compareTo(remaining[a]!);
       if (r != 0) return r;
       final kr = kindRank(byKey[a]!.task.kind).compareTo(kindRank(byKey[b]!.task.kind));

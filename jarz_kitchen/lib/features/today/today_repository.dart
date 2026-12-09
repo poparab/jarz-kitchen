@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
+import '../prep/prep_stock.dart';
 
 DateTime _nextDay(DateTime d) => DateTime(d.year, d.month, d.day + 1);
 
@@ -35,8 +36,13 @@ Future<void> markBagMoved(AppDatabase db, String bagId) =>
       FreezerBagsCompanion(status: const Value('thawing'), location: const Value('fridge'), updatedAt: Value(DateTime.now())),
     );
 
-/// planned | cooked | skipped | eaten_out
-Future<void> setPlanStatus(AppDatabase db, String entryId, String status) =>
-    (db.update(db.planEntries)..where((t) => t.id.equals(entryId))).write(
-      PlanEntriesCompanion(status: Value(status), updatedAt: Value(DateTime.now())),
-    );
+/// planned | cooked | skipped | eaten_out. Marking a dinner cooked uses up its prepped components.
+Future<void> setPlanStatus(AppDatabase db, String entryId, String status) async {
+  final before = await (db.select(db.planEntries)..where((t) => t.id.equals(entryId))).getSingleOrNull();
+  await (db.update(db.planEntries)..where((t) => t.id.equals(entryId))).write(
+    PlanEntriesCompanion(status: Value(status), updatedAt: Value(DateTime.now())),
+  );
+  if (status == 'cooked' && before != null && before.status != 'cooked') {
+    await PrepStockRepository(db).consumeForCookedEntries([before]);
+  }
+}

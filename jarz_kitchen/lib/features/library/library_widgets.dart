@@ -28,6 +28,7 @@ const _arLabels = <String, String>{
   'planned': 'مخطط', 'cooked': 'اتطبخ', 'skipped': 'اتخطى', 'eaten_out': 'أكل برة',
   'him': 'عبد الرحمن', 'her': 'ريم', 'either': 'أي حد', 'friday': 'الجمعة', 'saturday': 'السبت', 'day_before': 'اليوم اللي قبله',
   'cook_day': 'يوم الطبخ', 'at_thaw': 'وقت التسييح', 'hands': 'بإيدك', 'oven': 'فرن', 'burner': 'على النار', 'passive': 'من غير مجهود',
+  'sauce': 'صوص', 'dressing': 'دريسنج', 'pickle': 'مخلل', 'rub': 'تتبيلة جافة', 'crunch': 'مقرمشات', 'oil': 'زيت', 'base': 'أساس', 'marinade': 'متبل', 'garnish': 'تزيين', 'salad': 'سلطة', 'protein': 'بروتين',
   'g': 'جم', 'ml': 'مل', 'pc': 'حبة', 'tbsp': 'معلقة كبيرة', 'tsp': 'معلقة صغيرة', 'to_taste': 'على الذوق',
 };
 

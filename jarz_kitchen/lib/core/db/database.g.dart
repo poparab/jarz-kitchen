@@ -2484,6 +2484,63 @@ class $ComponentsTable extends Components
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _freezerDaysMeta = const VerificationMeta(
+    'freezerDays',
+  );
+  @override
+  late final GeneratedColumn<int> freezerDays = GeneratedColumn<int>(
+    'freezer_days',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _yieldQtyMeta = const VerificationMeta(
+    'yieldQty',
+  );
+  @override
+  late final GeneratedColumn<double> yieldQty = GeneratedColumn<double>(
+    'yield_qty',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _yieldUnitMeta = const VerificationMeta(
+    'yieldUnit',
+  );
+  @override
+  late final GeneratedColumn<String> yieldUnit = GeneratedColumn<String>(
+    'yield_unit',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _finishJsonMeta = const VerificationMeta(
+    'finishJson',
+  );
+  @override
+  late final GeneratedColumn<String> finishJson = GeneratedColumn<String>(
+    'finish_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _prepJsonMeta = const VerificationMeta(
+    'prepJson',
+  );
+  @override
+  late final GeneratedColumn<String> prepJson = GeneratedColumn<String>(
+    'prep_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2498,6 +2555,11 @@ class $ComponentsTable extends Components
     freezable,
     heat,
     notes,
+    freezerDays,
+    yieldQty,
+    yieldUnit,
+    finishJson,
+    prepJson,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2589,6 +2651,39 @@ class $ComponentsTable extends Components
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
       );
     }
+    if (data.containsKey('freezer_days')) {
+      context.handle(
+        _freezerDaysMeta,
+        freezerDays.isAcceptableOrUnknown(
+          data['freezer_days']!,
+          _freezerDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('yield_qty')) {
+      context.handle(
+        _yieldQtyMeta,
+        yieldQty.isAcceptableOrUnknown(data['yield_qty']!, _yieldQtyMeta),
+      );
+    }
+    if (data.containsKey('yield_unit')) {
+      context.handle(
+        _yieldUnitMeta,
+        yieldUnit.isAcceptableOrUnknown(data['yield_unit']!, _yieldUnitMeta),
+      );
+    }
+    if (data.containsKey('finish_json')) {
+      context.handle(
+        _finishJsonMeta,
+        finishJson.isAcceptableOrUnknown(data['finish_json']!, _finishJsonMeta),
+      );
+    }
+    if (data.containsKey('prep_json')) {
+      context.handle(
+        _prepJsonMeta,
+        prepJson.isAcceptableOrUnknown(data['prep_json']!, _prepJsonMeta),
+      );
+    }
     return context;
   }
 
@@ -2646,6 +2741,26 @@ class $ComponentsTable extends Components
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       ),
+      freezerDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}freezer_days'],
+      ),
+      yieldQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}yield_qty'],
+      ),
+      yieldUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}yield_unit'],
+      ),
+      finishJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}finish_json'],
+      ),
+      prepJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prep_json'],
+      ),
     );
   }
 
@@ -2674,6 +2789,22 @@ class Component extends DataClass implements Insertable<Component> {
   final bool freezable;
   final int heat;
   final String? notes;
+
+  /// Days in the freezer when [freezable].
+  final int? freezerDays;
+
+  /// Amount one recipe (as written in ingredientsJson) makes, in [yieldUnit].
+  final double? yieldQty;
+
+  /// g | ml | pc
+  final String? yieldUnit;
+
+  /// JSON List<IngredientLine>: added at service, per full-table use.
+  final String? finishJson;
+
+  /// JSON ComponentPrep object (see models.dart). The three v2 JSON columns are nullable in Dart
+  /// (so old test fixtures keep compiling) but always hold their default in the database.
+  final String? prepJson;
   const Component({
     required this.id,
     required this.updatedAt,
@@ -2687,6 +2818,11 @@ class Component extends DataClass implements Insertable<Component> {
     required this.freezable,
     required this.heat,
     this.notes,
+    this.freezerDays,
+    this.yieldQty,
+    this.yieldUnit,
+    this.finishJson,
+    this.prepJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2708,6 +2844,21 @@ class Component extends DataClass implements Insertable<Component> {
     map['heat'] = Variable<int>(heat);
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || freezerDays != null) {
+      map['freezer_days'] = Variable<int>(freezerDays);
+    }
+    if (!nullToAbsent || yieldQty != null) {
+      map['yield_qty'] = Variable<double>(yieldQty);
+    }
+    if (!nullToAbsent || yieldUnit != null) {
+      map['yield_unit'] = Variable<String>(yieldUnit);
+    }
+    if (!nullToAbsent || finishJson != null) {
+      map['finish_json'] = Variable<String>(finishJson);
+    }
+    if (!nullToAbsent || prepJson != null) {
+      map['prep_json'] = Variable<String>(prepJson);
     }
     return map;
   }
@@ -2732,6 +2883,21 @@ class Component extends DataClass implements Insertable<Component> {
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
+      freezerDays: freezerDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(freezerDays),
+      yieldQty: yieldQty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(yieldQty),
+      yieldUnit: yieldUnit == null && nullToAbsent
+          ? const Value.absent()
+          : Value(yieldUnit),
+      finishJson: finishJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(finishJson),
+      prepJson: prepJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(prepJson),
     );
   }
 
@@ -2753,6 +2919,11 @@ class Component extends DataClass implements Insertable<Component> {
       freezable: serializer.fromJson<bool>(json['freezable']),
       heat: serializer.fromJson<int>(json['heat']),
       notes: serializer.fromJson<String?>(json['notes']),
+      freezerDays: serializer.fromJson<int?>(json['freezerDays']),
+      yieldQty: serializer.fromJson<double?>(json['yieldQty']),
+      yieldUnit: serializer.fromJson<String?>(json['yieldUnit']),
+      finishJson: serializer.fromJson<String?>(json['finishJson']),
+      prepJson: serializer.fromJson<String?>(json['prepJson']),
     );
   }
   @override
@@ -2771,6 +2942,11 @@ class Component extends DataClass implements Insertable<Component> {
       'freezable': serializer.toJson<bool>(freezable),
       'heat': serializer.toJson<int>(heat),
       'notes': serializer.toJson<String?>(notes),
+      'freezerDays': serializer.toJson<int?>(freezerDays),
+      'yieldQty': serializer.toJson<double?>(yieldQty),
+      'yieldUnit': serializer.toJson<String?>(yieldUnit),
+      'finishJson': serializer.toJson<String?>(finishJson),
+      'prepJson': serializer.toJson<String?>(prepJson),
     };
   }
 
@@ -2787,6 +2963,11 @@ class Component extends DataClass implements Insertable<Component> {
     bool? freezable,
     int? heat,
     Value<String?> notes = const Value.absent(),
+    Value<int?> freezerDays = const Value.absent(),
+    Value<double?> yieldQty = const Value.absent(),
+    Value<String?> yieldUnit = const Value.absent(),
+    Value<String?> finishJson = const Value.absent(),
+    Value<String?> prepJson = const Value.absent(),
   }) => Component(
     id: id ?? this.id,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -2800,6 +2981,11 @@ class Component extends DataClass implements Insertable<Component> {
     freezable: freezable ?? this.freezable,
     heat: heat ?? this.heat,
     notes: notes.present ? notes.value : this.notes,
+    freezerDays: freezerDays.present ? freezerDays.value : this.freezerDays,
+    yieldQty: yieldQty.present ? yieldQty.value : this.yieldQty,
+    yieldUnit: yieldUnit.present ? yieldUnit.value : this.yieldUnit,
+    finishJson: finishJson.present ? finishJson.value : this.finishJson,
+    prepJson: prepJson.present ? prepJson.value : this.prepJson,
   );
   Component copyWithCompanion(ComponentsCompanion data) {
     return Component(
@@ -2817,6 +3003,15 @@ class Component extends DataClass implements Insertable<Component> {
       freezable: data.freezable.present ? data.freezable.value : this.freezable,
       heat: data.heat.present ? data.heat.value : this.heat,
       notes: data.notes.present ? data.notes.value : this.notes,
+      freezerDays: data.freezerDays.present
+          ? data.freezerDays.value
+          : this.freezerDays,
+      yieldQty: data.yieldQty.present ? data.yieldQty.value : this.yieldQty,
+      yieldUnit: data.yieldUnit.present ? data.yieldUnit.value : this.yieldUnit,
+      finishJson: data.finishJson.present
+          ? data.finishJson.value
+          : this.finishJson,
+      prepJson: data.prepJson.present ? data.prepJson.value : this.prepJson,
     );
   }
 
@@ -2834,7 +3029,12 @@ class Component extends DataClass implements Insertable<Component> {
           ..write('keepsDays: $keepsDays, ')
           ..write('freezable: $freezable, ')
           ..write('heat: $heat, ')
-          ..write('notes: $notes')
+          ..write('notes: $notes, ')
+          ..write('freezerDays: $freezerDays, ')
+          ..write('yieldQty: $yieldQty, ')
+          ..write('yieldUnit: $yieldUnit, ')
+          ..write('finishJson: $finishJson, ')
+          ..write('prepJson: $prepJson')
           ..write(')'))
         .toString();
   }
@@ -2853,6 +3053,11 @@ class Component extends DataClass implements Insertable<Component> {
     freezable,
     heat,
     notes,
+    freezerDays,
+    yieldQty,
+    yieldUnit,
+    finishJson,
+    prepJson,
   );
   @override
   bool operator ==(Object other) =>
@@ -2869,7 +3074,12 @@ class Component extends DataClass implements Insertable<Component> {
           other.keepsDays == this.keepsDays &&
           other.freezable == this.freezable &&
           other.heat == this.heat &&
-          other.notes == this.notes);
+          other.notes == this.notes &&
+          other.freezerDays == this.freezerDays &&
+          other.yieldQty == this.yieldQty &&
+          other.yieldUnit == this.yieldUnit &&
+          other.finishJson == this.finishJson &&
+          other.prepJson == this.prepJson);
 }
 
 class ComponentsCompanion extends UpdateCompanion<Component> {
@@ -2885,6 +3095,11 @@ class ComponentsCompanion extends UpdateCompanion<Component> {
   final Value<bool> freezable;
   final Value<int> heat;
   final Value<String?> notes;
+  final Value<int?> freezerDays;
+  final Value<double?> yieldQty;
+  final Value<String?> yieldUnit;
+  final Value<String?> finishJson;
+  final Value<String?> prepJson;
   final Value<int> rowid;
   const ComponentsCompanion({
     this.id = const Value.absent(),
@@ -2899,6 +3114,11 @@ class ComponentsCompanion extends UpdateCompanion<Component> {
     this.freezable = const Value.absent(),
     this.heat = const Value.absent(),
     this.notes = const Value.absent(),
+    this.freezerDays = const Value.absent(),
+    this.yieldQty = const Value.absent(),
+    this.yieldUnit = const Value.absent(),
+    this.finishJson = const Value.absent(),
+    this.prepJson = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ComponentsCompanion.insert({
@@ -2914,6 +3134,11 @@ class ComponentsCompanion extends UpdateCompanion<Component> {
     this.freezable = const Value.absent(),
     this.heat = const Value.absent(),
     this.notes = const Value.absent(),
+    this.freezerDays = const Value.absent(),
+    this.yieldQty = const Value.absent(),
+    this.yieldUnit = const Value.absent(),
+    this.finishJson = const Value.absent(),
+    this.prepJson = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -2931,6 +3156,11 @@ class ComponentsCompanion extends UpdateCompanion<Component> {
     Expression<bool>? freezable,
     Expression<int>? heat,
     Expression<String>? notes,
+    Expression<int>? freezerDays,
+    Expression<double>? yieldQty,
+    Expression<String>? yieldUnit,
+    Expression<String>? finishJson,
+    Expression<String>? prepJson,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2946,6 +3176,11 @@ class ComponentsCompanion extends UpdateCompanion<Component> {
       if (freezable != null) 'freezable': freezable,
       if (heat != null) 'heat': heat,
       if (notes != null) 'notes': notes,
+      if (freezerDays != null) 'freezer_days': freezerDays,
+      if (yieldQty != null) 'yield_qty': yieldQty,
+      if (yieldUnit != null) 'yield_unit': yieldUnit,
+      if (finishJson != null) 'finish_json': finishJson,
+      if (prepJson != null) 'prep_json': prepJson,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2963,6 +3198,11 @@ class ComponentsCompanion extends UpdateCompanion<Component> {
     Value<bool>? freezable,
     Value<int>? heat,
     Value<String?>? notes,
+    Value<int?>? freezerDays,
+    Value<double?>? yieldQty,
+    Value<String?>? yieldUnit,
+    Value<String?>? finishJson,
+    Value<String?>? prepJson,
     Value<int>? rowid,
   }) {
     return ComponentsCompanion(
@@ -2978,6 +3218,11 @@ class ComponentsCompanion extends UpdateCompanion<Component> {
       freezable: freezable ?? this.freezable,
       heat: heat ?? this.heat,
       notes: notes ?? this.notes,
+      freezerDays: freezerDays ?? this.freezerDays,
+      yieldQty: yieldQty ?? this.yieldQty,
+      yieldUnit: yieldUnit ?? this.yieldUnit,
+      finishJson: finishJson ?? this.finishJson,
+      prepJson: prepJson ?? this.prepJson,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3021,6 +3266,21 @@ class ComponentsCompanion extends UpdateCompanion<Component> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (freezerDays.present) {
+      map['freezer_days'] = Variable<int>(freezerDays.value);
+    }
+    if (yieldQty.present) {
+      map['yield_qty'] = Variable<double>(yieldQty.value);
+    }
+    if (yieldUnit.present) {
+      map['yield_unit'] = Variable<String>(yieldUnit.value);
+    }
+    if (finishJson.present) {
+      map['finish_json'] = Variable<String>(finishJson.value);
+    }
+    if (prepJson.present) {
+      map['prep_json'] = Variable<String>(prepJson.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3042,6 +3302,11 @@ class ComponentsCompanion extends UpdateCompanion<Component> {
           ..write('freezable: $freezable, ')
           ..write('heat: $heat, ')
           ..write('notes: $notes, ')
+          ..write('freezerDays: $freezerDays, ')
+          ..write('yieldQty: $yieldQty, ')
+          ..write('yieldUnit: $yieldUnit, ')
+          ..write('finishJson: $finishJson, ')
+          ..write('prepJson: $prepJson, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3421,6 +3686,18 @@ class $DishesTable extends Dishes with TableInfo<$DishesTable, Dish> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _serviceJsonMeta = const VerificationMeta(
+    'serviceJson',
+  );
+  @override
+  late final GeneratedColumn<String> serviceJson = GeneratedColumn<String>(
+    'service_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3456,6 +3733,7 @@ class $DishesTable extends Dishes with TableInfo<$DishesTable, Dish> {
     photoUrl,
     tagsJson,
     tweakNotes,
+    serviceJson,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3697,6 +3975,15 @@ class $DishesTable extends Dishes with TableInfo<$DishesTable, Dish> {
         tweakNotes.isAcceptableOrUnknown(data['tweak_notes']!, _tweakNotesMeta),
       );
     }
+    if (data.containsKey('service_json')) {
+      context.handle(
+        _serviceJsonMeta,
+        serviceJson.isAcceptableOrUnknown(
+          data['service_json']!,
+          _serviceJsonMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3838,6 +4125,10 @@ class $DishesTable extends Dishes with TableInfo<$DishesTable, Dish> {
         DriftSqlType.string,
         data['${effectivePrefix}tweak_notes'],
       ),
+      serviceJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}service_json'],
+      ),
     );
   }
 
@@ -3916,6 +4207,9 @@ class Dish extends DataClass implements Insertable<Dish> {
   /// JSON List<String>
   final String tagsJson;
   final String? tweakNotes;
+
+  /// JSON ServiceCard object (pull / fire / finish), see models.dart. Schema v2.
+  final String? serviceJson;
   const Dish({
     required this.id,
     required this.updatedAt,
@@ -3950,6 +4244,7 @@ class Dish extends DataClass implements Insertable<Dish> {
     this.photoUrl,
     required this.tagsJson,
     this.tweakNotes,
+    this.serviceJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4020,6 +4315,9 @@ class Dish extends DataClass implements Insertable<Dish> {
     map['tags_json'] = Variable<String>(tagsJson);
     if (!nullToAbsent || tweakNotes != null) {
       map['tweak_notes'] = Variable<String>(tweakNotes);
+    }
+    if (!nullToAbsent || serviceJson != null) {
+      map['service_json'] = Variable<String>(serviceJson);
     }
     return map;
   }
@@ -4093,6 +4391,9 @@ class Dish extends DataClass implements Insertable<Dish> {
       tweakNotes: tweakNotes == null && nullToAbsent
           ? const Value.absent()
           : Value(tweakNotes),
+      serviceJson: serviceJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serviceJson),
     );
   }
 
@@ -4137,6 +4438,7 @@ class Dish extends DataClass implements Insertable<Dish> {
       photoUrl: serializer.fromJson<String?>(json['photoUrl']),
       tagsJson: serializer.fromJson<String>(json['tagsJson']),
       tweakNotes: serializer.fromJson<String?>(json['tweakNotes']),
+      serviceJson: serializer.fromJson<String?>(json['serviceJson']),
     );
   }
   @override
@@ -4176,6 +4478,7 @@ class Dish extends DataClass implements Insertable<Dish> {
       'photoUrl': serializer.toJson<String?>(photoUrl),
       'tagsJson': serializer.toJson<String>(tagsJson),
       'tweakNotes': serializer.toJson<String?>(tweakNotes),
+      'serviceJson': serializer.toJson<String?>(serviceJson),
     };
   }
 
@@ -4213,6 +4516,7 @@ class Dish extends DataClass implements Insertable<Dish> {
     Value<String?> photoUrl = const Value.absent(),
     String? tagsJson,
     Value<String?> tweakNotes = const Value.absent(),
+    Value<String?> serviceJson = const Value.absent(),
   }) => Dish(
     id: id ?? this.id,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -4255,6 +4559,7 @@ class Dish extends DataClass implements Insertable<Dish> {
     photoUrl: photoUrl.present ? photoUrl.value : this.photoUrl,
     tagsJson: tagsJson ?? this.tagsJson,
     tweakNotes: tweakNotes.present ? tweakNotes.value : this.tweakNotes,
+    serviceJson: serviceJson.present ? serviceJson.value : this.serviceJson,
   );
   Dish copyWithCompanion(DishesCompanion data) {
     return Dish(
@@ -4315,6 +4620,9 @@ class Dish extends DataClass implements Insertable<Dish> {
       tweakNotes: data.tweakNotes.present
           ? data.tweakNotes.value
           : this.tweakNotes,
+      serviceJson: data.serviceJson.present
+          ? data.serviceJson.value
+          : this.serviceJson,
     );
   }
 
@@ -4353,7 +4661,8 @@ class Dish extends DataClass implements Insertable<Dish> {
           ..write('costNote: $costNote, ')
           ..write('photoUrl: $photoUrl, ')
           ..write('tagsJson: $tagsJson, ')
-          ..write('tweakNotes: $tweakNotes')
+          ..write('tweakNotes: $tweakNotes, ')
+          ..write('serviceJson: $serviceJson')
           ..write(')'))
         .toString();
   }
@@ -4393,6 +4702,7 @@ class Dish extends DataClass implements Insertable<Dish> {
     photoUrl,
     tagsJson,
     tweakNotes,
+    serviceJson,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -4430,7 +4740,8 @@ class Dish extends DataClass implements Insertable<Dish> {
           other.costNote == this.costNote &&
           other.photoUrl == this.photoUrl &&
           other.tagsJson == this.tagsJson &&
-          other.tweakNotes == this.tweakNotes);
+          other.tweakNotes == this.tweakNotes &&
+          other.serviceJson == this.serviceJson);
 }
 
 class DishesCompanion extends UpdateCompanion<Dish> {
@@ -4467,6 +4778,7 @@ class DishesCompanion extends UpdateCompanion<Dish> {
   final Value<String?> photoUrl;
   final Value<String> tagsJson;
   final Value<String?> tweakNotes;
+  final Value<String?> serviceJson;
   final Value<int> rowid;
   const DishesCompanion({
     this.id = const Value.absent(),
@@ -4502,6 +4814,7 @@ class DishesCompanion extends UpdateCompanion<Dish> {
     this.photoUrl = const Value.absent(),
     this.tagsJson = const Value.absent(),
     this.tweakNotes = const Value.absent(),
+    this.serviceJson = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   DishesCompanion.insert({
@@ -4538,6 +4851,7 @@ class DishesCompanion extends UpdateCompanion<Dish> {
     this.photoUrl = const Value.absent(),
     this.tagsJson = const Value.absent(),
     this.tweakNotes = const Value.absent(),
+    this.serviceJson = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -4576,6 +4890,7 @@ class DishesCompanion extends UpdateCompanion<Dish> {
     Expression<String>? photoUrl,
     Expression<String>? tagsJson,
     Expression<String>? tweakNotes,
+    Expression<String>? serviceJson,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4612,6 +4927,7 @@ class DishesCompanion extends UpdateCompanion<Dish> {
       if (photoUrl != null) 'photo_url': photoUrl,
       if (tagsJson != null) 'tags_json': tagsJson,
       if (tweakNotes != null) 'tweak_notes': tweakNotes,
+      if (serviceJson != null) 'service_json': serviceJson,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4650,6 +4966,7 @@ class DishesCompanion extends UpdateCompanion<Dish> {
     Value<String?>? photoUrl,
     Value<String>? tagsJson,
     Value<String?>? tweakNotes,
+    Value<String?>? serviceJson,
     Value<int>? rowid,
   }) {
     return DishesCompanion(
@@ -4686,6 +5003,7 @@ class DishesCompanion extends UpdateCompanion<Dish> {
       photoUrl: photoUrl ?? this.photoUrl,
       tagsJson: tagsJson ?? this.tagsJson,
       tweakNotes: tweakNotes ?? this.tweakNotes,
+      serviceJson: serviceJson ?? this.serviceJson,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4792,6 +5110,9 @@ class DishesCompanion extends UpdateCompanion<Dish> {
     if (tweakNotes.present) {
       map['tweak_notes'] = Variable<String>(tweakNotes.value);
     }
+    if (serviceJson.present) {
+      map['service_json'] = Variable<String>(serviceJson.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4834,6 +5155,7 @@ class DishesCompanion extends UpdateCompanion<Dish> {
           ..write('photoUrl: $photoUrl, ')
           ..write('tagsJson: $tagsJson, ')
           ..write('tweakNotes: $tweakNotes, ')
+          ..write('serviceJson: $serviceJson, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7830,7 +8152,7 @@ class PrepSession extends DataClass implements Insertable<PrepSession> {
   final bool deleted;
   final DateTime day;
 
-  /// friday | saturday
+  /// friday | saturday | midweek
   final String kind;
 
   /// JSON List<ScheduledTask>
@@ -8111,6 +8433,751 @@ class PrepSessionsCompanion extends UpdateCompanion<PrepSession> {
           ..write('timelineJson: $timelineJson, ')
           ..write('doneJson: $doneJson, ')
           ..write('startAt: $startAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PrepBatchesTable extends PrepBatches
+    with TableInfo<$PrepBatchesTable, PrepBatch> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PrepBatchesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _componentIdMeta = const VerificationMeta(
+    'componentId',
+  );
+  @override
+  late final GeneratedColumn<String> componentId = GeneratedColumn<String>(
+    'component_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _madeOnMeta = const VerificationMeta('madeOn');
+  @override
+  late final GeneratedColumn<DateTime> madeOn = GeneratedColumn<DateTime>(
+    'made_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _useByMeta = const VerificationMeta('useBy');
+  @override
+  late final GeneratedColumn<DateTime> useBy = GeneratedColumn<DateTime>(
+    'use_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qtyMeta = const VerificationMeta('qty');
+  @override
+  late final GeneratedColumn<double> qty = GeneratedColumn<double>(
+    'qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qtyLeftMeta = const VerificationMeta(
+    'qtyLeft',
+  );
+  @override
+  late final GeneratedColumn<double> qtyLeft = GeneratedColumn<double>(
+    'qty_left',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('g'),
+  );
+  static const VerificationMeta _locationMeta = const VerificationMeta(
+    'location',
+  );
+  @override
+  late final GeneratedColumn<String> location = GeneratedColumn<String>(
+    'location',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('fridge'),
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('active'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    updatedAt,
+    deleted,
+    componentId,
+    name,
+    madeOn,
+    useBy,
+    qty,
+    qtyLeft,
+    unit,
+    location,
+    sessionId,
+    status,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'prep_batches';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PrepBatch> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('component_id')) {
+      context.handle(
+        _componentIdMeta,
+        componentId.isAcceptableOrUnknown(
+          data['component_id']!,
+          _componentIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_componentIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('made_on')) {
+      context.handle(
+        _madeOnMeta,
+        madeOn.isAcceptableOrUnknown(data['made_on']!, _madeOnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_madeOnMeta);
+    }
+    if (data.containsKey('use_by')) {
+      context.handle(
+        _useByMeta,
+        useBy.isAcceptableOrUnknown(data['use_by']!, _useByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_useByMeta);
+    }
+    if (data.containsKey('qty')) {
+      context.handle(
+        _qtyMeta,
+        qty.isAcceptableOrUnknown(data['qty']!, _qtyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_qtyMeta);
+    }
+    if (data.containsKey('qty_left')) {
+      context.handle(
+        _qtyLeftMeta,
+        qtyLeft.isAcceptableOrUnknown(data['qty_left']!, _qtyLeftMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_qtyLeftMeta);
+    }
+    if (data.containsKey('unit')) {
+      context.handle(
+        _unitMeta,
+        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
+      );
+    }
+    if (data.containsKey('location')) {
+      context.handle(
+        _locationMeta,
+        location.isAcceptableOrUnknown(data['location']!, _locationMeta),
+      );
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PrepBatch map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PrepBatch(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      componentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}component_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      madeOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}made_on'],
+      )!,
+      useBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}use_by'],
+      )!,
+      qty: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}qty'],
+      )!,
+      qtyLeft: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}qty_left'],
+      )!,
+      unit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit'],
+      )!,
+      location: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}location'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+    );
+  }
+
+  @override
+  $PrepBatchesTable createAlias(String alias) {
+    return $PrepBatchesTable(attachedDatabase, alias);
+  }
+}
+
+class PrepBatch extends DataClass implements Insertable<PrepBatch> {
+  final String id;
+  final DateTime updatedAt;
+  final bool deleted;
+  final String componentId;
+  final String name;
+  final DateTime madeOn;
+  final DateTime useBy;
+  final double qty;
+  final double qtyLeft;
+
+  /// g | ml | pc
+  final String unit;
+
+  /// fridge | freezer
+  final String location;
+  final String? sessionId;
+
+  /// active | used | discarded
+  final String status;
+  const PrepBatch({
+    required this.id,
+    required this.updatedAt,
+    required this.deleted,
+    required this.componentId,
+    required this.name,
+    required this.madeOn,
+    required this.useBy,
+    required this.qty,
+    required this.qtyLeft,
+    required this.unit,
+    required this.location,
+    this.sessionId,
+    required this.status,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['deleted'] = Variable<bool>(deleted);
+    map['component_id'] = Variable<String>(componentId);
+    map['name'] = Variable<String>(name);
+    map['made_on'] = Variable<DateTime>(madeOn);
+    map['use_by'] = Variable<DateTime>(useBy);
+    map['qty'] = Variable<double>(qty);
+    map['qty_left'] = Variable<double>(qtyLeft);
+    map['unit'] = Variable<String>(unit);
+    map['location'] = Variable<String>(location);
+    if (!nullToAbsent || sessionId != null) {
+      map['session_id'] = Variable<String>(sessionId);
+    }
+    map['status'] = Variable<String>(status);
+    return map;
+  }
+
+  PrepBatchesCompanion toCompanion(bool nullToAbsent) {
+    return PrepBatchesCompanion(
+      id: Value(id),
+      updatedAt: Value(updatedAt),
+      deleted: Value(deleted),
+      componentId: Value(componentId),
+      name: Value(name),
+      madeOn: Value(madeOn),
+      useBy: Value(useBy),
+      qty: Value(qty),
+      qtyLeft: Value(qtyLeft),
+      unit: Value(unit),
+      location: Value(location),
+      sessionId: sessionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sessionId),
+      status: Value(status),
+    );
+  }
+
+  factory PrepBatch.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PrepBatch(
+      id: serializer.fromJson<String>(json['id']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      componentId: serializer.fromJson<String>(json['componentId']),
+      name: serializer.fromJson<String>(json['name']),
+      madeOn: serializer.fromJson<DateTime>(json['madeOn']),
+      useBy: serializer.fromJson<DateTime>(json['useBy']),
+      qty: serializer.fromJson<double>(json['qty']),
+      qtyLeft: serializer.fromJson<double>(json['qtyLeft']),
+      unit: serializer.fromJson<String>(json['unit']),
+      location: serializer.fromJson<String>(json['location']),
+      sessionId: serializer.fromJson<String?>(json['sessionId']),
+      status: serializer.fromJson<String>(json['status']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deleted': serializer.toJson<bool>(deleted),
+      'componentId': serializer.toJson<String>(componentId),
+      'name': serializer.toJson<String>(name),
+      'madeOn': serializer.toJson<DateTime>(madeOn),
+      'useBy': serializer.toJson<DateTime>(useBy),
+      'qty': serializer.toJson<double>(qty),
+      'qtyLeft': serializer.toJson<double>(qtyLeft),
+      'unit': serializer.toJson<String>(unit),
+      'location': serializer.toJson<String>(location),
+      'sessionId': serializer.toJson<String?>(sessionId),
+      'status': serializer.toJson<String>(status),
+    };
+  }
+
+  PrepBatch copyWith({
+    String? id,
+    DateTime? updatedAt,
+    bool? deleted,
+    String? componentId,
+    String? name,
+    DateTime? madeOn,
+    DateTime? useBy,
+    double? qty,
+    double? qtyLeft,
+    String? unit,
+    String? location,
+    Value<String?> sessionId = const Value.absent(),
+    String? status,
+  }) => PrepBatch(
+    id: id ?? this.id,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deleted: deleted ?? this.deleted,
+    componentId: componentId ?? this.componentId,
+    name: name ?? this.name,
+    madeOn: madeOn ?? this.madeOn,
+    useBy: useBy ?? this.useBy,
+    qty: qty ?? this.qty,
+    qtyLeft: qtyLeft ?? this.qtyLeft,
+    unit: unit ?? this.unit,
+    location: location ?? this.location,
+    sessionId: sessionId.present ? sessionId.value : this.sessionId,
+    status: status ?? this.status,
+  );
+  PrepBatch copyWithCompanion(PrepBatchesCompanion data) {
+    return PrepBatch(
+      id: data.id.present ? data.id.value : this.id,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      componentId: data.componentId.present
+          ? data.componentId.value
+          : this.componentId,
+      name: data.name.present ? data.name.value : this.name,
+      madeOn: data.madeOn.present ? data.madeOn.value : this.madeOn,
+      useBy: data.useBy.present ? data.useBy.value : this.useBy,
+      qty: data.qty.present ? data.qty.value : this.qty,
+      qtyLeft: data.qtyLeft.present ? data.qtyLeft.value : this.qtyLeft,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      location: data.location.present ? data.location.value : this.location,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrepBatch(')
+          ..write('id: $id, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deleted: $deleted, ')
+          ..write('componentId: $componentId, ')
+          ..write('name: $name, ')
+          ..write('madeOn: $madeOn, ')
+          ..write('useBy: $useBy, ')
+          ..write('qty: $qty, ')
+          ..write('qtyLeft: $qtyLeft, ')
+          ..write('unit: $unit, ')
+          ..write('location: $location, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    updatedAt,
+    deleted,
+    componentId,
+    name,
+    madeOn,
+    useBy,
+    qty,
+    qtyLeft,
+    unit,
+    location,
+    sessionId,
+    status,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PrepBatch &&
+          other.id == this.id &&
+          other.updatedAt == this.updatedAt &&
+          other.deleted == this.deleted &&
+          other.componentId == this.componentId &&
+          other.name == this.name &&
+          other.madeOn == this.madeOn &&
+          other.useBy == this.useBy &&
+          other.qty == this.qty &&
+          other.qtyLeft == this.qtyLeft &&
+          other.unit == this.unit &&
+          other.location == this.location &&
+          other.sessionId == this.sessionId &&
+          other.status == this.status);
+}
+
+class PrepBatchesCompanion extends UpdateCompanion<PrepBatch> {
+  final Value<String> id;
+  final Value<DateTime> updatedAt;
+  final Value<bool> deleted;
+  final Value<String> componentId;
+  final Value<String> name;
+  final Value<DateTime> madeOn;
+  final Value<DateTime> useBy;
+  final Value<double> qty;
+  final Value<double> qtyLeft;
+  final Value<String> unit;
+  final Value<String> location;
+  final Value<String?> sessionId;
+  final Value<String> status;
+  final Value<int> rowid;
+  const PrepBatchesCompanion({
+    this.id = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.componentId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.madeOn = const Value.absent(),
+    this.useBy = const Value.absent(),
+    this.qty = const Value.absent(),
+    this.qtyLeft = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.location = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PrepBatchesCompanion.insert({
+    required String id,
+    this.updatedAt = const Value.absent(),
+    this.deleted = const Value.absent(),
+    required String componentId,
+    required String name,
+    required DateTime madeOn,
+    required DateTime useBy,
+    required double qty,
+    required double qtyLeft,
+    this.unit = const Value.absent(),
+    this.location = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       componentId = Value(componentId),
+       name = Value(name),
+       madeOn = Value(madeOn),
+       useBy = Value(useBy),
+       qty = Value(qty),
+       qtyLeft = Value(qtyLeft);
+  static Insertable<PrepBatch> custom({
+    Expression<String>? id,
+    Expression<DateTime>? updatedAt,
+    Expression<bool>? deleted,
+    Expression<String>? componentId,
+    Expression<String>? name,
+    Expression<DateTime>? madeOn,
+    Expression<DateTime>? useBy,
+    Expression<double>? qty,
+    Expression<double>? qtyLeft,
+    Expression<String>? unit,
+    Expression<String>? location,
+    Expression<String>? sessionId,
+    Expression<String>? status,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deleted != null) 'deleted': deleted,
+      if (componentId != null) 'component_id': componentId,
+      if (name != null) 'name': name,
+      if (madeOn != null) 'made_on': madeOn,
+      if (useBy != null) 'use_by': useBy,
+      if (qty != null) 'qty': qty,
+      if (qtyLeft != null) 'qty_left': qtyLeft,
+      if (unit != null) 'unit': unit,
+      if (location != null) 'location': location,
+      if (sessionId != null) 'session_id': sessionId,
+      if (status != null) 'status': status,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PrepBatchesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? updatedAt,
+    Value<bool>? deleted,
+    Value<String>? componentId,
+    Value<String>? name,
+    Value<DateTime>? madeOn,
+    Value<DateTime>? useBy,
+    Value<double>? qty,
+    Value<double>? qtyLeft,
+    Value<String>? unit,
+    Value<String>? location,
+    Value<String?>? sessionId,
+    Value<String>? status,
+    Value<int>? rowid,
+  }) {
+    return PrepBatchesCompanion(
+      id: id ?? this.id,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deleted: deleted ?? this.deleted,
+      componentId: componentId ?? this.componentId,
+      name: name ?? this.name,
+      madeOn: madeOn ?? this.madeOn,
+      useBy: useBy ?? this.useBy,
+      qty: qty ?? this.qty,
+      qtyLeft: qtyLeft ?? this.qtyLeft,
+      unit: unit ?? this.unit,
+      location: location ?? this.location,
+      sessionId: sessionId ?? this.sessionId,
+      status: status ?? this.status,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (componentId.present) {
+      map['component_id'] = Variable<String>(componentId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (madeOn.present) {
+      map['made_on'] = Variable<DateTime>(madeOn.value);
+    }
+    if (useBy.present) {
+      map['use_by'] = Variable<DateTime>(useBy.value);
+    }
+    if (qty.present) {
+      map['qty'] = Variable<double>(qty.value);
+    }
+    if (qtyLeft.present) {
+      map['qty_left'] = Variable<double>(qtyLeft.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
+    if (location.present) {
+      map['location'] = Variable<String>(location.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrepBatchesCompanion(')
+          ..write('id: $id, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deleted: $deleted, ')
+          ..write('componentId: $componentId, ')
+          ..write('name: $name, ')
+          ..write('madeOn: $madeOn, ')
+          ..write('useBy: $useBy, ')
+          ..write('qty: $qty, ')
+          ..write('qtyLeft: $qtyLeft, ')
+          ..write('unit: $unit, ')
+          ..write('location: $location, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('status: $status, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -14323,6 +15390,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PantryStocksTable pantryStocks = $PantryStocksTable(this);
   late final $FreezerBagsTable freezerBags = $FreezerBagsTable(this);
   late final $PrepSessionsTable prepSessions = $PrepSessionsTable(this);
+  late final $PrepBatchesTable prepBatches = $PrepBatchesTable(this);
   late final $RatingsTable ratings = $RatingsTable(this);
   late final $WeighInsTable weighIns = $WeighInsTable(this);
   late final $DailyMetricsTable dailyMetrics = $DailyMetricsTable(this);
@@ -14351,6 +15419,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     pantryStocks,
     freezerBags,
     prepSessions,
+    prepBatches,
     ratings,
     weighIns,
     dailyMetrics,
@@ -15491,6 +16560,11 @@ typedef $$ComponentsTableCreateCompanionBuilder =
       Value<bool> freezable,
       Value<int> heat,
       Value<String?> notes,
+      Value<int?> freezerDays,
+      Value<double?> yieldQty,
+      Value<String?> yieldUnit,
+      Value<String?> finishJson,
+      Value<String?> prepJson,
       Value<int> rowid,
     });
 typedef $$ComponentsTableUpdateCompanionBuilder =
@@ -15507,6 +16581,11 @@ typedef $$ComponentsTableUpdateCompanionBuilder =
       Value<bool> freezable,
       Value<int> heat,
       Value<String?> notes,
+      Value<int?> freezerDays,
+      Value<double?> yieldQty,
+      Value<String?> yieldUnit,
+      Value<String?> finishJson,
+      Value<String?> prepJson,
       Value<int> rowid,
     });
 
@@ -15576,6 +16655,31 @@ class $$ComponentsTableFilterComposer
 
   ColumnFilters<String> get notes => $composableBuilder(
     column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get freezerDays => $composableBuilder(
+    column: $table.freezerDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get yieldQty => $composableBuilder(
+    column: $table.yieldQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get yieldUnit => $composableBuilder(
+    column: $table.yieldUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get finishJson => $composableBuilder(
+    column: $table.finishJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get prepJson => $composableBuilder(
+    column: $table.prepJson,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -15648,6 +16752,31 @@ class $$ComponentsTableOrderingComposer
     column: $table.notes,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get freezerDays => $composableBuilder(
+    column: $table.freezerDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get yieldQty => $composableBuilder(
+    column: $table.yieldQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get yieldUnit => $composableBuilder(
+    column: $table.yieldUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get finishJson => $composableBuilder(
+    column: $table.finishJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get prepJson => $composableBuilder(
+    column: $table.prepJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ComponentsTableAnnotationComposer
@@ -15696,6 +16825,25 @@ class $$ComponentsTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<int> get freezerDays => $composableBuilder(
+    column: $table.freezerDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get yieldQty =>
+      $composableBuilder(column: $table.yieldQty, builder: (column) => column);
+
+  GeneratedColumn<String> get yieldUnit =>
+      $composableBuilder(column: $table.yieldUnit, builder: (column) => column);
+
+  GeneratedColumn<String> get finishJson => $composableBuilder(
+    column: $table.finishJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get prepJson =>
+      $composableBuilder(column: $table.prepJson, builder: (column) => column);
 }
 
 class $$ComponentsTableTableManager
@@ -15741,6 +16889,11 @@ class $$ComponentsTableTableManager
                 Value<bool> freezable = const Value.absent(),
                 Value<int> heat = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<int?> freezerDays = const Value.absent(),
+                Value<double?> yieldQty = const Value.absent(),
+                Value<String?> yieldUnit = const Value.absent(),
+                Value<String?> finishJson = const Value.absent(),
+                Value<String?> prepJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ComponentsCompanion(
                 id: id,
@@ -15755,6 +16908,11 @@ class $$ComponentsTableTableManager
                 freezable: freezable,
                 heat: heat,
                 notes: notes,
+                freezerDays: freezerDays,
+                yieldQty: yieldQty,
+                yieldUnit: yieldUnit,
+                finishJson: finishJson,
+                prepJson: prepJson,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -15771,6 +16929,11 @@ class $$ComponentsTableTableManager
                 Value<bool> freezable = const Value.absent(),
                 Value<int> heat = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<int?> freezerDays = const Value.absent(),
+                Value<double?> yieldQty = const Value.absent(),
+                Value<String?> yieldUnit = const Value.absent(),
+                Value<String?> finishJson = const Value.absent(),
+                Value<String?> prepJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ComponentsCompanion.insert(
                 id: id,
@@ -15785,6 +16948,11 @@ class $$ComponentsTableTableManager
                 freezable: freezable,
                 heat: heat,
                 notes: notes,
+                freezerDays: freezerDays,
+                yieldQty: yieldQty,
+                yieldUnit: yieldUnit,
+                finishJson: finishJson,
+                prepJson: prepJson,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -15853,6 +17021,7 @@ typedef $$DishesTableCreateCompanionBuilder =
       Value<String?> photoUrl,
       Value<String> tagsJson,
       Value<String?> tweakNotes,
+      Value<String?> serviceJson,
       Value<int> rowid,
     });
 typedef $$DishesTableUpdateCompanionBuilder =
@@ -15890,6 +17059,7 @@ typedef $$DishesTableUpdateCompanionBuilder =
       Value<String?> photoUrl,
       Value<String> tagsJson,
       Value<String?> tweakNotes,
+      Value<String?> serviceJson,
       Value<int> rowid,
     });
 
@@ -16064,6 +17234,11 @@ class $$DishesTableFilterComposer
 
   ColumnFilters<String> get tweakNotes => $composableBuilder(
     column: $table.tweakNotes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serviceJson => $composableBuilder(
+    column: $table.serviceJson,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -16241,6 +17416,11 @@ class $$DishesTableOrderingComposer
     column: $table.tweakNotes,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get serviceJson => $composableBuilder(
+    column: $table.serviceJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DishesTableAnnotationComposer
@@ -16374,6 +17554,11 @@ class $$DishesTableAnnotationComposer
     column: $table.tweakNotes,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get serviceJson => $composableBuilder(
+    column: $table.serviceJson,
+    builder: (column) => column,
+  );
 }
 
 class $$DishesTableTableManager
@@ -16437,6 +17622,7 @@ class $$DishesTableTableManager
                 Value<String?> photoUrl = const Value.absent(),
                 Value<String> tagsJson = const Value.absent(),
                 Value<String?> tweakNotes = const Value.absent(),
+                Value<String?> serviceJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DishesCompanion(
                 id: id,
@@ -16472,6 +17658,7 @@ class $$DishesTableTableManager
                 photoUrl: photoUrl,
                 tagsJson: tagsJson,
                 tweakNotes: tweakNotes,
+                serviceJson: serviceJson,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -16509,6 +17696,7 @@ class $$DishesTableTableManager
                 Value<String?> photoUrl = const Value.absent(),
                 Value<String> tagsJson = const Value.absent(),
                 Value<String?> tweakNotes = const Value.absent(),
+                Value<String?> serviceJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DishesCompanion.insert(
                 id: id,
@@ -16544,6 +17732,7 @@ class $$DishesTableTableManager
                 photoUrl: photoUrl,
                 tagsJson: tagsJson,
                 tweakNotes: tweakNotes,
+                serviceJson: serviceJson,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -18195,6 +19384,366 @@ typedef $$PrepSessionsTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $PrepSessionsTable, PrepSession>,
       ),
       PrepSession,
+      PrefetchHooks Function()
+    >;
+typedef $$PrepBatchesTableCreateCompanionBuilder =
+    PrepBatchesCompanion Function({
+      required String id,
+      Value<DateTime> updatedAt,
+      Value<bool> deleted,
+      required String componentId,
+      required String name,
+      required DateTime madeOn,
+      required DateTime useBy,
+      required double qty,
+      required double qtyLeft,
+      Value<String> unit,
+      Value<String> location,
+      Value<String?> sessionId,
+      Value<String> status,
+      Value<int> rowid,
+    });
+typedef $$PrepBatchesTableUpdateCompanionBuilder =
+    PrepBatchesCompanion Function({
+      Value<String> id,
+      Value<DateTime> updatedAt,
+      Value<bool> deleted,
+      Value<String> componentId,
+      Value<String> name,
+      Value<DateTime> madeOn,
+      Value<DateTime> useBy,
+      Value<double> qty,
+      Value<double> qtyLeft,
+      Value<String> unit,
+      Value<String> location,
+      Value<String?> sessionId,
+      Value<String> status,
+      Value<int> rowid,
+    });
+
+class $$PrepBatchesTableFilterComposer
+    extends Composer<_$AppDatabase, $PrepBatchesTable> {
+  $$PrepBatchesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get componentId => $composableBuilder(
+    column: $table.componentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get madeOn => $composableBuilder(
+    column: $table.madeOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get useBy => $composableBuilder(
+    column: $table.useBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get qtyLeft => $composableBuilder(
+    column: $table.qtyLeft,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get location => $composableBuilder(
+    column: $table.location,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PrepBatchesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PrepBatchesTable> {
+  $$PrepBatchesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get componentId => $composableBuilder(
+    column: $table.componentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get madeOn => $composableBuilder(
+    column: $table.madeOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get useBy => $composableBuilder(
+    column: $table.useBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get qty => $composableBuilder(
+    column: $table.qty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get qtyLeft => $composableBuilder(
+    column: $table.qtyLeft,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get location => $composableBuilder(
+    column: $table.location,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PrepBatchesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PrepBatchesTable> {
+  $$PrepBatchesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<String> get componentId => $composableBuilder(
+    column: $table.componentId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get madeOn =>
+      $composableBuilder(column: $table.madeOn, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get useBy =>
+      $composableBuilder(column: $table.useBy, builder: (column) => column);
+
+  GeneratedColumn<double> get qty =>
+      $composableBuilder(column: $table.qty, builder: (column) => column);
+
+  GeneratedColumn<double> get qtyLeft =>
+      $composableBuilder(column: $table.qtyLeft, builder: (column) => column);
+
+  GeneratedColumn<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<String> get location =>
+      $composableBuilder(column: $table.location, builder: (column) => column);
+
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+}
+
+class $$PrepBatchesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PrepBatchesTable,
+          PrepBatch,
+          $$PrepBatchesTableFilterComposer,
+          $$PrepBatchesTableOrderingComposer,
+          $$PrepBatchesTableAnnotationComposer,
+          $$PrepBatchesTableCreateCompanionBuilder,
+          $$PrepBatchesTableUpdateCompanionBuilder,
+          (
+            PrepBatch,
+            BaseReferences<_$AppDatabase, $PrepBatchesTable, PrepBatch>,
+          ),
+          PrepBatch,
+          PrefetchHooks Function()
+        > {
+  $$PrepBatchesTableTableManager(_$AppDatabase db, $PrepBatchesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PrepBatchesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PrepBatchesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PrepBatchesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<String> componentId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<DateTime> madeOn = const Value.absent(),
+                Value<DateTime> useBy = const Value.absent(),
+                Value<double> qty = const Value.absent(),
+                Value<double> qtyLeft = const Value.absent(),
+                Value<String> unit = const Value.absent(),
+                Value<String> location = const Value.absent(),
+                Value<String?> sessionId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PrepBatchesCompanion(
+                id: id,
+                updatedAt: updatedAt,
+                deleted: deleted,
+                componentId: componentId,
+                name: name,
+                madeOn: madeOn,
+                useBy: useBy,
+                qty: qty,
+                qtyLeft: qtyLeft,
+                unit: unit,
+                location: location,
+                sessionId: sessionId,
+                status: status,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                required String componentId,
+                required String name,
+                required DateTime madeOn,
+                required DateTime useBy,
+                required double qty,
+                required double qtyLeft,
+                Value<String> unit = const Value.absent(),
+                Value<String> location = const Value.absent(),
+                Value<String?> sessionId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PrepBatchesCompanion.insert(
+                id: id,
+                updatedAt: updatedAt,
+                deleted: deleted,
+                componentId: componentId,
+                name: name,
+                madeOn: madeOn,
+                useBy: useBy,
+                qty: qty,
+                qtyLeft: qtyLeft,
+                unit: unit,
+                location: location,
+                sessionId: sessionId,
+                status: status,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PrepBatchesTable, PrepBatch>(table),
+                  BaseReferences<_$AppDatabase, $PrepBatchesTable, PrepBatch>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PrepBatchesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PrepBatchesTable,
+      PrepBatch,
+      $$PrepBatchesTableFilterComposer,
+      $$PrepBatchesTableOrderingComposer,
+      $$PrepBatchesTableAnnotationComposer,
+      $$PrepBatchesTableCreateCompanionBuilder,
+      $$PrepBatchesTableUpdateCompanionBuilder,
+      (PrepBatch, BaseReferences<_$AppDatabase, $PrepBatchesTable, PrepBatch>),
+      PrepBatch,
       PrefetchHooks Function()
     >;
 typedef $$RatingsTableCreateCompanionBuilder =
@@ -21373,6 +22922,8 @@ class $AppDatabaseManager {
       $$FreezerBagsTableTableManager(_db, _db.freezerBags);
   $$PrepSessionsTableTableManager get prepSessions =>
       $$PrepSessionsTableTableManager(_db, _db.prepSessions);
+  $$PrepBatchesTableTableManager get prepBatches =>
+      $$PrepBatchesTableTableManager(_db, _db.prepBatches);
   $$RatingsTableTableManager get ratings =>
       $$RatingsTableTableManager(_db, _db.ratings);
   $$WeighInsTableTableManager get weighIns =>

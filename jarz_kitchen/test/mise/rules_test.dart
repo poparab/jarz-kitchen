@@ -1,0 +1,276 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jarz_kitchen/core/db/database.dart';
+import 'package:jarz_kitchen/core/models/models.dart';
+import 'package:jarz_kitchen/features/planner/rules/auto_plan.dart';
+import 'package:jarz_kitchen/features/planner/rules/breakfast_rules.dart';
+import 'package:jarz_kitchen/features/planner/rules/house_sauces.dart';
+import 'package:jarz_kitchen/features/shop/shopping_generator.dart';
+
+import 'fixtures.dart';
+
+Ingredient ing(String id, String name, {String shop = 'grocery', String cat = 'produce'}) => Ingredient(
+      id: id,
+      updatedAt: DateTime(2026),
+      deleted: false,
+      nameEn: name,
+      category: cat,
+      defaultShop: shop,
+      unit: 'g',
+      approved: true,
+      flagsJson: '[]',
+    );
+
+void main() {
+  group('models', () {
+    test('component ref keeps qty, unit, notes and flags; old refs stay valid', () {
+      final r = DishComponentRef.fromJson({'role': 'sauce', 'componentId': 'c', 'qty': 80, 'unit': 'g', 'note': 'n', 'noteAr': 'ن', 'himOnly': true, 'optional': true});
+      expect(r.qty, 80);
+      expect(r.himOnly && r.optional, isTrue);
+      final back = DishComponentRef.fromJson(r.toJson());
+      expect(back.noteAr, 'ن');
+      final old = DishComponentRef.fromJson({'role': 'side', 'componentId': 'x'});
+      expect(old.qty, isNull);
+      expect(old.toJson(), {'role': 'side', 'componentId': 'x'});
+    });
+
+    test('service card parses pull / fire / finish and breakfast keys', () {
+      final c = ServiceCard.parse(jsonEncode({
+        'activeMin': 3,
+        'mode': 'set_and_forget',
+        'appliance': 'air_fryer',
+        'waitMin': 9,
+        'nightBefore': [
+          {'text': 'Move burritos to the fridge', 'textAr': 'انقل'}
+        ],
+        'pull': [
+          {'componentId': 'c1', 'text': 'Sauce', 'textAr': 'صوص'}
+        ],
+        'fire': [
+          {'atMin': 4, 'text': 'b', 'minutes': 10, 'timerLabel': 'Chicken', 'tempC': 74},
+          {'atMin': 0, 'text': 'a'}
+        ],
+        'finish': [
+          {'text': 'Herbs'}
+        ],
+        'herNote': 'x',
+      }));
+      expect(c.isEmpty, isFalse);
+      expect(c.fire.first.text, 'a'); // sorted by atMin
+      expect(c.fire.last.tempC, 74);
+      expect(c.pull.single.componentId, 'c1');
+      expect(c.nightBefore.single.of(true), 'انقل');
+      expect(c.appliance, 'air_fryer');
+      expect(c.waitMin, 9);
+      expect(ServiceCard.parse(null).isEmpty, isTrue);
+      expect(ServiceCard.parse('{}').isEmpty, isTrue);
+      expect(ServiceCard.parse('garbage').isEmpty, isTrue);
+    });
+
+    test('steps may be strings or objects', () {
+      expect(decodeStrings('["a",{"text":"b","textAr":"ب"}]'), ['a', 'b']);
+      final bi = decodeBiTexts('["a",{"text":"b","textAr":"ب"}]');
+      expect(bi.first.of(true), 'a'); // no Arabic -> English
+      expect(bi.last.of(true), 'ب');
+    });
+
+    test('component prep defaults', () {
+      final p = ComponentPrep.parse('{}');
+      expect(p.activeMin, 10);
+      expect(p.resource, 'hands');
+      expect(ComponentPrep.parse(null).who, 'either');
+    });
+  });
+
+  group('shopping for assemblies', () {
+    final chicken = ing('ing-chk', 'Chicken thigh', shop: 'chicken_shop', cat: 'poultry');
+    final garlic = ing('ing-garlic', 'Garlic');
+
+    test('own lines + component lines once; component refs are not expanded', () {
+      final d = dishFx('asm', tags: ['assembly'], protein: 'chicken', lines: const [
+        IngredientLine(ingredientId: 'ing-chk', name: 'Chicken thigh', qty: 750, unit: 'g'),
+      ], comps: const [
+        DishComponentRef(role: 'sauce', componentId: 'cmp-a', qty: 100, unit: 'g'),
+      ]);
+      final comp = Component(
+        id: 'cmp-a',
+        updatedAt: DateTime(2026),
+        deleted: false,
+        name: 'a',
+        role: 'sauce',
+        ingredientsJson: encodeList(const [IngredientLine(ingredientId: 'ing-garlic', name: 'Garlic', qty: 40, unit: 'g')]),
+        stepsJson: '[]',
+        freezable: false,
+        heat: 0,
+      );
+      final r = generateNeeds(ShoppingInputs(
+        weekStart: fri,
+        entries: [entryFx('e1', dayAt(0), 'asm')],
+        dishes: {'asm': d},
+        components: {'cmp-a': comp},
+        ingredients: [chicken, garlic],
+        componentLines: const [IngredientLine(ingredientId: 'ing-garlic', name: 'Garlic', qty: 46, unit: 'g')],
+      ));
+      final byName = {for (final n in r.needs) n.name: n};
+      expect(byName['Chicken thigh']!.qty, 750);
+      expect(byName['Garlic']!.qty, 50); // 46 g once (not 46 + 40), rounded to the 50 g step
+    });
+
+    test('an assembly dish with no own lines adds nothing from its refs', () {
+      final d = dishFx('asm', tags: ['assembly'], comps: const [DishComponentRef(role: 'sauce', componentId: 'cmp-a')]);
+      expect(expandDishLines(d, const {}), isEmpty);
+    });
+
+    test('pantry stock is subtracted from component lines too', () {
+      final d = dishFx('asm', tags: ['assembly']);
+      final r = generateNeeds(ShoppingInputs(
+        weekStart: fri,
+        entries: [entryFx('e1', dayAt(0), 'asm')],
+        dishes: {'asm': d},
+        ingredients: [garlic],
+        componentLines: const [IngredientLine(ingredientId: 'ing-garlic', name: 'Garlic', qty: 40, unit: 'g')],
+        pantry: [
+          PantryStock(id: 'p', updatedAt: DateTime(2026), deleted: false, ingredientId: 'ing-garlic', name: 'Garlic', location: 'pantry', qty: 100, unit: 'g')
+        ],
+      ));
+      expect(r.needs, isEmpty);
+    });
+
+    test('reheat lunch adds a third of the dish, in the week of the cook day', () {
+      final d = dishFx('soup', tags: ['assembly', 'reheat_ok'], lines: const [
+        IngredientLine(ingredientId: 'ing-chk', name: 'Chicken thigh', qty: 750, unit: 'g'),
+      ]);
+      final r = generateNeeds(ShoppingInputs(
+        weekStart: fri,
+        entries: [
+          entryFx('e1', dayAt(1), 'soup'),
+          entryFx('e2', dayAt(2), 'soup', slot: 'lunch', note: 'reheat'),
+        ],
+        dishes: {'soup': d},
+        ingredients: [chicken],
+      ));
+      expect(r.needs.single.qty, 1000); // 750 x 4/3
+      // a Thursday dinner's reheat lunch lands on next Friday but counts for this week
+      final r2 = generateNeeds(ShoppingInputs(
+        weekStart: fri,
+        entries: [
+          entryFx('e1', dayAt(6), 'soup'),
+          entryFx('e2', dayAt(7), 'soup', slot: 'lunch', note: 'reheat'),
+        ],
+        dishes: {'soup': d},
+        ingredients: [chicken],
+      ));
+      expect(r2.needs.single.qty, 1000);
+    });
+
+    test('non-assembly dish keeps the old path (components only when no own lines)', () {
+      final d = dishFx('old', comps: const [DishComponentRef(role: 'sauce', componentId: 'cmp-a')]);
+      final comp = Component(
+        id: 'cmp-a',
+        updatedAt: DateTime(2026),
+        deleted: false,
+        name: 'a',
+        role: 'sauce',
+        ingredientsJson: encodeList(const [IngredientLine(name: 'Garlic', qty: 40, unit: 'g')]),
+        stepsJson: '[]',
+        freezable: false,
+        heat: 0,
+      );
+      expect(expandDishLines(d, {'cmp-a': comp}).single.name, 'Garlic');
+    });
+  });
+
+  group('house sauces', () {
+    test('picker covers the most dinners first, then fills; deterministic', () {
+      final dishes = [
+        const HouseDish('d1', ['s1', 's4']),
+        const HouseDish('d2', ['s1']),
+        const HouseDish('d3', ['s1', 's2']),
+        const HouseDish('d4', ['s2', 's3']),
+        const HouseDish('d5', ['s5', 'p1']),
+        const HouseDish('d6', ['p1', 'p2']),
+        const HouseDish('d7', ['p2']),
+      ];
+      final sauces = {'s1', 's2', 's3', 's4', 's5'};
+      final extras = {'p1', 'p2'};
+      final set = pickHouseSet(dishes: dishes, sauceIds: sauces, extraIds: extras, sauces: 3, extras: 1);
+      expect(set, ['s1', 's2', 's5', 'p2']);
+      expect(pickHouseSet(dishes: dishes, sauceIds: sauces, extraIds: extras, sauces: 3, extras: 1), set);
+      expect(pickHouseSet(dishes: const [], sauceIds: sauces, extraIds: extras), isEmpty);
+    });
+
+    test('bonus is 0.35 per matching component, max three', () {
+      expect(houseBonus(['a', 'b'], {'a'}), closeTo(0.35, 1e-9));
+      expect(houseBonus(['a', 'b', 'c', 'd'], {'a', 'b', 'c', 'd'}), closeTo(1.05, 1e-9));
+      expect(houseBonus(['a'], {}), 0);
+    });
+
+    test('settings key per week', () {
+      expect(houseKey(DateTime(2026, 12, 4)), 'plan.house.2026-12-04');
+    });
+  });
+
+  group('breakfast rules', () {
+    test('egg detection by ids, names and tags; optional him-only egg does not count', () {
+      expect(hasEggs(dishFx('a', mealType: 'breakfast', lines: const [IngredientLine(ingredientId: 'ing-egg', name: 'Egg', qty: 2, unit: 'pc')])), isTrue);
+      expect(hasEggs(dishFx('a', mealType: 'breakfast', tags: ['eggs'])), isTrue);
+      expect(hasEggs(dishFx('a', mealType: 'breakfast', lines: const [IngredientLine(name: 'Eggplant', qty: 100, unit: 'g')])), isFalse);
+      expect(hasEggs(dishFx('a', mealType: 'breakfast', lines: const [IngredientLine(name: 'Boiled egg', note: 'optional, him only', qty: 2, unit: 'pc')])), isFalse);
+    });
+
+    test('appliances: a missing one rules the dish out', () {
+      final card = ServiceCard.parse('{"appliance":"air_fryer","pull":[{"text":"x"}]}');
+      expect(applianceAvailable(card, {'microwave'}), isFalse);
+      expect(applianceAvailable(card, allAppliances.toSet()), isTrue);
+      expect(applianceAvailable(ServiceCard.parse('{"appliance":"none"}'), <String>{}), isTrue);
+      expect(parseAppliances(null), allAppliances.toSet());
+      expect(parseAppliances('["toaster"]'), {'toaster'});
+    });
+
+    test('allowedBreakfasts drops eggs, him-only and missing-appliance dishes', () {
+      final all = [
+        dishFx('ok', mealType: 'breakfast', tags: ['breakfast_v2']),
+        dishFx('egg', mealType: 'breakfast', tags: ['eggs']),
+        dishFx('him', mealType: 'breakfast', tags: ['him_only']),
+        dishFx('air', mealType: 'breakfast', service: '{"appliance":"air_fryer"}'),
+      ];
+      final r = allowedBreakfasts(all, appliances: {'microwave'}, limitEggs: true);
+      expect(r.map((d) => d.id), ['ok']);
+      expect(allowedBreakfasts(all, appliances: {'microwave'}, limitEggs: false).map((d) => d.id), ['ok', 'egg']);
+      expect(breakfastFlags([all[1], all[2]], limitEggs: true).length, 2);
+    });
+
+    test('novelty budget: weird lowers it, two "again" in a row restore it', () {
+      expect(noveltyBudget(1, const []), 1);
+      expect(noveltyBudget(1, const ['again', 'weird']), 0);
+      expect(noveltyBudget(1, const ['weird', 'again']), 0);
+      expect(noveltyBudget(1, const ['weird', 'again', 'again']), 1);
+      expect(noveltyBudget(1, const ['weird', 'again', 'ok', 'again']), 0);
+      expect(noveltyBudget(2, const ['weird', 'weird', 'weird']), 0);
+    });
+
+    test('v2 breakfasts alternate two batches and never repeat on consecutive days', () {
+      final bfs = [
+        for (final id in ['a', 'b', 'c']) dishFx(id, mealType: 'breakfast', tags: ['breakfast_v2']),
+      ];
+      final r = chooseWeek(DraftInput(friday: fri, dinners: const [], breakfasts: bfs, triedBreakfastIds: {'a', 'b', 'c'}), seed: 3);
+      expect(r.breakfasts.length, 7);
+      final ordered = [for (var i = 0; i < 7; i++) r.breakfasts[dayAt(i)]!];
+      for (var i = 1; i < 7; i++) {
+        expect(ordered[i], isNot(ordered[i - 1]));
+      }
+      expect(ordered.toSet().length, 2);
+    });
+
+    test('novelty budget 0 keeps never-tried breakfasts out', () {
+      final bfs = [
+        for (final id in ['a', 'b', 'c']) dishFx(id, mealType: 'breakfast', tags: ['breakfast_v2']),
+      ];
+      for (var seed = 0; seed < 8; seed++) {
+        final r = chooseWeek(DraftInput(friday: fri, dinners: const [], breakfasts: bfs, triedBreakfastIds: {'a', 'b'}, newBreakfastBudget: 0), seed: seed);
+        expect(r.breakfasts.values.toSet(), {'a', 'b'});
+      }
+    });
+  });
+}

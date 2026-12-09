@@ -58,6 +58,16 @@ Future<void> _populate(AppDatabase db, String lang) async {
   final repo = PrepRepository(db);
   await repo.buildAndSave(weekStart: fri, kind: 'friday', reminders: false);
   await repo.buildAndSave(weekStart: fri, kind: 'saturday', reminders: false);
+  await repo.buildAndSave(weekStart: fri, kind: 'midweek', reminders: false);
+  await db.into(db.prepBatches).insert(PrepBatchesCompanion.insert(
+        id: 'smoke-batch',
+        componentId: 'cmp-smoke',
+        name: 'Smoke chimichurri base',
+        madeOn: dateOnly(DateTime.now()),
+        useBy: dateOnly(DateTime.now()).add(const Duration(days: 1)),
+        qty: 300,
+        qtyLeft: 220,
+      ));
   _log('prep done');
   final tr = TrainRepository(db);
   final sid = await tr.createSession(person: 'him', mode: 'home', programId: 'prog-him-home', dayIndex: 0);
@@ -143,6 +153,7 @@ void main() {
           '/cook/$dinnerId',
           '/prep',
           '/freezer',
+          '/prep-fridge',
           '/train/session/new?mode=home',
           '/train/session/new?mode=gym',
           '/train/session/new?mode=swim',

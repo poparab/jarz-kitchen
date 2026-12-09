@@ -1,0 +1,116 @@
+[
+ {
+  "key": "turnip",
+  "en": "Turnip (lift)",
+  "ar": "لفت",
+  "cat": "produce",
+  "shop": "grocery",
+  "unit": "g",
+  "kcal": 28,
+  "p": 0.9,
+  "c": 6.4,
+  "f": 0.1,
+  "fib": 1.8,
+  "kws": [
+   "turnip",
+   "turnips"
+  ],
+  "notes": "Mise addition: for Egyptian pink pickled turnips (mekhaleel lift). Cabbage-family root but not cabbage; fine for the household."
+ },
+ {
+  "key": "beetroot",
+  "en": "Beetroot (shamandar)",
+  "ar": "شمندر",
+  "cat": "produce",
+  "shop": "grocery",
+  "unit": "g",
+  "kcal": 43,
+  "p": 1.6,
+  "c": 9.6,
+  "f": 0.2,
+  "fib": 2.8,
+  "kws": [
+   "beetroot",
+   "beet",
+   "beets"
+  ],
+  "notes": "Mise addition: colors the pickled turnips pink."
+ },
+ {
+  "key": "coriander-seeds",
+  "en": "Coriander seeds (whole)",
+  "ar": "كزبرة حب",
+  "cat": "spices",
+  "shop": "grocery",
+  "unit": "g",
+  "kcal": 298,
+  "p": 12.4,
+  "c": 55,
+  "f": 17.8,
+  "fib": 41.9,
+  "kws": [
+   "coriander seeds",
+   "whole coriander"
+  ],
+  "notes": "Mise addition: dukkah, toasted at home."
+ },
+ {
+  "key": "tortilla",
+  "en": "Flour tortilla (30 cm)",
+  "ar": "تورتيلا",
+  "cat": "bakery",
+  "shop": "grocery",
+  "unit": "g",
+  "gpp": 70,
+  "kcal": 310,
+  "p": 8.5,
+  "c": 52,
+  "f": 8,
+  "fib": 3,
+  "kws": [
+   "tortilla",
+   "tortillas"
+  ],
+  "notes": "Mise addition: refined-wheat burrito wrap. Check the label: no bran, no oats."
+ },
+ {
+  "key": "saj-bread",
+  "en": "Saj / plain refined flatbread",
+  "ar": "خبز صاج",
+  "cat": "bakery",
+  "shop": "grocery",
+  "unit": "g",
+  "gpp": 80,
+  "kcal": 275,
+  "p": 9,
+  "c": 56,
+  "f": 1.5,
+  "fib": 2.5,
+  "kws": [
+   "saj bread",
+   "saj",
+   "plain flatbread"
+  ],
+  "notes": "Mise addition: refined wheat only (not baladi bran bread). For hawawshi and the toastie."
+ },
+ {
+  "key": "beef-sausage",
+  "en": "Beef sogo' sausage (سجق)",
+  "ar": "سجق بقري",
+  "cat": "red_meat",
+  "shop": "butcher",
+  "unit": "g",
+  "gpp": null,
+  "kcal": 260,
+  "p": 15,
+  "c": 2,
+  "f": 21,
+  "fib": 0,
+  "kws": [
+   "sogo",
+   "sogo'",
+   "beef sausage"
+  ],
+  "notes": "Mise addition: beef only (no pork), from the butcher; cook to 74 C."
+ }
+]
