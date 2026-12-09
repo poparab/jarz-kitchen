@@ -39,6 +39,10 @@ void main() {
   });
 
   testWidgets('library lists dishes and detail renders', (tester) async {
+    // Cards carry a photo thumbnail now, so give the lazily built grid room for every fixture dish.
+    tester.view.physicalSize = const Size(800, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(app(const LibraryScreen()));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('chk0'), findsOneWidget);
