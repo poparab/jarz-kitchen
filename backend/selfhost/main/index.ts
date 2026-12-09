@@ -8,6 +8,7 @@ import * as jose from "https://deno.land/x/jose@v4.14.4/index.ts";
 const JWT_SECRET = Deno.env.get("JWT_SECRET") ?? "";
 const VERIFY_JWT = Deno.env.get("VERIFY_JWT") !== "false";
 const FUNCTIONS_ROOT = "/home/deno/functions";
+const KNOWN = new Set(["import-recipe", "tag-prep-steps", "weekly-review", "dish-scout"]);
 const WORKER_MEMORY_MB = 128;
 const WORKER_TIMEOUT_MS = 150_000;
 
@@ -44,9 +45,8 @@ Deno.serve(async (req: Request) => {
   if (name === "" || name === "main" || name.startsWith("_") || !/^[A-Za-z0-9_-]+$/.test(name)) {
     return reply(404, { error: "not_found", message: "Function not found." });
   }
-  try {
-    await Deno.stat(`${FUNCTIONS_ROOT}/${name}/index.ts`);
-  } catch {
+  // Only the known functions are served (no filesystem probing: the main worker's sandbox can't stat).
+  if (!KNOWN.has(name)) {
     return reply(404, { error: "not_found", message: `Function '${name}' not found.` });
   }
 
