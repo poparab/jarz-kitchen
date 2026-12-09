@@ -68,7 +68,7 @@ Deno.serve(async (req: Request) => {
         envVars,
         context: { supervisor: { requestAbsentTimeoutMs: 60_000 } },
       });
-      return await worker.fetch(req.clone());
+      return await worker.fetch(req);
     } catch (e) {
       const msg = String((e as Error)?.message ?? e);
       console.error(`[main] ${name} attempt ${attempt + 1}: ${msg}`);
