@@ -16,6 +16,7 @@ import 'core/router.dart';
 import 'core/sync/sync_providers.dart';
 import 'core/theme/app_theme.dart';
 import 'features/freezer/freezer_repository.dart';
+import 'features/security/app_lock.dart';
 import 'features/track/reminders.dart';
 import 'features/widget/home_widget_sync.dart';
 
@@ -58,7 +59,7 @@ class JarzKitchenApp extends ConsumerWidget {
       locale: ref.watch(appLocaleProvider),
       supportedLocales: supportedAppLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      builder: (context, child) => _AppLifecycle(child: SyncLifecycle(child: child!)),
+      builder: (context, child) => AppLock(child: _AppLifecycle(child: SyncLifecycle(child: child!))),
     );
   }
 }

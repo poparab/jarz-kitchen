@@ -1,0 +1,5 @@
+Exercise demo images: free-exercise-db
+Source: https://github.com/yuhonas/free-exercise-db
+Licence: The Unlicense (public domain dedication)
+Retrieved: 2026-12-09
+GIFs were built by alternating the repo's start/end frames (resized, palette-optimised). File names use Jarz Kitchen exercise ids.

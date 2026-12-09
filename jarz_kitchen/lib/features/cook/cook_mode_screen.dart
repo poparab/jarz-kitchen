@@ -378,10 +378,10 @@ class _StepPageState extends State<_StepPage> {
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpace.xs),
                   child: Row(children: [
-                    Text('${context.tr('Him', 'هو')} ${formatQty(himQ, l.unit, arabic: ar)}',
+                    Text('${context.tr('Abdelrahman', 'عبد الرحمن')} ${formatQty(himQ, l.unit, arabic: ar)}',
                         style: const TextStyle(fontSize: 18, color: AppColors.him, fontWeight: FontWeight.w600)),
                     const SizedBox(width: AppSpace.m),
-                    Text('${context.tr('Her', 'هي')} ${formatQty(herQ, l.unit, arabic: ar)}',
+                    Text('${context.tr('Reem', 'ريم')} ${formatQty(herQ, l.unit, arabic: ar)}',
                         style: const TextStyle(fontSize: 18, color: AppColors.her, fontWeight: FontWeight.w600)),
                   ]),
                 ),
@@ -495,7 +495,7 @@ class _FinishPageState extends ConsumerState<_FinishPage> {
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.m),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(p == him ? context.tr('Him', 'هو') : context.tr('Her', 'هي'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: color)),
+          Text(p == him ? context.tr('Abdelrahman', 'عبد الرحمن') : context.tr('Reem', 'ريم'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: color)),
           const SizedBox(height: AppSpace.s),
           SizedBox(
             width: double.infinity,

@@ -13,7 +13,7 @@ import 'track_repository.dart';
 Color personColor(String person) => person == her ? AppColors.her : AppColors.him;
 /// Localized "Him" / "Her".
 String personLabelOf(BuildContext context, String person) =>
-    person == her ? context.tr('Her', 'هي') : context.tr('Him', 'هو');
+    person == her ? context.tr('Reem', 'ريم') : context.tr('Abdelrahman', 'عبد الرحمن');
 
 /// Dish name in the app language (falls back to the stored English name).
 String dishTitle(BuildContext context, Dish d) => context.isArabic && (d.nameAr ?? '').trim().isNotEmpty ? d.nameAr! : d.name;

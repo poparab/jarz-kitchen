@@ -402,7 +402,7 @@ class _DishEditScreenState extends ConsumerState<DishEditScreen> {
           gap,
           TextFormField(controller: tags, decoration: InputDecoration(labelText: context.tr('Tags (comma separated: oven, office, home...)', 'الوسوم (بينها فاصلة: فرن، مكتب، بيت...)'), border: OutlineInputBorder())),
           gap,
-          TextFormField(controller: splitNote, decoration: InputDecoration(labelText: context.tr('Split note (500 g him / 250 g her)', 'ملاحظة التقسيم (500 جم هو / 250 جم هي)'), border: OutlineInputBorder())),
+          TextFormField(controller: splitNote, decoration: InputDecoration(labelText: context.tr('Split note (500 g Abdelrahman / 250 g Reem)', 'ملاحظة التقسيم (500 جم عبد الرحمن / 250 جم ريم)'), border: OutlineInputBorder())),
           gap,
           TextFormField(controller: carbSide, decoration: InputDecoration(labelText: context.tr('Measured carb side', 'طبق النشويات المحسوب'), border: OutlineInputBorder())),
           gap,

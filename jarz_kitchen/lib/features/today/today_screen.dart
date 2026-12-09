@@ -6,9 +6,13 @@ import 'package:intl/intl.dart';
 
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/media/media.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/person_chip.dart';
+import '../../core/sync/backend.dart';
+import '../auth/sign_in_panel.dart';
 import '../track/health_sync.dart';
 import '../track/track_repository.dart';
 import '../track/track_screen.dart' show verdictColor, verdictLabelOf;
@@ -35,10 +39,11 @@ class TodayScreen extends ConsumerWidget {
     final people = ref.watch(peopleProvider).value ?? const <Person>[];
     ref.watch(healthAutoSyncProvider);
     final now = DateTime.now();
-    final name = personById(people, person)?.name;
+    final name = (person == him || person == her) ? PersonChip.localizedLabel(context, person) : personById(people, person)?.name;
     final isWeekend = now.weekday == DateTime.friday || now.weekday == DateTime.saturday;
 
     final cards = <Widget>[
+      if (ref.watch(backendStatusProvider) == BackendStatus.signedOut) const _SignInCard(),
       if (device.hasValue && device.value == null) const DevicePersonCard(),
       const _DinnerCard(),
       _RateCard(person: person),
@@ -124,7 +129,10 @@ class _DinnerCard extends ConsumerWidget {
         ],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          if (dish != null) Padding(padding: const EdgeInsetsDirectional.only(end: AppSpace.m), child: DishPhoto(dishId: dish.id, proteinType: dish.proteinType, size: 64)),
+          Expanded(child: Text(title, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800))),
+        ]),
         const SizedBox(height: 4),
         Wrap(spacing: 8, runSpacing: 4, children: [
           if (dish?.activeMin != null) Chip(avatar: const Icon(Icons.timer_outlined, size: 18), label: Text(context.tr('${dish!.activeMin} min active', '${dish.activeMin} د شغل فعلي')), visualDensity: VisualDensity.compact),
@@ -387,8 +395,8 @@ class _PrepDayCard extends StatelessWidget {
       onTap: () => context.push('/prep'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(friday
-            ? context.tr('Shop, portion, marinate and freeze the week: about 17:00 to 20:30. She preps and packs, he cooks.',
-                'شراء وتقسيم وتتبيل وتفريز الأسبوع: من 5 العصر لحد 8:30 تقريبًا. هي بتجهّز وتعبّي وهو بيطبخ.')
+            ? context.tr('Shop, portion, marinate and freeze the week: about 17:00 to 20:30. Reem preps and packs, Abdelrahman cooks.',
+                'شراء وتقسيم وتتبيل وتفريز الأسبوع: من 5 العصر لحد 8:30 تقريبًا. ريم بتجهّز وتعبّي وعبد الرحمن بيطبخ.')
             : context.tr('About an hour: snacks, labneh, Sunday\'s office box. Then cook the dish worth cooking properly.',
                 'حوالي ساعة: سناكس ولبنة وبوكس مكتب الأحد. وبعدين اطبخ الأكلة اللي تستاهل.')),
         const SizedBox(height: AppSpace.s),
@@ -526,4 +534,21 @@ class _StepsWaterCard extends ConsumerWidget {
       ]),
     );
   }
+}
+
+
+/// Non-blocking nudge: a backend is set up but nobody is signed in on this phone.
+class _SignInCard extends StatelessWidget {
+  const _SignInCard();
+  @override
+  Widget build(BuildContext context) => Card(
+        child: ListTile(
+          minVerticalPadding: 12,
+          leading: const Icon(Icons.cloud_sync_outlined),
+          title: Text(context.tr('Sign in as Abdelrahman or Reem to sync', 'سجّل الدخول كعبد الرحمن أو ريم للمزامنة')),
+          subtitle: Text(context.tr('The app works offline without it.', 'التطبيق شغّال بدون إنترنت من غير ده.')),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => showSignInSheet(context),
+        ),
+      );
 }

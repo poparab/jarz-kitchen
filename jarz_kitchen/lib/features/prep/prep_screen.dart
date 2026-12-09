@@ -383,9 +383,9 @@ class _Gantt extends StatelessWidget {
                   const SizedBox(width: _labelW),
                   SizedBox(width: width, height: 20, child: Stack(children: ticks)),
                 ]),
-                lane(context.tr('Him', 'هو'), AppColors.him, him),
+                lane(context.tr('Abdelrahman', 'عبد الرحمن'), AppColors.him, him),
                 const Divider(height: 8),
-                lane(context.tr('Her', 'هي'), AppColors.her, her),
+                lane(context.tr('Reem', 'ريم'), AppColors.her, her),
                 const Divider(height: 8),
                 lane(context.tr('Heat', 'النار'), Colors.brown, app, appliances: true),
               ]),
@@ -539,7 +539,7 @@ class _NextUp extends StatelessWidget {
       );
     }
 
-    return Column(children: [section(context.tr('Him', 'هو'), 'him'), const SizedBox(height: AppSpace.s), section(context.tr('Her', 'هي'), 'her')]);
+    return Column(children: [section(context.tr('Abdelrahman', 'عبد الرحمن'), 'him'), const SizedBox(height: AppSpace.s), section(context.tr('Reem', 'ريم'), 'her')]);
   }
 }
 

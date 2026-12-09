@@ -16,16 +16,16 @@ class PersonChip extends StatelessWidget {
       };
 
   static String labelFor(String person) => switch (person) {
-        'him' => 'Him',
-        'her' => 'Her',
+        'him' => 'Abdelrahman',
+        'her' => 'Reem',
         'either' => 'Either',
         _ => person,
       };
 
   /// Localized label for the current app language.
   static String localizedLabel(BuildContext context, String person) => switch (person) {
-        'him' => context.tr('Him', 'هو'),
-        'her' => context.tr('Her', 'هي'),
+        'him' => context.tr('Abdelrahman', 'عبد الرحمن'),
+        'her' => context.tr('Reem', 'ريم'),
         'either' => context.tr('Either', 'أي واحد'),
         _ => person,
       };

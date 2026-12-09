@@ -121,7 +121,7 @@ class _DishesTab extends ConsumerWidget {
                       final cols = c.maxWidth >= 1200 ? 3 : (c.maxWidth >= 840 ? 2 : 1);
                       return GridView.builder(
                         padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 88),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisExtent: 176, crossAxisSpacing: 8, mainAxisSpacing: 4),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisExtent: 208, crossAxisSpacing: 8, mainAxisSpacing: 4),
                         itemCount: shown.length,
                         itemBuilder: (_, i) {
                           final d = shown[i];

@@ -44,8 +44,8 @@ class TrackScreen extends ConsumerWidget {
             Center(
               child: SegmentedButton<String>(
                 segments: [
-                  ButtonSegment(value: him, label: Text(context.tr('Him', 'هو')), icon: const Icon(Icons.person)),
-                  ButtonSegment(value: her, label: Text(context.tr('Her', 'هي')), icon: const Icon(Icons.person_outline)),
+                  ButtonSegment(value: him, label: Text(context.tr('Abdelrahman', 'عبد الرحمن')), icon: const Icon(Icons.person)),
+                  ButtonSegment(value: her, label: Text(context.tr('Reem', 'ريم')), icon: const Icon(Icons.person_outline)),
                 ],
                 selected: {person},
                 style: ButtonStyle(minimumSize: WidgetStatePropertyAll(const Size(120, 48))),

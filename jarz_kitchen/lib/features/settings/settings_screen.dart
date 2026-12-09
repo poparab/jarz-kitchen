@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show OrderingTerm;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,8 @@ import '../../core/sync/backend.dart';
 import '../../core/sync/settings_repo.dart';
 import '../../core/sync/sync_providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../auth/sign_in_panel.dart';
+import '../security/app_lock.dart';
 import '../track/reminders.dart';
 import '../track/reminders_config.dart';
 import 'data_transfer.dart';
@@ -38,6 +41,7 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(padding: const EdgeInsets.all(AppSpace.m), children: const [
         _LanguageCard(),
         _DeviceCard(),
+        _SecurityCard(),
         _PeopleCard(),
         _BackendCard(),
         _RemindersCard(),
@@ -109,7 +113,7 @@ class _DeviceCard extends ConsumerWidget {
     final person = ref.watch(settingValueProvider('device.person')).value;
     return _Section(context.tr('This phone belongs to', 'التليفون ده بتاع'), icon: Icons.phone_android, [
       SegmentedButton<String>(
-        segments: [ButtonSegment(value: 'him', label: Text(context.tr('Him', 'هو'))), ButtonSegment(value: 'her', label: Text(context.tr('Her', 'هي')))],
+        segments: [ButtonSegment(value: 'him', label: Text(context.tr('Abdelrahman', 'عبد الرحمن'))), ButtonSegment(value: 'her', label: Text(context.tr('Reem', 'ريم')))],
         emptySelectionAllowed: true,
         selected: {if (person == 'him' || person == 'her') person!},
         onSelectionChanged: (s) {
@@ -117,6 +121,36 @@ class _DeviceCard extends ConsumerWidget {
         },
       ),
       if (person != 'him' && person != 'her') Padding(padding: const EdgeInsetsDirectional.only(top: 8), child: Text(context.tr('Not set yet. Pick one so weigh-ins and workouts go to the right person.', 'لسه ما اتحددش. اختار واحد عشان الوزن والتمارين تتسجل للشخص الصح.'))),
+    ]);
+  }
+}
+
+// ------------------------------------------------------------------ security
+
+class _SecurityCard extends ConsumerWidget {
+  const _SecurityCard();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (kIsWeb) return const SizedBox.shrink();
+    final supported = ref.watch(lockSupportedProvider).value ?? false;
+    if (!supported) return const SizedBox.shrink();
+    final on = ref.watch(settingValueProvider(biometricSettingKey)).value == 'true';
+    return _Section(context.tr('Security', 'الأمان'), icon: Icons.fingerprint, [
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(context.tr('Unlock with fingerprint / face', 'افتح بالبصمة / الوجه')),
+        subtitle: Text(context.tr('Asked when the app opens and after 2 minutes away. The phone PIN works too.', 'بيتطلب عند فتح التطبيق وبعد دقيقتين برّه. رقم القفل بتاع التليفون بيشتغل برضه.')),
+        value: on,
+        onChanged: (v) async {
+          final repo = ref.read(settingsRepoProvider);
+          if (!v) {
+            await repo.set(biometricSettingKey, 'false');
+            return;
+          }
+          final ok = await authenticateUser(context.tr('Confirm to turn on the lock', 'أكّد لتشغيل القفل'));
+          if (ok) await repo.set(biometricSettingKey, 'true');
+        },
+      ),
     ]);
   }
 }
@@ -215,8 +249,8 @@ class _PeopleCard extends ConsumerWidget {
 }
 
 String _pName(BuildContext c, Person p) => switch (p.id) {
-      'him' => c.tr('Him', 'هو'),
-      'her' => c.tr('Her', 'هي'),
+      'him' => c.tr('Abdelrahman', 'عبد الرحمن'),
+      'her' => c.tr('Reem', 'ريم'),
       _ => p.name,
     };
 
@@ -283,6 +317,9 @@ String _exList(BuildContext c, String json, String sep) {
 
 // ------------------------------------------------------------------ backend
 
+String _who(BuildContext c, String? person) =>
+    person == 'him' ? c.tr('Abdelrahman', 'عبد الرحمن') : (person == 'her' ? c.tr('Reem', 'ريم') : c.tr('you', 'حضرتك'));
+
 class _BackendCard extends ConsumerStatefulWidget {
   const _BackendCard();
   @override
@@ -292,9 +329,7 @@ class _BackendCard extends ConsumerStatefulWidget {
 class _BackendCardState extends ConsumerState<_BackendCard> {
   final _url = TextEditingController();
   final _key = TextEditingController();
-  final _email = TextEditingController();
-  final _pass = TextEditingController();
-  bool _loaded = false, _busy = false;
+  bool _loaded = false;
 
   @override
   void initState() {
@@ -313,19 +348,7 @@ class _BackendCardState extends ConsumerState<_BackendCard> {
   void dispose() {
     _url.dispose();
     _key.dispose();
-    _email.dispose();
-    _pass.dispose();
     super.dispose();
-  }
-
-  Future<void> _auth(bool signUp) async {
-    setState(() => _busy = true);
-    final c = ref.read(backendControllerProvider.notifier);
-    final err = signUp ? await c.signUp(_email.text, _pass.text) : await c.signIn(_email.text, _pass.text);
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (err != null) _snack(context, err);
-    if (err == null) _pass.clear();
   }
 
   @override
@@ -336,7 +359,7 @@ class _BackendCardState extends ConsumerState<_BackendCard> {
     final statusText = switch (b.status) {
       BackendStatus.notConfigured => context.tr('Not connected. The app works fully offline.', 'غير متصل. التطبيق شغّال بالكامل بدون إنترنت.'),
       BackendStatus.signedOut => context.tr('Backend set. Sign in to sync.', 'تم إعداد الخادم. سجّل الدخول للمزامنة.'),
-      BackendStatus.ready => context.tr('Connected as ${b.email ?? 'you'}${b.person == null ? '' : ' (${b.person})'}.', 'متصل باسم ${b.email ?? 'حسابك'}${b.person == null ? '' : ' (${b.person})'}.'),
+      BackendStatus.ready => context.tr('Signed in as ${_who(context, b.person)}.', 'مسجّل الدخول باسم ${_who(context, b.person)}.'),
       BackendStatus.error => b.message ?? context.tr('Backend problem.', 'مشكلة في الخادم.'),
     };
     return _Section(context.tr('Backend and sync', 'الخادم والمزامنة'), icon: Icons.cloud_sync_outlined, [
@@ -352,14 +375,7 @@ class _BackendCardState extends ConsumerState<_BackendCard> {
         ),
       ],
       if (b.status == BackendStatus.signedOut || (b.status == BackendStatus.error && b.email == null && !b.checking && _url.text.isNotEmpty)) ...[
-        TextField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: InputDecoration(labelText: context.tr('Email', 'البريد الإلكتروني'))),
-        TextField(controller: _pass, obscureText: true, decoration: InputDecoration(labelText: context.tr('Password', 'كلمة المرور'))),
-        const SizedBox(height: 8),
-        Row(children: [
-          Expanded(child: FilledButton(onPressed: _busy ? null : () => _auth(false), child: Text(context.tr('Sign in', 'تسجيل الدخول')))),
-          const SizedBox(width: 8),
-          Expanded(child: OutlinedButton(onPressed: _busy ? null : () => _auth(true), child: Text(context.tr('Create account', 'إنشاء حساب')))),
-        ]),
+        const SignInPanel(),
       ],
       if (b.status == BackendStatus.ready || b.email != null) ...[
         Text(b.householdId == null ? context.tr('Household: none yet. Ask the project owner to add this account.', 'الأسرة: لسه مفيش. اطلب من صاحب المشروع يضيف الحساب ده.') : context.tr('Household: ${b.householdId!.substring(0, 8)}...', 'الأسرة: ${b.householdId!.substring(0, 8)}...')),

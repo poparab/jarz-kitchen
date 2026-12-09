@@ -139,7 +139,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(person == her ? context.tr('Train · Her', 'تمرين · هي') : context.tr('Train · Him', 'تمرين · هو')),
+        title: Text(person == her ? context.tr('Train · Reem', 'تمرين · ريم') : context.tr('Train · Abdelrahman', 'تمرين · عبد الرحمن')),
         actions: [
           IconButton(tooltip: context.tr('Program', 'البرنامج'), icon: const Icon(Icons.view_list_outlined), onPressed: () => _pickProgram(person, programs)),
           IconButton(tooltip: context.tr('Swaps', 'التبديلات'), icon: const Icon(Icons.swap_horiz), onPressed: () => showSwapsManager(context)),

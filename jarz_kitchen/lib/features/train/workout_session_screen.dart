@@ -13,6 +13,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import 'exercise_info.dart';
 import 'health_writer.dart';
 import 'progression.dart';
 import 'train_i18n.dart';
@@ -667,14 +668,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
                 IconButton(
                   tooltip: context.tr('How to', 'إزاي'),
                   icon: const Icon(Icons.info_outline),
-                  onPressed: () => showDialog<void>(
-                    context: context,
-                    builder: (c) => AlertDialog(
-                      title: Text(exName(context, e)),
-                      content: Text('${e.cues ?? ''}\n\n${exhaleCue(context)}'),
-                      actions: [FilledButton(onPressed: () => Navigator.pop(c), child: Text(context.tr('OK', 'تمام')))],
-                    ),
-                  ),
+                  onPressed: () => showExerciseInfo(context, e),
                 ),
               if (!readOnly && b.logged.isEmpty)
                 IconButton(tooltip: context.tr('Swap exercise', 'بدّل التمرين'), icon: const Icon(Icons.swap_horiz), onPressed: () => _swap(b)),

@@ -267,8 +267,8 @@ class _DayCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Wrap(spacing: 8, children: [
-                Text(context.tr('Him ${himK.round()} kcal · ${himP.round()} g', 'هو ${himK.round()} سعرة · ${himP.round()} جم'), style: TextStyle(fontSize: 12, color: himMax != null && himK > himMax ? AppColors.chili : AppColors.him, fontWeight: FontWeight.w600)),
-                Text(context.tr('Her ${herK.round()} kcal · ${herP.round()} g', 'هي ${herK.round()} سعرة · ${herP.round()} جم'), style: const TextStyle(fontSize: 12, color: AppColors.her, fontWeight: FontWeight.w600)),
+                Text(context.tr('Abdelrahman ${himK.round()} kcal · ${himP.round()} g', 'عبد الرحمن ${himK.round()} سعرة · ${himP.round()} جم'), style: TextStyle(fontSize: 12, color: himMax != null && himK > himMax ? AppColors.chili : AppColors.him, fontWeight: FontWeight.w600)),
+                Text(context.tr('Reem ${herK.round()} kcal · ${herP.round()} g', 'ريم ${herK.round()} سعرة · ${herP.round()} جم'), style: const TextStyle(fontSize: 12, color: AppColors.her, fontWeight: FontWeight.w600)),
               ]),
             ),
           for (final slot in _slots) _SlotTile(day: day, slot: slot, entry: _entry(slot), dish: _entry(slot)?.dishId == null ? null : dishById[_entry(slot)!.dishId], onPick: () => onPick(slot), repo: repo, weekDays: weekDays),

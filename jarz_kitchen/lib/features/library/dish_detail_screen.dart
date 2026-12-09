@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/media/media.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/rules/portions.dart';
@@ -124,6 +125,13 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
         ),
       ),
       body: ListView(padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24), children: [
+        DishPhoto(dishId: dish.id, proteinType: dish.proteinType),
+        if (ref.watch(dishCreditsProvider).value?[dish.id] case final credit?)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 4),
+            child: Text(credit, style: t.bodySmall?.copyWith(color: Colors.grey)),
+          ),
+        const SizedBox(height: 12),
         if (context.isArabic ? dishTitle(context, dish) != dish.name : dish.nameAr != null) Text(context.isArabic ? dish.name : dish.nameAr!, style: t.titleLarge),
         const SizedBox(height: 8),
         Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -175,8 +183,8 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
             showSelectedIcon: false,
             segments: [
               ButtonSegment(value: PlateView.table, label: Text(context.tr('Table', 'السفرة'))),
-              ButtonSegment(value: PlateView.him, label: Text(context.tr('Him', 'هو'))),
-              ButtonSegment(value: PlateView.her, label: Text(context.tr('Her', 'هي'))),
+              ButtonSegment(value: PlateView.him, label: Text(context.tr('Abdelrahman', 'عبد الرحمن'))),
+              ButtonSegment(value: PlateView.her, label: Text(context.tr('Reem', 'ريم'))),
             ],
             selected: {view},
             onSelectionChanged: (s) => setState(() => view = s.first),
@@ -246,7 +254,7 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.local_fire_department_outlined),
             title: Text(context.tr('Per portion: ${dish.kcalPerPortion!.round()} kcal · ${(dish.proteinPerPortion ?? 0).round()} g protein', 'للحصة: ${dish.kcalPerPortion!.round()} سعرة · ${(dish.proteinPerPortion ?? 0).round()} جم بروتين')),
-            subtitle: Text(context.tr('Him eats 2 portions, her 1 (finishers 1.3x)', 'هو بياكل حصتين وهي حصة (التشطيبات 1.3 مرة)')),
+            subtitle: Text(context.tr('Abdelrahman eats 2 portions, Reem 1 (finishers 1.3x)', 'عبد الرحمن بياكل حصتين وريم حصة (التشطيبات 1.3 مرة)')),
           ),
         if (tags.isNotEmpty) Wrap(spacing: 6, children: [for (final tg in tags) Chip(label: Text(tg), visualDensity: VisualDensity.compact)]),
         const Divider(height: 32),
@@ -258,7 +266,7 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
             dense: true,
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.person, color: r.person == 'him' ? AppColors.him : AppColors.her),
-            title: Text('${r.person == 'him' ? context.tr('Him', 'هو') : context.tr('Her', 'هي')}: ${tlabel(context, r.verdict)}${r.stars != null ? context.tr(' · ${r.stars} stars', ' · ${r.stars} نجوم') : ''}'),
+            title: Text('${r.person == 'him' ? context.tr('Abdelrahman', 'عبد الرحمن') : context.tr('Reem', 'ريم')}: ${tlabel(context, r.verdict)}${r.stars != null ? context.tr(' · ${r.stars} stars', ' · ${r.stars} نجوم') : ''}'),
             subtitle: Text('${DateFormat('d MMM y', Localizations.localeOf(context).toLanguageTag()).format(r.day)}${r.note == null ? '' : '\n${r.note}'}'),
           ),
       ]),

@@ -115,8 +115,8 @@ class _ReviewCard extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.m),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 8, runSpacing: 4, children: [
-            chip(context.tr('Him ${w('him')}', 'هو ${w('him')}'), AppColors.him),
-            chip(context.tr('Her ${w('her')}', 'هي ${w('her')}'), AppColors.her),
+            chip(context.tr('Abdelrahman ${w('him')}', 'عبد الرحمن ${w('him')}'), AppColors.him),
+            chip(context.tr('Reem ${w('her')}', 'ريم ${w('her')}'), AppColors.her),
             chip(context.tr('Dinners ${r.dinnersCooked}/${r.dinnersPlanned}', 'العشا ${r.dinnersCooked}/${r.dinnersPlanned}')),
             chip(context.tr('Keep ${r.keep} · Tweak ${r.tweak} · Drop ${r.drop}', 'نحتفظ ${r.keep} · نعدّل ${r.tweak} · نستبعد ${r.drop}')),
             chip(context.tr('Swims ${r.swims['him']! + r.swims['her']!}', 'السباحة ${r.swims['him']! + r.swims['her']!}')),

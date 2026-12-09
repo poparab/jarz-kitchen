@@ -5,6 +5,45 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'settings_repo.dart';
 
+/// The two household sign-in accounts. Emails stay out of the UI.
+enum HouseholdAccount {
+  abdelrahman('abdelrahman', 'abdelrahman@kitchen.orderjarz.com', 'him'),
+  reem('reem', 'reem@kitchen.orderjarz.com', 'her');
+
+  const HouseholdAccount(this.key, this.email, this.person);
+  final String key;
+  final String email;
+  final String person;
+}
+
+/// Sign-in problem with a stable code the UI turns into en/ar text.
+class AuthFailure implements Exception {
+  const AuthFailure(this.code, [this.detail]);
+  static const notConfigured = 'not_configured';
+  static const offline = 'offline';
+  static const wrongPassword = 'wrong_password';
+  static const alreadyClaimed = 'already_claimed';
+  static const weak = 'weak';
+  static const other = 'other';
+  final String code;
+  final String? detail;
+}
+
+String authFailureCode(Object e) {
+  if (e is AuthFailure) return e.code;
+  if (e is AuthApiException) {
+    if (e.code == 'invalid_credentials' || e.statusCode == '400' || e.message.toLowerCase().contains('invalid login')) {
+      return AuthFailure.wrongPassword;
+    }
+    return AuthFailure.other;
+  }
+  final t = e.toString();
+  if (t.contains('SocketException') || t.contains('ClientException') || t.contains('Failed host lookup') || t.contains('XMLHttpRequest') || t.contains('AuthRetryableFetchException') || t.contains('TimeoutException')) {
+    return AuthFailure.offline;
+  }
+  return AuthFailure.other;
+}
+
 enum BackendStatus { notConfigured, signedOut, ready, error }
 
 class BackendConfig {
@@ -114,30 +153,55 @@ class BackendController extends Notifier<BackendState> {
     final hid = m['household_id'].toString();
     final person = m['person']?.toString();
     await _settings.set('supabase.householdId', hid);
-    if (person != null && (await _settings.get('device.person')) == null) {
+    if (person != null && (person == 'him' || person == 'her')) {
+      // Signed in as a named person: this phone belongs to them.
       await _settings.set('device.person', person);
     }
     state = BackendState(status: BackendStatus.ready, checking: false, email: user.email, householdId: hid, person: person);
   }
 
-  Future<String?> signIn(String email, String password) async {
+  /// Whether a named account already has its password. Throws [AuthFailure] on problems.
+  Future<bool> accountClaimed(HouseholdAccount account) async {
+    final res = await _callClaim({'account': account.key, 'action': 'status'});
+    return res['claimed'] == true;
+  }
+
+  /// First-time password setup, then signs in. Returns null on success or an [AuthFailure] code.
+  Future<String?> claimAndSignIn(HouseholdAccount account, String password) async {
     try {
-      await Supabase.instance.client.auth.signInWithPassword(email: email.trim(), password: password);
+      await _callClaim({'account': account.key, 'action': 'set_password', 'password': password});
+    } on AuthFailure catch (e) {
+      return e.code;
+    }
+    return signInAs(account, password);
+  }
+
+  /// Signs in with a named account. Returns null on success or an [AuthFailure] code.
+  Future<String?> signInAs(HouseholdAccount account, String password) async {
+    final c = client;
+    if (c == null) return AuthFailure.notConfigured;
+    try {
+      await c.auth.signInWithPassword(email: account.email, password: password);
       await refresh();
       return null;
     } catch (e) {
-      return _friendly(e);
+      return authFailureCode(e);
     }
   }
 
-  Future<String?> signUp(String email, String password) async {
+  Future<Map<String, dynamic>> _callClaim(Map<String, dynamic> body) async {
+    final c = client;
+    if (c == null) throw const AuthFailure(AuthFailure.notConfigured);
     try {
-      final res = await Supabase.instance.client.auth.signUp(email: email.trim(), password: password);
-      if (res.session == null) return 'Account created. Confirm the email, then sign in.';
-      await refresh();
-      return null;
+      final res = await c.functions.invoke('claim-account', body: body);
+      final d = res.data;
+      return d is Map ? Map<String, dynamic>.from(d) : <String, dynamic>{};
+    } on FunctionException catch (e) {
+      if (e.status == 409) throw const AuthFailure(AuthFailure.alreadyClaimed);
+      if (e.status == 400) throw const AuthFailure(AuthFailure.weak);
+      throw AuthFailure(AuthFailure.other, e.details?.toString());
     } catch (e) {
-      return _friendly(e);
+      throw AuthFailure(authFailureCode(e));
     }
   }
 
@@ -148,7 +212,6 @@ class BackendController extends Notifier<BackendState> {
     await refresh();
   }
 
-  String _friendly(Object e) => e is AuthException ? e.message : e.toString();
 }
 
 final backendControllerProvider = NotifierProvider<BackendController, BackendState>(BackendController.new);

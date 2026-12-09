@@ -1,0 +1,470 @@
+{
+ "ex-sit-to-stand": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-box-squat": {
+  "fedId": "Dumbbell_Squat_To_A_Bench",
+  "fedName": "Dumbbell Squat To A Bench",
+  "confidence": "low",
+  "note": "squat to bench; holds dumbbells, ours is bodyweight"
+ },
+ "ex-goblet-squat": {
+  "fedId": "Goblet_Squat",
+  "fedName": "Goblet Squat",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-leg-press": {
+  "fedId": "Leg_Press",
+  "fedName": "Leg Press",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-wall-sit": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-step-up": {
+  "fedId": "Step-up_with_Knee_Raise",
+  "fedName": "Step-up with Knee Raise",
+  "confidence": "medium",
+  "note": "bodyweight step-up"
+ },
+ "ex-split-squat-supported": {
+  "fedId": "Split_Squats",
+  "fedName": "Split Squats",
+  "confidence": "low",
+  "note": "unsupported bodyweight split squat"
+ },
+ "ex-leg-extension": {
+  "fedId": "Leg_Extensions",
+  "fedName": "Leg Extensions",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-leg-curl": {
+  "fedId": "Seated_Leg_Curl",
+  "fedName": "Seated Leg Curl",
+  "confidence": "medium",
+  "note": "seated machine leg curl"
+ },
+ "ex-calf-raise": {
+  "fedId": "Standing_Dumbbell_Calf_Raise",
+  "fedName": "Standing Dumbbell Calf Raise",
+  "confidence": "low",
+  "note": "holds dumbbells; ours bodyweight at wall"
+ },
+ "ex-db-rdl": {
+  "fedId": "Stiff-Legged_Dumbbell_Deadlift",
+  "fedName": "Stiff-Legged Dumbbell Deadlift",
+  "confidence": "medium",
+  "note": "dumbbell stiff-leg deadlift ~ RDL"
+ },
+ "ex-glute-bridge": {
+  "fedId": "Butt_Lift_Bridge",
+  "fedName": "Butt Lift (Bridge)",
+  "confidence": "medium",
+  "note": "bodyweight bridge"
+ },
+ "ex-hip-thrust": {
+  "fedId": "Barbell_Hip_Thrust",
+  "fedName": "Barbell Hip Thrust",
+  "confidence": "low",
+  "note": "barbell version, same bench hip thrust form"
+ },
+ "ex-lateral-walk": {
+  "fedId": "Monster_Walk",
+  "fedName": "Monster Walk",
+  "confidence": "medium",
+  "note": "banded lateral/monster walk"
+ },
+ "ex-clamshell": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-donkey-kick": {
+  "fedId": "Glute_Kickback",
+  "fedName": "Glute Kickback",
+  "confidence": "medium",
+  "note": "all-fours kickback"
+ },
+ "ex-cable-pull-through": {
+  "fedId": "Pull_Through",
+  "fedName": "Pull Through",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-wall-pushup": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-incline-pushup": {
+  "fedId": "Incline_Push-Up",
+  "fedName": "Incline Push-Up",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-knee-pushup": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-pushup": {
+  "fedId": "Pushups",
+  "fedName": "Pushups",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-db-floor-press": {
+  "fedId": "Dumbbell_Floor_Press",
+  "fedName": "Dumbbell Floor Press",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-db-bench-press": {
+  "fedId": "Dumbbell_Bench_Press",
+  "fedName": "Dumbbell Bench Press",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-chest-press-machine": {
+  "fedId": "Leverage_Chest_Press",
+  "fedName": "Leverage Chest Press",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-pec-deck": {
+  "fedId": "Butterfly",
+  "fedName": "Butterfly",
+  "confidence": "high",
+  "note": "pec deck machine"
+ },
+ "ex-band-row": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-db-row": {
+  "fedId": "One-Arm_Dumbbell_Row",
+  "fedName": "One-Arm Dumbbell Row",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-seated-cable-row": {
+  "fedId": "Seated_Cable_Rows",
+  "fedName": "Seated Cable Rows",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-lat-pulldown": {
+  "fedId": "Wide-Grip_Lat_Pulldown",
+  "fedName": "Wide-Grip Lat Pulldown",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-band-pulldown": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-chest-supported-row": {
+  "fedId": "Leverage_Iso_Row",
+  "fedName": "Leverage Iso Row",
+  "confidence": "medium",
+  "note": "plate-loaded row machine"
+ },
+ "ex-band-pull-apart": {
+  "fedId": "Band_Pull_Apart",
+  "fedName": "Band Pull Apart",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-db-shoulder-press": {
+  "fedId": "Seated_Dumbbell_Press",
+  "fedName": "Seated Dumbbell Press",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-band-overhead-press": {
+  "fedId": "Shoulder_Press_-_With_Bands",
+  "fedName": "Shoulder Press - With Bands",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-lateral-raise": {
+  "fedId": "Side_Lateral_Raise",
+  "fedName": "Side Lateral Raise",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-machine-shoulder-press": {
+  "fedId": "Machine_Shoulder_Military_Press",
+  "fedName": "Machine Shoulder (Military) Press",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-face-pull": {
+  "fedId": "Face_Pull",
+  "fedName": "Face Pull",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-biceps-curl": {
+  "fedId": "Dumbbell_Bicep_Curl",
+  "fedName": "Dumbbell Bicep Curl",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-hammer-curl": {
+  "fedId": "Hammer_Curls",
+  "fedName": "Hammer Curls",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-band-curl": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-triceps-pressdown": {
+  "fedId": "Triceps_Pushdown",
+  "fedName": "Triceps Pushdown",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-db-triceps-extension": {
+  "fedId": "Seated_Triceps_Press",
+  "fedName": "Seated Triceps Press",
+  "confidence": "high",
+  "note": "seated overhead dumbbell extension"
+ },
+ "ex-dead-bug": {
+  "fedId": "Dead_Bug",
+  "fedName": "Dead Bug",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-bird-dog": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-wall-plank": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-knee-plank": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-plank": {
+  "fedId": "Plank",
+  "fedName": "Plank",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-side-plank-knees": {
+  "fedId": "Side_Bridge",
+  "fedName": "Side Bridge",
+  "confidence": "low",
+  "note": "full side plank, ours from knees"
+ },
+ "ex-pallof-press": {
+  "fedId": "Pallof_Press",
+  "fedName": "Pallof Press",
+  "confidence": "medium",
+  "note": "cable version"
+ },
+ "ex-farmer-carry": {
+  "fedId": "Farmers_Walk",
+  "fedName": "Farmer's Walk",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-march-in-place": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-step-touch": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-brisk-walk": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-treadmill-walk": {
+  "fedId": "Walking_Treadmill",
+  "fedName": "Walking, Treadmill",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-incline-treadmill-walk": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-bike-easy": {
+  "fedId": "Bicycling_Stationary",
+  "fedName": "Bicycling, Stationary",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-elliptical": {
+  "fedId": "Elliptical_Trainer",
+  "fedName": "Elliptical Trainer",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-rower-easy": {
+  "fedId": "Rowing_Stationary",
+  "fedName": "Rowing, Stationary",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-shadow-boxing": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-arm-circles": {
+  "fedId": "Arm_Circles",
+  "fedName": "Arm Circles",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-cat-cow": {
+  "fedId": "Cat_Stretch",
+  "fedName": "Cat Stretch",
+  "confidence": "medium",
+  "note": "cat half only"
+ },
+ "ex-hip-circles": {
+  "fedId": "Standing_Hip_Circles",
+  "fedName": "Standing Hip Circles",
+  "confidence": "high",
+  "note": ""
+ },
+ "ex-thoracic-rotation": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-hamstring-stretch": {
+  "fedId": "Chair_Leg_Extended_Stretch",
+  "fedName": "Chair Leg Extended Stretch",
+  "confidence": "medium",
+  "note": "seated chair stretch"
+ },
+ "ex-chest-stretch": {
+  "fedId": "Chest_And_Front_Of_Shoulder_Stretch",
+  "fedName": "Chest And Front Of Shoulder Stretch",
+  "confidence": "low",
+  "note": "similar chest stretch, not doorway"
+ },
+ "ex-quad-stretch": {
+  "fedId": "Quad_Stretch",
+  "fedName": "Quad Stretch",
+  "confidence": "medium",
+  "note": ""
+ },
+ "ex-diaphragm-breathing": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-water-walking": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-water-walking-arms": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-kickboard-kicks": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-pull-buoy-arms": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-breaststroke-laps": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-freestyle-laps": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-aqua-jogging": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-backstroke-easy": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-water-leg-swings": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-hip-hinge": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ },
+ "ex-wall-flutter-kick": {
+  "fedId": null,
+  "fedName": null,
+  "confidence": "none",
+  "note": "no suitable free-exercise-db match"
+ }
+}

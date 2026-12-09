@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/media/media.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/app_theme.dart';
 import '../planner/rules/household_rules.dart';
@@ -25,7 +26,7 @@ const _arLabels = <String, String>{
   'easy': 'سهل', 'medium': 'متوسط', 'hard': 'صعب',
   'active': 'نشط', 'keep': 'نحتفظ به', 'tweak': 'يحتاج تعديل', 'drop': 'مستبعد', 'want_to_try': 'عايزين نجربه',
   'planned': 'مخطط', 'cooked': 'اتطبخ', 'skipped': 'اتخطى', 'eaten_out': 'أكل برة',
-  'him': 'هو', 'her': 'هي', 'either': 'أي حد', 'friday': 'الجمعة', 'saturday': 'السبت', 'day_before': 'اليوم اللي قبله',
+  'him': 'عبد الرحمن', 'her': 'ريم', 'either': 'أي حد', 'friday': 'الجمعة', 'saturday': 'السبت', 'day_before': 'اليوم اللي قبله',
   'cook_day': 'يوم الطبخ', 'at_thaw': 'وقت التسييح', 'hands': 'بإيدك', 'oven': 'فرن', 'burner': 'على النار', 'passive': 'من غير مجهود',
   'g': 'جم', 'ml': 'مل', 'pc': 'حبة', 'tbsp': 'معلقة كبيرة', 'tsp': 'معلقة صغيرة', 'to_taste': 'على الذوق',
 };
@@ -144,6 +145,10 @@ class DishCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: DishPhoto(dishId: dish.id, proteinType: dish.proteinType, size: 72),
+            ),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(dishTitle(context, dish), style: Theme.of(context).textTheme.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),

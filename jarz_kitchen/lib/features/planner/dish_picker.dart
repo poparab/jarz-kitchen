@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/media/media.dart';
 import '../../core/theme/app_theme.dart';
 import '../library/library_repository.dart';
 import '../library/library_widgets.dart';
@@ -143,6 +144,7 @@ class _PickerState extends ConsumerState<_Picker> {
                   final worst = issues.isEmpty ? null : issues.first;
                   final hint = hintFor(d);
                   return ListTile(
+                    leading: DishPhoto(dishId: d.id, proteinType: d.proteinType, size: 48, radius: 8),
                     title: Text(dishTitle(context, d)),
                     subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text([if (d.proteinType != null) tlabel(context, d.proteinType!), tlabel(context, d.difficulty), if (d.activeMin != null) context.tr('${d.activeMin} min', '${d.activeMin} دقيقة')].join(' · ')),
