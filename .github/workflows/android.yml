@@ -90,6 +90,21 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      - name: Build web app (served at /kitchen/)
+        run: >
+          flutter build web --release --base-href /kitchen/
+          --build-number ${{ github.run_number }}
+          --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }}
+          --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+
+      - name: Upload web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarz-kitchen-web
+          path: jarz_kitchen/build/web/
+          retention-days: 30
+          if-no-files-found: error
+
       - name: Distribute via Firebase App Distribution
         if: env.HAS_FIREBASE_SA == 'true'
         env:
