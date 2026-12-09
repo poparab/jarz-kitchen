@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jarz_kitchen/core/db/database.dart';
+import 'package:jarz_kitchen/core/providers.dart';
+import 'package:jarz_kitchen/features/library/dish_detail_screen.dart';
+import 'package:jarz_kitchen/features/library/library_screen.dart';
+import 'package:jarz_kitchen/features/planner/planner_screen.dart';
+
+import 'helpers.dart';
+
+void main() {
+  late AppDatabase db;
+  setUp(() async {
+    db = memDb();
+    await addPeople(db);
+    await seedPool(db);
+  });
+  tearDown(() async {
+    await db.close();
+  });
+
+  Widget app(Widget child) => ProviderScope(overrides: [dbProvider.overrideWithValue(db)], child: MaterialApp(home: child));
+
+  testWidgets('planner shows 7 days, banner and a drafted dish', (tester) async {
+    tester.view.physicalSize = const Size(900, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app(const PlannerScreen()));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Draft week'), findsOneWidget);
+    expect(find.textContaining('chicken'), findsWidgets);
+    await tester.tap(find.text('Draft week'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.textContaining('3/3 chicken'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('library lists dishes and detail renders', (tester) async {
+    await tester.pumpWidget(app(const LibraryScreen()));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('chk0'), findsOneWidget);
+    await tester.pumpWidget(app(const DishDetailScreen(id: 'chk0')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Cook now'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+}

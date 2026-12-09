@@ -1,0 +1,427 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+import '../../core/db/database.dart';
+import '../../core/l10n/l10n.dart';
+import '../../core/providers.dart';
+import '../../core/theme/app_theme.dart';
+import 'freezer_logic.dart';
+import 'freezer_repository.dart';
+import 'label_widgets.dart';
+
+class FreezerScreen extends ConsumerWidget {
+  const FreezerScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(freezerBagsProvider);
+    final repo = ref.watch(freezerRepoProvider);
+    final db = ref.watch(dbProvider);
+
+    Future<void> after() => scheduleThawReminders(db);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(context.tr('Fridge & freezer', 'الثلاجة والفريزر')),
+        leading: BackButton(onPressed: () => context.canPop() ? context.pop() : context.go('/')),
+        actions: [
+          if (!kIsWeb)
+            IconButton(
+              tooltip: context.tr('Scan a label', 'مسح ملصق'),
+              icon: const Icon(Icons.qr_code_scanner),
+              onPressed: () => _scan(context, repo, after),
+            ),
+          IconButton(
+            tooltip: context.tr('Share labels', 'مشاركة الملصقات'),
+            icon: const Icon(Icons.ios_share),
+            onPressed: () {
+              final bags = (async.value ?? const <FreezerBag>[]).where(bagIsActive).toList();
+              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LabelSheetPage(bags: bags)));
+            },
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _edit(context, repo, null, after),
+        icon: const Icon(Icons.add),
+        label: Text(context.tr('Add bag', 'إضافة كيس')),
+      ),
+      body: async.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text(context.tr('Could not load bags: $e', 'تعذر تحميل الأكياس: $e'))),
+        data: (bags) {
+          final sections = {for (final s in BagSection.values) s: <FreezerBag>[]};
+          for (final b in bags) {
+            sections[sectionOf(b)]!.add(b);
+          }
+          final buffer = bufferCount(bags);
+          Widget bagList(List<FreezerBag> l) => Column(children: [
+                for (final b in l) _BagCard(bag: b, repo: repo, after: after, onEdit: () => _edit(context, repo, b, after)),
+              ]);
+          return LayoutBuilder(builder: (context, c) {
+            final children = <Widget>[
+              Card(
+                color: buffer >= bufferTarget ? AppColors.herb.withValues(alpha: 0.15) : AppColors.saffron.withValues(alpha: 0.2),
+                child: ListTile(
+                  leading: const Icon(Icons.shield_outlined),
+                  title: Text(context.tr('Emergency buffer: $buffer of $bufferTarget dinners', 'احتياطي الطوارئ: $buffer من $bufferTarget عشاء')),
+                  subtitle: Text(buffer >= bufferTarget
+                      ? context.tr('Covered. Use one and re-stock it on Friday.', 'تمام. لو استخدمت واحد عوّضه يوم الجمعة.')
+                      : context.tr(
+                          'Mark ${bufferTarget - buffer} more frozen dinner${bufferTarget - buffer == 1 ? '' : 's'} as buffer (extra kebab logs, marinated chicken).',
+                          'علّم ${bufferTarget - buffer} عشاء مجمّد كمان كاحتياطي (كباب زيادة، فراخ متبلة).')),
+                ),
+              ),
+              if (bags.isEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpace.l),
+                    child: Text(
+                      context.tr('No bags yet. Tick "Pack & label" in the Friday prep session and they appear here, or add one by hand.',
+                          'مفيش أكياس لسه. علّم "تغليف وملصق" في جلسة تحضير الجمعة وهتظهر هنا، أو أضف كيس بإيدك.'),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              _header(context.tr('Freezer', 'الفريزر'), sections[BagSection.freezer]!.length),
+              if (sections[BagSection.freezer]!.isEmpty && bags.isNotEmpty) _EmptyLine(context.tr('Nothing frozen.', 'مفيش حاجة مجمّدة.')),
+              bagList(sections[BagSection.freezer]!),
+              _header(context.tr('Fridge', 'الثلاجة'), sections[BagSection.fridge]!.length),
+              if (sections[BagSection.fridge]!.isEmpty && bags.isNotEmpty) _EmptyLine(context.tr('Nothing thawing.', 'مفيش حاجة بتفك تجميد.')),
+              bagList(sections[BagSection.fridge]!),
+              if (sections[BagSection.used]!.isNotEmpty)
+                Card(
+                  child: ExpansionTile(
+                    title: Text(context.tr('Used (${sections[BagSection.used]!.length})', 'مستخدم (${sections[BagSection.used]!.length})')),
+                    children: [bagList(sections[BagSection.used]!)],
+                  ),
+                ),
+              const SizedBox(height: 80),
+            ];
+            return ListView(
+              padding: EdgeInsets.symmetric(horizontal: c.maxWidth >= 840 ? c.maxWidth * 0.15 : AppSpace.m, vertical: AppSpace.m),
+              children: children,
+            );
+          });
+        },
+      ),
+    );
+  }
+
+  Widget _header(String t, int n) => Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(4, AppSpace.m, 0, AppSpace.xs),
+        child: Text('$t ($n)', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+      );
+
+  Future<void> _scan(BuildContext context, FreezerRepository repo, Future<void> Function() after) async {
+    final id = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => const ScanBagPage()));
+    if (id == null || !context.mounted) return;
+    final bag = await repo.byId(id);
+    if (!context.mounted) return;
+    if (bag == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('That label is not in this kitchen.', 'الملصق ده مش من المطبخ ده.'))));
+      return;
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.m),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            BagLabelCard(bag: bag, width: 340),
+            const SizedBox(height: AppSpace.m),
+            Row(children: [
+              if (bag.location == 'freezer' && bag.status == 'frozen')
+                Expanded(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                    onPressed: () async {
+                      await repo.moveToFridge(bag.id);
+                      await after();
+                      if (ctx.mounted) Navigator.pop(ctx);
+                    },
+                    child: Text(context.tr('Move to fridge', 'انقل للثلاجة')),
+                  ),
+                ),
+              if (bag.location == 'freezer' && bag.status == 'frozen') const SizedBox(width: AppSpace.s),
+              Expanded(
+                child: FilledButton.tonal(
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                  onPressed: () async {
+                    await repo.markUsed(bag.id);
+                    await after();
+                    if (ctx.mounted) Navigator.pop(ctx);
+                  },
+                  child: Text(context.tr('Used', 'تم الاستخدام')),
+                ),
+              ),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _edit(BuildContext context, FreezerRepository repo, FreezerBag? bag, Future<void> Function() after) async {
+    await showDialog<void>(context: context, builder: (_) => _EditDialog(bag: bag, repo: repo, after: after));
+  }
+}
+
+class _EmptyLine extends StatelessWidget {
+  final String text;
+  const _EmptyLine(this.text);
+  @override
+  Widget build(BuildContext context) =>
+      Padding(padding: const EdgeInsets.symmetric(vertical: AppSpace.s, horizontal: 4), child: Text(text));
+}
+
+Color _expiryColor(Expiry e) {
+  switch (e) {
+    case Expiry.ok:
+      return AppColors.herb;
+    case Expiry.soon:
+      return AppColors.saffron;
+    case Expiry.today:
+      return Colors.deepOrange;
+    case Expiry.expired:
+      return AppColors.chili;
+  }
+}
+
+String _expiryText(BuildContext context, Expiry e, DateTime useBy) {
+  final d = fmtDay(useBy);
+  switch (e) {
+    case Expiry.ok:
+    case Expiry.soon:
+      return context.tr('Use by $d', 'يُستخدم قبل $d');
+    case Expiry.today:
+      return context.tr('Use today', 'استخدمه النهاردة');
+    case Expiry.expired:
+      return context.tr('Expired $d', 'انتهت صلاحيته $d');
+  }
+}
+
+class _BagCard extends StatelessWidget {
+  final FreezerBag bag;
+  final FreezerRepository repo;
+  final Future<void> Function() after;
+  final VoidCallback onEdit;
+  const _BagCard({required this.bag, required this.repo, required this.after, required this.onEdit});
+
+  @override
+  Widget build(BuildContext context) {
+    final active = bagIsActive(bag);
+    final exp = expiryOf(bag.useBy, DateTime.now(), location: bag.location);
+    final inFreezer = bag.location == 'freezer' && bag.status == 'frozen';
+    Future<void> run(Future<void> Function() f) async {
+      await f();
+      await after();
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpace.m),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(bag.label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          const SizedBox(height: AppSpace.s),
+          Wrap(spacing: AppSpace.s, runSpacing: AppSpace.xs, children: [
+            if (bag.cookDay != null) Chip(avatar: const Icon(Icons.local_fire_department, size: 18), label: Text(context.tr('Cook ${fmtDay(bag.cookDay!)}', 'الطهي ${fmtDay(bag.cookDay!)}'))),
+            if (bag.useBy != null && active)
+              Chip(
+                backgroundColor: _expiryColor(exp).withValues(alpha: 0.18),
+                side: BorderSide(color: _expiryColor(exp)),
+                label: Text(_expiryText(context, exp, bag.useBy!), style: TextStyle(color: _expiryColor(exp), fontWeight: FontWeight.w700)),
+              ),
+            if (bag.emergencyBuffer && active)
+              Chip(avatar: const Icon(Icons.shield, size: 18), label: Text(context.tr('Emergency buffer', 'احتياطي طوارئ'))),
+            if (!active) Chip(label: Text(bag.status == 'used' ? context.tr('Used', 'تم الاستخدام') : context.tr('Discarded', 'مرمي'))),
+          ]),
+          if (bag.atThaw != null && bag.atThaw!.isNotEmpty)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: AppSpace.s),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Icon(Icons.ac_unit, size: 18),
+                const SizedBox(width: 6),
+                Expanded(child: Text(context.tr('At thaw: ${bag.atThaw}', 'عند فك التجميد: ${bag.atThaw}'), style: const TextStyle(fontWeight: FontWeight.w600))),
+              ]),
+            ),
+          const SizedBox(height: AppSpace.s),
+          Wrap(spacing: AppSpace.s, runSpacing: AppSpace.xs, children: [
+            if (active && inFreezer)
+              FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => run(() => repo.moveToFridge(bag.id)),
+                icon: const Icon(Icons.kitchen),
+                label: Text(context.tr('Move to fridge', 'انقل للثلاجة')),
+              ),
+            if (active)
+              FilledButton.tonalIcon(
+                style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => run(() => repo.markUsed(bag.id)),
+                icon: const Icon(Icons.check),
+                label: Text(context.tr('Used', 'تم الاستخدام')),
+              ),
+            if (!active)
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => run(() => repo.restore(bag.id)),
+                child: Text(context.tr('Put back', 'رجّعه')),
+              ),
+            PopupMenuButton<String>(
+              tooltip: context.tr('More', 'المزيد'),
+              onSelected: (v) {
+                switch (v) {
+                  case 'edit':
+                    onEdit();
+                  case 'label':
+                    showDialog<void>(
+                      context: context,
+                      builder: (_) => Dialog(child: Padding(padding: const EdgeInsets.all(AppSpace.m), child: BagLabelCard(bag: bag, width: 320))),
+                    );
+                  case 'buffer':
+                    run(() => repo.setBuffer(bag.id, !bag.emergencyBuffer));
+                  case 'discard':
+                    run(() => repo.discard(bag.id));
+                  case 'delete':
+                    run(() => repo.softDelete(bag.id));
+                }
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'edit', child: Text(context.tr('Edit', 'تعديل'))),
+                PopupMenuItem(value: 'label', child: Text(context.tr('Show label + QR', 'عرض الملصق + QR'))),
+                if (active)
+                  PopupMenuItem(
+                      value: 'buffer',
+                      child: Text(bag.emergencyBuffer
+                          ? context.tr('Remove from buffer', 'إزالة من الاحتياطي')
+                          : context.tr('Mark as emergency buffer', 'علّمه كاحتياطي طوارئ'))),
+                if (active) PopupMenuItem(value: 'discard', child: Text(context.tr('Discard', 'رمي'))),
+                PopupMenuItem(value: 'delete', child: Text(context.tr('Delete entry', 'حذف السجل'))),
+              ],
+            ),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+class _EditDialog extends StatefulWidget {
+  final FreezerBag? bag;
+  final FreezerRepository repo;
+  final Future<void> Function() after;
+  const _EditDialog({required this.bag, required this.repo, required this.after});
+
+  @override
+  State<_EditDialog> createState() => _EditDialogState();
+}
+
+class _EditDialogState extends State<_EditDialog> {
+  late final _label = TextEditingController(text: widget.bag?.label ?? '');
+  late final _thaw = TextEditingController(text: widget.bag?.atThaw ?? '');
+  late DateTime? _cook = widget.bag?.cookDay;
+  late DateTime? _useBy = widget.bag?.useBy;
+  late String _loc = widget.bag?.location ?? 'freezer';
+  bool _buffer = false;
+
+  @override
+  void dispose() {
+    _label.dispose();
+    _thaw.dispose();
+    super.dispose();
+  }
+
+  Future<DateTime?> _pick(DateTime? cur) => showDatePicker(
+        context: context,
+        initialDate: cur ?? today(),
+        firstDate: today().subtract(const Duration(days: 30)),
+        lastDate: today().add(const Duration(days: 400)),
+      );
+
+  Future<void> _save() async {
+    final label = _label.text.trim();
+    if (label.isEmpty) return;
+    if (widget.bag == null) {
+      final packed = today();
+      final useBy = _useBy ?? planStorage(proteinType: null, packedOn: packed, cookDay: _cook).useBy;
+      await widget.repo.insertNew(
+        NewBag(
+          label: label,
+          treatment: label,
+          cookDay: _cook,
+          packedOn: packed,
+          useBy: _loc == 'freezer' ? (_useBy ?? packed.add(const Duration(days: freezerDays))) : useBy,
+          location: _loc,
+          status: _loc == 'freezer' ? 'frozen' : 'thawing',
+          atThaw: _thaw.text.trim().isEmpty ? null : _thaw.text.trim(),
+        ),
+        emergency: _buffer,
+      );
+    } else {
+      await widget.repo.edit(widget.bag!.id, label: label, atThaw: _thaw.text.trim(), cookDay: _cook, useBy: _useBy, location: _loc);
+    }
+    await widget.after();
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fmt = DateFormat('EEE d MMM');
+    return AlertDialog(
+      title: Text(widget.bag == null ? context.tr('Add a bag', 'إضافة كيس') : context.tr('Edit bag', 'تعديل الكيس')),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          TextField(controller: _label, decoration: InputDecoration(labelText: context.tr('Label (protein, treatment, split)', 'الوصف (البروتين، التتبيلة، التقسيم)')), maxLines: 2),
+          const SizedBox(height: AppSpace.s),
+          TextField(controller: _thaw, decoration: InputDecoration(labelText: context.tr('At thaw (optional)', 'عند فك التجميد (اختياري)'))),
+          const SizedBox(height: AppSpace.s),
+          SegmentedButton<String>(
+            segments: [
+              ButtonSegment(value: 'freezer', label: Text(context.tr('Freezer', 'الفريزر'))),
+              ButtonSegment(value: 'fridge', label: Text(context.tr('Fridge', 'الثلاجة')))
+            ],
+            selected: {_loc},
+            onSelectionChanged: (v) => setState(() => _loc = v.first),
+          ),
+          const SizedBox(height: AppSpace.s),
+          Row(children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () async {
+                  final d = await _pick(_cook);
+                  if (d != null) setState(() => _cook = d);
+                },
+                child: Text(_cook == null ? context.tr('Cook day', 'يوم الطهي') : context.tr('Cook ${fmt.format(_cook!)}', 'الطهي ${fmt.format(_cook!)}')),
+              ),
+            ),
+            const SizedBox(width: AppSpace.s),
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () async {
+                  final d = await _pick(_useBy);
+                  if (d != null) setState(() => _useBy = d);
+                },
+                child: Text(_useBy == null ? context.tr('Use by', 'يُستخدم قبل') : context.tr('By ${fmtDay(_useBy!)}', 'قبل ${fmtDay(_useBy!)}')),
+              ),
+            ),
+          ]),
+          if (widget.bag == null)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _buffer,
+              onChanged: (v) => setState(() => _buffer = v ?? false),
+              title: Text(context.tr('Emergency buffer dinner', 'عشاء احتياطي للطوارئ')),
+            ),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.tr('Cancel', 'إلغاء'))),
+        FilledButton(onPressed: _save, child: Text(context.tr('Save', 'حفظ'))),
+      ],
+    );
+  }
+}

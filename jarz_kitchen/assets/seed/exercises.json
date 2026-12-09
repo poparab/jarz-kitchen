@@ -1,0 +1,1411 @@
+[
+ {
+  "id": "ex-sit-to-stand",
+  "name": "Sit-to-stand from a chair",
+  "nameAr": "القيام من الكرسي",
+  "muscle": "legs",
+  "equipment": [
+   "chair"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Feet hip-width, chest tall, lean slightly forward\nExhale as you stand up; hands off if you can\nSit back slowly over 3 seconds",
+  "regressions": [],
+  "progressions": [
+   "ex-box-squat"
+  ]
+ },
+ {
+  "id": "ex-box-squat",
+  "name": "Box squat to chair or bench",
+  "nameAr": "سكوات على كرسي",
+  "muscle": "legs",
+  "equipment": [
+   "chair"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Sit back and down until you lightly touch the seat\nKnees track over toes; exhale as you stand\nDo not drop onto the seat, control it",
+  "regressions": [
+   "ex-sit-to-stand"
+  ],
+  "progressions": [
+   "ex-goblet-squat"
+  ]
+ },
+ {
+  "id": "ex-goblet-squat",
+  "name": "Goblet squat",
+  "nameAr": "سكوات بالدمبل",
+  "muscle": "legs",
+  "equipment": [
+   "dumbbell"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Hold one dumbbell at the chest, elbows in\nSit down between the knees, heels flat\nExhale as you stand; stop 2 reps before failure",
+  "regressions": [
+   "ex-box-squat"
+  ],
+  "progressions": [
+   "ex-leg-press"
+  ]
+ },
+ {
+  "id": "ex-leg-press",
+  "name": "Leg press (machine)",
+  "nameAr": "ضغط الأرجل",
+  "muscle": "legs",
+  "equipment": [
+   "machine"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Feet shoulder-width, lower back flat on the pad\nLower until knees ~90 degrees, do not lock out\nExhale as you press; never hold your breath",
+  "regressions": [
+   "ex-box-squat"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-wall-sit",
+  "name": "Wall sit (short hold)",
+  "nameAr": "الجلوس على الحائط",
+  "muscle": "legs",
+  "equipment": [
+   "wall"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Back flat on the wall, thighs near parallel (higher is fine)\nKeep breathing slowly, do not hold your breath\nStop the hold while it is still steady",
+  "regressions": [
+   "ex-sit-to-stand"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-step-up",
+  "name": "Low step-up",
+  "nameAr": "الصعود على درجة",
+  "muscle": "legs",
+  "equipment": [
+   "bench"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Use a low, stable step; hold a rail or wall\nPress through the whole front foot, exhale as you rise\nStep down slowly, alternate legs",
+  "regressions": [
+   "ex-box-squat"
+  ],
+  "progressions": [
+   "ex-goblet-squat"
+  ]
+ },
+ {
+  "id": "ex-split-squat-supported",
+  "name": "Supported split squat",
+  "nameAr": "سكوات منقسم بدعم",
+  "muscle": "legs",
+  "equipment": [
+   "chair"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Hold a chair or wall for balance\nShort stance, lower straight down, exhale as you rise\nKeep most weight on the front leg",
+  "regressions": [
+   "ex-box-squat"
+  ],
+  "progressions": [
+   "ex-goblet-squat"
+  ]
+ },
+ {
+  "id": "ex-leg-extension",
+  "name": "Leg extension (machine)",
+  "nameAr": "فرد الأرجل (جهاز)",
+  "muscle": "legs",
+  "equipment": [
+   "machine"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Adjust the pad just above the ankles\nExhale as you extend, pause 1 second\nLower slowly, stop 2 reps short of failure",
+  "regressions": [
+   "ex-box-squat"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-leg-curl",
+  "name": "Leg curl (machine)",
+  "nameAr": "ثني الأرجل (جهاز)",
+  "muscle": "legs",
+  "equipment": [
+   "machine"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Hips pressed into the seat\nExhale as you curl, squeeze the back of the thigh\nReturn in 3 seconds",
+  "regressions": [
+   "ex-glute-bridge"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-calf-raise",
+  "name": "Standing calf raise (hold a wall)",
+  "nameAr": "رفع السمانة",
+  "muscle": "legs",
+  "equipment": [
+   "bodyweight",
+   "wall"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Fingertips on a wall for balance\nExhale as you rise onto the balls of the feet\nLower slowly, no bouncing",
+  "regressions": [],
+  "progressions": []
+ },
+ {
+  "id": "ex-db-rdl",
+  "name": "Dumbbell Romanian deadlift",
+  "nameAr": "ديدلفت روماني",
+  "muscle": "glutes",
+  "equipment": [
+   "dumbbell"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Soft knees, push the hips back, flat back\nDumbbells slide down the thighs to mid-shin\nExhale as you stand; stop if the back rounds",
+  "regressions": [
+   "ex-hip-hinge",
+   "ex-glute-bridge"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-glute-bridge",
+  "name": "Glute bridge",
+  "nameAr": "جسر الأرداف",
+  "muscle": "glutes",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Lie on your back, feet flat, knees bent\nExhale as you lift the hips, squeeze the glutes\nLower slowly, do not arch the lower back\nExhale and gently lift the pelvic floor as you rise",
+  "regressions": [],
+  "progressions": [
+   "ex-hip-thrust"
+  ]
+ },
+ {
+  "id": "ex-hip-thrust",
+  "name": "Bench hip thrust",
+  "nameAr": "دفع الحوض",
+  "muscle": "glutes",
+  "equipment": [
+   "bench",
+   "dumbbell"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Upper back on the bench, dumbbell on the hips\nExhale and drive the hips up, chin tucked\nPause 1 second at the top",
+  "regressions": [
+   "ex-glute-bridge"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-lateral-walk",
+  "name": "Banded side steps",
+  "nameAr": "مشي جانبي بالأستك",
+  "muscle": "glutes",
+  "equipment": [
+   "band"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Band above the knees, small athletic stance\nStep sideways, keep the toes forward\nBreathe steadily, 10 steps each way is one rep",
+  "regressions": [
+   "ex-clamshell"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-clamshell",
+  "name": "Clamshell",
+  "nameAr": "كلام شيل",
+  "muscle": "glutes",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Lie on your side, knees bent, feet together\nExhale as you open the top knee, hips stay still\nLower slowly",
+  "regressions": [],
+  "progressions": [
+   "ex-lateral-walk"
+  ]
+ },
+ {
+  "id": "ex-donkey-kick",
+  "name": "Donkey kick (on all fours)",
+  "nameAr": "ركلة الحمار",
+  "muscle": "glutes",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Hands under shoulders, flat back\nExhale as you lift one knee up, heel to the ceiling\nDo not swing, move slowly",
+  "regressions": [
+   "ex-glute-bridge"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-cable-pull-through",
+  "name": "Cable pull-through",
+  "nameAr": "سحب الكيبل",
+  "muscle": "glutes",
+  "equipment": [
+   "cable"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Face away from the cable, rope between the legs\nPush the hips back, flat back, then squeeze up\nExhale as you stand",
+  "regressions": [
+   "ex-db-rdl"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-wall-pushup",
+  "name": "Wall push-up",
+  "nameAr": "ضغط على الحائط",
+  "muscle": "chest",
+  "equipment": [
+   "wall"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Hands on the wall at shoulder height, body straight\nInhale down, exhale as you push away\nFurther feet = harder",
+  "regressions": [],
+  "progressions": [
+   "ex-incline-pushup"
+  ]
+ },
+ {
+  "id": "ex-incline-pushup",
+  "name": "Incline push-up (counter or bench)",
+  "nameAr": "ضغط مائل",
+  "muscle": "chest",
+  "equipment": [
+   "bench"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Hands on a sturdy counter or bench, body in one line\nLower the chest to the edge, exhale as you push\nLower the surface as you get stronger",
+  "regressions": [
+   "ex-wall-pushup"
+  ],
+  "progressions": [
+   "ex-knee-pushup"
+  ]
+ },
+ {
+  "id": "ex-knee-pushup",
+  "name": "Knee push-up",
+  "nameAr": "ضغط من الركبة",
+  "muscle": "chest",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Knees on a mat, straight line from knee to head\nLower the chest, elbows ~45 degrees\nExhale as you push up",
+  "regressions": [
+   "ex-incline-pushup"
+  ],
+  "progressions": [
+   "ex-pushup"
+  ]
+ },
+ {
+  "id": "ex-pushup",
+  "name": "Push-up",
+  "nameAr": "ضغط",
+  "muscle": "chest",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Hands under shoulders, tight body\nExhale as you push, stop 2 reps short of failure\nGo back to knee push-ups if the form breaks",
+  "regressions": [
+   "ex-knee-pushup"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-db-floor-press",
+  "name": "Dumbbell floor press",
+  "nameAr": "ضغط دمبل على الأرض",
+  "muscle": "chest",
+  "equipment": [
+   "dumbbell"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Lie on the floor, knees bent, dumbbells over the chest\nLower until the upper arms touch the floor\nExhale as you press up; do not lock hard",
+  "regressions": [
+   "ex-wall-pushup"
+  ],
+  "progressions": [
+   "ex-db-bench-press"
+  ]
+ },
+ {
+  "id": "ex-db-bench-press",
+  "name": "Dumbbell bench press",
+  "nameAr": "ضغط دمبل على البنش",
+  "muscle": "chest",
+  "equipment": [
+   "dumbbell",
+   "bench"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Feet flat, shoulder blades back and down\nLower to the chest line, exhale as you press\nAsk for a spotter for heavy sets",
+  "regressions": [
+   "ex-db-floor-press"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-chest-press-machine",
+  "name": "Chest press (machine)",
+  "nameAr": "ضغط الصدر (جهاز)",
+  "muscle": "chest",
+  "equipment": [
+   "machine"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Seat so the handles are at mid-chest\nExhale as you press, do not lock the elbows hard\nReturn slowly in 3 seconds",
+  "regressions": [
+   "ex-db-floor-press"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-pec-deck",
+  "name": "Pec deck (machine)",
+  "nameAr": "فراشة (جهاز)",
+  "muscle": "chest",
+  "equipment": [
+   "machine"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Back flat on the pad, elbows slightly bent\nExhale as you bring the arms together\nOpen slowly, stop before the shoulders strain",
+  "regressions": [
+   "ex-chest-press-machine"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-band-row",
+  "name": "Band row",
+  "nameAr": "تجديف بالأستك",
+  "muscle": "back",
+  "equipment": [
+   "band"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Anchor the band at chest height, sit tall\nExhale as you pull the elbows back, squeeze the shoulder blades\nReturn slowly",
+  "regressions": [],
+  "progressions": [
+   "ex-db-row"
+  ]
+ },
+ {
+  "id": "ex-db-row",
+  "name": "One-arm dumbbell row (supported)",
+  "nameAr": "تجديف دمبل",
+  "muscle": "back",
+  "equipment": [
+   "dumbbell",
+   "chair"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "One hand on a sturdy chair or bench, flat back\nPull the elbow to the hip, exhale on the pull\nLower slowly without twisting",
+  "regressions": [
+   "ex-band-row"
+  ],
+  "progressions": [
+   "ex-seated-cable-row"
+  ]
+ },
+ {
+  "id": "ex-seated-cable-row",
+  "name": "Seated cable row",
+  "nameAr": "تجديف كيبل",
+  "muscle": "back",
+  "equipment": [
+   "cable"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Sit tall, slight knee bend\nExhale as you pull the handle to the belly\nLet the shoulders stretch forward slowly",
+  "regressions": [
+   "ex-band-row"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-lat-pulldown",
+  "name": "Lat pulldown",
+  "nameAr": "سحب علوي",
+  "muscle": "back",
+  "equipment": [
+   "machine"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Grip slightly wider than the shoulders\nExhale as you pull the bar to the upper chest\nDo not lean back far; return slowly",
+  "regressions": [
+   "ex-band-pulldown"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-band-pulldown",
+  "name": "Band pulldown",
+  "nameAr": "سحب بالأستك",
+  "muscle": "back",
+  "equipment": [
+   "band"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Anchor the band overhead (door anchor)\nExhale as you pull down to the chest\nControl the return",
+  "regressions": [],
+  "progressions": [
+   "ex-lat-pulldown"
+  ]
+ },
+ {
+  "id": "ex-chest-supported-row",
+  "name": "Chest-supported row (machine)",
+  "nameAr": "تجديف على جهاز",
+  "muscle": "back",
+  "equipment": [
+   "machine"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Chest on the pad, shoulders relaxed\nExhale as you pull the elbows back\nPause 1 second, return slowly",
+  "regressions": [
+   "ex-band-row"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-band-pull-apart",
+  "name": "Band pull-apart",
+  "nameAr": "فتح الأستك",
+  "muscle": "back",
+  "equipment": [
+   "band"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Hold the band at chest height, arms straight\nExhale as you pull it apart to the chest\nShoulders down, not shrugged",
+  "regressions": [],
+  "progressions": []
+ },
+ {
+  "id": "ex-db-shoulder-press",
+  "name": "Seated dumbbell shoulder press",
+  "nameAr": "ضغط أكتاف دمبل",
+  "muscle": "shoulders",
+  "equipment": [
+   "dumbbell",
+   "chair"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Sit tall with back support, core braced lightly\nExhale as you press overhead, do not arch the back\nLower slowly; keep light and never to failure",
+  "regressions": [
+   "ex-band-overhead-press"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-band-overhead-press",
+  "name": "Band overhead press",
+  "nameAr": "ضغط أكتاف بالأستك",
+  "muscle": "shoulders",
+  "equipment": [
+   "band"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Stand on the band, hands at the shoulders\nExhale as you press up\nControl the way down",
+  "regressions": [],
+  "progressions": [
+   "ex-db-shoulder-press"
+  ]
+ },
+ {
+  "id": "ex-lateral-raise",
+  "name": "Lateral raise (light)",
+  "nameAr": "رفرفة جانبية",
+  "muscle": "shoulders",
+  "equipment": [
+   "dumbbell"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Light dumbbells, slight elbow bend\nExhale as you lift to shoulder height\nLower slowly, no swinging",
+  "regressions": [],
+  "progressions": []
+ },
+ {
+  "id": "ex-machine-shoulder-press",
+  "name": "Shoulder press (machine)",
+  "nameAr": "ضغط أكتاف (جهاز)",
+  "muscle": "shoulders",
+  "equipment": [
+   "machine"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Seat so the handles start at shoulder level\nExhale as you press up, back against the pad\nLower slowly",
+  "regressions": [
+   "ex-band-overhead-press"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-face-pull",
+  "name": "Cable face pull",
+  "nameAr": "فيس بول",
+  "muscle": "shoulders",
+  "equipment": [
+   "cable"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Rope at face height, elbows high\nExhale as you pull the rope to the forehead\nSqueeze the shoulder blades, return slowly",
+  "regressions": [
+   "ex-band-pull-apart"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-biceps-curl",
+  "name": "Dumbbell biceps curl",
+  "nameAr": "تبادل بايسبس",
+  "muscle": "arms",
+  "equipment": [
+   "dumbbell"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Elbows by the ribs, no swinging\nExhale as you curl up\nLower in 3 seconds",
+  "regressions": [
+   "ex-band-curl"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-hammer-curl",
+  "name": "Hammer curl",
+  "nameAr": "هامر كيرل",
+  "muscle": "arms",
+  "equipment": [
+   "dumbbell"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Palms facing each other\nExhale as you curl up\nSlow and steady, no body swing",
+  "regressions": [
+   "ex-band-curl"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-band-curl",
+  "name": "Band biceps curl",
+  "nameAr": "بايسبس بالأستك",
+  "muscle": "arms",
+  "equipment": [
+   "band"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Stand on the band, elbows by the ribs\nExhale as you curl\nControl the way down",
+  "regressions": [],
+  "progressions": [
+   "ex-biceps-curl"
+  ]
+ },
+ {
+  "id": "ex-triceps-pressdown",
+  "name": "Cable triceps pressdown",
+  "nameAr": "تراي بوش داون",
+  "muscle": "arms",
+  "equipment": [
+   "cable"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Elbows pinned to the sides\nExhale as you press down to straight\nReturn slowly",
+  "regressions": [
+   "ex-db-triceps-extension"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-db-triceps-extension",
+  "name": "Seated overhead triceps extension",
+  "nameAr": "تراي اوفرهيد",
+  "muscle": "arms",
+  "equipment": [
+   "dumbbell",
+   "chair"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Hold one light dumbbell with both hands overhead\nExhale as you straighten the arms\nKeep the elbows close to the ears; stop if the shoulders pinch",
+  "regressions": [],
+  "progressions": [
+   "ex-triceps-pressdown"
+  ]
+ },
+ {
+  "id": "ex-dead-bug",
+  "name": "Dead bug",
+  "nameAr": "ديد باج",
+  "muscle": "core",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Back flat on the floor, arms up, knees at 90\nExhale as you lower the opposite arm and leg\nKeep the lower back pressed down",
+  "regressions": [],
+  "progressions": [
+   "ex-plank"
+  ]
+ },
+ {
+  "id": "ex-bird-dog",
+  "name": "Bird dog",
+  "nameAr": "بيرد دوج",
+  "muscle": "core",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Hands under shoulders, back flat\nExtend the opposite arm and leg, exhale on the reach\nHips level, no rocking",
+  "regressions": [
+   "ex-dead-bug"
+  ],
+  "progressions": [
+   "ex-plank"
+  ]
+ },
+ {
+  "id": "ex-wall-plank",
+  "name": "Wall plank",
+  "nameAr": "بلانك على الحائط",
+  "muscle": "core",
+  "equipment": [
+   "wall"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Forearms or hands on the wall, body in a line\nBreathe slowly, do not hold your breath\nStep the feet back for more challenge",
+  "regressions": [],
+  "progressions": [
+   "ex-knee-plank"
+  ]
+ },
+ {
+  "id": "ex-knee-plank",
+  "name": "Knee plank",
+  "nameAr": "بلانك من الركبة",
+  "muscle": "core",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Forearms on the floor, knees down, body straight from knees to head\nBelly gently tight; breathe steadily\nStop when the hips sag",
+  "regressions": [
+   "ex-wall-plank"
+  ],
+  "progressions": [
+   "ex-plank"
+  ]
+ },
+ {
+  "id": "ex-plank",
+  "name": "Plank",
+  "nameAr": "بلانك",
+  "muscle": "core",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Forearms under shoulders, straight line\nKeep breathing in short slow breaths\nStop while the form is still clean",
+  "regressions": [
+   "ex-knee-plank"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-side-plank-knees",
+  "name": "Side plank from the knees",
+  "nameAr": "بلانك جانبي",
+  "muscle": "core",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Elbow under the shoulder, knees bent\nLift the hips, breathe steadily\nSwitch sides",
+  "regressions": [
+   "ex-knee-plank"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-pallof-press",
+  "name": "Pallof press (band or cable)",
+  "nameAr": "بالوف برس",
+  "muscle": "core",
+  "equipment": [
+   "band"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Stand side-on to the anchor, band at chest\nExhale as you press straight out and resist the twist\nReturn slowly, switch sides",
+  "regressions": [
+   "ex-dead-bug"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-farmer-carry",
+  "name": "Farmer carry",
+  "nameAr": "حمل المزارع",
+  "muscle": "full_body",
+  "equipment": [
+   "dumbbell"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Dumbbells at your sides, tall posture\nWalk slowly; breathe normally the whole time\nStop if the grip or posture fades",
+  "regressions": [],
+  "progressions": []
+ },
+ {
+  "id": "ex-march-in-place",
+  "name": "March in place (warm-up)",
+  "nameAr": "مشي في المكان",
+  "muscle": "cardio",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Lift the knees comfortably, swing the arms\nEasy pace, you can talk in full sentences\nBreathe in through the nose, out through the mouth",
+  "regressions": [],
+  "progressions": [
+   "ex-brisk-walk"
+  ]
+ },
+ {
+  "id": "ex-step-touch",
+  "name": "Step-touch (low impact)",
+  "nameAr": "خطوة جانبية",
+  "muscle": "cardio",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Step side to side, no jumping\nAdd arm swings for more effort\nKeep breathing steady",
+  "regressions": [],
+  "progressions": []
+ },
+ {
+  "id": "ex-brisk-walk",
+  "name": "Brisk walk",
+  "nameAr": "مشي سريع",
+  "muscle": "cardio",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Tall posture, quick but comfortable pace\nRPE 5-6: can talk, cannot sing\nBreathe rhythmically",
+  "regressions": [
+   "ex-march-in-place"
+  ],
+  "progressions": [
+   "ex-incline-treadmill-walk"
+  ]
+ },
+ {
+  "id": "ex-treadmill-walk",
+  "name": "Treadmill walk",
+  "nameAr": "مشي على السير",
+  "muscle": "cardio",
+  "equipment": [
+   "treadmill"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Start slow for 3 minutes, then brisk\nDo not hold the rails hard\nStop and rest if dizzy or unusually breathless",
+  "regressions": [
+   "ex-march-in-place"
+  ],
+  "progressions": [
+   "ex-incline-treadmill-walk"
+  ]
+ },
+ {
+  "id": "ex-incline-treadmill-walk",
+  "name": "Incline treadmill walk",
+  "nameAr": "مشي مائل",
+  "muscle": "cardio",
+  "equipment": [
+   "treadmill"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Incline 3-6 percent, no rail leaning\nSteady pace, RPE 5-6\nLower the incline slowly at the end",
+  "regressions": [
+   "ex-treadmill-walk"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-bike-easy",
+  "name": "Stationary bike (easy)",
+  "nameAr": "دراجة ثابتة",
+  "muscle": "cardio",
+  "equipment": [
+   "bike"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Seat height so the knee is slightly bent at the bottom\nLight resistance, smooth pedaling\nBreathe steadily, RPE 5-6",
+  "regressions": [],
+  "progressions": []
+ },
+ {
+  "id": "ex-elliptical",
+  "name": "Elliptical",
+  "nameAr": "إليبتكال",
+  "muscle": "cardio",
+  "equipment": [
+   "elliptical"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Upright posture, light hand grip\nSmooth stride, low impact\nRPE 5-6",
+  "regressions": [],
+  "progressions": []
+ },
+ {
+  "id": "ex-rower-easy",
+  "name": "Rowing machine (easy)",
+  "nameAr": "جهاز التجديف",
+  "muscle": "cardio",
+  "equipment": [
+   "rower"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Legs, then body, then arms; reverse on return\nExhale on the drive\nEasy pace; keep the back flat",
+  "regressions": [
+   "ex-bike-easy"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-shadow-boxing",
+  "name": "Shadow boxing (low impact)",
+  "nameAr": "ملاكمة خفيفة",
+  "muscle": "cardio",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Feet planted, throw easy punches\nExhale with every punch\nKeep it light, no jumping",
+  "regressions": [
+   "ex-march-in-place"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-arm-circles",
+  "name": "Arm circles",
+  "nameAr": "دوائر الذراع",
+  "muscle": "mobility",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Small to big circles, both directions\nShoulders relaxed\nBreathe normally",
+  "regressions": [],
+  "progressions": []
+ },
+ {
+  "id": "ex-cat-cow",
+  "name": "Cat-cow",
+  "nameAr": "قطة وبقرة",
+  "muscle": "mobility",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "On all fours, exhale as you round the back\nInhale as you open the chest\nSlow and gentle",
+  "regressions": [],
+  "progressions": []
+ },
+ {
+  "id": "ex-hip-circles",
+  "name": "Standing hip circles",
+  "nameAr": "دوائر الورك",
+  "muscle": "mobility",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Hands on the hips (or a wall), big slow circles\nBoth directions\nBreathe normally",
+  "regressions": [],
+  "progressions": []
+ },
+ {
+  "id": "ex-thoracic-rotation",
+  "name": "Thoracic rotation",
+  "nameAr": "لف الصدر",
+  "muscle": "mobility",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "On all fours, hand behind the head\nExhale as you rotate and open the elbow\nFollow the elbow with your eyes",
+  "regressions": [],
+  "progressions": []
+ },
+ {
+  "id": "ex-hamstring-stretch",
+  "name": "Seated hamstring stretch",
+  "nameAr": "إطالة الخلفية",
+  "muscle": "mobility",
+  "equipment": [
+   "chair"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Sit on the edge of a chair, one leg straight\nHinge forward with a flat back\nHold 30 seconds, breathe slowly",
+  "regressions": [],
+  "progressions": []
+ },
+ {
+  "id": "ex-chest-stretch",
+  "name": "Doorway chest stretch",
+  "nameAr": "إطالة الصدر",
+  "muscle": "mobility",
+  "equipment": [
+   "wall"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Forearm on the door frame, step through gently\nHold 30 seconds, no pain\nBreathe slowly",
+  "regressions": [],
+  "progressions": []
+ },
+ {
+  "id": "ex-quad-stretch",
+  "name": "Standing quad stretch (hold a wall)",
+  "nameAr": "إطالة الفخذ",
+  "muscle": "mobility",
+  "equipment": [
+   "wall"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "One hand on the wall, heel toward the glute\nKnees together, tall posture\nHold 30 seconds, breathe slowly",
+  "regressions": [],
+  "progressions": []
+ },
+ {
+  "id": "ex-diaphragm-breathing",
+  "name": "Slow diaphragm breathing (cool-down)",
+  "nameAr": "تنفس بطني",
+  "muscle": "mobility",
+  "equipment": [
+   "bodyweight"
+  ],
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Hand on the belly, breathe in for 4 seconds\nOut for 6 seconds, relaxed\nHelps blood pressure settle after a session",
+  "regressions": [],
+  "progressions": []
+ },
+ {
+  "id": "ex-water-walking",
+  "name": "Water walking (chest-deep)",
+  "nameAr": "المشي في الماء",
+  "muscle": "swim",
+  "equipment": [
+   "pool"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Walk forward in chest-deep water, arms swinging\nTall posture, long steps\nEasy pace: you can talk comfortably",
+  "regressions": [],
+  "progressions": [
+   "ex-aqua-jogging"
+  ]
+ },
+ {
+  "id": "ex-water-walking-arms",
+  "name": "Water walking with arm sweeps",
+  "nameAr": "مشي في الماء مع الذراعين",
+  "muscle": "swim",
+  "equipment": [
+   "pool"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Sweep the arms under water as you walk\nShoulders stay under the surface\nBreathe steadily",
+  "regressions": [
+   "ex-water-walking"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-kickboard-kicks",
+  "name": "Kickboard kicks",
+  "nameAr": "ضربات الرجل بالبوردة",
+  "muscle": "swim",
+  "equipment": [
+   "pool"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "distance",
+  "cues": "Hold the board, kick from the hips with soft knees\nFace in the water, exhale slowly, or lift to breathe\nEasy pace; rest at the wall",
+  "regressions": [
+   "ex-wall-flutter-kick"
+  ],
+  "progressions": [
+   "ex-freestyle-laps"
+  ]
+ },
+ {
+  "id": "ex-pull-buoy-arms",
+  "name": "Pull-buoy arms",
+  "nameAr": "ضربات الذراع بالعوامة",
+  "muscle": "swim",
+  "equipment": [
+   "pool"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "distance",
+  "cues": "Buoy between the thighs, legs relaxed\nLong easy strokes, exhale into the water\nRest at the wall as needed",
+  "regressions": [
+   "ex-kickboard-kicks"
+  ],
+  "progressions": [
+   "ex-freestyle-laps"
+  ]
+ },
+ {
+  "id": "ex-breaststroke-laps",
+  "name": "Breaststroke laps",
+  "nameAr": "سباحة صدر",
+  "muscle": "swim",
+  "equipment": [
+   "pool"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "distance",
+  "cues": "Head up if you prefer, steady glide between strokes\nExhale as you glide, inhale as you lift\nRest at the wall; stop if dizzy",
+  "regressions": [
+   "ex-kickboard-kicks"
+  ],
+  "progressions": [
+   "ex-freestyle-laps"
+  ]
+ },
+ {
+  "id": "ex-freestyle-laps",
+  "name": "Freestyle laps",
+  "nameAr": "سباحة حرة",
+  "muscle": "swim",
+  "equipment": [
+   "pool"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "distance",
+  "cues": "Relaxed arms, kick from the hips\nExhale steadily into the water, breathe to the side\nShort rests at the wall are fine",
+  "regressions": [
+   "ex-breaststroke-laps"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-aqua-jogging",
+  "name": "Aqua jogging (deep or chest-deep)",
+  "nameAr": "جري في الماء",
+  "muscle": "swim",
+  "equipment": [
+   "pool"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "time",
+  "cues": "Upright, knees up, arms pumping, no impact\nSteady cadence, RPE 5-6\nUse a belt if it is deep",
+  "regressions": [
+   "ex-water-walking"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-backstroke-easy",
+  "name": "Easy backstroke",
+  "nameAr": "سباحة ظهر",
+  "muscle": "swim",
+  "equipment": [
+   "pool"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "distance",
+  "cues": "Face up, steady flutter kick\nLong relaxed arms, breathe freely\nLook for the lane rope or wall flags",
+  "regressions": [
+   "ex-kickboard-kicks"
+  ],
+  "progressions": []
+ },
+ {
+  "id": "ex-water-leg-swings",
+  "name": "Water leg swings (at the wall)",
+  "nameAr": "أرجحة الأرجل في الماء",
+  "muscle": "swim",
+  "equipment": [
+   "pool"
+  ],
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "measure": "reps",
+  "cues": "Hold the wall, swing one leg front and back\nControl the swing\nSwitch legs, breathe normally",
+  "regressions": [],
+  "progressions": []
+ },
+ {
+  "homeOk": true,
+  "gymOk": true,
+  "lowImpact": true,
+  "equipment": [
+   "wall"
+  ],
+  "regressions": [],
+  "progressions": [
+   "ex-db-rdl"
+  ],
+  "id": "ex-hip-hinge",
+  "name": "Hip hinge (hands on hips)",
+  "nameAr": "ثني الورك",
+  "muscle": "glutes",
+  "measure": "reps",
+  "cues": "Stand tall, hands on hips, soft knees\nPush hips back until you feel the hamstrings stretch, back flat\nExhale as you stand; no weight yet"
+ },
+ {
+  "homeOk": false,
+  "gymOk": true,
+  "lowImpact": true,
+  "equipment": [
+   "pool"
+  ],
+  "regressions": [],
+  "progressions": [
+   "ex-kickboard-kicks"
+  ],
+  "id": "ex-wall-flutter-kick",
+  "name": "Pool-wall flutter kick",
+  "nameAr": "ضربات الرجل على حافة المسبح",
+  "muscle": "swim",
+  "measure": "time",
+  "cues": "Hold the pool edge, body flat, small fast kicks from the hips\nBlow bubbles out through your nose or mouth, never hold your breath\nStop while the kicks are still smooth"
+ }
+]

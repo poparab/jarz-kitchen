@@ -1,0 +1,169 @@
+// Data access for Track + Today: providers (drift watch streams) and one-tap writes.
+// Every write sets updatedAt and uses deterministic ids so a repeated tap updates the same row.
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+
+import '../../core/db/database.dart';
+import '../../core/providers.dart';
+import '../cook/dish_status.dart';
+
+String dayKey(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+
+// ------------------------------------------------------------------ settings
+
+Stream<String?> watchSetting(AppDatabase db, String key) {
+  final q = db.select(db.settings)..where((t) => t.key.equals(key));
+  return q.watchSingleOrNull().map((s) => s?.value);
+}
+
+Future<String?> readSetting(AppDatabase db, String key) async {
+  final row = await (db.select(db.settings)..where((t) => t.key.equals(key))).getSingleOrNull();
+  return row?.value;
+}
+
+Future<void> writeSetting(AppDatabase db, String key, String value) =>
+    db.into(db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
+
+final settingProvider = StreamProvider.family<String?, String>((ref, key) => watchSetting(ref.watch(dbProvider), key));
+
+/// Whose phone this is: 'him' | 'her' | null (not chosen yet).
+final devicePersonProvider = Provider<AsyncValue<String?>>((ref) {
+  return ref.watch(settingProvider('device.person')).whenData((v) => (v == him || v == her) ? v : null);
+});
+
+Future<void> setDevicePerson(AppDatabase db, String person) => writeSetting(db, 'device.person', person);
+
+// ------------------------------------------------------------------ people
+
+final peopleProvider = StreamProvider<List<Person>>((ref) {
+  final db = ref.watch(dbProvider);
+  return (db.select(db.people)..where((t) => t.deleted.equals(false))).watch();
+});
+
+Person? personById(List<Person> all, String id) {
+  for (final p in all) {
+    if (p.id == id) return p;
+  }
+  return null;
+}
+
+// ------------------------------------------------------------------ weigh-ins / metrics
+
+final weighInsProvider = StreamProvider.family<List<WeighIn>, String>((ref, person) {
+  final db = ref.watch(dbProvider);
+  return (db.select(db.weighIns)
+        ..where((t) => t.person.equals(person) & t.deleted.equals(false))
+        ..orderBy([(t) => OrderingTerm.asc(t.day)]))
+      .watch();
+});
+
+final metricsProvider = StreamProvider.family<List<DailyMetric>, String>((ref, person) {
+  final db = ref.watch(dbProvider);
+  return (db.select(db.dailyMetrics)
+        ..where((t) => t.person.equals(person) & t.deleted.equals(false))
+        ..orderBy([(t) => OrderingTerm.asc(t.day)]))
+      .watch();
+});
+
+/// Saves (or replaces) the weigh-in of [day]. A manual entry always wins over Health Connect.
+Future<void> saveWeighIn(AppDatabase db, String person, double kg, {double? waistCm, DateTime? day}) async {
+  final d = dateOnly(day ?? DateTime.now());
+  final id = 'wi-$person-${dayKey(d)}';
+  final existing = await (db.select(db.weighIns)..where((t) => t.id.equals(id))).getSingleOrNull();
+  await db.into(db.weighIns).insertOnConflictUpdate(WeighInsCompanion(
+        id: Value(id),
+        person: Value(person),
+        day: Value(d),
+        kg: Value(kg),
+        waistCm: Value(waistCm ?? existing?.waistCm),
+        source: const Value('manual'),
+        deleted: const Value(false),
+        updatedAt: Value(DateTime.now()),
+      ));
+}
+
+Future<void> deleteWeighIn(AppDatabase db, String id) =>
+    (db.update(db.weighIns)..where((t) => t.id.equals(id))).write(
+      WeighInsCompanion(deleted: const Value(true), updatedAt: Value(DateTime.now())),
+    );
+
+/// Merges the given fields into the day's metrics row (null = leave as is).
+Future<void> saveMetric(
+  AppDatabase db,
+  String person,
+  DateTime day, {
+  int? steps,
+  double? sleepHours,
+  int? systolic,
+  int? diastolic,
+  double? fastingGlucose,
+  double? waterL,
+  String source = 'manual',
+}) async {
+  final d = dateOnly(day);
+  final id = 'dm-$person-${dayKey(d)}';
+  final old = await (db.select(db.dailyMetrics)..where((t) => t.id.equals(id))).getSingleOrNull();
+  await db.into(db.dailyMetrics).insertOnConflictUpdate(DailyMetricsCompanion(
+        id: Value(id),
+        person: Value(person),
+        day: Value(d),
+        steps: Value(steps ?? old?.steps),
+        sleepHours: Value(sleepHours ?? old?.sleepHours),
+        systolic: Value(systolic ?? old?.systolic),
+        diastolic: Value(diastolic ?? old?.diastolic),
+        fastingGlucose: Value(fastingGlucose ?? old?.fastingGlucose),
+        waterL: Value(waterL ?? old?.waterL),
+        source: Value(old == null || old.source == source ? source : 'manual'),
+        deleted: const Value(false),
+        updatedAt: Value(DateTime.now()),
+      ));
+}
+
+// ------------------------------------------------------------------ ratings
+
+final ratingsProvider = StreamProvider<List<Rating>>((ref) {
+  final db = ref.watch(dbProvider);
+  return (db.select(db.ratings)
+        ..where((t) => t.deleted.equals(false))
+        ..orderBy([(t) => OrderingTerm.desc(t.day)]))
+      .watch();
+});
+
+final dishesByIdProvider = StreamProvider<Map<String, Dish>>((ref) {
+  final db = ref.watch(dbProvider);
+  return (db.select(db.dishes)..where((t) => t.deleted.equals(false)))
+      .watch()
+      .map((l) => {for (final d in l) d.id: d});
+});
+
+/// One rating per dish + person + day; tapping again changes the verdict.
+Future<void> saveRating(AppDatabase db, String dishId, String person, String verdict, {DateTime? day, String? note}) async {
+  final d = dateOnly(day ?? DateTime.now());
+  await db.into(db.ratings).insertOnConflictUpdate(RatingsCompanion(
+        id: Value('rt-$dishId-$person-${dayKey(d)}'),
+        dishId: Value(dishId),
+        person: Value(person),
+        day: Value(d),
+        verdict: Value(verdict),
+        note: Value(note),
+        deleted: const Value(false),
+        updatedAt: Value(DateTime.now()),
+      ));
+  await syncDishStatus(db, dishId);
+}
+
+// ------------------------------------------------------------------ plan
+
+/// Dinner entries of [from] .. [to] inclusive (by day).
+final dinnersProvider = StreamProvider.family<List<PlanEntry>, ({DateTime from, DateTime to})>((ref, r) {
+  final db = ref.watch(dbProvider);
+  return (db.select(db.planEntries)
+        ..where((t) =>
+            t.deleted.equals(false) &
+            t.slot.equals('dinner') &
+            t.day.isBiggerOrEqualValue(dateOnly(r.from)) &
+            t.day.isSmallerOrEqualValue(dateOnly(r.to)))
+        ..orderBy([(t) => OrderingTerm.asc(t.day)]))
+      .watch();
+});

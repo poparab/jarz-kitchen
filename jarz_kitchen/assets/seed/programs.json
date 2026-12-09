@@ -1,0 +1,700 @@
+[
+ {
+  "id": "prog-him-home",
+  "name": "Him: Home full body (weeks 1-4)",
+  "mode": "home",
+  "person": "him",
+  "description": "3 full-body days per week with a chair, a band and light dumbbells. Week 1: do 2 sets of each lift, add the 3rd set from week 2. 10-15 reps with 2-3 reps left in the tank, never to failure. Exhale on the effort, never hold your breath. Week 5 is a deload. Walk 3 minutes every 30 minutes you sit. Skip lifting and call a doctor if your resting blood pressure is above 180/120 or you feel chest pain or dizziness.",
+  "days": [
+   {
+    "name": "Day A: legs and push",
+    "items": [
+     {
+      "exerciseId": "ex-march-in-place",
+      "sets": 1,
+      "seconds": 360,
+      "restSec": 0,
+      "note": "Warm-up: easy pace, add shoulder rolls and shallow knee bends"
+     },
+     {
+      "exerciseId": "ex-box-squat",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 90,
+      "note": "Sit to a chair, exhale as you stand"
+     },
+     {
+      "exerciseId": "ex-wall-pushup",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 75
+     },
+     {
+      "exerciseId": "ex-glute-bridge",
+      "sets": 3,
+      "repsMin": 12,
+      "repsMax": 15,
+      "restSec": 60
+     },
+     {
+      "exerciseId": "ex-band-row",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 60
+     },
+     {
+      "exerciseId": "ex-dead-bug",
+      "sets": 2,
+      "repsMin": 6,
+      "repsMax": 10,
+      "restSec": 45,
+      "note": "Each side"
+     },
+     {
+      "exerciseId": "ex-brisk-walk",
+      "sets": 1,
+      "seconds": 600,
+      "restSec": 0,
+      "note": "RPE 5-6, talk in full sentences"
+     },
+     {
+      "exerciseId": "ex-chest-stretch",
+      "sets": 1,
+      "seconds": 30,
+      "restSec": 0,
+      "note": "Cool-down"
+     }
+    ]
+   },
+   {
+    "name": "Day B: hinge and pull",
+    "items": [
+     {
+      "exerciseId": "ex-march-in-place",
+      "sets": 1,
+      "seconds": 360,
+      "restSec": 0,
+      "note": "Warm-up: easy pace, add shoulder rolls and shallow knee bends"
+     },
+     {
+      "exerciseId": "ex-db-rdl",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 90,
+      "note": "Start with hands on hips (hinge), then light dumbbells to mid-shin, flat back"
+     },
+     {
+      "exerciseId": "ex-db-floor-press",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 90
+     },
+     {
+      "exerciseId": "ex-db-row",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 12,
+      "restSec": 75,
+      "note": "Each side"
+     },
+     {
+      "exerciseId": "ex-lateral-walk",
+      "sets": 2,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 60
+     },
+     {
+      "exerciseId": "ex-bird-dog",
+      "sets": 2,
+      "repsMin": 6,
+      "repsMax": 10,
+      "restSec": 45,
+      "note": "Each side"
+     },
+     {
+      "exerciseId": "ex-brisk-walk",
+      "sets": 1,
+      "seconds": 600,
+      "restSec": 0,
+      "note": "RPE 5-6"
+     },
+     {
+      "exerciseId": "ex-hamstring-stretch",
+      "sets": 1,
+      "seconds": 30,
+      "restSec": 0,
+      "note": "Cool-down"
+     }
+    ]
+   },
+   {
+    "name": "Day C: full body",
+    "items": [
+     {
+      "exerciseId": "ex-march-in-place",
+      "sets": 1,
+      "seconds": 360,
+      "restSec": 0,
+      "note": "Warm-up: easy pace, add shoulder rolls and shallow knee bends"
+     },
+     {
+      "exerciseId": "ex-sit-to-stand",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 75,
+      "note": "No hands if you can"
+     },
+     {
+      "exerciseId": "ex-db-shoulder-press",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 90,
+      "note": "Light, seated with back support"
+     },
+     {
+      "exerciseId": "ex-band-pull-apart",
+      "sets": 3,
+      "repsMin": 12,
+      "repsMax": 15,
+      "restSec": 45
+     },
+     {
+      "exerciseId": "ex-calf-raise",
+      "sets": 2,
+      "repsMin": 12,
+      "repsMax": 15,
+      "restSec": 45
+     },
+     {
+      "exerciseId": "ex-pallof-press",
+      "sets": 2,
+      "repsMin": 8,
+      "repsMax": 10,
+      "restSec": 45,
+      "note": "Each side"
+     },
+     {
+      "exerciseId": "ex-farmer-carry",
+      "sets": 3,
+      "seconds": 30,
+      "restSec": 60,
+      "note": "Slow walk, keep breathing"
+     },
+     {
+      "exerciseId": "ex-brisk-walk",
+      "sets": 1,
+      "seconds": 600,
+      "restSec": 0,
+      "note": "RPE 5-6"
+     },
+     {
+      "exerciseId": "ex-diaphragm-breathing",
+      "sets": 1,
+      "seconds": 120,
+      "restSec": 0,
+      "note": "Cool-down"
+     }
+    ]
+   }
+  ],
+  "active": true
+ },
+ {
+  "id": "prog-him-gym",
+  "name": "Him: Gym machines and dumbbells",
+  "mode": "gym",
+  "person": "him",
+  "description": "2 gym days per week (A then B, with a rest day between), plus 2-3 swim sessions. Day C is an optional third day only in a week with no missed gym day. Machines first, 10-15 reps, 2-3 reps in reserve, never to failure. Exhale on every push or pull. Week 5 is a deload.",
+  "days": [
+   {
+    "name": "Day A: legs, push, pull",
+    "items": [
+     {
+      "exerciseId": "ex-bike-easy",
+      "sets": 1,
+      "seconds": 480,
+      "restSec": 0,
+      "note": "Warm-up: easy pace"
+     },
+     {
+      "exerciseId": "ex-leg-press",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 90
+     },
+     {
+      "exerciseId": "ex-chest-press-machine",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 90
+     },
+     {
+      "exerciseId": "ex-lat-pulldown",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 90
+     },
+     {
+      "exerciseId": "ex-knee-plank",
+      "sets": 3,
+      "seconds": 20,
+      "restSec": 45
+     },
+     {
+      "exerciseId": "ex-cat-cow",
+      "sets": 1,
+      "repsMin": 8,
+      "repsMax": 10,
+      "restSec": 0,
+      "note": "Cool-down: slow with your breath"
+     },
+     {
+      "exerciseId": "ex-incline-treadmill-walk",
+      "sets": 1,
+      "seconds": 900,
+      "restSec": 0,
+      "note": "RPE 5-6, flat or 1-3% incline only"
+     }
+    ]
+   },
+   {
+    "name": "Day B: squat, press, row",
+    "items": [
+     {
+      "exerciseId": "ex-elliptical",
+      "sets": 1,
+      "seconds": 480,
+      "restSec": 0,
+      "note": "Warm-up: easy pace"
+     },
+     {
+      "exerciseId": "ex-goblet-squat",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 90,
+      "note": "Box behind you if unsure"
+     },
+     {
+      "exerciseId": "ex-db-shoulder-press",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 90,
+      "note": "Seated with back support"
+     },
+     {
+      "exerciseId": "ex-seated-cable-row",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 90
+     },
+     {
+      "exerciseId": "ex-db-rdl",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 90
+     },
+     {
+      "exerciseId": "ex-pallof-press",
+      "sets": 2,
+      "repsMin": 8,
+      "repsMax": 10,
+      "restSec": 45,
+      "note": "Each side"
+     },
+     {
+      "exerciseId": "ex-treadmill-walk",
+      "sets": 1,
+      "seconds": 900,
+      "restSec": 0,
+      "note": "RPE 5-6"
+     }
+    ]
+   },
+   {
+    "name": "Day C: legs, chest, back",
+    "items": [
+     {
+      "exerciseId": "ex-treadmill-walk",
+      "sets": 1,
+      "seconds": 480,
+      "restSec": 0,
+      "note": "Warm-up: easy pace"
+     },
+     {
+      "exerciseId": "ex-leg-extension",
+      "sets": 2,
+      "repsMin": 12,
+      "repsMax": 15,
+      "restSec": 75
+     },
+     {
+      "exerciseId": "ex-leg-curl",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 12,
+      "restSec": 75
+     },
+     {
+      "exerciseId": "ex-db-bench-press",
+      "sets": 3,
+      "repsMin": 8,
+      "repsMax": 12,
+      "restSec": 90
+     },
+     {
+      "exerciseId": "ex-chest-supported-row",
+      "sets": 3,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 90
+     },
+     {
+      "exerciseId": "ex-face-pull",
+      "sets": 2,
+      "repsMin": 12,
+      "repsMax": 15,
+      "restSec": 60
+     },
+     {
+      "exerciseId": "ex-triceps-pressdown",
+      "sets": 2,
+      "repsMin": 12,
+      "repsMax": 15,
+      "restSec": 60
+     },
+     {
+      "exerciseId": "ex-bike-easy",
+      "sets": 1,
+      "seconds": 600,
+      "restSec": 0,
+      "note": "Easy spin, RPE 5"
+     }
+    ]
+   }
+  ],
+  "active": false
+ },
+ {
+  "id": "prog-him-swim",
+  "name": "Him: Swim (water walking to laps)",
+  "mode": "swim",
+  "person": "him",
+  "description": "2-3 pool sessions per week in chest-to-waist water (about half your body weight is carried by the water). Swim 1 is water walking and wall kicks, Swim 2 adds kick and pull drills, Swim 3 builds to continuous easy laps. Distance grows at most 10-15 percent per week, distance before pace; an incomplete session simply repeats. Breathe out underwater (bubbles), never hold your breath. RPE 5-6. Pool lap = 25 m.",
+  "days": [
+   {
+    "name": "Swim 1: water walking",
+    "items": [
+     {
+      "exerciseId": "ex-water-walking",
+      "sets": 3,
+      "seconds": 300,
+      "restSec": 60,
+      "note": "Chest-deep, easy pace"
+     },
+     {
+      "exerciseId": "ex-wall-flutter-kick",
+      "sets": 4,
+      "seconds": 25,
+      "restSec": 30,
+      "note": "At the wall, small kicks, blow bubbles"
+     },
+     {
+      "exerciseId": "ex-water-walking-arms",
+      "sets": 2,
+      "seconds": 180,
+      "restSec": 60,
+      "note": "Arm sweeps under water"
+     },
+     {
+      "exerciseId": "ex-water-walking",
+      "sets": 1,
+      "seconds": 300,
+      "restSec": 0,
+      "note": "Cool-down: easy walk in the water"
+     }
+    ]
+   },
+   {
+    "name": "Swim 2: easy intervals",
+    "items": [
+     {
+      "exerciseId": "ex-water-walking",
+      "sets": 1,
+      "seconds": 300,
+      "restSec": 0,
+      "note": "Warm-up: easy pace"
+     },
+     {
+      "exerciseId": "ex-kickboard-kicks",
+      "sets": 4,
+      "meters": 25,
+      "restSec": 45
+     },
+     {
+      "exerciseId": "ex-pull-buoy-arms",
+      "sets": 4,
+      "meters": 25,
+      "restSec": 45
+     },
+     {
+      "exerciseId": "ex-breaststroke-laps",
+      "sets": 4,
+      "meters": 25,
+      "restSec": 60,
+      "note": "Rest at the wall"
+     },
+     {
+      "exerciseId": "ex-water-walking",
+      "sets": 1,
+      "seconds": 300,
+      "restSec": 0,
+      "note": "Cool-down: easy walk in the water"
+     }
+    ]
+   },
+   {
+    "name": "Swim 3: continuous",
+    "items": [
+     {
+      "exerciseId": "ex-water-walking",
+      "sets": 1,
+      "seconds": 300,
+      "restSec": 0,
+      "note": "Warm-up: easy pace"
+     },
+     {
+      "exerciseId": "ex-breaststroke-laps",
+      "sets": 1,
+      "meters": 100,
+      "restSec": 60,
+      "note": "Nonstop if comfortable, rest at the wall otherwise"
+     },
+     {
+      "exerciseId": "ex-aqua-jogging",
+      "sets": 1,
+      "seconds": 300,
+      "restSec": 0,
+      "note": "Easy pace"
+     },
+     {
+      "exerciseId": "ex-water-walking",
+      "sets": 1,
+      "seconds": 300,
+      "restSec": 0,
+      "note": "Cool-down: easy walk in the water"
+     }
+    ]
+   }
+  ],
+  "active": false
+ },
+ {
+  "id": "prog-her-home",
+  "name": "Her: Gentle home sessions",
+  "mode": "home",
+  "person": "her",
+  "description": "2-3 gentle sessions per week (the third is optional). Moderate effort: you can talk in full sentences, no overheating, plenty of water, never hold your breath. Supports fertility and energy. Stop and rest if dizzy or in pain. Keep sessions moderate, never exhausting; hard sessions combined with a big calorie cut can disturb the cycle. Train in a cool room.",
+  "days": [
+   {
+    "name": "Day A: easy full body",
+    "items": [
+     {
+      "exerciseId": "ex-march-in-place",
+      "sets": 1,
+      "seconds": 360,
+      "restSec": 0,
+      "note": "Warm-up: easy pace, add shoulder rolls and shallow knee bends"
+     },
+     {
+      "exerciseId": "ex-sit-to-stand",
+      "sets": 2,
+      "repsMin": 10,
+      "repsMax": 12,
+      "restSec": 75
+     },
+     {
+      "exerciseId": "ex-wall-pushup",
+      "sets": 2,
+      "repsMin": 8,
+      "repsMax": 12,
+      "restSec": 75
+     },
+     {
+      "exerciseId": "ex-glute-bridge",
+      "sets": 2,
+      "repsMin": 12,
+      "repsMax": 15,
+      "restSec": 60
+     },
+     {
+      "exerciseId": "ex-band-row",
+      "sets": 2,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 60
+     },
+     {
+      "exerciseId": "ex-dead-bug",
+      "sets": 2,
+      "repsMin": 6,
+      "repsMax": 8,
+      "restSec": 45,
+      "note": "Each side, exhale as you extend"
+     },
+     {
+      "exerciseId": "ex-cat-cow",
+      "sets": 1,
+      "repsMin": 8,
+      "repsMax": 10,
+      "restSec": 0,
+      "note": "Slow, with your breath"
+     },
+     {
+      "exerciseId": "ex-brisk-walk",
+      "sets": 1,
+      "seconds": 1200,
+      "restSec": 0,
+      "note": "RPE 5, comfortable pace"
+     }
+    ]
+   },
+   {
+    "name": "Day B: hips and back",
+    "items": [
+     {
+      "exerciseId": "ex-step-touch",
+      "sets": 1,
+      "seconds": 360,
+      "restSec": 0,
+      "note": "Warm-up: easy pace, add shoulder rolls and shallow knee bends"
+     },
+     {
+      "exerciseId": "ex-db-rdl",
+      "sets": 2,
+      "repsMin": 10,
+      "repsMax": 12,
+      "restSec": 75,
+      "note": "Very light dumbbells"
+     },
+     {
+      "exerciseId": "ex-clamshell",
+      "sets": 2,
+      "repsMin": 12,
+      "repsMax": 15,
+      "restSec": 45,
+      "note": "Each side"
+     },
+     {
+      "exerciseId": "ex-bird-dog",
+      "sets": 2,
+      "repsMin": 6,
+      "repsMax": 10,
+      "restSec": 45,
+      "note": "Each side"
+     },
+     {
+      "exerciseId": "ex-band-pull-apart",
+      "sets": 2,
+      "repsMin": 12,
+      "repsMax": 15,
+      "restSec": 45
+     },
+     {
+      "exerciseId": "ex-calf-raise",
+      "sets": 2,
+      "repsMin": 12,
+      "repsMax": 15,
+      "restSec": 45
+     },
+     {
+      "exerciseId": "ex-thoracic-rotation",
+      "sets": 1,
+      "repsMin": 8,
+      "repsMax": 10,
+      "restSec": 0,
+      "note": "Each side"
+     },
+     {
+      "exerciseId": "ex-brisk-walk",
+      "sets": 1,
+      "seconds": 1200,
+      "restSec": 0,
+      "note": "RPE 5"
+     }
+    ]
+   },
+   {
+    "name": "Day C (optional): light and easy",
+    "items": [
+     {
+      "exerciseId": "ex-march-in-place",
+      "sets": 1,
+      "seconds": 360,
+      "restSec": 0,
+      "note": "Warm-up: easy pace, add shoulder rolls and shallow knee bends"
+     },
+     {
+      "exerciseId": "ex-box-squat",
+      "sets": 2,
+      "repsMin": 8,
+      "repsMax": 12,
+      "restSec": 75
+     },
+     {
+      "exerciseId": "ex-band-overhead-press",
+      "sets": 2,
+      "repsMin": 10,
+      "repsMax": 12,
+      "restSec": 60
+     },
+     {
+      "exerciseId": "ex-donkey-kick",
+      "sets": 2,
+      "repsMin": 10,
+      "repsMax": 15,
+      "restSec": 45,
+      "note": "Each side"
+     },
+     {
+      "exerciseId": "ex-dead-bug",
+      "sets": 2,
+      "repsMin": 6,
+      "repsMax": 8,
+      "restSec": 45,
+      "note": "Each side"
+     },
+     {
+      "exerciseId": "ex-brisk-walk",
+      "sets": 1,
+      "seconds": 900,
+      "restSec": 0,
+      "note": "RPE 5"
+     },
+     {
+      "exerciseId": "ex-diaphragm-breathing",
+      "sets": 1,
+      "seconds": 180,
+      "restSec": 0,
+      "note": "Cool-down"
+     }
+    ]
+   }
+  ],
+  "active": true
+ }
+]

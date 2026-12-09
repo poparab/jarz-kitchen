@@ -1,0 +1,3341 @@
+[
+ {
+  "id": "cmp-tahini-lemon",
+  "name": "Tahini-lemon",
+  "nameAr": "طحينة بالليمون",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-tahini",
+    "name": "Tahini",
+    "qty": 120,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Ice water",
+    "qty": 90,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "Whisk the tahini with the lemon juice and garlic; it will seize.",
+   "Whisk in ice water until pale and pourable.",
+   "Season with cumin and salt."
+  ],
+  "keepsDays": 5,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Serving: 20 g per plate."
+ },
+ {
+  "id": "cmp-chimichurri",
+  "name": "Chimichurri",
+  "nameAr": "شيميتشوري",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-oregano-fresh",
+    "name": "Fresh oregano",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 45,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 90,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Water",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 4,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "Chop the herbs and garlic by hand; do not blend.",
+   "Stir with the chili flakes, vinegar, oil, water and salt.",
+   "Rest 20 min."
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 2,
+  "notes": "Serving: 15 g per plate. Bold heat (4 g flakes)."
+ },
+ {
+  "id": "cmp-toum",
+  "name": "Toum",
+  "nameAr": "ثومية",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 40,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Light olive oil",
+    "qty": 250,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Ice water",
+    "qty": 40,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "Blend garlic, salt and a little lemon juice to a paste.",
+   "Stream in the oil very slowly, alternating with lemon juice and ice water, until fluffy white."
+  ],
+  "keepsDays": 25,
+  "freezable": false,
+  "heat": 1,
+  "notes": "Very calorie-dense: stretch his portion with 2 parts Greek yogurt. Serving: 10 g."
+ },
+ {
+  "id": "cmp-peri-peri-sauce",
+  "name": "Peri-peri sauce",
+  "nameAr": "صوص بيري بيري",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-red-chili",
+    "name": "Red chili",
+    "qty": 10,
+    "unit": "g",
+    "note": "shatta"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 50,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 20,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "Take the last third of the peri-peri paste.",
+   "Blend smooth with the lemon juice and vinegar."
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 3,
+  "notes": "Serving: 10 g per plate."
+ },
+ {
+  "id": "cmp-aji-verde",
+  "name": "Aji verde",
+  "nameAr": "أجي فيردي",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 40,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 120,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-parmesan",
+    "name": "Parmesan",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Blend everything until smooth and green."
+  ],
+  "keepsDays": 5,
+  "freezable": false,
+  "heat": 2,
+  "notes": "Serving: 20 g per plate (him 40 g, her 20 g with the brasa)."
+ },
+ {
+  "id": "cmp-mast-o-khiar",
+  "name": "Mast-o-khiar / tzatziki",
+  "nameAr": "ماست وخيار",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 200,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-walnuts",
+    "name": "Walnuts",
+    "qty": 15,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Grate the cucumber and squeeze it dry.",
+   "Fold into the yogurt with mint, garlic and salt; top with walnuts (Persian) or a little olive oil (Greek)."
+  ],
+  "keepsDays": 3,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Serving: 60 g."
+ },
+ {
+  "id": "cmp-chermoula",
+  "name": "Chermoula",
+  "nameAr": "شرمولة",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 12,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 35,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 25,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 4,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "Blend or pulse everything to a coarse paste.",
+   "For freezing on fish, leave out the lemon juice and add it at thaw."
+  ],
+  "keepsDays": 5,
+  "freezable": true,
+  "heat": 1,
+  "notes": "Serving: 20 g."
+ },
+ {
+  "id": "cmp-smoky-yogurt",
+  "name": "Smoky yogurt (thick)",
+  "nameAr": "صوص زبادي مدخن",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-labneh",
+    "name": "Labneh",
+    "qty": 40,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 40,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-dijon",
+    "name": "Dijon",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon",
+    "name": "Lime zest",
+    "qty": 0.5,
+    "unit": "pc",
+    "note": "pc"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Fold everything together; do not whisk.",
+   "Chill 20 min; salt last."
+  ],
+  "keepsDays": 4,
+  "freezable": false,
+  "heat": 2,
+  "notes": "Serving: 40 g."
+ },
+ {
+  "id": "cmp-mint-coriander-chutney",
+  "name": "Mint-coriander chutney",
+  "nameAr": "شطنية نعناع وكزبرة",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 40,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-ginger",
+    "name": "Ginger",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Blend everything smooth."
+  ],
+  "keepsDays": 4,
+  "freezable": false,
+  "heat": 2,
+  "notes": "Serving: 20 g (him 40 g, her 20 g with tandoori)."
+ },
+ {
+  "id": "cmp-pink-pickled-onions",
+  "name": "Pink pickled onions",
+  "nameAr": "بصل مخلل وردي",
+  "role": "garnish",
+  "ingredients": [
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion",
+    "qty": 300,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 80,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey",
+    "qty": 2,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "Slice the onion very thin.",
+   "Toss with lime juice, salt and honey; ready in 30 min."
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 0,
+  "notes": null
+ },
+ {
+  "id": "cmp-garlic-herb-butter-coins",
+  "name": "Garlic-herb butter coins",
+  "nameAr": "زبدة بالثوم والأعشاب",
+  "role": "garnish",
+  "ingredients": [
+   {
+    "ingredientId": "ing-butter",
+    "name": "Butter",
+    "qty": 100,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon",
+    "name": "Lemon zest",
+    "unit": "to_taste"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 2,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "Mix soft butter with garlic, parsley, zest and salt.",
+   "Roll into a log, freeze, slice 10 g coins. One coin per steak."
+  ],
+  "keepsDays": 5,
+  "freezable": true,
+  "heat": 0,
+  "notes": "Butter is a finisher; 10 g per coin."
+ },
+ {
+  "id": "cmp-shatta",
+  "name": "Shatta (Egyptian chili relish)",
+  "nameAr": "شطة",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-red-chili",
+    "name": "Red chili",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 8,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 2,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "Chop everything very fine (or pulse).",
+   "Jar and refrigerate."
+  ],
+  "keepsDays": 14,
+  "freezable": false,
+  "heat": 3,
+  "notes": "About 12 kcal per 10 g."
+ },
+ {
+  "id": "cmp-roasted-spiced-chickpeas",
+  "name": "Roasted spiced chickpeas",
+  "nameAr": "حمص محمص بالتوابل",
+  "role": "garnish",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chickpeas-cooked",
+    "name": "Chickpeas",
+    "qty": 400,
+    "unit": "g",
+    "note": "cooked"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 8,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Dry the chickpeas very well.",
+   "Toss with oil and spices.",
+   "Air fryer 190 °C, 15–18 min, shaking once.",
+   "Bag in 40 g portions."
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 1,
+  "notes": "Snack bag: 40 g, about 150 kcal."
+ },
+ {
+  "id": "cmp-zaatar",
+  "name": "Za'atar (DIY)",
+  "nameAr": "زعتر",
+  "role": "rub",
+  "ingredients": [
+   {
+    "ingredientId": "ing-thyme",
+    "name": "Thyme",
+    "qty": 2,
+    "unit": "tbsp",
+    "note": "dried"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "name": "Sumac",
+    "qty": 2,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "name": "Sesame seeds",
+    "qty": 1,
+    "unit": "tbsp",
+    "note": "toasted",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 1,
+    "unit": "tsp"
+   }
+  ],
+  "steps": [
+   "Mix and store airtight."
+  ],
+  "keepsDays": 180,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Keeps 6 months."
+ },
+ {
+  "id": "cmp-baharat",
+  "name": "Baharat 7-spice (DIY)",
+  "nameAr": "بهارات مشكلة",
+  "role": "rub",
+  "ingredients": [
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 2,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 1,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Coriander",
+    "qty": 1,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 1,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-cloves",
+    "name": "Cloves",
+    "qty": 1,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-cardamom",
+    "name": "Cardamom",
+    "qty": 1,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-nutmeg",
+    "name": "Nutmeg",
+    "qty": 1,
+    "unit": "tbsp"
+   }
+  ],
+  "steps": [
+   "Grind everything together.",
+   "Store airtight."
+  ],
+  "keepsDays": 90,
+  "freezable": false,
+  "heat": 1,
+  "notes": "Keeps 3 months."
+ },
+ {
+  "id": "cmp-shawarma-spice",
+  "name": "Shawarma spice (DIY)",
+  "nameAr": "بهارات شاورما",
+  "role": "rub",
+  "ingredients": [
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika",
+    "qty": 2,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 1,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Coriander",
+    "qty": 1,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-turmeric",
+    "name": "Turmeric",
+    "qty": 1,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 1,
+    "unit": "tsp"
+   },
+   {
+    "ingredientId": "ing-cloves",
+    "name": "Cloves",
+    "qty": 1,
+    "unit": "tsp"
+   },
+   {
+    "ingredientId": "ing-cardamom",
+    "name": "Cardamom",
+    "qty": 1,
+    "unit": "tsp"
+   }
+  ],
+  "steps": [
+   "Mix and store airtight."
+  ],
+  "keepsDays": 90,
+  "freezable": false,
+  "heat": 1,
+  "notes": "Keeps 3 months."
+ },
+ {
+  "id": "cmp-five-spice",
+  "name": "Chinese 5-spice (DIY)",
+  "nameAr": "خمس بهارات",
+  "role": "rub",
+  "ingredients": [
+   {
+    "ingredientId": "ing-star-anise",
+    "name": "Star anise",
+    "qty": 1,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-cloves",
+    "name": "Cloves",
+    "qty": 1,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 1,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-fennel-seeds",
+    "name": "Fennel seeds",
+    "qty": 1,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-sichuan-pepper",
+    "name": "Sichuan pepper",
+    "qty": 1,
+    "unit": "tbsp",
+    "note": "or black pepper"
+   }
+  ],
+  "steps": [
+   "Grind equal parts."
+  ],
+  "keepsDays": 90,
+  "freezable": false,
+  "heat": 1,
+  "notes": "Keeps 3 months."
+ },
+ {
+  "id": "cmp-curry-blend",
+  "name": "Simplified curry blend (DIY)",
+  "nameAr": "كاري مبسط",
+  "role": "rub",
+  "ingredients": [
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 2,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Coriander",
+    "qty": 2,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-turmeric",
+    "name": "Turmeric",
+    "qty": 1,
+    "unit": "tbsp"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 1,
+    "unit": "tsp",
+    "note": "to taste"
+   }
+  ],
+  "steps": [
+   "Keep it to three spices plus heat; no 10-spice walls."
+  ],
+  "keepsDays": 90,
+  "freezable": false,
+  "heat": 1,
+  "notes": "Keeps 3 months."
+ },
+ {
+  "id": "cmp-labneh",
+  "name": "Labneh (DIY)",
+  "nameAr": "لبنة",
+  "role": "base",
+  "ingredients": [
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 1000,
+    "unit": "g",
+    "note": "full-fat"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 1,
+    "unit": "tsp"
+   }
+  ],
+  "steps": [
+   "Mix yogurt and salt.",
+   "Line a strainer with cheesecloth, add yogurt, refrigerate 24 h.",
+   "Optional: roll into balls and cover with olive oil (2 months in a jar)."
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Keeps 1 week fresh."
+ },
+ {
+  "id": "cmp-greek-yogurt-from-milk",
+  "name": "Greek yogurt from milk (DIY)",
+  "nameAr": "زبادي يوناني منزلي",
+  "role": "base",
+  "ingredients": [
+   {
+    "ingredientId": "ing-milk-low-fat",
+    "name": "Milk",
+    "qty": 1000,
+    "unit": "ml",
+    "note": "full-fat"
+   },
+   {
+    "ingredientId": "ing-plain-yogurt",
+    "name": "Plain yogurt",
+    "qty": 2,
+    "unit": "tbsp",
+    "note": "live culture"
+   }
+  ],
+  "steps": [
+   "Heat the milk to 82 °C, cool to 45 °C.",
+   "Whisk in the live yogurt.",
+   "Hold warm 6–8 h (slow cooker off with lid on, or oven with the light on).",
+   "Strain through cheesecloth 2 h for Greek style."
+  ],
+  "keepsDays": 7,
+  "freezable": false,
+  "heat": 0,
+  "notes": null
+ },
+ {
+  "id": "cmp-ricotta",
+  "name": "Ricotta (DIY)",
+  "nameAr": "ريكوتا",
+  "role": "base",
+  "ingredients": [
+   {
+    "ingredientId": "ing-milk-low-fat",
+    "name": "Milk",
+    "qty": 1000,
+    "unit": "ml",
+    "note": "full-fat"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 4,
+    "unit": "tbsp"
+   }
+  ],
+  "steps": [
+   "Heat milk with lemon juice to 85 °C.",
+   "Stir once, rest 10 min, strain."
+  ],
+  "keepsDays": 5,
+  "freezable": false,
+  "heat": 0,
+  "notes": null
+ },
+ {
+  "id": "cmp-fresh-tomato-sauce",
+  "name": "Fresh tomato sauce (batch)",
+  "nameAr": "صلصة طماطم طازجة",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 2000,
+    "unit": "g",
+    "note": "ripe"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 30,
+    "unit": "g",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   "Roast the tomatoes with garlic and oil at 200 °C for 45 min.",
+   "Blend.",
+   "Freeze in 300 ml portions (6 months)."
+  ],
+  "keepsDays": 7,
+  "freezable": true,
+  "heat": 0,
+  "notes": "Fridge 1 week."
+ },
+ {
+  "id": "cmp-harissa",
+  "name": "Harissa paste (DIY)",
+  "nameAr": "هريسة",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-dried-chili",
+    "name": "Dried chilis",
+    "qty": 10,
+    "unit": "pc",
+    "note": "soaked 20 min"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 16,
+    "unit": "g",
+    "note": "4 cloves"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 1,
+    "unit": "tsp"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Coriander",
+    "qty": 1,
+    "unit": "tsp"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 3,
+    "unit": "tbsp",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Soak the chilies 20 min.",
+   "Blend with garlic, spices, oil and salt.",
+   "Store under a layer of oil."
+  ],
+  "keepsDays": 30,
+  "freezable": false,
+  "heat": 3,
+  "notes": "Monthly batch; 5–10 g on the side."
+ },
+ {
+  "id": "cmp-pomegranate-molasses",
+  "name": "Pomegranate molasses (DIY)",
+  "nameAr": "دبس رمان",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-pomegranate-juice",
+    "name": "Pomegranate juice",
+    "qty": 1000,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-allulose",
+    "name": "Allulose",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 2,
+    "unit": "tbsp"
+   }
+  ],
+  "steps": [
+   "Simmer everything about 1 hour until reduced to about 250 ml."
+  ],
+  "keepsDays": 90,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Keeps 3 months."
+ },
+ {
+  "id": "cmp-garlic-confit",
+  "name": "Garlic confit",
+  "nameAr": "ثوم كونفي",
+  "role": "garnish",
+  "ingredients": [
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 150,
+    "unit": "g",
+    "note": "peeled"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "unit": "to_taste",
+    "note": "to cover",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   "Cover the garlic with olive oil.",
+   "Oven 95 °C for 90 min."
+  ],
+  "keepsDays": 30,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Fridge 1 month."
+ },
+ {
+  "id": "cmp-mixed-pickles",
+  "name": "Mixed pickles (mekhaleel)",
+  "nameAr": "مخلل مشكل",
+  "role": "garnish",
+  "ingredients": [
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "unit": "to_taste",
+    "note": "cut"
+   },
+   {
+    "ingredientId": "ing-carrot",
+    "name": "Carrots",
+    "unit": "to_taste"
+   },
+   {
+    "ingredientId": "ing-cauliflower",
+    "name": "Cauliflower",
+    "unit": "to_taste"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 240,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Water",
+    "qty": 240,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 2,
+    "unit": "tbsp",
+    "note": "per liter"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "unit": "to_taste"
+   },
+   {
+    "ingredientId": "ing-bay-leaves",
+    "name": "Bay leaves",
+    "qty": 1,
+    "unit": "pc"
+   }
+  ],
+  "steps": [
+   "Jar the cut vegetables.",
+   "Cover with 1:1 water and vinegar, salt, garlic and bay.",
+   "Fridge 5 days, then eat."
+  ],
+  "keepsDays": 60,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Keeps 2 months."
+ },
+ {
+  "id": "cmp-preserved-lemons",
+  "name": "Preserved lemons",
+  "nameAr": "ليمون مخلل",
+  "role": "garnish",
+  "ingredients": [
+   {
+    "ingredientId": "ing-lemon",
+    "name": "Lemons",
+    "qty": 6,
+    "unit": "pc"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste",
+    "note": "coarse"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "unit": "to_taste",
+    "note": "to cover"
+   }
+  ],
+  "steps": [
+   "Cut the lemons into quarters (not all the way).",
+   "Pack with salt in a jar, add lemon juice to cover.",
+   "Shake daily for 3 weeks."
+  ],
+  "keepsDays": 180,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Keeps 6+ months."
+ },
+ {
+  "id": "cmp-sun-dried-tomatoes",
+  "name": "Sun-dried tomatoes (oven)",
+  "nameAr": "طماطم مجففة بالفرن",
+  "role": "garnish",
+  "ingredients": [
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "unit": "to_taste",
+    "note": "halved cherry tomatoes"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "unit": "to_taste",
+    "note": "to cover",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-thyme",
+    "name": "Thyme",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Oven 95 °C for 6–8 h.",
+   "Pack in olive oil with herbs."
+  ],
+  "keepsDays": 60,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Keeps 2 months."
+ },
+ {
+  "id": "cmp-ful-medames",
+  "name": "Ful medames (pressure cooker)",
+  "nameAr": "فول مدمس",
+  "role": "base",
+  "ingredients": [
+   {
+    "ingredientId": "ing-fava-dry",
+    "name": "Fava beans",
+    "qty": 1000,
+    "unit": "g",
+    "note": "dry, soaked overnight"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "unit": "to_taste"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "unit": "to_taste"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Soak the beans overnight.",
+   "Pressure cook 30 min with water, garlic, cumin and salt.",
+   "Portion into 150 g tubs; freezer 3 months."
+  ],
+  "keepsDays": 5,
+  "freezable": true,
+  "heat": 0,
+  "notes": "Fridge 5 days."
+ },
+ {
+  "id": "cmp-chickpeas-batch",
+  "name": "Chickpeas (batch)",
+  "nameAr": "حمص مسلوق",
+  "role": "base",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chickpeas-dry",
+    "name": "Chickpeas (dry)",
+    "qty": 500,
+    "unit": "g",
+    "note": "soaked overnight"
+   },
+   {
+    "ingredientId": "ing-bay-leaves",
+    "name": "Bay leaves",
+    "qty": 1,
+    "unit": "pc"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Soak overnight.",
+   "Pressure cook 25 min with bay leaf and salt."
+  ],
+  "keepsDays": 5,
+  "freezable": true,
+  "heat": 0,
+  "notes": "Fridge 5 days, freezer 3 months."
+ },
+ {
+  "id": "cmp-roast-chicken",
+  "name": "Roasted chicken (base protein)",
+  "nameAr": "فرخة مشوية",
+  "role": "protein",
+  "ingredients": [
+   {
+    "ingredientId": "ing-whole-chicken",
+    "name": "Whole chicken",
+    "qty": 1,
+    "unit": "pc"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Season well.",
+   "Oven 200 °C for 1 h; check 74 °C at the thigh.",
+   "Shred for several dishes."
+  ],
+  "keepsDays": 4,
+  "freezable": true,
+  "heat": 0,
+  "notes": "Eat cooked cold chicken within 3 days (her)."
+ },
+ {
+  "id": "cmp-poached-chicken-breast",
+  "name": "Poached chicken breast (salad protein)",
+  "nameAr": "صدور فراخ مسلوقة",
+  "role": "protein",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-breast",
+    "name": "Chicken breast",
+    "qty": 4,
+    "unit": "pc"
+   },
+   {
+    "ingredientId": "ing-bay-leaves",
+    "name": "Bay leaves",
+    "qty": 1,
+    "unit": "pc"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Simmer the breasts in water with bay and salt for 12 min; check 74 °C.",
+   "Rest, then slice."
+  ],
+  "keepsDays": 3,
+  "freezable": true,
+  "heat": 0,
+  "notes": "Cooked cold chicken: eat within 3 days."
+ },
+ {
+  "id": "cmp-bone-broth",
+  "name": "Bone broth (chicken or beef)",
+  "nameAr": "مرق عضم",
+  "role": "base",
+  "ingredients": [
+   {
+    "ingredientId": "ing-bones-broth",
+    "name": "Bones for broth",
+    "unit": "to_taste",
+    "note": "chicken or beef"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion",
+    "unit": "to_taste"
+   },
+   {
+    "ingredientId": "ing-carrot",
+    "name": "Carrot",
+    "unit": "to_taste"
+   },
+   {
+    "ingredientId": "ing-bay-leaves",
+    "name": "Bay leaves",
+    "qty": 1,
+    "unit": "pc"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "unit": "to_taste",
+    "note": "a splash"
+   }
+  ],
+  "steps": [
+   "Slow cooker 12 h or pressure cooker 2 h.",
+   "Strain; freeze in portions (6 months)."
+  ],
+  "keepsDays": 5,
+  "freezable": true,
+  "heat": 0,
+  "notes": null
+ },
+ {
+  "id": "cmp-hummus",
+  "name": "Hummus",
+  "nameAr": "حمص بالطحينة",
+  "role": "side",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chickpeas-cooked",
+    "name": "Chickpeas (cooked)",
+    "qty": 330,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-tahini",
+    "name": "Tahini",
+    "qty": 80,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 8,
+    "unit": "g",
+    "note": "2 cloves"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "unit": "to_taste",
+    "note": "juice of 1 lemon"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 2,
+    "unit": "tbsp",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Blend everything with an ice cube until very smooth."
+  ],
+  "keepsDays": 5,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Tahini and oil are finishers; measure the serving."
+ },
+ {
+  "id": "cmp-tatbeela-rub",
+  "name": "Tatbeela rub (Alexandrian fish)",
+  "nameAr": "تتبيلة سمك إسكندراني",
+  "role": "rub",
+  "ingredients": [
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 20,
+    "unit": "g",
+    "note": "grated"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Ground cumin",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Ground coriander",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes",
+    "qty": 3,
+    "unit": "g",
+    "note": "bold amount; medium 1 g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 40,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon",
+    "name": "Lemon zest",
+    "qty": 1,
+    "unit": "pc",
+    "note": "zest of 1 lemon"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 20,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 10,
+    "unit": "g",
+    "note": "chopped"
+   }
+  ],
+  "steps": [
+   "Mix everything into a paste; no bran (ردة).",
+   "Rub into the cavity and slashes; rest 10 min."
+  ],
+  "keepsDays": 2,
+  "freezable": false,
+  "heat": 2,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-salata-baladi",
+  "name": "Salata baladi",
+  "nameAr": "سلطة بلدي",
+  "role": "salad",
+  "ingredients": [
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 350,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 300,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili",
+    "qty": 5,
+    "unit": "g",
+    "note": "(optional)"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 25,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Chop everything small.",
+   "Dress with lemon, oil, cumin and salt just before serving."
+  ],
+  "keepsDays": 1,
+  "freezable": false,
+  "heat": 1,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-ensalada-criolla",
+  "name": "Ensalada criolla",
+  "nameAr": "سلطة كريولا",
+  "role": "salad",
+  "ingredients": [
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 300,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion",
+    "qty": 40,
+    "unit": "g",
+    "note": "thin"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 8,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Slice the tomato and onion; toss with parsley, vinegar, oil and salt."
+  ],
+  "keepsDays": 1,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-shish-tawook-marinade",
+  "name": "Shish tawook marinade",
+  "nameAr": "تتبيلة شيش طاووق",
+  "role": "marinade",
+  "ingredients": [
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 15,
+    "unit": "g",
+    "note": "grated"
+   },
+   {
+    "ingredientId": "ing-tomato-paste",
+    "name": "Tomato paste",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon",
+    "name": "Lemon zest",
+    "unit": "to_taste",
+    "note": "zest of 1 lemon"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 12,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 7,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "Whisk everything; add the cubed chicken; fridge up to 48 h."
+  ],
+  "keepsDays": 2,
+  "freezable": false,
+  "heat": 1,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-fattoush",
+  "name": "Fattoush (no bread)",
+  "nameAr": "فتوش",
+  "role": "salad",
+  "ingredients": [
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine",
+    "qty": 250,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 250,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 250,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-radish",
+    "name": "Radish",
+    "qty": 80,
+    "unit": "g",
+    "note": "(or more cucumber)"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "name": "Sumac",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-pomegranate-molasses",
+    "name": "Pomegranate molasses",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 12,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   },
+   {
+    "ingredientId": "ing-pumpkin-seeds",
+    "name": "Toasted pumpkin seeds",
+    "qty": 20,
+    "unit": "g",
+    "note": "(the crunch)",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   "Toss the vegetables and herbs with sumac, molasses, lemon and oil.",
+   "Add toasted pumpkin seeds at the last second for crunch."
+  ],
+  "keepsDays": 1,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-peri-peri-paste",
+  "name": "Peri-peri paste",
+  "nameAr": "معجون بيري بيري",
+  "role": "marinade",
+  "ingredients": [
+   {
+    "ingredientId": "ing-red-chili",
+    "name": "Red chili",
+    "qty": 30,
+    "unit": "g",
+    "note": "shatta; bold amount; medium 10 g; medium"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 25,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 30,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 9,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 50,
+    "unit": "g",
+    "note": "side sauce only"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 20,
+    "unit": "g",
+    "note": "side sauce only"
+   }
+  ],
+  "steps": [
+   "Blend into a paste.",
+   "Two-thirds, without acid, goes on the chicken; freeze flat.",
+   "The last third becomes the side sauce."
+  ],
+  "keepsDays": 7,
+  "freezable": true,
+  "heat": 3,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-salada-mista",
+  "name": "Salada mista",
+  "nameAr": "سلطة مختلطة برتغالية",
+  "role": "salad",
+  "ingredients": [
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine",
+    "qty": 200,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 250,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 200,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Green pepper",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion",
+    "qty": 40,
+    "unit": "g",
+    "note": "thin"
+   },
+   {
+    "ingredientId": "ing-olives-black",
+    "name": "Black olives",
+    "qty": 30,
+    "unit": "g",
+    "note": "rinsed"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Chop the vegetables; dress at the table."
+  ],
+  "keepsDays": 1,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-ezme",
+  "name": "Ezme",
+  "nameAr": "إزمه",
+  "role": "salad",
+  "ingredients": [
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 300,
+    "unit": "g",
+    "note": "finely chopped and drained"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Red bell pepper",
+    "qty": 120,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion",
+    "qty": 50,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-pomegranate-molasses",
+    "name": "Pomegranate molasses",
+    "qty": 12,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "name": "Sumac",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Chop the tomato very fine and drain.",
+   "Toss with the rest; she can prepare it the afternoon before."
+  ],
+  "keepsDays": 2,
+  "freezable": false,
+  "heat": 2,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-sumac-onions",
+  "name": "Sumac onions",
+  "nameAr": "بصل بالسماق",
+  "role": "garnish",
+  "ingredients": [
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion",
+    "qty": 150,
+    "unit": "g",
+    "note": "very thin"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "name": "Sumac",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste",
+    "note": "a pinch"
+   }
+  ],
+  "steps": [
+   "Slice very thin and toss with sumac, parsley and a pinch of salt."
+  ],
+  "keepsDays": 1,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-garlic-yogurt",
+  "name": "Garlic yogurt",
+  "nameAr": "زبادي بالثوم",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Stir the grated garlic and salt into the yogurt."
+  ],
+  "keepsDays": 3,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-brasa-marinade",
+  "name": "Pollo a la brasa marinade",
+  "nameAr": "تتبيلة بولو لا براسا",
+  "role": "marinade",
+  "ingredients": [
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "name": "Soy sauce",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "Mix, rub on the chicken (no acid), freeze flat.",
+   "Add 30 g lime juice at thaw."
+  ],
+  "keepsDays": 2,
+  "freezable": true,
+  "heat": 2,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-kababgy-lamb-marinade",
+  "name": "Kababgy lamb marinade",
+  "nameAr": "تتبيلة ريش كبابجي",
+  "role": "marinade",
+  "ingredients": [
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion juice",
+    "qty": 80,
+    "unit": "g",
+    "note": "from 150 g grated onion"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 40,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 0.5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cardamom",
+    "name": "Cardamom",
+    "unit": "to_taste",
+    "note": "a pinch"
+   },
+   {
+    "ingredientId": "ing-rosemary",
+    "name": "Rosemary",
+    "qty": 2,
+    "unit": "g",
+    "note": "chopped; (optional)"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 8,
+    "unit": "g",
+    "note": "at the grill"
+   }
+  ],
+  "steps": [
+   "Mix; coat the chops; fridge overnight (up to 24 h).",
+   "Salt at the grill."
+  ],
+  "keepsDays": 1,
+  "freezable": false,
+  "heat": 1,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-baba-ghanoug",
+  "name": "Baba ghanoug",
+  "nameAr": "بابا غنوج",
+  "role": "side",
+  "ingredients": [
+   {
+    "ingredientId": "ing-eggplant",
+    "name": "Eggplant",
+    "qty": 600,
+    "unit": "g",
+    "note": "whole; (air fryer 200 °C, 25 min)"
+   },
+   {
+    "ingredientId": "ing-tahini",
+    "name": "Tahini",
+    "qty": 20,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Air-fry the whole eggplant 200 °C for 25 min.",
+   "Scoop and mash with tahini, garlic, lemon and salt; top with parsley."
+  ],
+  "keepsDays": 2,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-alexandrian-soup-base",
+  "name": "Alexandrian seafood soup base",
+  "nameAr": "قاعدة شوربة سي فود إسكندراني",
+  "role": "base",
+  "ingredients": [
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion",
+    "qty": 200,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Green bell pepper",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-carrot",
+    "name": "Carrot",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Grated tomato",
+    "qty": 500,
+    "unit": "g",
+    "note": "(or canned 400 g)"
+   },
+   {
+    "ingredientId": "ing-tomato-paste",
+    "name": "Tomato paste",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Coriander",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-bay-leaves",
+    "name": "Bay leaves",
+    "qty": 2,
+    "unit": "pc"
+   },
+   {
+    "ingredientId": "ing-shellfish-stock",
+    "name": "Strained shellfish stock",
+    "qty": 1.2,
+    "unit": "pc",
+    "note": "L"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 8,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "Sauté the aromatics in oil.",
+   "Add paste and spices, then tomatoes and stock.",
+   "Simmer 20 min."
+  ],
+  "keepsDays": 3,
+  "freezable": true,
+  "heat": 2,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-joojeh-marinade",
+  "name": "Joojeh saffron-yogurt marinade",
+  "nameAr": "تتبيلة جوجة",
+  "role": "marinade",
+  "ingredients": [
+   {
+    "ingredientId": "ing-onion",
+    "name": "Grated onion",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 80,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon",
+    "name": "Lemon zest",
+    "unit": "to_taste",
+    "note": "zest of 1 lemon"
+   },
+   {
+    "ingredientId": "ing-saffron",
+    "name": "Saffron",
+    "qty": 0.15,
+    "unit": "g",
+    "note": "bloomed in 20 g hot water (or turmeric 2 g)"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 12,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 7,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "Bloom the saffron in hot water.",
+   "Mix with the rest; marinate the chicken; fridge up to 48 h."
+  ],
+  "keepsDays": 2,
+  "freezable": false,
+  "heat": 1,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-mast-o-khiar-dinner",
+  "name": "Mast-o-khiar (dinner portion)",
+  "nameAr": "ماست وخيار",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 200,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 150,
+    "unit": "g",
+    "note": "grated and squeezed"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-walnuts",
+    "name": "Walnuts",
+    "qty": 15,
+    "unit": "g",
+    "note": "chopped",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   }
+  ],
+  "steps": [
+   "Fold everything together."
+  ],
+  "keepsDays": 3,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-bulgogi-marinade",
+  "name": "Bulgogi marinade",
+  "nameAr": "تتبيلة بلغوجي",
+  "role": "marinade",
+  "ingredients": [
+   {
+    "ingredientId": "ing-soy-sauce",
+    "name": "Soy sauce",
+    "qty": 45,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-pear",
+    "name": "Grated pear",
+    "qty": 80,
+    "unit": "g",
+    "note": "(it tenderizes)"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-ginger",
+    "name": "Fresh ginger",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sesame-oil",
+    "name": "Toasted sesame oil",
+    "qty": 8,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "name": "Sesame seeds",
+    "qty": 5,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion",
+    "qty": 100,
+    "unit": "g",
+    "note": "thinly sliced"
+   }
+  ],
+  "steps": [
+   "Mix everything; coat the sliced beef; freeze flat."
+  ],
+  "keepsDays": 2,
+  "freezable": true,
+  "heat": 1,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-cucumber-quick-kimchi",
+  "name": "Cucumber quick-kimchi",
+  "nameAr": "كيمتشي خيار سريع",
+  "role": "salad",
+  "ingredients": [
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 400,
+    "unit": "g",
+    "note": "sliced; salted 3 g for 10 min and drained"
+   },
+   {
+    "ingredientId": "ing-rice-vinegar",
+    "name": "Rice vinegar",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes",
+    "qty": 2,
+    "unit": "g",
+    "note": "(gochugaru swap)"
+   },
+   {
+    "ingredientId": "ing-sesame-oil",
+    "name": "Sesame oil",
+    "qty": 3,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "name": "Sesame seeds",
+    "unit": "to_taste",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   "Salt the cucumber 10 min and drain.",
+   "Toss with vinegar, garlic, flakes and sesame oil."
+  ],
+  "keepsDays": 2,
+  "freezable": false,
+  "heat": 2,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-bulgogi-wrap-sauce",
+  "name": "Bulgogi wrap sauce",
+  "nameAr": "صوص رابات",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-tahini",
+    "name": "Tahini",
+    "qty": 15,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "name": "Soy sauce",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-rice-vinegar",
+    "name": "Rice vinegar",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sriracha",
+    "name": "Sriracha",
+    "qty": 10,
+    "unit": "g",
+    "note": "(more for bold)"
+   }
+  ],
+  "steps": [
+   "Whisk everything."
+  ],
+  "keepsDays": 5,
+  "freezable": false,
+  "heat": 2,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-tandoori-marinade",
+  "name": "Tandoori marinade",
+  "nameAr": "تتبيلة تندوري",
+  "role": "marinade",
+  "ingredients": [
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-ginger",
+    "name": "Ginger",
+    "qty": 12,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 3,
+    "unit": "g",
+    "note": "bold amount"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Coriander",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-turmeric",
+    "name": "Turmeric",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cardamom",
+    "name": "Cardamom",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cloves",
+    "name": "Cloves",
+    "qty": 0.5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 9,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "Mix everything (no lemon); coat the thighs; freeze flat.",
+   "Add lemon juice at thaw."
+  ],
+  "keepsDays": 2,
+  "freezable": true,
+  "heat": 2,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-kachumber",
+  "name": "Kachumber",
+  "nameAr": "كاتشومبر",
+  "role": "salad",
+  "ingredients": [
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 300,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 300,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Toasted cumin",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "unit": "to_taste"
+   },
+   {
+    "ingredientId": "ing-cauliflower",
+    "name": "Cauliflower florets",
+    "qty": 500,
+    "unit": "g",
+    "note": "olive oil 10 g, turmeric 1 g, cumin 1 g"
+   }
+  ],
+  "steps": [
+   "Chop the vegetables and toss with cilantro, lemon, cumin and salt."
+  ],
+  "keepsDays": 1,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-tare",
+  "name": "Tare (yakitori glaze)",
+  "nameAr": "تاري",
+  "role": "sauce",
+  "ingredients": [
+   {
+    "ingredientId": "ing-soy-sauce",
+    "name": "Soy sauce",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Water",
+    "qty": 40,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-rice-vinegar",
+    "name": "Rice vinegar",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey",
+    "qty": 12,
+    "unit": "g",
+    "note": "(mirin swap)"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-ginger",
+    "name": "Ginger",
+    "qty": 5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "Simmer 6 min until syrupy (reduces to about 80 g).",
+   "Use 50 g on the table; also glazes wings or sea bass."
+  ],
+  "keepsDays": 14,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-sunomono",
+  "name": "Sunomono (cucumber salad)",
+  "nameAr": "سلطة خيار ياباني",
+  "role": "salad",
+  "ingredients": [
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 400,
+    "unit": "g",
+    "note": "paper-thin; salted 3 g and drained"
+   },
+   {
+    "ingredientId": "ing-rice-vinegar",
+    "name": "Rice vinegar",
+    "qty": 25,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-stevia",
+    "name": "Stevia",
+    "unit": "to_taste",
+    "note": "a pinch"
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "name": "Sesame seeds",
+    "qty": 4,
+    "unit": "g",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   "Salt the paper-thin cucumber 10 min and drain.",
+   "Dress with vinegar, stevia and sesame."
+  ],
+  "keepsDays": 2,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-sesame-spinach",
+  "name": "Sesame spinach",
+  "nameAr": "سبانخ بالسمسم",
+  "role": "side",
+  "ingredients": [
+   {
+    "ingredientId": "ing-spinach",
+    "name": "Spinach",
+    "qty": 300,
+    "unit": "g",
+    "note": "wilted"
+   },
+   {
+    "ingredientId": "ing-tahini",
+    "name": "Tahini",
+    "qty": 15,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "name": "Soy sauce",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-rice-vinegar",
+    "name": "Rice vinegar",
+    "qty": 5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "Wilt the spinach and squeeze dry.",
+   "Toss with tahini, soy sauce and rice vinegar."
+  ],
+  "keepsDays": 2,
+  "freezable": false,
+  "heat": 0,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-pulled-beef-rub",
+  "name": "Pulled beef rub",
+  "nameAr": "تتبيلة لحم مسحب",
+  "role": "rub",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-shoulder",
+    "name": "Beef shoulder",
+    "qty": 1500,
+    "unit": "g",
+    "note": "5–6 cm chunks"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 3,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   "Mix the spices; rub on the beef; uncovered in the fridge overnight if possible."
+  ],
+  "keepsDays": 2,
+  "freezable": false,
+  "heat": 3,
+  "notes": "Quantities as in the dish it came from (full table)."
+ },
+ {
+  "id": "cmp-pico-de-gallo",
+  "name": "Pico de gallo",
+  "nameAr": "بيكو دي جايو",
+  "role": "salad",
+  "ingredients": [
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomatoes",
+    "qty": 350,
+    "unit": "g",
+    "note": "seeded and diced"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion",
+    "qty": 80,
+    "unit": "g",
+    "note": "finely diced"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chilies",
+    "qty": 2,
+    "unit": "pc"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 25,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "note": "at the table"
+   }
+  ],
+  "steps": [
+   "Dice and mix; salt at the table."
+  ],
+  "keepsDays": 1,
+  "freezable": false,
+  "heat": 2,
+  "notes": "Quantities as in the dish it came from (full table)."
+ }
+]

@@ -1,0 +1,11 @@
+# Minimal config so `npx supabase functions deploy` works from this folder.
+project_id = "jarz-kitchen"
+
+[functions.import-recipe]
+verify_jwt = true
+[functions.tag-prep-steps]
+verify_jwt = true
+[functions.weekly-review]
+verify_jwt = true
+[functions.dish-scout]
+verify_jwt = true

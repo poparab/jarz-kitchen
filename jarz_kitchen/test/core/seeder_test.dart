@@ -1,0 +1,101 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jarz_kitchen/core/data/seeder.dart';
+import 'package:jarz_kitchen/core/db/database.dart';
+import 'package:jarz_kitchen/core/models/models.dart';
+
+Map<String, String> _files() => {
+      'people.json': jsonEncode([
+        {'id': 'him', 'name': 'Him', 'heightCm': 182, 'kcalMin': 2000, 'portionFactor': 2.0, 'exclusions': ['x'], 'ttcSafety': false},
+        {'id': 'her', 'name': 'Her', 'ttcSafety': true, 'updatedAt': '2026-09-15T10:00:00.000'},
+      ]),
+      'ingredients.json': jsonEncode([
+        {'id': 'ing-a', 'nameEn': 'Chicken', 'nameAr': 'فراخ', 'category': 'poultry', 'kcal100': 165, 'flags': ['f1']},
+      ]),
+      'dishes.json': jsonEncode([
+        {
+          'id': 'dish-1',
+          'name': 'Shish tawook',
+          'mealType': 'dinner',
+          'heat': 3,
+          'ingredients': [
+            {'ingredientId': 'ing-a', 'name': 'Chicken', 'qty': 750, 'unit': 'g'}
+          ],
+          'steps': [
+            {'text': 'Grill', 'minutes': 8}
+          ],
+          'freezer': {'freezable': true},
+          'tags': ['grill'],
+        },
+        {'name': 'no id is skipped', 'mealType': 'dinner'},
+      ]),
+      'exercises.json': '',
+      'programs.json': jsonEncode([
+        {'id': 'prog-1', 'name': 'Home A', 'mode': 'home', 'days': []}
+      ]),
+    };
+
+SeedLoader _loader(Map<String, String> f) => (name) async => f[name];
+
+void main() {
+  late AppDatabase db;
+  setUp(() => db = AppDatabase.forTesting(NativeDatabase.memory()));
+  tearDown(() => db.close());
+
+  test('seeds all present files and maps keys', () async {
+    await seedIfEmpty(db, loader: _loader(_files()));
+    final people = await db.select(db.people).get();
+    expect(people.length, 2);
+    final him = people.firstWhere((p) => p.id == 'him');
+    expect(him.heightCm, 182.0);
+    expect(him.portionFactor, 2.0);
+    expect(decodeStrings(him.exclusionsJson), ['x']);
+    expect(people.firstWhere((p) => p.id == 'her').ttcSafety, isTrue);
+
+    final ing = await db.select(db.ingredients).getSingle();
+    expect(ing.nameAr, 'فراخ');
+    expect(ing.kcal100, 165.0);
+    expect(ing.unit, 'g'); // default
+    expect(decodeStrings(ing.flagsJson), ['f1']);
+
+    final dish = await db.select(db.dishes).getSingle();
+    expect(dish.heat, 3);
+    expect(dish.status, 'active'); // default
+    expect(decodeList(dish.ingredientsJson, IngredientLine.fromJson).single.qty, 750);
+    expect(decodeList(dish.stepsJson, CookStep.fromJson).single.minutes, 8);
+    expect(dish.freezerJson, contains('freezable'));
+    expect(decodeStrings(dish.tagsJson), ['grill']);
+
+    expect((await db.select(db.programs).getSingle()).daysJson, '[]');
+    expect(await db.select(db.exercises).get(), isEmpty);
+  });
+
+  test('seedIfEmpty does nothing when people exist', () async {
+    await seedIfEmpty(db, loader: _loader(_files()));
+    await (db.delete(db.dishes)).go();
+    await seedIfEmpty(db, loader: _loader(_files()));
+    expect(await db.select(db.dishes).get(), isEmpty);
+  });
+
+  test('missing files are skipped', () async {
+    await seedIfEmpty(db, loader: (_) async => null);
+    expect(await db.select(db.people).get(), isEmpty);
+  });
+
+  test('reseedMissing adds only new ids and keeps user edits', () async {
+    await seedIfEmpty(db, loader: _loader(_files()));
+    await (db.update(db.dishes)).write(DishesCompanion(name: Value('Edited')));
+    final f = _files();
+    f['dishes.json'] = jsonEncode([
+      {'id': 'dish-1', 'name': 'Overwrite?', 'mealType': 'dinner'},
+      {'id': 'dish-2', 'name': 'New one', 'mealType': 'dinner'},
+    ]);
+    await reseedMissing(db, loader: _loader(f));
+    final dishes = await db.select(db.dishes).get();
+    expect(dishes.map((d) => d.id).toSet(), {'dish-1', 'dish-2'});
+    expect(dishes.firstWhere((d) => d.id == 'dish-1').name, 'Edited');
+  });
+}

@@ -1,0 +1,304 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+import '../../core/db/database.dart';
+import '../../core/l10n/l10n.dart';
+import '../../core/models/models.dart';
+import '../../core/providers.dart';
+import '../../core/rules/portions.dart';
+import '../../core/theme/app_theme.dart';
+import '../planner/plan_repository.dart';
+import '../planner/rules/household_rules.dart';
+import 'library_repository.dart';
+import 'library_widgets.dart';
+
+enum PlateView { table, him, her }
+
+class DishDetailScreen extends ConsumerStatefulWidget {
+  final String id;
+  const DishDetailScreen({super.key, required this.id});
+  @override
+  ConsumerState<DishDetailScreen> createState() => _DishDetailScreenState();
+}
+
+class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
+  PlateView view = PlateView.table;
+
+  @override
+  Widget build(BuildContext context) {
+    final loading = ref.watch(dishesProvider).isLoading;
+    final dish = ref.watch(dishProvider(widget.id));
+    if (dish == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(context.tr('Dish', 'الطبق'))),
+        body: Center(child: loading ? const CircularProgressIndicator() : Text(context.tr('This dish was not found', 'الطبق ده مش موجود'))),
+      );
+    }
+    final ings = ref.watch(ingredientMapProvider);
+    final comps = ref.watch(componentMapProvider);
+    final people = ref.watch(peopleProvider).value ?? const <Person>[];
+    final issues = checkDish(dish, people: people, ingredients: ings, components: comps);
+    final ratings = (ref.watch(allRatingsProvider).value ?? const <Rating>[]).where((r) => r.dishId == dish.id).toList();
+    final avg = ref.watch(avgRatingProvider)[dish.id];
+    final lines = decodeList(dish.ingredientsJson, IngredientLine.fromJson);
+    final steps = decodeList(dish.stepsJson, CookStep.fromJson);
+    final prep = decodeList(dish.prepTasksJson, PrepTask.fromJson);
+    final refs = decodeList(dish.componentsJson, DishComponentRef.fromJson);
+    final freezer = FreezerInfo.parse(dish.freezerJson);
+    final safety = SafetyInfo.parse(dish.safetyJson);
+    final tags = decodeStrings(dish.tagsJson);
+    final repo = ref.read(libraryRepositoryProvider);
+    final t = Theme.of(context).textTheme;
+
+    final groups = <String, List<IngredientLine>>{};
+    for (final l in lines) {
+      (groups[l.group ?? ''] ??= []).add(l);
+    }
+
+    String qtyFor(IngredientLine l) {
+      if (l.qty == null) return fmtQty(null, l.unit, context);
+      final q = switch (view) {
+        PlateView.table => l.qty,
+        PlateView.him => plateQty(l, 'him'),
+        PlateView.her => plateQty(l, 'her'),
+      };
+      return fmtQty(q, l.unit, context);
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(dishTitle(context, dish), overflow: TextOverflow.ellipsis),
+        actions: [
+          IconButton(tooltip: context.tr('Edit', 'تعديل'), icon: const Icon(Icons.edit), onPressed: () => context.push('/library/edit/${dish.id}')),
+          PopupMenuButton<String>(
+            onSelected: (v) async {
+              if (v == 'duplicate') {
+                final id = await repo.duplicate(dish);
+                if (context.mounted) context.push('/library/edit/$id');
+              } else if (v == 'delete') {
+                final ok = await showDialog<bool>(
+                  context: context,
+                  builder: (c) => AlertDialog(
+                    title: Text(context.tr('Delete this dish?', 'نمسح الطبق ده؟')),
+                    content: Text(context.tr('It leaves the library and any plan that uses it will show an empty slot.', 'هيتشال من المكتبة وأي خطة بتستخدمه هتظهر فيها خانة فاضية.')),
+                    actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.tr('Cancel', 'إلغاء'))), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(context.tr('Delete', 'امسح')))],
+                  ),
+                );
+                if (ok == true) {
+                  await repo.deleteDish(dish.id);
+                  if (context.mounted) context.pop();
+                }
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'duplicate', child: Text(context.tr('Duplicate', 'نسخ'))),
+              PopupMenuItem(value: 'delete', child: Text(context.tr('Delete', 'مسح'))),
+            ],
+          ),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(children: [
+            Expanded(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                onPressed: () => context.push('/cook/${dish.id}'),
+                icon: const Icon(Icons.play_arrow),
+                label: Text(context.tr('Cook now', 'اطبخ دلوقتي')),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                onPressed: () => _addToPlan(context, ref, dish),
+                icon: const Icon(Icons.event_available),
+                label: Text(context.tr('Add to plan', 'ضيف للخطة')),
+              ),
+            ),
+          ]),
+        ),
+      ),
+      body: ListView(padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24), children: [
+        if (context.isArabic ? dishTitle(context, dish) != dish.name : dish.nameAr != null) Text(context.isArabic ? dish.name : dish.nameAr!, style: t.titleLarge),
+        const SizedBox(height: 8),
+        Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          StatusPill(dish.status),
+          HeatIcons(dish.heat),
+          StarsRow(avg),
+          Chip(label: Text(tlabel(context, dish.mealType))),
+          if (dish.proteinType != null) Chip(label: Text(tlabel(context, dish.proteinType!))),
+          if (dish.tradition != null) Chip(label: Text(dish.tradition!)),
+          Chip(label: Text(tlabel(context, dish.difficulty))),
+          if (dish.activeMin != null) Chip(label: Text(context.tr('${dish.activeMin} min active', '${dish.activeMin} دقيقة شغل فعلي'))),
+          if (dish.totalMin != null) Chip(label: Text(context.tr('${dish.totalMin} min total', '${dish.totalMin} دقيقة إجمالي'))),
+        ]),
+        if (dish.summary != null) Padding(padding: const EdgeInsetsDirectional.only(top: 8), child: Text(dish.summary!)),
+        const SizedBox(height: 8),
+        Row(children: [
+          Text(context.tr('Status: ', 'الحالة: ')),
+          Expanded(
+            child: SegmentedButton<String>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(value: 'keep', label: Text(context.tr('Keep', 'نحتفظ'))),
+                ButtonSegment(value: 'tweak', label: Text(context.tr('Tweak', 'نعدّل'))),
+                ButtonSegment(value: 'drop', label: Text(context.tr('Drop', 'نستبعد'))),
+                ButtonSegment(value: 'want_to_try', label: Text(context.tr('Try', 'نجرّب'))),
+              ],
+              emptySelectionAllowed: true,
+              selected: {if (const {'keep', 'tweak', 'drop', 'want_to_try'}.contains(dish.status)) dish.status},
+              onSelectionChanged: (s) => repo.setStatus(dish.id, s.isEmpty ? 'active' : s.first),
+            ),
+          ),
+        ]),
+        if (issues.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text(context.tr('Household rules', 'قواعد البيت'), style: t.titleMedium),
+          for (final i in issues) IssueTile(i),
+        ],
+        const Divider(height: 32),
+        if (refs.isNotEmpty) ...[
+          Text(context.tr('Components', 'المكونات الأساسية'), style: t.titleMedium),
+          Wrap(spacing: 8, children: [
+            for (final r in refs) Chip(label: Text('${tlabel(context, r.role)}: ${(context.isArabic ? comps[r.componentId]?.nameAr : null) ?? comps[r.componentId]?.name ?? r.componentId}')),
+          ]),
+          const SizedBox(height: 12),
+        ],
+        Row(children: [
+          Expanded(child: Text(context.tr('Ingredients', 'المكونات'), style: t.titleMedium)),
+          SegmentedButton<PlateView>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: PlateView.table, label: Text(context.tr('Table', 'السفرة'))),
+              ButtonSegment(value: PlateView.him, label: Text(context.tr('Him', 'هو'))),
+              ButtonSegment(value: PlateView.her, label: Text(context.tr('Her', 'هي'))),
+            ],
+            selected: {view},
+            onSelectionChanged: (s) => setState(() => view = s.first),
+          ),
+        ]),
+        if (dish.splitNote != null) Padding(padding: const EdgeInsetsDirectional.only(top: 4), child: Text(context.tr('Split: ${dish.splitNote}', 'التقسيم: ${dish.splitNote}'), style: t.bodySmall)),
+        if (lines.isEmpty) Padding(padding: const EdgeInsets.all(8), child: Text(context.tr('No ingredients yet. Tap Edit to add them.', 'مفيش مكونات لسه. اضغط تعديل علشان تضيفها.'))),
+        for (final g in groups.entries) ...[
+          if (g.key.isNotEmpty) Padding(padding: const EdgeInsetsDirectional.only(top: 8), child: Text(g.key, style: t.titleSmall)),
+          for (final l in g.value)
+            ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: view == PlateView.table ? null : Icon(Icons.circle, size: 10, color: view == PlateView.him ? AppColors.him : AppColors.her),
+              title: Text(((context.isArabic ? ings[l.ingredientId]?.nameAr : null) ?? l.name) + (l.finisher ? context.tr('  (finisher)', '  (للتشطيب)') : '')),
+              subtitle: [if (!context.isArabic) ings[l.ingredientId]?.nameAr, l.note].whereType<String>().isEmpty ? null : Text([if (!context.isArabic) ings[l.ingredientId]?.nameAr, l.note].whereType<String>().join(' · ')),
+              trailing: Text(qtyFor(l), style: t.titleSmall),
+            ),
+        ],
+        if (dish.carbSide != null) Padding(padding: const EdgeInsetsDirectional.only(top: 8), child: Text(context.tr('Carb side: ${dish.carbSide}', 'طبق النشويات: ${dish.carbSide}'))),
+        const Divider(height: 32),
+        Text(context.tr('Steps', 'الخطوات'), style: t.titleMedium),
+        if (steps.isEmpty) Text(context.tr('No steps yet', 'مفيش خطوات لسه')),
+        for (var i = 0; i < steps.length; i++)
+          ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: CircleAvatar(radius: 14, child: Text('${i + 1}')),
+            title: Text(steps[i].text),
+            subtitle: [if (steps[i].minutes != null) context.tr('${steps[i].minutes} min', '${steps[i].minutes} دقيقة'), if (steps[i].tempC != null) '${steps[i].tempC} °C'].isEmpty
+                ? null
+                : Text([if (steps[i].minutes != null) context.tr('${steps[i].minutes} min', '${steps[i].minutes} دقيقة'), if (steps[i].tempC != null) '${steps[i].tempC} °C'].join(' · ')),
+          ),
+        if (prep.isNotEmpty) ...[
+          const Divider(height: 32),
+          Text(context.tr('Prep tasks', 'مهام التحضير'), style: t.titleMedium),
+          for (final p in prep)
+            ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(p.who == 'him' ? Icons.person : (p.who == 'her' ? Icons.person_outline : Icons.people), color: p.who == 'him' ? AppColors.him : (p.who == 'her' ? AppColors.her : null)),
+              title: Text(p.title),
+              subtitle: Text('${tlabel(context, p.when)} · ${tlabel(context, p.kind)} · ${context.tr('${p.minutes} min', '${p.minutes} دقيقة')}'),
+            ),
+        ],
+        const Divider(height: 32),
+        Text(context.tr('Freezer and safety', 'الفريزر والأمان'), style: t.titleMedium),
+        ListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.ac_unit),
+          title: Text(freezer.freezable ? context.tr('Freezes well${freezer.acidAtThaw ? ' (add the acid at thaw)' : ''}', 'بيتجمد كويس${freezer.acidAtThaw ? ' (ضيف الحموضة وقت التسييح)' : ''}') : context.tr('Not for the freezer', 'مش للفريزر')),
+          subtitle: [if (freezer.labelNote != null) freezer.labelNote!, if (freezer.keepsDaysFridge != null) context.tr('Fridge: ${freezer.keepsDaysFridge} days', 'التلاجة: ${freezer.keepsDaysFridge} يوم')].isEmpty
+              ? null
+              : Text([if (freezer.labelNote != null) freezer.labelNote!, if (freezer.keepsDaysFridge != null) context.tr('Fridge: ${freezer.keepsDaysFridge} days', 'التلاجة: ${freezer.keepsDaysFridge} يوم')].join(' · ')),
+        ),
+        ListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.health_and_safety, color: AppColors.her),
+          title: Text(safety.herTargetTempC != null ? context.tr('Her portion: ${safety.herTargetTempC} C', 'نصيبها: ${safety.herTargetTempC} °C') : context.tr('No target temperature saved for her', 'مفيش درجة حرارة محفوظة ليها')),
+          subtitle: safety.note == null ? null : Text(safety.note!),
+        ),
+        if (dish.kcalPerPortion != null)
+          ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.local_fire_department_outlined),
+            title: Text(context.tr('Per portion: ${dish.kcalPerPortion!.round()} kcal · ${(dish.proteinPerPortion ?? 0).round()} g protein', 'للحصة: ${dish.kcalPerPortion!.round()} سعرة · ${(dish.proteinPerPortion ?? 0).round()} جم بروتين')),
+            subtitle: Text(context.tr('Him eats 2 portions, her 1 (finishers 1.3x)', 'هو بياكل حصتين وهي حصة (التشطيبات 1.3 مرة)')),
+          ),
+        if (tags.isNotEmpty) Wrap(spacing: 6, children: [for (final tg in tags) Chip(label: Text(tg), visualDensity: VisualDensity.compact)]),
+        const Divider(height: 32),
+        Text(context.tr('Ratings and tweaks', 'التقييمات والتعديلات'), style: t.titleMedium),
+        if (dish.tweakNotes != null) Card(child: Padding(padding: const EdgeInsets.all(12), child: Text(context.tr('Tweak notes: ${dish.tweakNotes}', 'ملاحظات التعديل: ${dish.tweakNotes}')))),
+        if (ratings.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(context.tr('Not rated yet. Ratings come after you cook it.', 'لسه متقيّمش. التقييم بيجي بعد ما تطبخه.'))),
+        for (final r in ratings)
+          ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.person, color: r.person == 'him' ? AppColors.him : AppColors.her),
+            title: Text('${r.person == 'him' ? context.tr('Him', 'هو') : context.tr('Her', 'هي')}: ${tlabel(context, r.verdict)}${r.stars != null ? context.tr(' · ${r.stars} stars', ' · ${r.stars} نجوم') : ''}'),
+            subtitle: Text('${DateFormat('d MMM y', Localizations.localeOf(context).toLanguageTag()).format(r.day)}${r.note == null ? '' : '\n${r.note}'}'),
+          ),
+      ]),
+    );
+  }
+}
+
+Future<void> _addToPlan(BuildContext context, WidgetRef ref, Dish dish) async {
+  final start = prepWeekStart(today());
+  final day = await showDatePicker(
+    context: context,
+    initialDate: today(),
+    firstDate: start.subtract(const Duration(days: 14)),
+    lastDate: start.add(const Duration(days: 90)),
+    helpText: context.tr('Pick a day', 'اختار يوم'),
+  );
+  if (day == null || !context.mounted) return;
+  var slot = switch (dish.mealType) { 'breakfast' => 'breakfast', 'snack' || 'drink' => 'snack', _ => 'dinner' };
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => StatefulBuilder(
+      builder: (c, set) => AlertDialog(
+        title: Text(context.tr('Add to ${DateFormat('EEE d MMM').format(day)}', 'ضيف في ${DateFormat('EEE d MMM', Localizations.localeOf(context).toLanguageTag()).format(day)}')),
+        content: DropdownButton<String>(
+          value: slot,
+          isExpanded: true,
+          items: [
+            DropdownMenuItem(value: 'breakfast', child: Text(context.tr('Breakfast', 'فطار'))),
+            DropdownMenuItem(value: 'dinner', child: Text(context.tr('Dinner', 'عشا'))),
+            DropdownMenuItem(value: 'snack', child: Text(context.tr('Snack', 'سناك'))),
+          ],
+          onChanged: (v) => set(() => slot = v ?? slot),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.tr('Cancel', 'إلغاء'))), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(context.tr('Add', 'ضيف')))],
+      ),
+    ),
+  );
+  if (ok != true) return;
+  await ref.read(planRepositoryProvider).setSlot(day, slot, dish.id);
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Added to ${DateFormat('EEE d MMM').format(day)} ($slot)', 'اتضاف في ${DateFormat('EEE d MMM', Localizations.localeOf(context).toLanguageTag()).format(day)} (${tlabel(context, slot)})'))));
+  }
+}

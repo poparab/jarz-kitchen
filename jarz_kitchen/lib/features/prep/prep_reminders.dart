@@ -1,0 +1,66 @@
+// Reminder plans for prep sessions (pure) + the call into NotificationsService.
+import '../../core/notifications/notifications.dart';
+import 'session_builder.dart';
+
+const marinadeFirstId = 1300;
+const marinadeLastId = 1399;
+const prepStartFirstId = 1400;
+const prepStartLastId = 1499;
+
+class PlannedReminder {
+  final int id;
+  final DateTime at;
+  final String title, body;
+  const PlannedReminder(this.id, this.at, this.title, this.body);
+}
+
+/// 30 min before the session starts (one id per weekday: 1400 + weekday).
+PlannedReminder? planSessionStartReminder(DateTime startAt, String kind, DateTime now) {
+  final at = startAt.subtract(const Duration(minutes: 30));
+  if (!at.isAfter(now)) return null;
+  return PlannedReminder(
+    prepStartFirstId + startAt.weekday,
+    at,
+    kind == 'friday' ? 'Friday prep starts in 30 min' : 'Saturday prep starts in 30 min',
+    'Shop walk first, then portion, marinate and pack. Open the timeline.',
+  );
+}
+
+/// Evening-before (20:00) heads-up for every dish with day_before tasks.
+List<PlannedReminder> planMarinadeReminders(List<PlannedDish> planned, DateTime now, {int hour = 20}) {
+  final out = <PlannedReminder>[];
+  final seen = <String>{};
+  var i = 0;
+  for (final d in planned) {
+    final tasks = d.tasks.where((t) => t.when == 'day_before').toList();
+    if (tasks.isEmpty || !seen.add('${d.dishId}:${dayStamp(d.day)}')) continue;
+    final eve = DateTime(d.day.year, d.day.month, d.day.day).subtract(const Duration(days: 1));
+    final at = DateTime(eve.year, eve.month, eve.day, hour);
+    if (!at.isAfter(now)) continue;
+    if (marinadeFirstId + i > marinadeLastId) break;
+    out.add(PlannedReminder(
+      marinadeFirstId + i++,
+      at,
+      'Tomorrow: ${d.name}',
+      tasks.map((t) => t.title).join(', '),
+    ));
+  }
+  return out;
+}
+
+/// Replaces the marinade heads-ups and the session start reminder.
+Future<void> schedulePrepReminders({
+  required DateTime startAt,
+  required String kind,
+  required List<PlannedDish> planned,
+  DateTime? now,
+}) async {
+  final n = NotificationsService.instance;
+  final t = now ?? DateTime.now();
+  await n.cancelRange(marinadeFirstId, marinadeLastId);
+  final start = planSessionStartReminder(startAt, kind, t);
+  if (start != null) await n.scheduleAt(start.id, start.at, start.title, start.body, payload: 'prep');
+  for (final r in planMarinadeReminders(planned, t)) {
+    await n.scheduleAt(r.id, r.at, r.title, r.body, payload: 'prep');
+  }
+}

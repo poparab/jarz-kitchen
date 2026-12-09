@@ -1,0 +1,307 @@
+// Small shared widgets for Track + Today: cards, two-column layout, number keypad sheet.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:intl/intl.dart' hide TextDirection;
+
+import '../../core/db/database.dart';
+import '../../core/l10n/l10n.dart';
+import '../../core/providers.dart';
+import '../../core/theme/app_theme.dart';
+import 'track_repository.dart';
+
+Color personColor(String person) => person == her ? AppColors.her : AppColors.him;
+/// Localized "Him" / "Her".
+String personLabelOf(BuildContext context, String person) =>
+    person == her ? context.tr('Her', 'هي') : context.tr('Him', 'هو');
+
+/// Dish name in the app language (falls back to the stored English name).
+String dishTitle(BuildContext context, Dish d) => context.isArabic && (d.nameAr ?? '').trim().isNotEmpty ? d.nameAr! : d.name;
+
+/// Date formatted with the app language (weekday and month names in Arabic).
+/// A pattern with a month but no year gets the year appended when [d] is not in the current year.
+String fmtDate(BuildContext context, String pattern, DateTime d, {DateTime? now}) {
+  final withYear = pattern.contains('M') && !pattern.contains('y') && d.year != (now ?? DateTime.now()).year;
+  return DateFormat(withYear ? '$pattern y' : pattern, Localizations.localeOf(context).toLanguageTag()).format(d);
+}
+
+/// Rounded card with an icon + title row; the whole card is tappable when [onTap] is set.
+class SectionCard extends StatelessWidget {
+  const SectionCard({super.key, required this.title, required this.icon, required this.child, this.onTap, this.trailing, this.accent});
+  final String title;
+  final IconData icon;
+  final Widget child;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+  final Color? accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      color: cs.surfaceContainerLow,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.m),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Icon(icon, color: accent ?? cs.primary, size: 22),
+                const SizedBox(width: AppSpace.s),
+                Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+                if (trailing != null) trailing!,
+              ]),
+              const SizedBox(height: AppSpace.s + 4),
+              child,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Stacks [children] on a phone and splits them into two columns on a tablet (>= 840 dp).
+class TwoColumn extends StatelessWidget {
+  const TwoColumn({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      const gap = AppSpace.m;
+      if (c.maxWidth < 840) {
+        return Column(children: [
+          for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(height: gap), children[i]],
+        ]);
+      }
+      final left = <Widget>[], right = <Widget>[];
+      for (var i = 0; i < children.length; i++) {
+        (i.isEven ? left : right).add(children[i]);
+      }
+      Widget col(List<Widget> l) => Column(children: [
+            for (var i = 0; i < l.length; i++) ...[if (i > 0) const SizedBox(height: gap), l[i]],
+          ]);
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: col(left)),
+        const SizedBox(width: gap),
+        Expanded(child: col(right)),
+      ]);
+    });
+  }
+}
+
+/// "Whose phone is this?" — asked once; writes Settings `device.person`.
+class DevicePersonCard extends ConsumerWidget {
+  const DevicePersonCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final db = ref.watch(dbProvider);
+    return SectionCard(
+      title: context.tr('Whose phone is this?', 'هذا تليفون مين؟'),
+      icon: Icons.phone_android,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(context.tr('Health data, reminders and ratings are saved for the person who owns this phone.', 'بيانات الصحة والتذكيرات والتقييمات بتتسجل باسم صاحب التليفون.')),
+        const SizedBox(height: AppSpace.m),
+        Row(children: [
+          for (final p in const [him, her]) ...[
+            Expanded(
+              child: FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: personColor(p), minimumSize: const Size.fromHeight(56)),
+                onPressed: () => setDevicePerson(db, p),
+                child: Text(personLabelOf(context, p)),
+              ),
+            ),
+            if (p == him) const SizedBox(width: AppSpace.s),
+          ],
+        ]),
+      ]),
+    );
+  }
+}
+
+class KeypadField {
+  const KeypadField({required this.label, required this.unit, this.initial, this.decimal = true, this.min = 0, this.max = 1000, this.optional = false});
+  final String label;
+  final String unit;
+  final double? initial;
+  final bool decimal;
+  final double min;
+  final double max;
+  final bool optional;
+}
+
+String fmtNum(double v, {bool decimal = true}) {
+  if (!decimal) return v.round().toString();
+  final s = v.toStringAsFixed(1);
+  return s.endsWith('.0') ? s.substring(0, s.length - 2) : s;
+}
+
+/// Big numeric keypad in a bottom sheet for one or more fields. Returns the values
+/// (null for an optional field left empty), or null when dismissed.
+Future<List<double?>?> showKeypadSheet(
+  BuildContext context, {
+  required String title,
+  required List<KeypadField> fields,
+  Color? color,
+  String? saveLabel,
+}) {
+  return showModalBottomSheet<List<double?>>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => _KeypadSheet(title: title, fields: fields, color: color, saveLabel: saveLabel),
+  );
+}
+
+class _KeypadSheet extends StatefulWidget {
+  const _KeypadSheet({required this.title, required this.fields, this.color, required this.saveLabel});
+  final String title;
+  final List<KeypadField> fields;
+  final Color? color;
+  final String? saveLabel;
+
+  @override
+  State<_KeypadSheet> createState() => _KeypadSheetState();
+}
+
+class _KeypadSheetState extends State<_KeypadSheet> {
+  late final List<String> _text = [for (final f in widget.fields) f.initial == null ? '' : fmtNum(f.initial!, decimal: f.decimal)];
+  int _focus = 0;
+  bool _fresh = true; // first key replaces the prefilled value
+
+  KeypadField get _f => widget.fields[_focus];
+
+  void _key(String k) {
+    setState(() {
+      var t = _fresh ? '' : _text[_focus];
+      _fresh = false;
+      if (k == '<') {
+        t = t.isEmpty ? '' : t.substring(0, t.length - 1);
+      } else if (k == '.') {
+        if (_f.decimal && !t.contains('.')) t = t.isEmpty ? '0.' : '$t.';
+      } else {
+        final dot = t.indexOf('.');
+        if (dot >= 0 && t.length - dot > 1) {
+          // one decimal only
+        } else if (t.length < 6) {
+          t = t == '0' ? k : '$t$k';
+        }
+      }
+      _text[_focus] = t;
+    });
+  }
+
+  double? _value(int i) => double.tryParse(_text[i]);
+
+  bool get _valid {
+    for (var i = 0; i < widget.fields.length; i++) {
+      final f = widget.fields[i];
+      final v = _value(i);
+      if (v == null) {
+        if (!f.optional) return false;
+        continue;
+      }
+      if (v < f.min || v > f.max) return false;
+    }
+    return true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final color = widget.color ?? cs.primary;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.m, 0, AppSpace.m, AppSpace.m),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: AppSpace.s),
+          for (var i = 0; i < widget.fields.length; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => setState(() {
+                  _focus = i;
+                  _fresh = true;
+                }),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: 10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: i == _focus ? color : cs.outlineVariant, width: i == _focus ? 2 : 1),
+                  ),
+                  child: Row(children: [
+                    Expanded(child: Text(widget.fields[i].label + (widget.fields[i].optional ? context.tr(' (optional)', ' (اختياري)') : ''))),
+                    Text(_text[i].isEmpty ? '-' : _text[i],
+                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    const SizedBox(width: 6),
+                    Text(widget.fields[i].unit),
+                  ]),
+                ),
+              ),
+            ),
+          const SizedBox(height: AppSpace.s),
+          // The keypad keeps its familiar left-to-right layout in both languages.
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Column(children: [
+              for (final row in const [
+                ['1', '2', '3'],
+                ['4', '5', '6'],
+                ['7', '8', '9'],
+                ['.', '0', '<'],
+              ])
+                Row(children: [
+                  for (final k in row)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.all(3),
+                        child: SizedBox(
+                          height: 64,
+                          child: FilledButton.tonal(
+                            onPressed: (k == '.' && !_f.decimal) ? null : () => _key(k),
+                            child: k == '<' ? const Icon(Icons.backspace_outlined) : Text(k, style: const TextStyle(fontSize: 24)),
+                          ),
+                        ),
+                      ),
+                    ),
+                ]),
+            ]),
+          ),
+          const SizedBox(height: AppSpace.s),
+          SizedBox(
+            width: double.infinity,
+            height: 60,
+            child: FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: color),
+              onPressed: _valid ? () => Navigator.pop(context, [for (var i = 0; i < widget.fields.length; i++) _value(i)]) : null,
+              child: Text(widget.saveLabel ?? context.tr('Save', 'حفظ'), style: const TextStyle(fontSize: 18)),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Weigh-in sheet used from both Track and Today. Returns (kg, waist?) or null.
+Future<({double kg, double? waist})?> askWeighIn(BuildContext context, String person, {double? lastKg, double? lastWaist}) async {
+  final r = await showKeypadSheet(
+    context,
+    title: context.tr('${personLabelOf(context, person)}: weigh-in', '${personLabelOf(context, person)}: تسجيل الوزن'),
+    color: personColor(person),
+    fields: [
+      KeypadField(label: context.tr('Weight', 'الوزن'), unit: context.tr('kg', 'كجم'), initial: lastKg, min: 30, max: 400),
+      KeypadField(label: context.tr('Waist', 'الوسط'), unit: context.tr('cm', 'سم'), initial: lastWaist, min: 40, max: 250, optional: true),
+    ],
+  );
+  if (r == null || r[0] == null) return null;
+  return (kg: r[0]!, waist: r[1]);
+}

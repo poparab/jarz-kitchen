@@ -1,0 +1,110 @@
+// Pure helpers for the Today screen (unit-tested in test/today/).
+import 'dart:convert';
+
+class TrainToday {
+  final String label;
+  final String? mode; // home | gym | swim | walk
+  const TrainToday(this.label, this.mode);
+}
+
+const _dayNames = {
+  'mon': 1, 'monday': 1, 'tue': 2, 'tues': 2, 'tuesday': 2, 'wed': 3, 'wednesday': 3,
+  'thu': 4, 'thur': 4, 'thurs': 4, 'thursday': 4, 'fri': 5, 'friday': 5, 'sat': 6, 'saturday': 6,
+  'sun': 7, 'sunday': 7,
+};
+
+String? _modeOf(String text) {
+  final t = text.toLowerCase();
+  if (t.contains('swim') || t.contains('pool')) return 'swim';
+  if (t.contains('gym')) return 'gym';
+  if (t.contains('home')) return 'home';
+  if (t.contains('walk')) return 'walk';
+  return null;
+}
+
+bool _isRest(String s) {
+  final t = s.trim().toLowerCase();
+  return t.isEmpty || t == 'rest' || t == 'off' || t == 'none' || t == '-';
+}
+
+TrainToday? _fromValue(Object? v) {
+  if (v == null) return null;
+  if (v is String) return _isRest(v) ? null : TrainToday(v.trim(), _modeOf(v));
+  if (v is Map) {
+    final label = (v['name'] ?? v['label'] ?? v['title'] ?? v['mode'] ?? v['type'] ?? '').toString();
+    final mode = (v['mode'] ?? v['type'])?.toString();
+    if (_isRest(label) && (mode == null || _isRest(mode))) return null;
+    return TrainToday(label.isEmpty ? (mode ?? 'Workout') : label, mode != null ? (_modeOf(mode) ?? mode) : _modeOf(label));
+  }
+  return null;
+}
+
+/// Reads Settings `train.schedule` for [weekday] (DateTime.monday..sunday). The format is owned by
+/// the Train/Settings workers, so this accepts the plausible shapes: a map keyed by weekday number or
+/// name, a list of 7 entries (Monday first), or a list of objects with `weekday`/`day`.
+/// Returns null for a rest day or an unreadable / missing schedule.
+TrainToday? trainForWeekday(String? json, int weekday) {
+  if (json == null || json.trim().isEmpty) return null;
+  Object? raw;
+  try {
+    raw = jsonDecode(json);
+  } catch (_) {
+    return null;
+  }
+  if (raw is Map) {
+    // Canonical shape written by the Train module:
+    // {"swimDays":[1..7],"gymDays":[...],"homeDays":[...]} with Monday = 1.
+    final m = raw;
+    if (m.containsKey('swimDays') || m.containsKey('gymDays') || m.containsKey('homeDays')) {
+      bool has(String key) => (m[key] as List?)?.any((d) => (d as num).toInt() == weekday) ?? false;
+      if (has('swimDays')) return const TrainToday('Swim', 'swim');
+      if (has('gymDays')) return const TrainToday('Gym session', 'gym');
+      if (has('homeDays')) return const TrainToday('Home workout', 'home');
+      return null;
+    }
+    final inner = raw['days'] ?? raw['schedule'];
+    if (inner != null && inner is! String) return trainForWeekday(jsonEncode(inner), weekday);
+    for (final e in raw.entries) {
+      final k = e.key.toString().toLowerCase();
+      final n = int.tryParse(k) ?? _dayNames[k];
+      if (n == weekday) return _fromValue(e.value);
+    }
+    return null;
+  }
+  if (raw is List) {
+    if (raw.isNotEmpty && raw.every((e) => e is Map && (e.containsKey('weekday') || e.containsKey('day')))) {
+      for (final e in raw.cast<Map>()) {
+        final k = (e['weekday'] ?? e['day']).toString().toLowerCase();
+        final n = int.tryParse(k) ?? _dayNames[k];
+        if (n == weekday) return _fromValue(e);
+      }
+      return null;
+    }
+    if (raw.length == 7) return _fromValue(raw[weekday - 1]);
+  }
+  return null;
+}
+
+String greetingFor(int hour) => hour < 12 ? 'Good morning' : (hour < 18 ? 'Good afternoon' : 'Good evening');
+
+/// Whether the one-tap weigh-in card shows: Fridays, or when no weigh-in happened in the current
+/// prep week (Fri..Thu); never when today is already weighed.
+bool showWeighInCard({required DateTime now, required List<DateTime> weighInDays}) {
+  final d = DateTime(now.year, now.month, now.day);
+  if (weighInDays.any((w) => DateTime(w.year, w.month, w.day) == d)) return false;
+  if (d.weekday == DateTime.friday) return true;
+  final back = (d.weekday - DateTime.friday) % 7;
+  final weekStart = d.subtract(Duration(days: back));
+  return !weighInDays.any((w) => !DateTime(w.year, w.month, w.day).isBefore(weekStart));
+}
+
+/// After this time tonight's dinner is ratable even if nobody marked it cooked.
+const rateFromMinutes = 20 * 60 + 30;
+
+/// Tonight's rating is ready once the dinner is cooked or from 20:30.
+bool tonightRatable({required String status, required DateTime now}) =>
+    status == 'cooked' || now.hour * 60 + now.minute >= rateFromMinutes;
+
+/// The one primary action for tonight's dinner: 'cook' until it is cooked (or 20:30 passes), then 'rate'.
+String dinnerPrimaryAction({required String status, required DateTime now}) =>
+    tonightRatable(status: status, now: now) ? 'rate' : 'cook';

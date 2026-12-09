@@ -1,0 +1,4527 @@
+[
+ {
+  "id": "dish-lib-light-001",
+  "nameAr": "طبق تقطيعات فراخ بيتي مع لبنة",
+  "summary": "About 600 kcal and 50 g protein for him. Homemade cold cuts: herb-rubbed roast chicken, labneh, olives, crunchy veg.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 5,
+  "totalMin": 5,
+  "ingredients": [
+   {
+    "ingredientId": "ing-roast-chicken-breast",
+    "name": "Herb-roast chicken breast, sliced",
+    "qty": 225,
+    "unit": "g",
+    "note": "batch from Friday"
+   },
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs, boiled",
+    "qty": 3,
+    "unit": "pc",
+    "note": "him 2, her 1"
+   },
+   {
+    "ingredientId": "ing-labneh",
+    "name": "Labneh",
+    "qty": 90,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olives-green",
+    "name": "Green olives",
+    "qty": 36,
+    "unit": "g",
+    "note": "about 9"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 225,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 12,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "name": "Sumac",
+    "qty": 2,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Night before: fan the chicken slices in a box, add boiled eggs, labneh in a small tub, olives, tomato and cucumber.",
+    "textAr": "في الليلة اللي قبلها: رتّبي شرائح الفراخ في علبة وضيفي البيض المسلوق واللبنة في علبة صغيرة والزيتون والطماطم والخيار."
+   },
+   {
+    "text": "Morning: drizzle the olive oil over the labneh and dust with sumac.",
+    "textAr": "الصبح: رشّي زيت الزيتون على اللبنة وحطي السماق."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "cook",
+    "title": "Roast 1 kg chicken breast with herb rub (200 C, about 25 min, 74 C inside), cool",
+    "titleAr": "اشوي ١ كجم صدور فراخ بتتبيلة أعشاب (٢٠٠ درجة، حوالي ٢٥ دقيقة، ٧٤ درجة من جوه) وسيبها تبرد",
+    "who": "him",
+    "when": "friday",
+    "kind": "oven",
+    "minutes": 30
+   },
+   {
+    "id": "slice",
+    "title": "Slice the cold chicken thin and bag it in day portions",
+    "titleAr": "قطّعي الفراخ الباردة شرائح رفيعة وعبّيها في أكياس يومية",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": [
+     "cook"
+    ],
+    "maxWaitMin": 40
+   },
+   {
+    "id": "eggs",
+    "title": "Boil 12 eggs for the week",
+    "titleAr": "اسلق ١٢ بيضة للأسبوع",
+    "who": "either",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 12
+   },
+   {
+    "id": "pack",
+    "title": "Pack the plate in a box with an ice pack",
+    "titleAr": "جهّزي الطبق في علبة مع ثلج",
+    "who": "her",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 6
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "herTargetTempC": 74,
+   "note": "Cooked chicken sliced cold: cooked to 74 C, chilled fast, eaten within 3 days. Eggs fully set for her; pasteurized cheese only."
+  },
+  "splitNote": "Him: all of it, with the eggs. Her: one third, 1 egg.",
+  "tags": [
+   "library-v5",
+   "breakfast",
+   "office",
+   "batch"
+  ]
+ },
+ {
+  "id": "dish-lib-light-002",
+  "nameAr": "طبق باسطرمة بيتي (بدون تعتيق)",
+  "summary": "About 620 kcal and 52 g protein for him. Pastrami-style roast beef with a coriander-pepper-paprika rub, mustard and pickles; not cured.",
+  "heat": 1,
+  "difficulty": "easy",
+  "activeMin": 5,
+  "totalMin": 5,
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-tenderloin",
+    "name": "Pastrami-spiced roast beef, sliced",
+    "qty": 225,
+    "unit": "g",
+    "note": "batch from Friday; rub of coriander, black pepper, smoked paprika, garlic"
+   },
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs, boiled",
+    "qty": 3,
+    "unit": "pc",
+    "note": "him 2, her 1"
+   },
+   {
+    "ingredientId": "ing-dijon",
+    "name": "Dijon mustard",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-pickles",
+    "name": "Pickled cucumbers",
+    "qty": 90,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-feta",
+    "name": "Feta cheese (pasteurized)",
+    "qty": 60,
+    "unit": "g",
+    "note": "pasteurized",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 8,
+    "unit": "g",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Night before: arrange sliced beef, eggs, pickles, tomato, cucumber and feta cubes in a box; mustard in a small tub.",
+    "textAr": "في الليلة اللي قبلها: رتّبي شرايح اللحمة والبيض والمخلل والطماطم والخيار ومكعبات الفيتا في علبة والمسطردة في علبة صغيرة."
+   },
+   {
+    "text": "Morning: drizzle olive oil over the tomato and cucumber.",
+    "textAr": "الصبح: رشّي زيت الزيتون على الطماطم والخيار."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "roast",
+    "title": "Rub 700 g beef tenderloin trimmings piece with coriander, cracked pepper, smoked paprika, crushed garlic and a spoon of mustard, roast at 200 C to 63 C inside (about 25 min), rest and chill",
+    "titleAr": "افرك ٧٠٠ جم قطعة تندرلوين بـالتتبيلة واشويها على ٢٠٠ درجة لحد ٦٣ درجة من جوه (حوالي ٢٥ دقيقة) وسيبها ترتاح وتبرد",
+    "who": "him",
+    "when": "friday",
+    "kind": "oven",
+    "minutes": 35
+   },
+   {
+    "id": "slice",
+    "title": "Slice thin across the grain and bag in day portions",
+    "titleAr": "قطّعي شرائح رفيعة عكس الألياف وعبّيها في أكياس يومية",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": [
+     "roast"
+    ],
+    "maxWaitMin": 45
+   },
+   {
+    "id": "eggs",
+    "title": "Boil 12 eggs for the week",
+    "titleAr": "اسلق ١٢ بيضة للأسبوع",
+    "who": "either",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 12
+   },
+   {
+    "id": "pack",
+    "title": "Pack the plate in a box with an ice pack",
+    "titleAr": "جهّزي الطبق في علبة مع ثلج",
+    "who": "her",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 6
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "herTargetTempC": 63,
+   "note": "Sliced roast beef cooked to 63 C minimum (she gets slices from the well-done end), chilled, eaten within 3 days. Rub only, no curing or hanging (home-cured meat is excluded). Eggs set."
+  },
+  "splitNote": "Him: two thirds of the beef and 2 eggs. Her: a third, 1 egg.",
+  "tags": [
+   "library-v5",
+   "breakfast",
+   "office",
+   "batch"
+  ]
+ },
+ {
+  "id": "dish-lib-light-003",
+  "nameAr": "طبق روست بيف بيتي مع لبنة وجرجير",
+  "summary": "About 600 kcal and 50 g protein for him. Sliced roast beef with labneh, mustard-lemon kick (horseradish swap) and arugula.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 5,
+  "totalMin": 5,
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-tenderloin",
+    "name": "Roast beef, sliced",
+    "qty": 225,
+    "unit": "g",
+    "note": "batch from Friday"
+   },
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs, boiled",
+    "qty": 3,
+    "unit": "pc",
+    "note": "him 2, her 1"
+   },
+   {
+    "ingredientId": "ing-labneh",
+    "name": "Labneh",
+    "qty": 90,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-dijon",
+    "name": "Dijon mustard",
+    "qty": 10,
+    "unit": "g",
+    "note": "stands in for horseradish"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-arugula",
+    "name": "Arugula / watercress (gargir)",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 8,
+    "unit": "g",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Stir mustard and lemon juice into the labneh for a sharp dip.",
+    "textAr": "قلّبي المسطردة وعصير الليمون في اللبنة عشان تطلع صوص حادّ."
+   },
+   {
+    "text": "Pack beef slices, eggs, arugula, cucumber and tomato in a box with the dip beside; add olive oil in the morning.",
+    "textAr": "حطي شرايح اللحمة والبيض والجرجير والخيار والطماطم في علبة والصوص جنبها، وزيت الزيتون الصبح."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "roast",
+    "title": "Rub 700 g beef tenderloin trimmings piece with salt, black pepper, garlic and thyme, roast at 200 C to 63 C inside (about 25 min), rest and chill",
+    "titleAr": "افرك ٧٠٠ جم قطعة تندرلوين بـالتتبيلة واشويها على ٢٠٠ درجة لحد ٦٣ درجة من جوه (حوالي ٢٥ دقيقة) وسيبها ترتاح وتبرد",
+    "who": "him",
+    "when": "friday",
+    "kind": "oven",
+    "minutes": 35
+   },
+   {
+    "id": "slice",
+    "title": "Slice thin across the grain and bag in day portions",
+    "titleAr": "قطّعي شرائح رفيعة عكس الألياف وعبّيها في أكياس يومية",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": [
+     "roast"
+    ],
+    "maxWaitMin": 45
+   },
+   {
+    "id": "eggs",
+    "title": "Boil 12 eggs for the week",
+    "titleAr": "اسلق ١٢ بيضة للأسبوع",
+    "who": "either",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 12
+   },
+   {
+    "id": "pack",
+    "title": "Pack the plate in a box with an ice pack",
+    "titleAr": "جهّزي الطبق في علبة مع ثلج",
+    "who": "her",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 6
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "herTargetTempC": 63,
+   "note": "Sliced roast beef cooked to 63 C minimum (she gets slices from the well-done end), chilled, eaten within 3 days. Rub only, no curing or hanging (home-cured meat is excluded). Eggs set."
+  },
+  "splitNote": "Him: two thirds of the beef, 2 eggs. Her: a third, 1 egg.",
+  "tags": [
+   "library-v5",
+   "breakfast",
+   "office",
+   "batch"
+  ]
+ },
+ {
+  "id": "dish-lib-light-004",
+  "nameAr": "طبق فراخ أعشاب على طريقة الديلي مع شيدر",
+  "summary": "About 590 kcal and 52 g protein for him. Herbed chicken slices stand in for turkey, with cheddar, olives and mustard.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 5,
+  "totalMin": 5,
+  "ingredients": [
+   {
+    "ingredientId": "ing-roast-chicken-breast",
+    "name": "Herbed chicken breast, sliced",
+    "qty": 225,
+    "unit": "g",
+    "note": "batch from Friday"
+   },
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs, boiled",
+    "qty": 3,
+    "unit": "pc",
+    "note": "him 2, her 1"
+   },
+   {
+    "ingredientId": "ing-cheddar",
+    "name": "Cheddar",
+    "qty": 45,
+    "unit": "g",
+    "note": "pasteurized slices",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olives-green",
+    "name": "Green olives",
+    "qty": 36,
+    "unit": "g",
+    "note": "about 9"
+   },
+   {
+    "ingredientId": "ing-dijon",
+    "name": "Dijon mustard",
+    "qty": 10,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Night before: stack chicken, cheddar slices and mustard into a box with eggs, tomato, cucumber and olives.",
+    "textAr": "في الليلة اللي قبلها: رتّبي الفراخ وشرايح الشيدر والمسطردة في علبة مع البيض والطماطم والخيار والزيتون."
+   },
+   {
+    "text": "Eat cold or roll each slice around cheese and cucumber.",
+    "textAr": "كليها باردة أو لفّي كل شريحة على جبنة وخيار."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "cook",
+    "title": "Roast 1 kg chicken breast with herb rub (200 C, about 25 min, 74 C inside), cool",
+    "titleAr": "اشوي ١ كجم صدور فراخ بتتبيلة أعشاب (٢٠٠ درجة، حوالي ٢٥ دقيقة، ٧٤ درجة من جوه) وسيبها تبرد",
+    "who": "him",
+    "when": "friday",
+    "kind": "oven",
+    "minutes": 30
+   },
+   {
+    "id": "slice",
+    "title": "Slice the cold chicken thin and bag it in day portions",
+    "titleAr": "قطّعي الفراخ الباردة شرائح رفيعة وعبّيها في أكياس يومية",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": [
+     "cook"
+    ],
+    "maxWaitMin": 40
+   },
+   {
+    "id": "eggs",
+    "title": "Boil 12 eggs for the week",
+    "titleAr": "اسلق ١٢ بيضة للأسبوع",
+    "who": "either",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 12
+   },
+   {
+    "id": "pack",
+    "title": "Pack the plate in a box with an ice pack",
+    "titleAr": "جهّزي الطبق في علبة مع ثلج",
+    "who": "her",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 6
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "herTargetTempC": 74,
+   "note": "Cooked chicken sliced cold: cooked to 74 C, chilled fast, eaten within 3 days. Eggs fully set for her; pasteurized cheese only."
+  },
+  "splitNote": "Him: two thirds. Her: a third, 1 egg.",
+  "tags": [
+   "library-v5",
+   "breakfast",
+   "office",
+   "batch"
+  ]
+ },
+ {
+  "id": "dish-lib-light-008",
+  "nameAr": "طبق مزّة مصري",
+  "summary": "About 450 kcal and 29 g protein (his serving). Boiled eggs, domiati, olives and salad dressed with lemon, oil and mint.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 6,
+  "totalMin": 6,
+  "ingredients": [
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs, boiled",
+    "qty": 3,
+    "unit": "pc",
+    "note": "him 2, her 1"
+   },
+   {
+    "ingredientId": "ing-domiati",
+    "name": "Domiati cheese (pasteurized)",
+    "qty": 60,
+    "unit": "g",
+    "note": "pasteurized",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-olives-green",
+    "name": "Green olives",
+    "qty": 24,
+    "unit": "g",
+    "note": "about 6"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 8,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 3,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Peel the boiled eggs and halve them.",
+    "textAr": "قشّري البيض المسلوق وقسّميه نصين."
+   },
+   {
+    "text": "Slice tomato and cucumber, dress with lemon and oil and scatter torn mint.",
+    "textAr": "قطّعي الطماطم والخيار وتبّليهم بالليمون والزيت وحطي نعناع."
+   },
+   {
+    "text": "Plate with the domiati cubes and olives.",
+    "textAr": "قدّميه مع مكعبات الدمياطي والزيتون."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "eggs",
+    "title": "Boil 12 eggs for the week",
+    "titleAr": "اسلق ١٢ بيضة للأسبوع",
+    "who": "either",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 12
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Eggs fully set; domiati pasteurized only."
+  },
+  "splitNote": "Him: two eggs, two thirds of the rest. Her: one egg, a third.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "egg"
+  ]
+ },
+ {
+  "id": "dish-lib-light-010",
+  "nameAr": "لبنة بالطماطم والزعتر",
+  "summary": "About 260 kcal and 12 g protein. Thick labneh, ripe tomato, za'atar and good oil.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 5,
+  "totalMin": 5,
+  "ingredients": [
+   {
+    "ingredientId": "ing-labneh",
+    "name": "Labneh",
+    "qty": 135,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-zaatar",
+    "name": "Za'atar (DIY blend)",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 8,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 120,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Spread the labneh on a plate, making a well in the middle.",
+    "textAr": "افردي اللبنة في طبق واعملي وسطها حفرة."
+   },
+   {
+    "text": "Top with sliced tomato, pour the oil into the well and dust za'atar; serve with cucumber slices.",
+    "textAr": "حطي الطماطم المقطعة وصبي الزيت في الحفرة ورشي الزعتر وقدميها مع شرايح الخيار."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "strain",
+    "title": "Strain 1 kg yogurt into labneh (fridge, overnight)",
+    "titleAr": "صفّي ١ كجم زبادي لبنة في التلاجة طول الليل",
+    "who": "her",
+    "when": "saturday",
+    "kind": "passive",
+    "minutes": 5
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 7
+  },
+  "safety": {
+   "note": "Make labneh from pasteurized yogurt; keep chilled."
+  },
+  "splitNote": "Him: two thirds. Her: a third.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "dairy"
+  ]
+ },
+ {
+  "id": "dish-lib-light-011",
+  "nameAr": "جبنة قريش بالطماطم والزعتر",
+  "summary": "About 190 kcal and 17 g protein. Cottage cheese, tomato, za'atar, oil and mint.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 4,
+  "totalMin": 4,
+  "ingredients": [
+   {
+    "ingredientId": "ing-cottage-cheese",
+    "name": "cottage-cheese",
+    "qty": 150,
+    "unit": "g",
+    "note": "or homemade ricotta"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-zaatar",
+    "name": "Za'atar (DIY blend)",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 6,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 2,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Spoon the cottage cheese into a bowl.",
+    "textAr": "حطي الجبنة القريش في طبق."
+   },
+   {
+    "text": "Add chopped tomato, drizzle the oil, dust za'atar and finish with mint.",
+    "textAr": "ضيفي الطماطم المفرومة والزيت والزعتر والنعناع."
+   }
+  ],
+  "prepTasks": [],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Pasteurized cheese only."
+  },
+  "splitNote": "Him: two thirds. Her: a third.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "dairy"
+  ]
+ },
+ {
+  "id": "dish-lib-light-012",
+  "nameAr": "طبق فول مدمس (قليل الكربوهيدرات)",
+  "summary": "About 380 kcal and 24 g protein for him. Measured portion of ful with garlic, cumin, lemon, egg and tomato; counts as his measured legume carb.",
+  "heat": 1,
+  "difficulty": "easy",
+  "activeMin": 6,
+  "totalMin": 6,
+  "ingredients": [
+   {
+    "ingredientId": "ing-ful-cooked",
+    "name": "Ful medames (cooked)",
+    "qty": 150,
+    "unit": "g",
+    "note": "his 100 g, her 50 g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 8,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 1.5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-egg",
+    "name": "Egg, boiled",
+    "qty": 2,
+    "unit": "pc",
+    "note": "him 1, her half"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili",
+    "qty": 5,
+    "unit": "g",
+    "note": "optional, finely chopped"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Warm the ful in a pan with a splash of water, mashing roughly.",
+    "textAr": "سخّني الفول في طاسة مع شوية مية وهرسيه هرس خفيف.",
+    "minutes": 3,
+    "timerLabel": "Warm ful"
+   },
+   {
+    "text": "Stir in crushed garlic, cumin, lemon and half the oil.",
+    "textAr": "ضيفي الثوم المهروس والكمون والليمون ونص الزيت."
+   },
+   {
+    "text": "Top with chopped egg, tomato, parsley and chili and finish with the rest of the oil.",
+    "textAr": "حطي البيض المقطع والطماطم والبقدونس والشطة وكمّلي بباقي الزيت."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "ful",
+    "title": "Cook or open and rinse ful for the week",
+    "titleAr": "سوّي أو افتحي علبة فول واغسليه ليوم الأسبوع",
+    "who": "her",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 15
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 4
+  },
+  "safety": {
+   "note": "Egg set; ful reheated steaming hot."
+  },
+  "splitNote": "Him: two thirds. Her: a third.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "legume"
+  ]
+ },
+ {
+  "id": "dish-lib-light-013",
+  "nameAr": "طبق حمص مع خضار",
+  "summary": "About 430 kcal and 24 g protein for him. Hummus with raw veg, olives and boiled eggs.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 8,
+  "totalMin": 8,
+  "ingredients": [
+   {
+    "ingredientId": "ing-hummus",
+    "name": "Hummus",
+    "qty": 120,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 6,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Bell pepper",
+    "qty": 90,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-radish",
+    "name": "Radish",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olives-green",
+    "name": "Green olives",
+    "qty": 24,
+    "unit": "g",
+    "note": "about 6"
+   },
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs, boiled",
+    "qty": 3,
+    "unit": "pc",
+    "note": "him 2, her 1"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Spread the hummus in a bowl and drizzle the oil on top.",
+    "textAr": "افردي الحمص في طبق وحطي الزيت فوقه."
+   },
+   {
+    "text": "Cut cucumber, pepper and radish into sticks; halve the tomato and eggs.",
+    "textAr": "قطّعي الخيار والفلفل والفجل أصابع، وقسّمي الطماطم والبيض."
+   },
+   {
+    "text": "Serve the vegetables and eggs around the hummus with the olives.",
+    "textAr": "قدّميه حوالين الحمص مع الزيتون."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "eggs",
+    "title": "Boil 12 eggs for the week",
+    "titleAr": "اسلق ١٢ بيضة للأسبوع",
+    "who": "either",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 12
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Eggs fully set."
+  },
+  "splitNote": "Him: two thirds of everything plus 2 eggs. Her: a third, 1 egg.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "legume"
+  ]
+ },
+ {
+  "id": "dish-lib-light-016",
+  "nameAr": "طبق بيضتين بالطماطم والجبنة",
+  "summary": "About 420 kcal and 28 g protein for him. Two soft-set eggs in butter, tomato and cheese.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 8,
+  "totalMin": 8,
+  "ingredients": [
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs (large)",
+    "qty": 3,
+    "unit": "pc",
+    "note": "him 2, her 1"
+   },
+   {
+    "ingredientId": "ing-butter",
+    "name": "Butter (unsalted)",
+    "qty": 8,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-domiati",
+    "name": "Domiati cheese (pasteurized)",
+    "qty": 45,
+    "unit": "g",
+    "note": "or feta; pasteurized",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 4,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-dill",
+    "name": "Dill (shabat)",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "name": "Sumac",
+    "qty": 1,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Melt the butter in a nonstick pan over medium heat and fry the eggs until the whites are set and the yolks jammy for him. Cook hers until the yolk is firm.",
+    "textAr": "دوّبي الزبدة في طاسة على نار متوسطة وقلي البيض لحد ما البياض يتماسك والصفار طري له، وصفار بيضتها يستوي كويس.",
+    "minutes": 4,
+    "timerLabel": "Eggs"
+   },
+   {
+    "text": "Slice the tomato, dress with oil and sumac and add the cheese cubes.",
+    "textAr": "قطعي الطماطم وتبليها بالزيت والسماق وضيفي مكعبات الجبنة."
+   },
+   {
+    "text": "Serve the eggs on top with the dill.",
+    "textAr": "قدّمي البيض فوقها مع الشبت."
+   }
+  ],
+  "prepTasks": [],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Egg yolk set for her; pasteurized cheese only."
+  },
+  "splitNote": "Him: 2 eggs. Her: 1 egg, yolk firm.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "egg",
+   "quick"
+  ]
+ },
+ {
+  "id": "dish-lib-light-018",
+  "nameAr": "أومليت بالجبنة والأعشاب (فرنسي)",
+  "summary": "About 400 kcal and 30 g protein for him. Soft rolled omelette with feta and fresh herbs.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 8,
+  "totalMin": 8,
+  "ingredients": [
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs (large)",
+    "qty": 4.5,
+    "unit": "pc",
+    "note": "him 3, her 1.5"
+   },
+   {
+    "ingredientId": "ing-feta",
+    "name": "Feta cheese (pasteurized)",
+    "qty": 45,
+    "unit": "g",
+    "note": "pasteurized",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-dill",
+    "name": "Dill (shabat)",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-chives",
+    "name": "Chives",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-butter",
+    "name": "Butter (unsalted)",
+    "qty": 12,
+    "unit": "g",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Beat the eggs with a pinch of salt and fold in the chopped herbs.",
+    "textAr": "اخفقي البيض مع شوية ملح وضيفي الأعشاب المفرومة."
+   },
+   {
+    "text": "Melt half the butter in a nonstick pan, pour in his 3 eggs, stir the curds gently, then stop and let the base set.",
+    "textAr": "دوّبي نص الزبدة في طاسة وصبي ٣ بيضات له، قلّبي الشرائح برفق وسيبيها تتماسك.",
+    "minutes": 3,
+    "timerLabel": "Omelette"
+   },
+   {
+    "text": "Add half the feta, roll the omelette onto a plate and repeat with her eggs, cooked until fully set.",
+    "textAr": "حطي نص الفيتا ولفّي الأومليت في الطبق وكرري مع بيضها لحد ما تستوي تماماً.",
+    "minutes": 3,
+    "timerLabel": "Her omelette"
+   }
+  ],
+  "prepTasks": [],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Eggs fully set for her; pasteurized feta only."
+  },
+  "splitNote": "Him: 3-egg omelette. Her: 1 to 2 eggs, set through.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "egg",
+   "quick"
+  ]
+ },
+ {
+  "id": "dish-lib-light-020",
+  "nameAr": "مينيمين تركي (بيض طري بالطماطم)",
+  "summary": "About 430 kcal and 29 g protein for him. Eggs softly cooked in tomato and green pepper with a little chili.",
+  "heat": 1,
+  "difficulty": "easy",
+  "activeMin": 10,
+  "totalMin": 10,
+  "ingredients": [
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs (large)",
+    "qty": 4.5,
+    "unit": "pc",
+    "note": "him 3, her 1.5"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 300,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Green pepper",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-feta",
+    "name": "Feta cheese (pasteurized)",
+    "qty": 45,
+    "unit": "g",
+    "note": "pasteurized",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-butter",
+    "name": "Butter (unsalted)",
+    "qty": 12,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes (pul biber / dried shatta)",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 4,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Melt the butter and soften the diced pepper with the garlic for 3 minutes.",
+    "textAr": "دوّبي الزبدة وسوّي الفلفل المقطع مع الثوم ٣ دقايق.",
+    "minutes": 3,
+    "timerLabel": "Pepper"
+   },
+   {
+    "text": "Add the grated tomato and chili flakes and cook until jammy.",
+    "textAr": "ضيفي الطماطم المبشورة والشطة وسيبيها لحد ما تتكثف.",
+    "minutes": 5,
+    "timerLabel": "Tomato"
+   },
+   {
+    "text": "Crack in the eggs and stir slowly until just softly set; keep hers on the heat a minute longer until firm.",
+    "textAr": "اكسري البيض وقلّبي بالراحة لحد ما يتماسك بطراوة وسيبي نصيبها دقيقة زيادة لحد ما يستوي.",
+    "minutes": 3,
+    "timerLabel": "Eggs"
+   },
+   {
+    "text": "Crumble the feta and parsley on top.",
+    "textAr": "فتّي الفيتا والبقدونس فوقها."
+   }
+  ],
+  "prepTasks": [],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Eggs cooked firm for her; pasteurized feta only."
+  },
+  "splitNote": "Serve from the pan: him two thirds. Her: a third, cooked firm.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "egg",
+   "spicy"
+  ]
+ },
+ {
+  "id": "dish-lib-light-021",
+  "nameAr": "بيض سحابة بالثوم المعمر",
+  "summary": "About 330 kcal and 25 g protein for him. Whipped whites baked into clouds with a yolk in the middle.",
+  "heat": 0,
+  "difficulty": "medium",
+  "activeMin": 15,
+  "totalMin": 17,
+  "ingredients": [
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs (large)",
+    "qty": 4,
+    "unit": "pc",
+    "note": "him 3, her 1"
+   },
+   {
+    "ingredientId": "ing-parmesan",
+    "name": "Parmesan (aged)",
+    "qty": 10,
+    "unit": "g",
+    "note": "pasteurized",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-chives",
+    "name": "Chives",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 0.5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 200 C and line a tray with baking paper.",
+    "textAr": "سخّني الفرن ٢٠٠ درجة وفرشي صينية بورق زبدة."
+   },
+   {
+    "text": "Separate the eggs, keeping the yolks apart. Whip the whites to stiff peaks with the chives and salt.",
+    "textAr": "افصلي البيض واحتفظي بالصفار. اخفقي البياض لحد ما يبقى ثابت مع الثوم المعمر والملح.",
+    "minutes": 5,
+    "timerLabel": "Whip"
+   },
+   {
+    "text": "Heap the whites into 4 nests, bake 3 minutes, then slip a yolk into each and bake a few minutes more. Hers bake 12 minutes in total so the yolk is set.",
+    "textAr": "شكّلي البياض ٤ أعشاش واخبزيها ٣ دقايق، حطي صفار في كل واحد وكمّلي. ونصيبها تخبزيه ١٢ دقيقة كاملة عشان الصفار يستوي.",
+    "minutes": 12,
+    "timerLabel": "Clouds",
+    "tempC": 74
+   },
+   {
+    "text": "Dust with parmesan and pepper.",
+    "textAr": "رشي البارميزان والفلفل."
+   }
+  ],
+  "prepTasks": [],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "herTargetTempC": 74,
+   "note": "Her cloud baked until the yolk is firm."
+  },
+  "splitNote": "Him: 3 clouds (yolks soft). Her: 1 cloud baked until the yolk is set.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "egg"
+  ]
+ },
+ {
+  "id": "dish-lib-light-024",
+  "nameAr": "بول زبادي يوناني بالفراولة والطحينة",
+  "summary": "About 420 kcal and 32 g protein for him. Thick yogurt, strawberries, a swirl of tahini and crushed almonds.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 5,
+  "totalMin": 5,
+  "ingredients": [
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt (full-fat)",
+    "qty": 300,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-strawberries",
+    "name": "strawberries",
+    "qty": 120,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-tahini",
+    "name": "Tahini",
+    "qty": 15,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-almonds",
+    "name": "Almonds",
+    "qty": 15,
+    "unit": "g",
+    "note": "crushed",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-vanilla",
+    "name": "Vanilla extract (pure)",
+    "qty": 2,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey (raw)",
+    "qty": 6,
+    "unit": "g",
+    "note": "about 1 tsp"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Stir the vanilla into the yogurt and divide into bowls.",
+    "textAr": "قلّبي الفانيليا في الزبادي ووزعيه على طبقين."
+   },
+   {
+    "text": "Top with sliced strawberries, swirl in the tahini and the honey.",
+    "textAr": "حطي الفراولة المقطعة وقطرات الطحينة والعسل."
+   },
+   {
+    "text": "Scatter the crushed almonds on top.",
+    "textAr": "رشي اللوز المجروش."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "pack",
+    "title": "Pack yogurt and toppings in separate jars (office)",
+    "titleAr": "جهّزي الزبادي والإضافات في برطمانات منفصلة للمكتب",
+    "who": "her",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 5
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 2
+  },
+  "safety": {
+   "note": "Use pasteurized dairy; wash strawberries well."
+  },
+  "splitNote": "Him: 200 g yogurt and two thirds of the toppings. Her: 100 g and a third.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "dairy",
+   "office"
+  ]
+ },
+ {
+  "id": "dish-lib-light-027",
+  "nameAr": "ريكوتا بالفراولة واللوز",
+  "summary": "About 300 kcal and 17 g protein. Fresh ricotta, strawberries, sliced almonds and a drop of honey.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 5,
+  "totalMin": 5,
+  "ingredients": [
+   {
+    "ingredientId": "ing-ricotta",
+    "name": "ricotta",
+    "qty": 150,
+    "unit": "g",
+    "note": "homemade from low-fat milk, or bought pasteurized"
+   },
+   {
+    "ingredientId": "ing-strawberries",
+    "name": "strawberries",
+    "qty": 120,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-almonds",
+    "name": "Almonds",
+    "qty": 12,
+    "unit": "g",
+    "note": "sliced",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-vanilla",
+    "name": "Vanilla extract (pure)",
+    "qty": 1,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey (raw)",
+    "qty": 5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Fold the vanilla into the ricotta and spoon into bowls.",
+    "textAr": "قلّبي الفانيليا في الريكوتا وحطيها في طبقين."
+   },
+   {
+    "text": "Add the strawberries, almonds and honey.",
+    "textAr": "ضيفي الفراولة واللوز والعسل."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "ricotta",
+    "title": "Make ricotta: heat 2 L low-fat milk to 85 C, add lemon juice, rest 10 min, strain 30 min, chill",
+    "titleAr": "اعملي ريكوتا: سخّني ٢ لتر لبن قليل الدسم لـ٨٥ درجة، ضيفي ليمون، سيبيه ١٠ دقايق وصفّيه نص ساعة وبرّديه",
+    "who": "him",
+    "when": "saturday",
+    "kind": "burner",
+    "minutes": 20
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 4
+  },
+  "safety": {
+   "note": "Ricotta made from milk heated to 85 C, or bought pasteurized; keep chilled and eat within 4 days."
+  },
+  "splitNote": "Him: two thirds. Her: a third.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "dairy"
+  ]
+ },
+ {
+  "id": "dish-lib-light-028",
+  "nameAr": "بول زبادي مصري بالجوز والقرفة",
+  "summary": "About 330 kcal and 15 g protein. Full-fat plain zabadi, walnuts, cinnamon and a touch of date molasses.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 3,
+  "totalMin": 3,
+  "ingredients": [
+   {
+    "ingredientId": "ing-plain-yogurt",
+    "name": "Full-fat plain zabadi",
+    "qty": 300,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-walnuts",
+    "name": "Walnuts",
+    "qty": 25,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 1.5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-date-molasses",
+    "name": "Date molasses (debs el tamr)",
+    "qty": 8,
+    "unit": "g",
+    "note": "about 1 tsp"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 2,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Spoon the zabadi into bowls.",
+    "textAr": "حطي الزبادي في طبقين."
+   },
+   {
+    "text": "Crumble walnuts on top, add cinnamon, date molasses and mint.",
+    "textAr": "فتّي الجوز وحطي القرفة والدبس والنعناع."
+   }
+  ],
+  "prepTasks": [],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 2
+  },
+  "safety": {
+   "note": "Pasteurized yogurt only."
+  },
+  "splitNote": "Him: 200 g. Her: 100 g.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "dairy"
+  ]
+ },
+ {
+  "id": "dish-lib-light-030",
+  "nameAr": "سلطة إفطار بالبيض والأفوكادو",
+  "summary": "About 460 kcal and 28 g protein for him. Arugula, egg, avocado, feta, tomatoes and olives.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 10,
+  "totalMin": 10,
+  "ingredients": [
+   {
+    "ingredientId": "ing-arugula",
+    "name": "Arugula / watercress (gargir)",
+    "qty": 90,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs, boiled",
+    "qty": 3,
+    "unit": "pc",
+    "note": "him 2, her 1"
+   },
+   {
+    "ingredientId": "ing-avocado",
+    "name": "Avocado",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-feta",
+    "name": "Feta cheese (pasteurized)",
+    "qty": 45,
+    "unit": "g",
+    "note": "pasteurized",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Cherry tomatoes",
+    "qty": 120,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olives-green",
+    "name": "Green olives",
+    "qty": 24,
+    "unit": "g",
+    "note": "about 6"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 15,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk the lemon juice with the oil and a pinch of salt.",
+    "textAr": "اخفقي الليمون مع الزيت وشوية ملح."
+   },
+   {
+    "text": "Toss the arugula and tomatoes in the dressing and plate them.",
+    "textAr": "قلّبي الجرجير والطماطم في الصوص وحطيهم في الأطباق."
+   },
+   {
+    "text": "Top with sliced avocado, halved eggs, feta and olives.",
+    "textAr": "حطي الأفوكادو والبيض المقطع والفيتا والزيتون."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "eggs",
+    "title": "Boil 12 eggs for the week",
+    "titleAr": "اسلق ١٢ بيضة للأسبوع",
+    "who": "either",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 12
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Eggs fully set; pasteurized feta only. Eat avocado the day it is cut."
+  },
+  "splitNote": "Him: two thirds and 2 eggs. Her: a third, 1 egg.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "egg",
+   "salad"
+  ]
+ },
+ {
+  "id": "dish-lib-light-033",
+  "nameAr": "سلطة يونانية بالفراخ الباردة",
+  "summary": "About 600 kcal and 50 g protein for him. Village salad with cold roast chicken, feta and oregano.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 8,
+  "totalMin": 8,
+  "ingredients": [
+   {
+    "ingredientId": "ing-roast-chicken-breast",
+    "name": "Cold roast chicken, sliced",
+    "qty": 225,
+    "unit": "g",
+    "note": "batch from Friday"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 225,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 225,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion",
+    "qty": 45,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-feta",
+    "name": "Feta cheese (pasteurized)",
+    "qty": 75,
+    "unit": "g",
+    "note": "pasteurized",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-olives-kalamata",
+    "name": "Kalamata olives",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 15,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 15,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Chop tomato and cucumber into chunks and slice the onion thinly.",
+    "textAr": "قطّعي الطماطم والخيار مكعبات كبيرة والبصل شرايح رفيعة."
+   },
+   {
+    "text": "Toss with oil, lemon, oregano and a pinch of salt.",
+    "textAr": "قلّبيها بالزيت والليمون والأوريجانو والملح."
+   },
+   {
+    "text": "Top with the sliced chicken, feta slab and olives.",
+    "textAr": "حطي شرايح الفراخ وبلاطة الفيتا والزيتون فوقها."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "cook",
+    "title": "Roast 1 kg chicken breast with herb rub (200 C, about 25 min, 74 C inside), cool",
+    "titleAr": "اشوي ١ كجم صدور فراخ بتتبيلة أعشاب (٢٠٠ درجة، حوالي ٢٥ دقيقة، ٧٤ درجة من جوه) وسيبها تبرد",
+    "who": "him",
+    "when": "friday",
+    "kind": "oven",
+    "minutes": 30
+   },
+   {
+    "id": "slice",
+    "title": "Slice the cold chicken thin and bag it in day portions",
+    "titleAr": "قطّعي الفراخ الباردة شرائح رفيعة وعبّيها في أكياس يومية",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": [
+     "cook"
+    ],
+    "maxWaitMin": 40
+   },
+   {
+    "id": "pack",
+    "title": "Pack salad base and dressing separately",
+    "titleAr": "جهّزي الخضار والصوص منفصلين",
+    "who": "her",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 8
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "herTargetTempC": 74,
+   "note": "Cooked chicken sliced cold: cooked to 74 C, chilled fast, eaten within 3 days. Eggs fully set for her; pasteurized cheese only."
+  },
+  "splitNote": "Him: two thirds, with extra chicken. Her: a third.",
+  "tags": [
+   "library-v5",
+   "breakfast",
+   "office",
+   "salad",
+   "batch"
+  ]
+ },
+ {
+  "id": "dish-lib-light-035",
+  "nameAr": "طبق فراخ هريسة باردة مع لبنة",
+  "summary": "About 600 kcal and 50 g protein for him. Harissa-rubbed roast chicken slices with labneh, roasted peppers and olives.",
+  "heat": 2,
+  "difficulty": "easy",
+  "activeMin": 5,
+  "totalMin": 5,
+  "ingredients": [
+   {
+    "ingredientId": "ing-roast-chicken-breast",
+    "name": "Harissa-roast chicken, sliced",
+    "qty": 225,
+    "unit": "g",
+    "note": "batch from Friday, rubbed with harissa"
+   },
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs, boiled",
+    "qty": 3,
+    "unit": "pc",
+    "note": "him 2, her 1"
+   },
+   {
+    "ingredientId": "ing-labneh",
+    "name": "Labneh",
+    "qty": 90,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Roasted peppers",
+    "qty": 120,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olives-green",
+    "name": "Green olives",
+    "qty": 36,
+    "unit": "g",
+    "note": "about 9"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 8,
+    "unit": "g",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Night before: pack chicken slices, eggs, roasted peppers, cucumber and olives in a box with labneh in a tub.",
+    "textAr": "في الليلة اللي قبلها: حطي الفراخ والبيض والفلفل المشوي والخيار والزيتون في علبة واللبنة في علبة صغيرة."
+   },
+   {
+    "text": "Morning: drizzle the labneh with oil.",
+    "textAr": "الصبح: رشّي زيت على اللبنة."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "cook",
+    "title": "Rub 1 kg chicken breast with harissa, roast at 200 C to 74 C inside (about 25 min), roast 3 peppers alongside, cool",
+    "titleAr": "افركي ١ كجم صدور فراخ بالهريسة واشويها ٢٠٠ درجة لحد ٧٤ درجة من جوه (حوالي ٢٥ دقيقة) مع ٣ فلفل، وسيبيها تبرد",
+    "who": "him",
+    "when": "friday",
+    "kind": "oven",
+    "minutes": 30
+   },
+   {
+    "id": "slice",
+    "title": "Slice the chicken, peel and strip the peppers, bag in day portions",
+    "titleAr": "قطّعي الفراخ وقشّري الفلفل واعبّي أكياس يومية",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 15,
+    "dependsOn": [
+     "cook"
+    ],
+    "maxWaitMin": 40
+   },
+   {
+    "id": "eggs",
+    "title": "Boil 12 eggs for the week",
+    "titleAr": "اسلق ١٢ بيضة للأسبوع",
+    "who": "either",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 12
+   },
+   {
+    "id": "pack",
+    "title": "Pack the plate in a box with an ice pack",
+    "titleAr": "جهّزي الطبق في علبة مع ثلج",
+    "who": "her",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 6
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "herTargetTempC": 74,
+   "note": "Cooked chicken sliced cold: cooked to 74 C, chilled fast, eaten within 3 days. Eggs fully set for her; pasteurized cheese only."
+  },
+  "splitNote": "Him: two thirds, 2 eggs. Her: a third, 1 egg; ease the harissa for her if needed.",
+  "tags": [
+   "library-v5",
+   "breakfast",
+   "office",
+   "batch",
+   "spicy"
+  ]
+ },
+ {
+  "id": "dish-lib-soup-148",
+  "nameAr": "شوربة عدس أصفر مع حلوم مشوي",
+  "summary": "About 470 kcal and 28 g protein for him per big bowl. Red lentil and cauliflower soup with cumin and turmeric, lemon and grilled halloumi.",
+  "heat": 1,
+  "difficulty": "easy",
+  "activeMin": 20,
+  "totalMin": 40,
+  "ingredients": [
+   {
+    "ingredientId": "ing-lentils-red",
+    "name": "Red lentils",
+    "qty": 100,
+    "unit": "g",
+    "note": "measured legume carb"
+   },
+   {
+    "ingredientId": "ing-cauliflower",
+    "name": "Cauliflower",
+    "qty": 250,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion",
+    "qty": 120,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-carrot",
+    "name": "Carrots",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 12,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-turmeric",
+    "name": "Turmeric",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-chicken-stock",
+    "name": "Chicken stock",
+    "qty": 1200,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 45,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 20,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-halloumi",
+    "name": "Halloumi, grilled",
+    "qty": 150,
+    "unit": "g",
+    "note": "pasteurized",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Soften the diced onion, carrot and garlic in the oil for 6 minutes with the cumin, turmeric and cayenne.",
+    "textAr": "سوّي البصل والجزر والثوم المفروم في الزيت ٦ دقايق مع الكمون والكركم والشطة.",
+    "minutes": 6,
+    "timerLabel": "Aromatics"
+   },
+   {
+    "text": "Add rinsed lentils, cauliflower florets and the stock. Simmer until the lentils collapse.",
+    "textAr": "ضيفي العدس المغسول والقرنبيط والمرق وسيبيها على نار هادية لحد ما العدس يدوب.",
+    "minutes": 20,
+    "timerLabel": "Simmer"
+   },
+   {
+    "text": "Blend until smooth, thin with hot water if needed, and finish with lemon juice and salt.",
+    "textAr": "اطحنيها لحد ما تبقى ناعمة، خففيها بمية سخنة لو لازم، وضيفي الليمون والملح."
+   },
+   {
+    "text": "Sear halloumi slices in a dry hot pan 2 minutes per side and lay on top.",
+    "textAr": "احمّري شرايح الحلوم في طاسة سخنة ناشفة دقيقتين على كل وش وحطيها فوق الشوربة.",
+    "minutes": 4,
+    "timerLabel": "Halloumi"
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "base",
+    "title": "Cook and blend the soup base on Friday evening, cool and portion",
+    "titleAr": "اطبخي واطحني أساس الشوربة الجمعة بالليل وبرّديه وقسّميه",
+    "who": "him",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 30
+   },
+   {
+    "id": "chop",
+    "title": "Chop the onion, carrot, cauliflower and slice halloumi",
+    "titleAr": "قطّعي البصل والجزر والقرنبيط وشرحي الحلوم",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Lentil soup base (no halloumi), 3 portions, date",
+   "keepsDaysFridge": 4
+  },
+  "safety": {
+   "herTargetTempC": 74,
+   "note": "Halloumi pasteurized; soup reheated steaming hot (74 C) for her."
+  },
+  "splitNote": "Serve from the pot: him two big bowls, her one. Add a boiled egg or two to his bowl if protein runs short.",
+  "tags": [
+   "library-v5",
+   "soup",
+   "vegetarian",
+   "batch"
+  ]
+ },
+ {
+  "id": "dish-lib-soup-149",
+  "nameAr": "شوربة أفجوليمونو بالفراخ والليمون",
+  "summary": "About 420 kcal and 52 g protein for him per large bowl. Greek chicken soup thickened with egg and lemon, finished with dill.",
+  "heat": 0,
+  "difficulty": "medium",
+  "activeMin": 25,
+  "totalMin": 35,
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-breast",
+    "name": "Chicken breast, raw",
+    "qty": 450,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-chicken-stock",
+    "name": "Chicken stock",
+    "qty": 1500,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cauliflower",
+    "name": "Cauliflower, riced",
+    "qty": 150,
+    "unit": "g",
+    "note": "stands in for rice"
+   },
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs (large)",
+    "qty": 3,
+    "unit": "pc"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 90,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-dill",
+    "name": "Dill (shabat)",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 1,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Simmer the stock with the onion and garlic, add the breast and poach 15 minutes until 74 C inside.",
+    "textAr": "سلقي المرق مع البصل والثوم وضيفي صدور الفراخ وسلقيها ١٥ دقيقة لحد ما توصل ٧٤ درجة من جوه.",
+    "minutes": 15,
+    "timerLabel": "Poach chicken",
+    "tempC": 74
+   },
+   {
+    "text": "Lift out and shred the chicken; add the riced cauliflower to the broth for 5 minutes.",
+    "textAr": "طلعي الفراخ وفتّيها وضيفي القرنبيط المفروم للمرق ٥ دقايق.",
+    "minutes": 5,
+    "timerLabel": "Cauliflower"
+   },
+   {
+    "text": "Whisk the eggs with the lemon juice. Slowly whisk in 2 ladles of hot broth, then stir the mixture back into the pot off the boil.",
+    "textAr": "اخفقي البيض مع الليمون وضيفي مغرفتين مرق سخن ببطء وانتي بتخفقي، وبعدين رجّعيه للحلة بعيد عن الغليان."
+   },
+   {
+    "text": "Warm gently to 80 C without boiling, stir in the chicken, dill, pepper and oil.",
+    "textAr": "سخّنيها على نار هادية لحد ٨٠ درجة من غير غليان وضيفي الفراخ والشبت والفلفل والزيت.",
+    "minutes": 3,
+    "timerLabel": "Thicken",
+    "tempC": 80
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "stock",
+    "title": "Poach the chicken in the stock and shred (Friday base)",
+    "titleAr": "اسلقي الفراخ في المرق وفتيها (أساس الجمعة)",
+    "who": "him",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 25
+   },
+   {
+    "id": "prep",
+    "title": "Mince the garlic and onion, chop dill, rice the cauliflower",
+    "titleAr": "افرمي الثوم والبصل والشبت وفرمي القرنبيط",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "labelNote": "Broth and shredded chicken only, add egg-lemon fresh",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "herTargetTempC": 74,
+   "note": "Chicken to 74 C; egg-lemon liquid held below the boil but above 74 C so eggs are cooked for her. Do not freeze after the egg is added."
+  },
+  "splitNote": "Serve from the pot: him two big bowls, her one.",
+  "tags": [
+   "library-v5",
+   "soup",
+   "chicken",
+   "quick"
+  ]
+ },
+ {
+  "id": "dish-lib-soup-151",
+  "nameAr": "مينستروني خفيفة بالدجاج والفاصوليا",
+  "summary": "About 450 kcal and 50 g protein for him per big bowl. Tomato, zucchini, green bean and white bean soup with basil and parmesan.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 20,
+  "totalMin": 40,
+  "ingredients": [
+   {
+    "ingredientId": "ing-zucchini",
+    "name": "Zucchini (koosa)",
+    "qty": 300,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-green-beans",
+    "name": "Green beans (fasolia)",
+    "qty": 200,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-canned-tomatoes",
+    "name": "Canned whole tomatoes",
+    "qty": 400,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-white-beans",
+    "name": "White beans, cooked",
+    "qty": 150,
+    "unit": "g",
+    "note": "measured legume carb"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-carrot",
+    "name": "Carrots",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-chicken-stock",
+    "name": "Chicken stock",
+    "qty": 1200,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-roast-chicken-breast",
+    "name": "Roast chicken, shredded",
+    "qty": 300,
+    "unit": "g",
+    "note": "adds protein"
+   },
+   {
+    "ingredientId": "ing-parmesan",
+    "name": "Parmesan (aged)",
+    "qty": 40,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-basil",
+    "name": "Basil (sweet)",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 20,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 2,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Soften the onion, carrot and garlic in the oil for 5 minutes.",
+    "textAr": "سوّي البصل والجزر والثوم في الزيت ٥ دقايق.",
+    "minutes": 5,
+    "timerLabel": "Base"
+   },
+   {
+    "text": "Add tomatoes, stock, beans, oregano and the parmesan rind or half the cheese; simmer 15 minutes.",
+    "textAr": "ضيفي الطماطم والمرق والفاصوليا والأوريجانو وقشرة البارميزان أو نص الجبنة وسيبيها ١٥ دقيقة.",
+    "minutes": 15,
+    "timerLabel": "Simmer"
+   },
+   {
+    "text": "Add zucchini, green beans and chicken for the last 8 minutes until tender and steaming hot.",
+    "textAr": "ضيفي الكوسة والفاصوليا الخضراء والفراخ آخر ٨ دقايق لحد ما يستووا والشوربة تغلي.",
+    "minutes": 8,
+    "timerLabel": "Veg",
+    "tempC": 74
+   },
+   {
+    "text": "Serve with torn basil and the remaining parmesan.",
+    "textAr": "قدّميها بالريحان والبارميزان."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "base",
+    "title": "Cook the soup base without the zucchini and beans on Friday",
+    "titleAr": "اطبخي أساس الشوربة من غير الكوسة والفاصوليا الجمعة",
+    "who": "him",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 25
+   },
+   {
+    "id": "chop",
+    "title": "Dice zucchini, green beans, carrot, onion; shred chicken",
+    "titleAr": "قطّعي الكوسة والفاصوليا والجزر والبصل وفتّي الفراخ",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 15
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Minestrone base (no zucchini), 3 portions, date",
+   "keepsDaysFridge": 4
+  },
+  "safety": {
+   "herTargetTempC": 74,
+   "note": "Pasteurized parmesan; soup reheated to 74 C for her."
+  },
+  "splitNote": "Serve from the pot: him two big bowls, her one.",
+  "tags": [
+   "library-v5",
+   "soup",
+   "vegetable",
+   "batch"
+  ]
+ },
+ {
+  "id": "dish-lib-soup-152",
+  "nameAr": "شوربة حريرة مغربية باللحمة المفرومة",
+  "summary": "About 500 kcal and 42 g protein for him per big bowl. Tomato, lentil and chickpea soup with lamb mince, cilantro, cinnamon and lemon.",
+  "heat": 1,
+  "difficulty": "medium",
+  "activeMin": 25,
+  "totalMin": 55,
+  "ingredients": [
+   {
+    "ingredientId": "ing-lamb-mince",
+    "name": "Lamb mince",
+    "qty": 300,
+    "unit": "g",
+    "note": "cook to 71 C"
+   },
+   {
+    "ingredientId": "ing-lentils-brown",
+    "name": "Brown lentils",
+    "qty": 60,
+    "unit": "g",
+    "note": "measured legume carb"
+   },
+   {
+    "ingredientId": "ing-chickpeas-cooked",
+    "name": "Chickpeas (cooked)",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-canned-tomatoes",
+    "name": "Canned whole tomatoes",
+    "qty": 400,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-tomato-paste",
+    "name": "Tomato paste",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion",
+    "qty": 120,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-celery",
+    "name": "celery",
+    "qty": 80,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro (kosbara)",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 45,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 15,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-turmeric",
+    "name": "Turmeric",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-ground-ginger",
+    "name": "Ground ginger",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Water",
+    "qty": 1500,
+    "unit": "ml"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Brown the lamb mince in the oil with the onion until no pink remains.",
+    "textAr": "حمّري اللحمة المفرومة في الزيت مع البصل لحد ما يختفي اللون الوردي.",
+    "minutes": 8,
+    "timerLabel": "Brown lamb",
+    "tempC": 71
+   },
+   {
+    "text": "Stir in the paste and all spices for 1 minute, then add tomatoes, celery, lentils and water.",
+    "textAr": "قلّبي المعجون والتوابل دقيقة وضيفي الطماطم والكرفس والعدس والمية.",
+    "minutes": 1,
+    "timerLabel": "Spices"
+   },
+   {
+    "text": "Simmer 25 minutes, add chickpeas and herbs for 5 more.",
+    "textAr": "سيبيها ٢٥ دقيقة وضيفي الحمص والأعشاب ٥ دقايق.",
+    "minutes": 30,
+    "timerLabel": "Simmer"
+   },
+   {
+    "text": "Finish with lemon and extra black pepper.",
+    "textAr": "حطي الليمون وفلفل أسود زيادة."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "base",
+    "title": "Cook the soup base through the simmer on Friday",
+    "titleAr": "اطبخي أساس الشوربة الجمعة",
+    "who": "him",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 35
+   },
+   {
+    "id": "chop",
+    "title": "Chop herbs, onion and celery; rinse lentils",
+    "titleAr": "قطّعي الأعشاب والبصل والكرفس واغسلي العدس",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Harira base, 3 portions, date",
+   "keepsDaysFridge": 4
+  },
+  "safety": {
+   "herTargetTempC": 71,
+   "note": "Mince cooked to 71 C; soup reheated steaming hot."
+  },
+  "splitNote": "Serve from the pot: him two big bowls, her one.",
+  "tags": [
+   "library-v5",
+   "soup",
+   "red-meat",
+   "batch",
+   "spicy"
+  ]
+ },
+ {
+  "id": "dish-lib-soup-153",
+  "nameAr": "فو بقري بدون نودلز (نودلز كوسة)",
+  "summary": "About 460 kcal and 50 g protein for him per big bowl. Spiced beef broth poured over raw thin beef and zucchini noodles, lime and herbs.",
+  "heat": 2,
+  "difficulty": "medium",
+  "activeMin": 25,
+  "totalMin": 45,
+  "ingredients": [
+   {
+    "ingredientId": "ing-bones-broth",
+    "name": "Beef bones for broth",
+    "qty": 800,
+    "unit": "g",
+    "note": "Friday base"
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Water",
+    "qty": 2000,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-beef-tenderloin",
+    "name": "Beef tenderloin / steak",
+    "qty": 360,
+    "unit": "g",
+    "note": "sliced paper-thin"
+   },
+   {
+    "ingredientId": "ing-zucchini",
+    "name": "Zucchini noodles",
+    "qty": 450,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-ginger",
+    "name": "Ginger (fresh)",
+    "qty": 25,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion",
+    "qty": 100,
+    "unit": "g",
+    "note": "charred"
+   },
+   {
+    "ingredientId": "ing-star-anise",
+    "name": "Star anise",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cloves",
+    "name": "Cloves",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-fish-sauce",
+    "name": "Fish sauce",
+    "qty": 20,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 45,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-chili",
+    "name": "Red chili (shatta)",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro (kosbara)",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-basil",
+    "name": "Basil (sweet)",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-sriracha",
+    "name": "Sriracha",
+    "qty": 10,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Char the onion and ginger in a dry pan or under the grill until blackened in spots.",
+    "textAr": "حمّري البصلة والزنجبيل في طاسة ناشفة أو تحت الجريل لحد ما يتحرقوا في أماكن.",
+    "minutes": 8,
+    "timerLabel": "Char"
+   },
+   {
+    "text": "Simmer the beef bones with water, charred onion, ginger and the whole spices for 2 hours; strain and add the fish sauce.",
+    "textAr": "غلّي عضم البقر مع المية والبصل المحمّر والزنجبيل والتوابل ساعتين وصفّيه وضيفي صوص السمك.",
+    "minutes": 120,
+    "timerLabel": "Broth"
+   },
+   {
+    "text": "Bring the broth to a rolling boil. Put the raw beef slices and zucchini noodles in bowls and ladle on boiling broth; her bowl sits 90 seconds covered so the beef is cooked through (63 C).",
+    "textAr": "سخّني المرق لحد الغليان. حطي شرايح اللحمة النية ونودلز الكوسة في الأطباق واسكبي المرق المغلي، وطبقها يتغطى ٩٠ ثانية عشان اللحمة تستوي.",
+    "minutes": 2,
+    "timerLabel": "Beef cooks",
+    "tempC": 63
+   },
+   {
+    "text": "Finish with lime, chili, sriracha and herbs.",
+    "textAr": "حطي الليمون والشطة والسريراتشا والأعشاب."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "broth",
+    "title": "Simmer beef bone broth (2 h), strain, chill and portion",
+    "titleAr": "سلقي عضم البقر ساعتين وصفّيه وبرّديه وقسّميه",
+    "who": "him",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 20
+   },
+   {
+    "id": "slice",
+    "title": "Slice beef paper-thin (freeze 30 min first) and spiralize the zucchini",
+    "titleAr": "شرّحي اللحمة رفيعة جداً (فريزر ٣٠ دقيقة) وقطّعي الكوسة نودلز",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 20
+   },
+   {
+    "id": "herbs",
+    "title": "Wash and pick the herbs; slice chili and lime",
+    "titleAr": "اغسلي الأعشاب وقطّعي الشطة والليمون",
+    "who": "her",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 8
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Beef broth only, 1.5 L, date",
+   "keepsDaysFridge": 4
+  },
+  "safety": {
+   "herTargetTempC": 63,
+   "note": "Her beef sits in boiling broth until no pink (63 C minimum); fish sauce is not pork-based."
+  },
+  "splitNote": "Serve from the pot: him two big bowls, her one. Give hers the longest sit in the broth.",
+  "tags": [
+   "library-v5",
+   "soup",
+   "red-meat",
+   "spicy",
+   "batch"
+  ]
+ },
+ {
+  "id": "dish-lib-soup-154",
+  "nameAr": "شوربة فراخ بالخضار",
+  "summary": "About 480 kcal and 55 g protein for him per big bowl. Bone-in chicken, carrot, celery, zucchini and cauliflower in a rich broth.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 20,
+  "totalMin": 60,
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-bone-in",
+    "name": "Chicken pieces, bone-in",
+    "qty": 1400,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-carrot",
+    "name": "Carrots",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-celery",
+    "name": "celery",
+    "qty": 100,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-zucchini",
+    "name": "Zucchini (koosa)",
+    "qty": 250,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cauliflower",
+    "name": "Cauliflower",
+    "qty": 250,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-bay-leaves",
+    "name": "Bay leaves",
+    "qty": 1,
+    "unit": "pc"
+   },
+   {
+    "ingredientId": "ing-thyme",
+    "name": "Thyme (fresh)",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-turmeric",
+    "name": "Turmeric",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Water",
+    "qty": 2000,
+    "unit": "ml"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cover the chicken with water, bring to a gentle simmer and skim.",
+    "textAr": "غطّي الفراخ بالمية وسيبيها على نار هادية وشيلي الريم.",
+    "minutes": 10,
+    "timerLabel": "Skim"
+   },
+   {
+    "text": "Add onion, carrot, celery, garlic, bay, thyme and turmeric. Simmer until the chicken reaches 74 C at the thickest part and the meat is tender.",
+    "textAr": "ضيفي البصل والجزر والكرفس والثوم والورق والزعتر والكركم وسيبيها لحد ما الفراخ توصل ٧٤ درجة وتبقى طرية.",
+    "minutes": 35,
+    "timerLabel": "Simmer",
+    "tempC": 74
+   },
+   {
+    "text": "Lift out the chicken, shred and return to the pot with zucchini and cauliflower for 8 minutes.",
+    "textAr": "طلعي الفراخ وفتّيها ورجّعيها للحلة مع الكوسة والقرنبيط ٨ دقايق.",
+    "minutes": 8,
+    "timerLabel": "Veg"
+   },
+   {
+    "text": "Season with pepper, lemon and parsley.",
+    "textAr": "تبلي بالفلفل والليمون والبقدونس."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "base",
+    "title": "Simmer chicken and broth on Friday (Friday base)",
+    "titleAr": "اسلقي الفراخ والمرق الجمعة (أساس)",
+    "who": "him",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 20
+   },
+   {
+    "id": "chop",
+    "title": "Chop carrot, celery, zucchini, cauliflower and onion",
+    "titleAr": "قطّعي الجزر والكرفس والكوسة والقرنبيط والبصل",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 15
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Chicken veg soup, 3 portions, date",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "herTargetTempC": 74,
+   "note": "Chicken to 74 C; soup reheated steaming hot; cooked chicken kept 3 days."
+  },
+  "splitNote": "Serve from the pot: him two big bowls, her one.",
+  "tags": [
+   "library-v5",
+   "soup",
+   "chicken",
+   "batch"
+  ]
+ },
+ {
+  "id": "dish-lib-soup-155",
+  "nameAr": "سترايتشاتيلا بقري مع سبانخ",
+  "summary": "About 450 kcal and 50 g protein for him per big bowl. Clear beef broth with egg ribbons, spinach, parmesan, lemon and tiny beef meatballs.",
+  "heat": 0,
+  "difficulty": "medium",
+  "activeMin": 25,
+  "totalMin": 40,
+  "ingredients": [
+   {
+    "ingredientId": "ing-bones-broth",
+    "name": "Beef bones for broth",
+    "qty": 800,
+    "unit": "g",
+    "note": "Friday base"
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Water",
+    "qty": 2000,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-beef-mince",
+    "name": "Beef mince (lean)",
+    "qty": 300,
+    "unit": "g",
+    "note": "mini meatballs, cook to 71 C"
+   },
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs (large)",
+    "qty": 4,
+    "unit": "pc"
+   },
+   {
+    "ingredientId": "ing-parmesan",
+    "name": "Parmesan (aged)",
+    "qty": 40,
+    "unit": "g",
+    "note": "pasteurized",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-spinach",
+    "name": "Spinach",
+    "qty": 200,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-nutmeg",
+    "name": "Nutmeg",
+    "qty": 0.5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 1,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Simmer bones in water for 2 hours; strain to 1.5 L of clear broth.",
+    "textAr": "غلّي العضم في المية ساعتين وصفّيه لحد ما يبقى ١.٥ لتر مرق صافي.",
+    "minutes": 120,
+    "timerLabel": "Broth"
+   },
+   {
+    "text": "Mix the mince with garlic, pepper and a pinch of salt; roll into hazelnut-sized balls and simmer in the broth 6 minutes until 71 C.",
+    "textAr": "اخلطي اللحمة بالثوم والفلفل والملح واعمليها كور صغيرة واسلقيها في المرق ٦ دقايق لحد ما توصل ٧١ درجة.",
+    "minutes": 6,
+    "timerLabel": "Meatballs",
+    "tempC": 71
+   },
+   {
+    "text": "Beat the eggs with the parmesan and nutmeg. Stir the broth in a circle and pour the egg in a thin stream so it sets in ribbons; simmer 2 minutes.",
+    "textAr": "اخفقي البيض مع البارميزان والجوزة وقلّبي المرق دايري وصبي البيض خيط رفيع لحد ما يتحول شرايح وسيبيه دقيقتين.",
+    "minutes": 2,
+    "timerLabel": "Egg ribbons"
+   },
+   {
+    "text": "Wilt in the spinach and finish with lemon juice.",
+    "textAr": "ضيفي السبانخ وخليها تدبل وحطي الليمون."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "broth",
+    "title": "Simmer beef bone broth (2 h), strain, chill and portion",
+    "titleAr": "سلقي عضم البقر ساعتين وصفّيه وبرّديه وقسّميه",
+    "who": "him",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 20
+   },
+   {
+    "id": "balls",
+    "title": "Roll the mini meatballs and bag them",
+    "titleAr": "شكّلي كور اللحمة الصغيرة",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 15
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Beef broth and meatballs, add egg fresh",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "herTargetTempC": 71,
+   "note": "Mince 71 C; eggs fully cooked; pasteurized cheese."
+  },
+  "splitNote": "Serve from the pot: him two big bowls, her one.",
+  "tags": [
+   "library-v5",
+   "soup",
+   "red-meat",
+   "batch"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-001",
+  "nameAr": "حفنة لوز نيء (٢٠ حبة)",
+  "summary": "About 140 kcal and 5 g protein (his serving of 24 g).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 1,
+  "totalMin": 1,
+  "ingredients": [
+   {
+    "ingredientId": "ing-almonds",
+    "name": "Almonds",
+    "qty": 36,
+    "unit": "g",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Weigh the portion into a small lidded container.",
+    "textAr": "زني الكمية في علبة صغيرة بغطاء."
+   },
+   {
+    "text": "Keep it at the desk or in the car and eat slowly as a protein-and-fat snack.",
+    "textAr": "خليها على المكتب أو في العربية وكليها على مهل."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "portion",
+    "title": "Weigh a week of nut snacks into small containers",
+    "titleAr": "زني سناكس المكسرات للأسبوع في علب صغيرة",
+    "who": "her",
+    "when": "saturday",
+    "kind": "hands",
+    "minutes": 5
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Raw unsalted nuts; store airtight."
+  },
+  "splitNote": "Him: his serving. Her: half. Quantities are for the table.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "nuts"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-002",
+  "nameAr": "حفنة جوز (نصوص)",
+  "summary": "About 130 kcal (his serving of 20 g).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 1,
+  "totalMin": 1,
+  "ingredients": [
+   {
+    "ingredientId": "ing-walnuts",
+    "name": "Walnuts",
+    "qty": 30,
+    "unit": "g",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Weigh the portion into a small lidded container.",
+    "textAr": "زني الكمية في علبة صغيرة بغطاء."
+   },
+   {
+    "text": "Keep it at the desk or in the car and eat slowly as a protein-and-fat snack.",
+    "textAr": "خليها على المكتب أو في العربية وكليها على مهل."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "portion",
+    "title": "Weigh a week of nut snacks into small containers",
+    "titleAr": "زني سناكس المكسرات للأسبوع في علب صغيرة",
+    "who": "her",
+    "when": "saturday",
+    "kind": "hands",
+    "minutes": 5
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Raw unsalted nuts; store airtight."
+  },
+  "splitNote": "Him: his serving. Her: half. Quantities are for the table.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "nuts"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-003",
+  "nameAr": "مكسرات مشكّلة (محسوبة)",
+  "summary": "About 180 kcal (his serving of 30 g).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 1,
+  "totalMin": 1,
+  "ingredients": [
+   {
+    "ingredientId": "ing-almonds",
+    "name": "Almonds",
+    "qty": 15,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-walnuts",
+    "name": "Walnuts",
+    "qty": 15,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-pistachios",
+    "name": "Pistachios",
+    "qty": 15,
+    "unit": "g",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Weigh the portion into a small lidded container.",
+    "textAr": "زني الكمية في علبة صغيرة بغطاء."
+   },
+   {
+    "text": "Keep it at the desk or in the car and eat slowly as a protein-and-fat snack.",
+    "textAr": "خليها على المكتب أو في العربية وكليها على مهل."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "portion",
+    "title": "Weigh a week of nut snacks into small containers",
+    "titleAr": "زني سناكس المكسرات للأسبوع في علب صغيرة",
+    "who": "her",
+    "when": "saturday",
+    "kind": "hands",
+    "minutes": 5
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Raw unsalted nuts; store airtight."
+  },
+  "splitNote": "Him: his serving. Her: half. Quantities are for the table.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "nuts"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-004",
+  "nameAr": "فستق مقشر (محسوب)",
+  "summary": "About 170 kcal and 6 g protein (his serving of 30 g).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 1,
+  "totalMin": 1,
+  "ingredients": [
+   {
+    "ingredientId": "ing-pistachios",
+    "name": "Pistachios, shelled",
+    "qty": 45,
+    "unit": "g",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Weigh the portion into a small lidded container.",
+    "textAr": "زني الكمية في علبة صغيرة بغطاء."
+   },
+   {
+    "text": "Keep it at the desk or in the car and eat slowly as a protein-and-fat snack.",
+    "textAr": "خليها على المكتب أو في العربية وكليها على مهل."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "portion",
+    "title": "Weigh a week of nut snacks into small containers",
+    "titleAr": "زني سناكس المكسرات للأسبوع في علب صغيرة",
+    "who": "her",
+    "when": "saturday",
+    "kind": "hands",
+    "minutes": 5
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Raw unsalted nuts; store airtight."
+  },
+  "splitNote": "Him: his serving. Her: half. Quantities are for the table.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "nuts"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-008",
+  "nameAr": "مربع شوكولاتة داكنة ٨٥٪",
+  "summary": "About 60 kcal for one or two squares. Keep it small and rare.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 1,
+  "totalMin": 1,
+  "ingredients": [
+   {
+    "ingredientId": "ing-dark-chocolate",
+    "name": "Dark chocolate 85% cacao",
+    "qty": 15,
+    "unit": "g",
+    "note": "1 to 2 squares for him, one for her",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Break off the squares and let them melt slowly.",
+    "textAr": "اكسري المربعات وسيبيها تدوب ببطء."
+   }
+  ],
+  "prepTasks": [],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Small amount of caffeine; count it toward her 200 mg limit."
+  },
+  "splitNote": "Him: 2 squares. Her: 1 square, skip when caffeine is already near 200 mg.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "sweet"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-010",
+  "nameAr": "زبادي يوناني صغير بالقرفة واللوز",
+  "summary": "About 170 kcal and 17 g protein (his 150 g cup).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 2,
+  "totalMin": 2,
+  "ingredients": [
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt (full-fat)",
+    "qty": 225,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 1.5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-almonds",
+    "name": "Almonds",
+    "qty": 9,
+    "unit": "g",
+    "note": "about 8",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Spoon the yogurt into cups and dust with cinnamon.",
+    "textAr": "حطي الزبادي في أكواب ورشي القرفة."
+   },
+   {
+    "text": "Crush the almonds over the top.",
+    "textAr": "فتّي اللوز فوقه."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "pack",
+    "title": "Pack cups for the office",
+    "titleAr": "جهّزي الأكواب للمكتب",
+    "who": "her",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 4
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Pasteurized yogurt."
+  },
+  "splitNote": "Him: 150 g cup, her: half.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "dairy",
+   "office"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-011",
+  "nameAr": "جبنة قريش وخيار",
+  "summary": "About 130 kcal and 17 g protein (his serving of 100 g).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 3,
+  "totalMin": 3,
+  "ingredients": [
+   {
+    "ingredientId": "ing-cottage-cheese",
+    "name": "cottage-cheese",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 0.5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cut the cucumber into sticks.",
+    "textAr": "قطّعي الخيار أصابع."
+   },
+   {
+    "text": "Spoon the cottage cheese into a tub, pepper it and eat with the cucumber.",
+    "textAr": "حطي القريش في علبة وفلفل وكليها مع الخيار."
+   }
+  ],
+  "prepTasks": [],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Pasteurized cheese only."
+  },
+  "splitNote": "Him: 100 g, her: half.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "dairy"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-013",
+  "nameAr": "جبنة وزيتون وخيار",
+  "summary": "About 190 kcal and 10 g protein (his serving with 50 g cheese).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 3,
+  "totalMin": 3,
+  "ingredients": [
+   {
+    "ingredientId": "ing-feta",
+    "name": "Feta or halloumi cubes",
+    "qty": 75,
+    "unit": "g",
+    "note": "pasteurized",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-olives-green",
+    "name": "Green olives",
+    "qty": 36,
+    "unit": "g",
+    "note": "about 9"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 150,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cut the cheese into cubes and the cucumber into rounds.",
+    "textAr": "قطّعي الجبنة مكعبات والخيار دواير."
+   },
+   {
+    "text": "Pack together with the olives.",
+    "textAr": "حطيهم مع الزيتون."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "pack",
+    "title": "Pack cheese, olives and cucumber boxes",
+    "titleAr": "جهّزي علب الجبنة والزيتون والخيار",
+    "who": "her",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 5
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Pasteurized cheese; halloumi is fine cooked or raw from sealed pack."
+  },
+  "splitNote": "Him: 50 g cheese, 6 olives. Her: half.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "dairy",
+   "office"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-014",
+  "nameAr": "ريكوتا بالفراولة",
+  "summary": "About 200 kcal and 15 g protein (his serving of 100 g).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 3,
+  "totalMin": 3,
+  "ingredients": [
+   {
+    "ingredientId": "ing-ricotta",
+    "name": "ricotta",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-strawberries",
+    "name": "strawberries",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey (raw)",
+    "qty": 5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Spoon ricotta into a small bowl.",
+    "textAr": "حطي الريكوتا في طبق صغير."
+   },
+   {
+    "text": "Top with sliced strawberries and drizzle the honey.",
+    "textAr": "حطي الفراولة والعسل."
+   }
+  ],
+  "prepTasks": [],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Pasteurized or milk-heated ricotta."
+  },
+  "splitNote": "Him: 100 g, her: half.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "dairy"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-015",
+  "nameAr": "زبادي مصري بالجوز",
+  "summary": "About 190 kcal and 8 g protein (his serving).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 2,
+  "totalMin": 2,
+  "ingredients": [
+   {
+    "ingredientId": "ing-plain-yogurt",
+    "name": "Full-fat plain zabadi",
+    "qty": 225,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-walnuts",
+    "name": "Walnuts",
+    "qty": 12,
+    "unit": "g",
+    "note": "about 6 halves",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 1,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Spoon the zabadi into a cup.",
+    "textAr": "حطي الزبادي في كوب."
+   },
+   {
+    "text": "Break walnuts on top and dust cinnamon.",
+    "textAr": "فتّي الجوز فوقه وحطي القرفة."
+   }
+  ],
+  "prepTasks": [],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 2
+  },
+  "safety": {
+   "note": "Pasteurized yogurt."
+  },
+  "splitNote": "Him: 150 g, 4 halves. Her: half.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "dairy"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-017",
+  "nameAr": "أصابع خيار مع حمص",
+  "summary": "About 120 kcal and 4 g protein (his serving).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 3,
+  "totalMin": 3,
+  "ingredients": [
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 225,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-hummus",
+    "name": "Hummus",
+    "qty": 70,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cut the cucumbers into sticks.",
+    "textAr": "قطّعي الخيار أصابع."
+   },
+   {
+    "text": "Portion the hummus into a small tub for dipping.",
+    "textAr": "حطي الحمص في علبة صغيرة للغمس."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "pack",
+    "title": "Cut cucumber sticks for the week and portion hummus",
+    "titleAr": "قطّعي أصابع الخيار وقسّمي الحمص",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {},
+  "splitNote": "Him: 150 g cucumber and 3 tbsp hummus. Her: half.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "legume"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-018",
+  "nameAr": "كرفس مع صوص طحينة",
+  "summary": "About 120 kcal and 3 g protein (his serving).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 5,
+  "totalMin": 5,
+  "ingredients": [
+   {
+    "ingredientId": "ing-celery",
+    "name": "celery",
+    "qty": 180,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-tahini",
+    "name": "Tahini",
+    "qty": 22,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Water",
+    "qty": 20,
+    "unit": "ml"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk the tahini with lemon juice, crushed garlic, water and a pinch of salt until pourable.",
+    "textAr": "اخفقي الطحينة مع الليمون والثوم والمية والملح لحد ما تبقى سايحة."
+   },
+   {
+    "text": "Cut the celery into sticks and dip.",
+    "textAr": "قطّعي الكرفس أصابع وغمّسيها."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "sauce",
+    "title": "Make the tahini sauce for the week",
+    "titleAr": "اعملي صوص الطحينة للأسبوع",
+    "who": "her",
+    "when": "saturday",
+    "kind": "hands",
+    "minutes": 5
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 5
+  },
+  "safety": {},
+  "splitNote": "Him: 120 g celery and 1 tbsp sauce. Her: half.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "vegetable"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-020",
+  "nameAr": "كابريزي صغيرة (طماطم وموتزاريلا)",
+  "summary": "About 160 kcal and 9 g protein (his serving).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 4,
+  "totalMin": 4,
+  "ingredients": [
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Cherry tomatoes",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-mozzarella",
+    "name": "Mozzarella balls",
+    "qty": 75,
+    "unit": "g",
+    "note": "pasteurized",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-basil",
+    "name": "Basil (sweet)",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-balsamic",
+    "name": "Balsamic vinegar",
+    "qty": 5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Halve the tomatoes and drain the mozzarella.",
+    "textAr": "قسّمي الطماطم نصين وصفّي الموتزاريلا."
+   },
+   {
+    "text": "Toss with basil, balsamic and a little pepper.",
+    "textAr": "قلّبيهم مع الريحان والبلسميك وفلفل."
+   }
+  ],
+  "prepTasks": [],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 1
+  },
+  "safety": {
+   "note": "Pasteurized mozzarella only."
+  },
+  "splitNote": "Him: two thirds, her: a third.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "dairy"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-021",
+  "nameAr": "فلفل صغير محشي بالجبنة والأعشاب",
+  "summary": "About 150 kcal and 5 g protein (his serving).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 10,
+  "totalMin": 10,
+  "ingredients": [
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Mini sweet peppers",
+    "qty": 150,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cream-cheese",
+    "name": "Cream cheese",
+    "qty": 60,
+    "unit": "g",
+    "note": "pasteurized",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-chives",
+    "name": "Chives",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix the cream cheese with crushed garlic, chopped herbs and lemon.",
+    "textAr": "اخلطي الكريم تشيز مع الثوم والأعشاب والليمون."
+   },
+   {
+    "text": "Halve the peppers, remove the seeds and pipe or spoon in the filling.",
+    "textAr": "قسّمي الفلفل وشيلي البذور واحشيه."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "fill",
+    "title": "Stuff peppers for the week; keep covered",
+    "titleAr": "احشي الفلفل للأسبوع وغطيه",
+    "who": "her",
+    "when": "saturday",
+    "kind": "hands",
+    "minutes": 10
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Pasteurized cream cheese."
+  },
+  "splitNote": "Him: two thirds, her: a third.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "dairy"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-023",
+  "nameAr": "رول فراخ باردة بالخيار",
+  "summary": "About 100 kcal and 14 g protein (his 2 slices).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 4,
+  "totalMin": 4,
+  "ingredients": [
+   {
+    "ingredientId": "ing-roast-chicken-breast",
+    "name": "Cold roast chicken, sliced",
+    "qty": 90,
+    "unit": "g",
+    "note": "about 3 slices"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-dijon",
+    "name": "Dijon mustard",
+    "qty": 8,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Spread a thin line of mustard on each slice.",
+    "textAr": "حطي خط رفيع مسطردة على كل شريحة."
+   },
+   {
+    "text": "Roll each slice around a cucumber stick.",
+    "textAr": "لفّي كل شريحة على عود خيار."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "cook",
+    "title": "Roast and slice chicken breast (Friday batch)",
+    "titleAr": "اشوي وقطّعي صدور الفراخ (دفعة الجمعة)",
+    "who": "him",
+    "when": "friday",
+    "kind": "oven",
+    "minutes": 30
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "herTargetTempC": 74,
+   "note": "Chicken cooked to 74 C, eaten within 3 days."
+  },
+  "splitNote": "Him: 2 slices. Her: 1.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "chicken",
+   "batch"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-031",
+  "nameAr": "فراولة بالكريمة المخفوقة",
+  "summary": "About 120 kcal (his serving).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 5,
+  "totalMin": 5,
+  "ingredients": [
+   {
+    "ingredientId": "ing-strawberries",
+    "name": "strawberries",
+    "qty": 115,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-heavy-cream",
+    "name": "Whipping cream",
+    "qty": 45,
+    "unit": "g",
+    "note": "pasteurized",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-vanilla",
+    "name": "Vanilla extract (pure)",
+    "qty": 1,
+    "unit": "ml"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whip the chilled cream with the vanilla into soft peaks, no sugar.",
+    "textAr": "اخفقي الكريم الباردة مع الفانيليا لحد ما تتماسك من غير سكر."
+   },
+   {
+    "text": "Spoon over the strawberries.",
+    "textAr": "حطيها على الفراولة."
+   }
+  ],
+  "prepTasks": [],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Pasteurized cream only."
+  },
+  "splitNote": "Him: 75 g strawberries, her: half.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "sweet"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-036",
+  "nameAr": "قهوة على طريقة بوليت بروف",
+  "summary": "About 130 kcal. His drink only, in place of the daily milk coffee, not on top.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 3,
+  "totalMin": 3,
+  "ingredients": [
+   {
+    "ingredientId": "ing-ghee",
+    "name": "Ghee / samna baladi",
+    "qty": 14,
+    "unit": "g",
+    "note": "1 tbsp",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-coconut-oil",
+    "name": "Coconut oil",
+    "qty": 5,
+    "unit": "g",
+    "note": "optional, keep small",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Brew the coffee.",
+    "textAr": "حضّري القهوة."
+   },
+   {
+    "text": "Blend with the ghee until frothy.",
+    "textAr": "اخفقيها مع السمنة لحد ما تبقى رغوية."
+   }
+  ],
+  "prepTasks": [],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Her caffeine stays under 200 mg a day."
+  },
+  "splitNote": "His drink only; she skips it (caffeine limit).",
+  "tags": [
+   "library-v5",
+   "snack",
+   "drink"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-037",
+  "nameAr": "هوت شوكليت لبن قليل الدسم بالكاكاو",
+  "summary": "About 80 kcal and 7 g protein.",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 5,
+  "totalMin": 5,
+  "ingredients": [
+   {
+    "ingredientId": "ing-milk-low-fat",
+    "name": "Milk (low-fat)",
+    "qty": 375,
+    "unit": "ml",
+    "note": "almond milk not in pantry"
+   },
+   {
+    "ingredientId": "ing-cocoa",
+    "name": "Cocoa powder (unsweetened)",
+    "qty": 12,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-stevia",
+    "name": "Stevia (pure)",
+    "qty": 0.5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 0.3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-vanilla",
+    "name": "Vanilla extract (pure)",
+    "qty": 1,
+    "unit": "ml"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk the cocoa with a splash of cold milk into a paste.",
+    "textAr": "اخفقي الكاكاو مع شوية لبن بارد لحد ما يبقى معجون."
+   },
+   {
+    "text": "Heat the rest of the milk with stevia and salt until steaming, stir in the paste and vanilla.",
+    "textAr": "سخّني باقي اللبن مع الستيفيا والملح ثم ضيفي المعجون والفانيليا.",
+    "minutes": 3,
+    "timerLabel": "Heat milk"
+   }
+  ],
+  "prepTasks": [],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Milk pasteurized; cocoa counts a little toward caffeine."
+  },
+  "splitNote": "Him: 250 ml. Her: 125 ml.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "drink"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-041",
+  "nameAr": "خيار بدقة مصرية وزيت زيتون",
+  "summary": "About 110 kcal (his serving).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 5,
+  "totalMin": 5,
+  "ingredients": [
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 300,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-hazelnuts",
+    "name": "Hazelnuts",
+    "qty": 10,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "name": "Sesame seeds (white)",
+    "qty": 5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Coriander (ground)",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 1.5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 0.5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Toast the hazelnuts and sesame, crush with coriander, cumin and salt to make dukkah.",
+    "textAr": "حمّصي البندق والسمسم وافرميهم مع الكسبرة والكمون والملح.",
+    "minutes": 3,
+    "timerLabel": "Dukkah"
+   },
+   {
+    "text": "Dip each cucumber piece in the oil, then in the dukkah.",
+    "textAr": "غمّسي الخيار في الزيت ثم في الدقة."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "dukkah",
+    "title": "Make a jar of dukkah (40 g nuts and seeds, spices)",
+    "titleAr": "اعملي برطمان دقة",
+    "who": "her",
+    "when": "saturday",
+    "kind": "hands",
+    "minutes": 8
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 14
+  },
+  "safety": {},
+  "splitNote": "Him: 200 g cucumber. Her: half.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "nuts"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-042",
+  "nameAr": "بيض مسلوق مع لبنة",
+  "summary": "About 220 kcal and 17 g protein (his 2 eggs).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 4,
+  "totalMin": 4,
+  "ingredients": [
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs, boiled",
+    "qty": 3,
+    "unit": "pc",
+    "note": "him 2, her 1"
+   },
+   {
+    "ingredientId": "ing-labneh",
+    "name": "Labneh",
+    "qty": 45,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-zaatar",
+    "name": "Za'atar (DIY blend)",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 6,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "name": "Sumac",
+    "qty": 0.5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Peel the eggs and halve.",
+    "textAr": "قشّري البيض وقسّميه."
+   },
+   {
+    "text": "Add a spoon of labneh to each cup, dust za'atar and sumac and drizzle the oil.",
+    "textAr": "حطي ملعقة لبنة وحطي الزعتر والسماق والزيت."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "eggs",
+    "title": "Boil 12 eggs for the week",
+    "titleAr": "اسلق ١٢ بيضة للأسبوع",
+    "who": "either",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 12
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Eggs fully set; pasteurized dairy."
+  },
+  "splitNote": "Him: 2 eggs. Her: 1.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "egg"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-043",
+  "nameAr": "أصابع حلوم مشوية",
+  "summary": "About 250 kcal and 17 g protein (his 80 g).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 6,
+  "totalMin": 6,
+  "ingredients": [
+   {
+    "ingredientId": "ing-halloumi",
+    "name": "Halloumi",
+    "qty": 120,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 10,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 4,
+    "unit": "g",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cut the halloumi into sticks.",
+    "textAr": "قطّعي الحلوم أصابع."
+   },
+   {
+    "text": "Sear in a hot dry pan until golden on all sides, 1 to 2 minutes each.",
+    "textAr": "احمّريها في طاسة سخنة ناشفة لحد ما تدهّب من كل جهة.",
+    "minutes": 5,
+    "timerLabel": "Sear"
+   },
+   {
+    "text": "Dress with lemon, oregano and oil.",
+    "textAr": "حطي الليمون والأوريجانو والزيت."
+   }
+  ],
+  "prepTasks": [],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "note": "Pasteurized halloumi, cooked through."
+  },
+  "splitNote": "Him: 80 g. Her: 40 g.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "dairy",
+   "quick"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-044",
+  "nameAr": "بول زبادي يوناني بالأعشاب",
+  "summary": "About 200 kcal and 20 g protein (his serving).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 4,
+  "totalMin": 4,
+  "ingredients": [
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt (full-fat)",
+    "qty": 225,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 120,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-zaatar",
+    "name": "Za'atar (DIY blend)",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 8,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-dill",
+    "name": "Dill (shabat)",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 0.5,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Dice the cucumber and fold into the yogurt with the dill and salt.",
+    "textAr": "قطّعي الخيار وضيفيه للزبادي مع الشبت والملح."
+   },
+   {
+    "text": "Finish with oil and za'atar.",
+    "textAr": "حطي الزيت والزعتر."
+   }
+  ],
+  "prepTasks": [],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 2
+  },
+  "safety": {
+   "note": "Pasteurized yogurt."
+  },
+  "splitNote": "Him: 150 g yogurt. Her: half.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "dairy"
+  ]
+ },
+ {
+  "id": "dish-lib-snack-045",
+  "nameAr": "مافن بيض بالفيتا والسبانخ (من الدفعة)",
+  "summary": "About 140 kcal and 13 g protein (his 2 muffins).",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 3,
+  "totalMin": 3,
+  "ingredients": [
+   {
+    "ingredientId": "ing-egg",
+    "name": "Eggs (large)",
+    "qty": 4.5,
+    "unit": "pc",
+    "note": "3 muffins"
+   },
+   {
+    "ingredientId": "ing-feta",
+    "name": "Feta cheese (pasteurized)",
+    "qty": 45,
+    "unit": "g",
+    "note": "pasteurized",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-spinach",
+    "name": "Spinach",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 0.5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-labneh",
+    "name": "Labneh",
+    "qty": 45,
+    "unit": "g",
+    "note": "optional dip"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Take muffins from the fridge, reheat in a microwave until steaming hot (74 C inside).",
+    "textAr": "طلعي المافن وسخّنيه في المايكرويف لحد ما يبقى سخن جداً (٧٤ درجة).",
+    "minutes": 2,
+    "timerLabel": "Reheat",
+    "tempC": 74
+   },
+   {
+    "text": "Serve with labneh or hot sauce.",
+    "textAr": "قدّميه مع اللبنة أو الشطة."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "bake",
+    "title": "Beat 12 eggs with feta, spinach, tomato and pepper, fill a muffin tin, bake at 180 C for 20 minutes",
+    "titleAr": "اخفقي ١٢ بيضة مع الفيتا والسبانخ والطماطم والفلفل واحشي صينية المافن واخبزيها ١٨٠ درجة ٢٠ دقيقة",
+    "who": "him",
+    "when": "saturday",
+    "kind": "oven",
+    "minutes": 25
+   },
+   {
+    "id": "chop",
+    "title": "Chop spinach and tomato and grease the tin",
+    "titleAr": "قطّعي السبانخ والطماطم ودهني الصينية",
+    "who": "her",
+    "when": "saturday",
+    "kind": "hands",
+    "minutes": 10
+   },
+   {
+    "id": "bag",
+    "title": "Cool, bag in pairs, refrigerate",
+    "titleAr": "برّديها وعبّيها اثنين اثنين وفي التلاجة",
+    "who": "her",
+    "when": "saturday",
+    "kind": "hands",
+    "minutes": 5,
+    "dependsOn": [
+     "bake"
+    ],
+    "maxWaitMin": 60
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Egg muffins x 6, date",
+   "keepsDaysFridge": 4
+  },
+  "safety": {
+   "herTargetTempC": 74,
+   "note": "Eggs baked until set; reheat until steaming hot (74 C)."
+  },
+  "splitNote": "Him: 2 muffins. Her: 1.",
+  "tags": [
+   "library-v5",
+   "snack",
+   "egg",
+   "batch",
+   "office"
+  ]
+ }
+]

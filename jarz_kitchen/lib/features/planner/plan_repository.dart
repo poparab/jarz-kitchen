@@ -1,0 +1,158 @@
+// Plan repository + providers: week entries, slot edits, drafts, coach drafts.
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/db/database.dart';
+import '../../core/providers.dart';
+import 'rules/auto_plan.dart';
+
+/// Friday that starts the week being viewed.
+class PlanWeekNotifier extends Notifier<DateTime> {
+  @override
+  DateTime build() => prepWeekStart(today());
+  void set(DateTime friday) => state = dateOnly(friday);
+  void shift(int weeks) => state = state.add(Duration(days: 7 * weeks));
+}
+
+final planWeekProvider = NotifierProvider<PlanWeekNotifier, DateTime>(PlanWeekNotifier.new);
+
+/// Entries (Fri..Thu) of the week starting at [friday].
+final weekEntriesProvider = StreamProvider.family<List<PlanEntry>, DateTime>((ref, friday) {
+  final db = ref.watch(dbProvider);
+  final end = friday.add(const Duration(days: 7));
+  return (db.select(db.planEntries)
+        ..where((t) => t.deleted.equals(false) & t.day.isBiggerOrEqualValue(friday) & t.day.isSmallerThanValue(end))
+        ..orderBy([(t) => OrderingTerm.asc(t.day)]))
+      .watch();
+});
+
+final swimDaysProvider = FutureProvider<List<int>>((ref) async {
+  final db = ref.watch(dbProvider);
+  // re-read when settings change
+  ref.watch(_settingsTickProvider);
+  return readSwimDays(db);
+});
+
+final _settingsTickProvider = StreamProvider<int>((ref) {
+  final db = ref.watch(dbProvider);
+  return db.select(db.settings).watch().map((r) => r.length);
+});
+
+class PlanRepository {
+  final AppDatabase db;
+  PlanRepository(this.db);
+
+  Future<List<PlanEntry>> _slot(DateTime day, String slot) => (db.select(db.planEntries)
+        ..where((t) => t.deleted.equals(false) & t.day.equals(dateOnly(day)) & t.slot.equals(slot)))
+      .get();
+
+  Future<void> _softDelete(Iterable<String> ids) async {
+    if (ids.isEmpty) return;
+    await (db.update(db.planEntries)..where((t) => t.id.isIn(ids)))
+        .write(PlanEntriesCompanion(deleted: const Value(true), updatedAt: Value(DateTime.now())));
+  }
+
+  /// Put [dishId] into a slot (replaces what is there). Null clears the slot.
+  Future<void> setSlot(DateTime day, String slot, String? dishId, {bool? carbDay}) async {
+    final existing = await _slot(day, slot);
+    final keepCarb = carbDay ?? (existing.isNotEmpty && existing.first.carbDay);
+    await _softDelete(existing.map((e) => e.id));
+    if (dishId == null) return;
+    await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(
+          id: newId(),
+          day: dateOnly(day),
+          slot: slot,
+          dishId: Value(dishId),
+          carbDay: Value(slot == 'dinner' && keepCarb),
+          updatedAt: Value(DateTime.now()),
+        ));
+  }
+
+  Future<void> setStatus(String entryId, String status) async {
+    await (db.update(db.planEntries)..where((t) => t.id.equals(entryId)))
+        .write(PlanEntriesCompanion(status: Value(status), updatedAt: Value(DateTime.now())));
+  }
+
+  Future<void> setCarbDay(String entryId, bool v) async {
+    await (db.update(db.planEntries)..where((t) => t.id.equals(entryId)))
+        .write(PlanEntriesCompanion(carbDay: Value(v), updatedAt: Value(DateTime.now())));
+  }
+
+  /// Swap the whole slot content between two days (same slot).
+  Future<void> swapDays(DateTime a, DateTime b, String slot) async {
+    final ea = await _slot(a, slot);
+    final eb = await _slot(b, slot);
+    final now = Value(DateTime.now());
+    for (final e in ea) {
+      await (db.update(db.planEntries)..where((t) => t.id.equals(e.id)))
+          .write(PlanEntriesCompanion(day: Value(dateOnly(b)), updatedAt: now));
+    }
+    for (final e in eb) {
+      await (db.update(db.planEntries)..where((t) => t.id.equals(e.id)))
+          .write(PlanEntriesCompanion(day: Value(dateOnly(a)), updatedAt: now));
+    }
+  }
+
+  /// Clear every non-locked entry of the week.
+  Future<void> clearWeek(DateTime friday, {Set<String> lockedIds = const {}}) async {
+    final end = friday.add(const Duration(days: 7));
+    final rows = await (db.select(db.planEntries)
+          ..where((t) => t.deleted.equals(false) & t.day.isBiggerOrEqualValue(friday) & t.day.isSmallerThanValue(end)))
+        .get();
+    await _softDelete(rows.where((r) => !lockedIds.contains(r.id)).map((r) => r.id));
+  }
+
+  /// Insert drafted entries; open slots (same day + slot) are replaced, locked entries stay.
+  Future<void> applyDraft(List<PlanEntriesCompanion> draft, {Set<String> lockedIds = const {}}) async {
+    await db.transaction(() async {
+      for (final c in draft) {
+        final day = c.day.value;
+        final slot = c.slot.value;
+        final existing = await _slot(day, slot);
+        await _softDelete(existing.where((e) => !lockedIds.contains(e.id)).map((e) => e.id));
+        if (existing.any((e) => lockedIds.contains(e.id))) continue;
+        await db.into(db.planEntries).insert(c.copyWith(updatedAt: Value(DateTime.now())));
+      }
+    });
+  }
+
+  /// Apply a Coach `plan_draft` note: payload {"entries":[{"day","slot","dishId"}]}.
+  /// Replaces PLANNED entries of those slots (cooked/eaten ones stay) and marks the note accepted.
+  /// Returns how many slots were written.
+  Future<int> applyCoachDraft(CoachNote note) async {
+    if (note.kind != 'plan_draft' || note.payloadJson == null) return 0;
+    final raw = jsonDecode(note.payloadJson!);
+    final list = raw is Map ? raw['entries'] : null;
+    if (list is! List) return 0;
+    var n = 0;
+    await db.transaction(() async {
+      for (final m in list.whereType<Map>()) {
+        final day = DateTime.tryParse('${m['day']}');
+        final slot = m['slot'] as String?;
+        final dishId = m['dishId'] as String?;
+        if (day == null || slot == null || dishId == null) continue;
+        final d = dateOnly(day);
+        final existing = await _slot(d, slot);
+        if (existing.any((e) => e.status != 'planned')) continue;
+        final carb = existing.isNotEmpty && existing.first.carbDay;
+        await _softDelete(existing.map((e) => e.id));
+        await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(
+              id: newId(),
+              day: d,
+              slot: slot,
+              dishId: Value(dishId),
+              carbDay: Value(carb),
+              updatedAt: Value(DateTime.now()),
+            ));
+        n++;
+      }
+      await (db.update(db.coachNotes)..where((t) => t.id.equals(note.id)))
+          .write(CoachNotesCompanion(accepted: const Value(true), updatedAt: Value(DateTime.now())));
+    });
+    return n;
+  }
+}
+
+final planRepositoryProvider = Provider<PlanRepository>((ref) => PlanRepository(ref.watch(dbProvider)));

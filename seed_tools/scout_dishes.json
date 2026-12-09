@@ -1,0 +1,4645 @@
+[
+ {
+  "id": "dish-scout-kofta-el-hati",
+  "name": "Kofta el Hati with tahini sauce and tomato-onion salad",
+  "nameAr": "كفتة الحاتي",
+  "mealType": "dinner",
+  "proteinType": "beef",
+  "tradition": "Egyptian",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.themediterraneandish.com/kofta-kebab-recipe/",
+  "equipment": "Electric grill",
+  "summary": "Kababgy-style beef and lamb kofta with allspice, cardamom and sumac, finished with lemony tahini and a sharp tomato-onion salad. Native name: Kofta el Hati (كفتة الحاتي).",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-mince",
+    "qty": 400,
+    "unit": "g",
+    "group": "Kofta"
+   },
+   {
+    "ingredientId": "ing-lamb-mince",
+    "qty": 350,
+    "unit": "g",
+    "group": "Kofta"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "qty": 120,
+    "unit": "g",
+    "group": "Kofta",
+    "note": "grated and squeezed dry"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "qty": 40,
+    "unit": "g",
+    "group": "Kofta",
+    "note": "finely chopped"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 12,
+    "unit": "g",
+    "group": "Kofta",
+    "note": "grated"
+   },
+   {
+    "ingredientId": "ing-allspice",
+    "qty": 3,
+    "unit": "g",
+    "group": "Kofta"
+   },
+   {
+    "ingredientId": "ing-cardamom",
+    "qty": 1.5,
+    "unit": "g",
+    "group": "Kofta"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "qty": 3,
+    "unit": "g",
+    "group": "Kofta"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "qty": 4,
+    "unit": "g",
+    "group": "Kofta"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "qty": 2,
+    "unit": "g",
+    "group": "Kofta",
+    "note": "bold"
+   },
+   {
+    "ingredientId": "ing-nutmeg",
+    "qty": 0.5,
+    "unit": "g",
+    "group": "Kofta"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Kofta"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "qty": 2,
+    "unit": "g",
+    "group": "Kofta"
+   },
+   {
+    "ingredientId": "ing-skewers",
+    "qty": 6,
+    "unit": "pc",
+    "group": "Kofta",
+    "note": "flat metal skewers"
+   },
+   {
+    "ingredientId": "ing-tahini",
+    "qty": 45,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 35,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 4,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-water",
+    "qty": 40,
+    "unit": "ml",
+    "group": "Sauce",
+    "note": "to loosen"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad",
+    "note": "diced"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "qty": 70,
+    "unit": "g",
+    "group": "Salad",
+    "note": "thin"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "qty": 20,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "qty": 2,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Heat the grill on max for 5 min while you press the kofta onto flat skewers in finger-thick logs.",
+   "Grill the kofta 3 min per side, 9 to 10 min in total, until deeply browned.",
+   "Check one log: 71 °C at the centre for her; his can be pulled just after.",
+   "Whisk the tahini, lemon, garlic and water into a pourable sauce; toss the salad with sumac and oil.",
+   "Serve the kofta over the salad and spoon the tahini over."
+  ],
+  "prepTasks": [
+   {
+    "id": "mix",
+    "title": "Mix the mince with the squeezed onion and spices, knead 3 min until sticky, chill",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 15
+   },
+   {
+    "id": "shape",
+    "title": "Press onto skewers in logs, tray and cover",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": [
+     "mix"
+    ]
+   },
+   {
+    "id": "sauce",
+    "title": "Whisk the tahini sauce into a jar",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 5
+   },
+   {
+    "id": "thaw",
+    "title": "Move the kofta bag from freezer to fridge",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Kofta logs on skewers · 750 g · him 2/3, her 1/3 · cook day · date"
+  },
+  "safety": {
+   "note": "Mince to 71 °C for her; no bread, so keep the mix cold while shaping.",
+   "herTargetTempC": 71
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No pita. Optional measured carb night: 150 g cooked legumes.",
+  "tags": [
+   "scout",
+   "grill",
+   "beef",
+   "kebab",
+   "egyptian"
+  ]
+ },
+ {
+  "id": "dish-scout-singari-sea-bass",
+  "name": "Singari sea bass with tahini and green salad",
+  "nameAr": "قاروص سنجاري",
+  "mealType": "dinner",
+  "proteinType": "fish",
+  "tradition": "Egyptian",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 40,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://amiraspantry.com/baked-sea-bass/",
+  "equipment": "Oven or air fryer",
+  "summary": "Whole butterflied sea bass (قاروص, Dicentrarchus labrax) under cumin salt and a tomato, pepper and cilantro topping, baked in foil boats with a lime squeeze and tahini.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-sea-bass",
+    "qty": 1700,
+    "unit": "g",
+    "group": "Fish",
+    "note": "whole, gutted, butterflied by the fish shop"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "qty": 6,
+    "unit": "g",
+    "group": "Fish"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Fish"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Fish"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 250,
+    "unit": "g",
+    "group": "Topping",
+    "note": "finely diced"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "qty": 80,
+    "unit": "g",
+    "group": "Topping",
+    "note": "finely diced"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "qty": 120,
+    "unit": "g",
+    "group": "Topping",
+    "note": "finely diced"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 12,
+    "unit": "g",
+    "group": "Topping"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "qty": 30,
+    "unit": "g",
+    "group": "Topping"
+   },
+   {
+    "ingredientId": "ing-red-chili",
+    "qty": 10,
+    "unit": "g",
+    "group": "Topping",
+    "note": "bold, minced"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "qty": 30,
+    "unit": "g",
+    "group": "Topping"
+   },
+   {
+    "ingredientId": "ing-tahini",
+    "qty": 40,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 30,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-water",
+    "qty": 40,
+    "unit": "ml",
+    "group": "Sauce",
+    "note": "to loosen"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "qty": 200,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 200,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 150,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 10,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Heat the oven to 220 °C. Rub the fish with cumin, salt and oil and lay it on foil.",
+   "Pile the topping over the fish and fold the foil into a loose boat.",
+   "Bake 22 min, open the foil and bake 5 min more.",
+   "Fish is done at 63 °C or when the flesh turns opaque at the spine.",
+   "Whisk the tahini sauce, toss the salad, squeeze lime over the fish and serve."
+  ],
+  "prepTasks": [
+   {
+    "id": "clean",
+    "title": "Ask the fish shop to gut and butterfly the bass; pat dry",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 5
+   },
+   {
+    "id": "topping",
+    "title": "Chop the topping, keep in a jar in the fridge",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 15
+   },
+   {
+    "id": "rub",
+    "title": "Rub the fish with cumin salt and oil, wrap and chill",
+    "who": "him",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 5
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "labelNote": "Butterflied sea bass · 1.7 kg · him 2/3, her 1/3 · cook day · date"
+  },
+  "safety": {
+   "note": "Fish to 63 °C and fully opaque for her. Sea bass is low in mercury. Check for stray bones.",
+   "herTargetTempC": 63
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No rice or pita. Optional carb night: 200 g raw weight roasted potato.",
+  "tags": [
+   "scout",
+   "oven",
+   "passive",
+   "fish",
+   "egyptian"
+  ]
+ },
+ {
+  "id": "dish-scout-lebanese-lemon-garlic-chicken",
+  "name": "Lebanese lemon-garlic chicken with warm tahini yogurt and fattoush",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "chicken",
+  "tradition": "Lebanese",
+  "heat": 0,
+  "activeMin": 15,
+  "totalMin": 30,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.recipetineats.com/lebanese-lemon-garlic-chicken-al-aseel-copycat/",
+  "equipment": "Electric grill",
+  "summary": "Yogurt, garlic and lemon marinated chicken pieces grilled until charred at the edges, with a warm lemon-garlic tahini yogurt and a pita-free fattoush. Native name: Dajaj bil Toum wal Hamod.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "qty": 400,
+    "unit": "g",
+    "group": "Protein",
+    "note": "cut in chunks"
+   },
+   {
+    "ingredientId": "ing-chicken-breast",
+    "qty": 350,
+    "unit": "g",
+    "group": "Protein",
+    "note": "cut in chunks"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "qty": 100,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 24,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "crushed"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "qty": 2,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 40,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "added at thaw"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "qty": 100,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-tahini",
+    "qty": 30,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 6,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 25,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-water",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Sauce",
+    "note": "to loosen"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "qty": 150,
+    "unit": "g",
+    "group": "Fattoush"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 250,
+    "unit": "g",
+    "group": "Fattoush"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 200,
+    "unit": "g",
+    "group": "Fattoush"
+   },
+   {
+    "ingredientId": "ing-radish",
+    "qty": 60,
+    "unit": "g",
+    "group": "Fattoush"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "qty": 15,
+    "unit": "g",
+    "group": "Fattoush"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "qty": 3,
+    "unit": "g",
+    "group": "Fattoush"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 20,
+    "unit": "g",
+    "group": "Fattoush"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Fattoush"
+   }
+  ],
+  "steps": [
+   "Heat the grill on max for 5 min; thread the chicken onto skewers or lay it flat.",
+   "Grill 6 min per side, 12 min in total, until charred in spots.",
+   "Chicken must reach 74 °C for her; rest 3 min.",
+   "Warm the tahini yogurt in a small pan for 2 min on low, do not boil.",
+   "Toss the fattoush with sumac, lemon and oil and serve beside the chicken."
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Mix yogurt, garlic, oil, salt and pepper through the chicken, bag and freeze flat",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10
+   },
+   {
+    "id": "sauce",
+    "title": "Whisk the tahini yogurt into a jar",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 5
+   },
+   {
+    "id": "thaw",
+    "title": "Move the chicken bag to the fridge and stir in the lemon juice",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Chicken in yogurt marinade · 750 g · him 2/3, her 1/3 · cook day · add lemon juice at thaw"
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for her; pasteurized yogurt only.",
+   "herTargetTempC": 74
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No pita in the fattoush. Optional carb night: 150 g cooked basmati for her.",
+  "tags": [
+   "scout",
+   "grill",
+   "chicken",
+   "lebanese"
+  ]
+ },
+ {
+  "id": "dish-scout-tavuk-sis",
+  "name": "Turkish red-pepper chicken skewers with cacik",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "chicken",
+  "tradition": "Turkish",
+  "heat": 2,
+  "activeMin": 15,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.themediterraneandish.com/turkish-chicken-kabobs-tavuk-sis/",
+  "equipment": "Electric grill",
+  "summary": "Thigh cubes in a red pepper, tomato paste and chili flake marinade with dried mint, grilled on skewers beside charred peppers and a garlicky cucumber-yogurt cacik. Native name: Tavuk Şiş.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein",
+    "note": "cut in 3 cm cubes"
+   },
+   {
+    "ingredientId": "ing-tomato-paste",
+    "qty": 40,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-harissa",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "stands in for biber salcasi"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 30,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "bold"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "dried"
+   },
+   {
+    "ingredientId": "ing-thyme",
+    "qty": 2,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "dried"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 15,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "qty": 250,
+    "unit": "g",
+    "group": "Grilled veg",
+    "note": "wide strips"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "qty": 100,
+    "unit": "g",
+    "group": "Grilled veg",
+    "note": "wedges"
+   },
+   {
+    "ingredientId": "ing-skewers",
+    "qty": 6,
+    "unit": "pc",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "qty": 200,
+    "unit": "g",
+    "group": "Cacik"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 150,
+    "unit": "g",
+    "group": "Cacik",
+    "note": "grated, squeezed"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 4,
+    "unit": "g",
+    "group": "Cacik"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "qty": 5,
+    "unit": "g",
+    "group": "Cacik"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 2,
+    "unit": "g",
+    "group": "Cacik"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "qty": 150,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 200,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Heat the grill on max for 5 min and thread the cubes onto skewers.",
+   "Grill the skewers 4 min per side, 12 to 14 min in total, with the peppers and onion alongside.",
+   "Chicken to 74 °C for her.",
+   "Serve with the cacik and a lemony romaine and tomato salad."
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Cube and marinate the chicken, bag and freeze flat",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12
+   },
+   {
+    "id": "cacik",
+    "title": "Mix the cacik, keep in the fridge",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 8
+   },
+   {
+    "id": "thaw",
+    "title": "Move the chicken bag from freezer to fridge",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Tavuk sis cubes · 750 g · him 2/3, her 1/3 · cook day · date"
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for her.",
+   "herTargetTempC": 74
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No bread or rice; optional 150 g cooked legumes carb night.",
+  "tags": [
+   "scout",
+   "grill",
+   "chicken",
+   "kebab",
+   "turkish"
+  ]
+ },
+ {
+  "id": "dish-scout-adana-kebab",
+  "name": "Spicy Adana kebab with sumac onions and yogurt",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "lamb",
+  "tradition": "Turkish",
+  "heat": 3,
+  "activeMin": 15,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.themediterraneandish.com/adana-kebabs/",
+  "equipment": "Electric grill",
+  "summary": "Hand-kneaded lamb and beef kebabs with chili, cumin and smoked paprika, served with sumac onions, tomato and yogurt. Native name: Adana Kebap.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-lamb-mince",
+    "qty": 450,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-beef-mince",
+    "qty": 300,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "qty": 100,
+    "unit": "g",
+    "group": "Kebab",
+    "note": "grated and squeezed dry"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 12,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "qty": 10,
+    "unit": "g",
+    "group": "Kebab",
+    "note": "bold, Urfa-style"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "qty": 3,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "qty": 4,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "qty": 4,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "qty": 5,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-tomato-paste",
+    "qty": 20,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 20,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 9,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-skewers",
+    "qty": 6,
+    "unit": "pc",
+    "group": "Kebab",
+    "note": "flat swords"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "qty": 120,
+    "unit": "g",
+    "group": "Sumac onions",
+    "note": "thin"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "qty": 5,
+    "unit": "g",
+    "group": "Sumac onions"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "qty": 15,
+    "unit": "g",
+    "group": "Sumac onions"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 15,
+    "unit": "g",
+    "group": "Sumac onions"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 300,
+    "unit": "g",
+    "group": "Side",
+    "note": "sliced"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "qty": 40,
+    "unit": "g",
+    "group": "Side",
+    "note": "long green, grilled"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "qty": 150,
+    "unit": "g",
+    "group": "Side"
+   }
+  ],
+  "steps": [
+   "Heat the grill on max for 5 min; mold the chilled mince around flat skewers.",
+   "Grill 4 min per side, 8 to 10 min in total, until charred with a juicy middle.",
+   "Mince reaches 71 °C at the centre for her.",
+   "Toss the onions with sumac, parsley and lemon; serve with tomato, grilled chili and yogurt."
+  ],
+  "prepTasks": [
+   {
+    "id": "knead",
+    "title": "Knead the mince with onion, spices and oil for 4 min, chill overnight",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 15
+   },
+   {
+    "id": "shape",
+    "title": "Mold onto skewers, tray and wrap",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": [
+     "knead"
+    ]
+   },
+   {
+    "id": "thaw",
+    "title": "Move the kebab tray from freezer to fridge",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Adana logs on skewers · 750 g · him 2/3, her 1/3 · cook day · date"
+  },
+  "safety": {
+   "note": "Mince to 71 °C for her.",
+   "herTargetTempC": 71
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No flatbread. Optional carb night: 150 g cooked legumes.",
+  "tags": [
+   "scout",
+   "grill",
+   "lamb",
+   "kebab",
+   "turkish"
+  ]
+ },
+ {
+  "id": "dish-scout-joojeh-kabab",
+  "name": "Saffron joojeh kabab with mast-o-khiar and Shirazi salad",
+  "nameAr": "جوجه کباب",
+  "mealType": "dinner",
+  "proteinType": "chicken",
+  "tradition": "Persian",
+  "heat": 0,
+  "activeMin": 15,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://urbanfarmandkitchen.com/joojeh-kabob-persian-saffron-chicken-kabab-recipe/",
+  "equipment": "Electric grill",
+  "summary": "Chicken in a saffron, onion and yogurt marinade with a little lemon, grilled golden, plus cucumber-yogurt and a chopped Shirazi salad. Native name: جوجه کباب (Joojeh Kabab).",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-breast",
+    "qty": 400,
+    "unit": "g",
+    "group": "Protein",
+    "note": "cubed"
+   },
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "qty": 350,
+    "unit": "g",
+    "group": "Protein",
+    "note": "cubed"
+   },
+   {
+    "ingredientId": "ing-saffron",
+    "qty": 0.5,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "ground, bloomed in 30 ml hot water"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "qty": 100,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "grated"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "qty": 120,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-turmeric",
+    "qty": 2,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 12,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 35,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "added at thaw"
+   },
+   {
+    "ingredientId": "ing-butter",
+    "qty": 15,
+    "unit": "g",
+    "group": "Baste",
+    "note": "melted with a pinch of saffron"
+   },
+   {
+    "ingredientId": "ing-skewers",
+    "qty": 6,
+    "unit": "pc",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "qty": 200,
+    "unit": "g",
+    "group": "Mast-o-khiar"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 120,
+    "unit": "g",
+    "group": "Mast-o-khiar"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "qty": 5,
+    "unit": "g",
+    "group": "Mast-o-khiar"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 250,
+    "unit": "g",
+    "group": "Shirazi salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 250,
+    "unit": "g",
+    "group": "Shirazi salad"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "qty": 60,
+    "unit": "g",
+    "group": "Shirazi salad"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "qty": 25,
+    "unit": "g",
+    "group": "Shirazi salad"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "qty": 1,
+    "unit": "g",
+    "group": "Shirazi salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 10,
+    "unit": "g",
+    "group": "Shirazi salad"
+   }
+  ],
+  "steps": [
+   "Heat the grill on max for 5 min and thread the chicken onto skewers.",
+   "Grill 5 min per side, 10 to 12 min in total, brushing with saffron butter once.",
+   "Chicken to 74 °C for her, rest 3 min.",
+   "Serve with the mast-o-khiar and the Shirazi salad."
+  ],
+  "prepTasks": [
+   {
+    "id": "bloom",
+    "title": "Grind and bloom the saffron in hot water",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 3
+   },
+   {
+    "id": "marinate",
+    "title": "Marinate the cubes, bag and freeze flat",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12,
+    "dependsOn": [
+     "bloom"
+    ]
+   },
+   {
+    "id": "mast",
+    "title": "Mix the mast-o-khiar",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 8
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and stir in the lemon juice",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Joojeh in saffron yogurt · 750 g · him 2/3, her 1/3 · cook day · add lemon at thaw"
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for her.",
+   "herTargetTempC": 74
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No rice. Optional carb night: 150 g saffron basmati for her.",
+  "tags": [
+   "scout",
+   "grill",
+   "chicken",
+   "kebab",
+   "persian"
+  ]
+ },
+ {
+  "id": "dish-scout-kabab-koobideh",
+  "name": "Kabab koobideh with saffron butter, charred tomatoes and mast-o-khiar",
+  "nameAr": "کباب کوبیده",
+  "mealType": "dinner",
+  "proteinType": "beef",
+  "tradition": "Persian",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://urbanfarmandkitchen.com/kabob-koobideh-persian-beef-kebab-recipe/",
+  "equipment": "Electric grill",
+  "summary": "Finely kneaded beef and lamb kebab on wide skewers, basted with saffron butter and served with charred tomatoes, sumac onion and cucumber yogurt. Native name: کباب کوبیده (Kabab Koobideh).",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-mince",
+    "qty": 450,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-lamb-mince",
+    "qty": 300,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "qty": 150,
+    "unit": "g",
+    "group": "Kebab",
+    "note": "grated and squeezed very dry"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 10,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "qty": 4,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "qty": 3,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-turmeric",
+    "qty": 2,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 9,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "qty": 2,
+    "unit": "g",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-skewers",
+    "qty": 6,
+    "unit": "pc",
+    "group": "Kebab"
+   },
+   {
+    "ingredientId": "ing-butter",
+    "qty": 20,
+    "unit": "g",
+    "group": "Baste",
+    "note": "melted with a pinch of saffron"
+   },
+   {
+    "ingredientId": "ing-saffron",
+    "qty": 0.4,
+    "unit": "g",
+    "group": "Baste"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 300,
+    "unit": "g",
+    "group": "Side",
+    "note": "whole, charred"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "qty": 150,
+    "unit": "g",
+    "group": "Side",
+    "note": "charred"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "qty": 80,
+    "unit": "g",
+    "group": "Side",
+    "note": "sliced"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "qty": 3,
+    "unit": "g",
+    "group": "Side"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "qty": 200,
+    "unit": "g",
+    "group": "Mast-o-khiar"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 120,
+    "unit": "g",
+    "group": "Mast-o-khiar"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "qty": 5,
+    "unit": "g",
+    "group": "Mast-o-khiar"
+   }
+  ],
+  "steps": [
+   "Heat the grill on max for 5 min; press the cold mince onto wide skewers and pinch grooves along it.",
+   "Grill 4 min per side, 8 to 10 min in total, basting with saffron butter at the turn.",
+   "Mince to 71 °C for her.",
+   "Char the tomatoes and peppers on the same grill for 6 min; serve with the onions and mast-o-khiar."
+  ],
+  "prepTasks": [
+   {
+    "id": "mix",
+    "title": "Knead the mince with onion and spices for 5 min, chill",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 15
+   },
+   {
+    "id": "shape",
+    "title": "Press onto skewers, tray and wrap; infuse the saffron butter",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12,
+    "dependsOn": [
+     "mix"
+    ]
+   },
+   {
+    "id": "thaw",
+    "title": "Move the kebab tray from freezer to fridge",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Koobideh logs on skewers · 750 g · him 2/3, her 1/3 · cook day · date"
+  },
+  "safety": {
+   "note": "Mince to 71 °C for her.",
+   "herTargetTempC": 71
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No rice or flatbread. Optional carb night: 150 g saffron basmati.",
+  "tags": [
+   "scout",
+   "grill",
+   "beef",
+   "kebab",
+   "persian"
+  ]
+ },
+ {
+  "id": "dish-scout-chimichurri-steak",
+  "name": "Bife de lomo with extra-chili chimichurri",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "beef",
+  "tradition": "Argentinian",
+  "heat": 2,
+  "activeMin": 15,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.recipetineats.com/skirt-steak-with-chimichurri-sauce/",
+  "equipment": "Heavy pan + electric grill",
+  "summary": "Thick tenderloin steaks seared hard with coarse salt and sauced with a parsley, oregano and garlic chimichurri, made hot with extra flakes. Native name: Bife de Lomo con Chimichurri.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-tenderloin",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein",
+    "note": "in 3 steaks"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Protein",
+    "note": "coarse"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-avocado-oil",
+    "qty": 10,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "qty": 50,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "qty": 3,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 15,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "qty": 35,
+    "unit": "g",
+    "group": "Chimichurri",
+    "note": "for the red wine vinegar"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "qty": 6,
+    "unit": "g",
+    "group": "Chimichurri",
+    "note": "bold"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 45,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 2,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-arugula",
+    "qty": 100,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 200,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 10,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Take the steaks out 20 min ahead and salt them. Heat a heavy pan or the grill on max for 5 min.",
+   "Sear the steaks 3 to 4 min per side for medium-rare, 5 min per side for her piece.",
+   "Her steak must reach 63 °C; rest all steaks 3 min.",
+   "Slice against the grain, spoon the chimichurri over and serve with the salad."
+  ],
+  "prepTasks": [
+   {
+    "id": "sauce",
+    "title": "Chop and mix the chimichurri, jar and chill (keeps 3 days, extra can be frozen)",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12
+   },
+   {
+    "id": "portion",
+    "title": "Trim and portion the steaks, bag and freeze flat",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 8
+   },
+   {
+    "id": "thaw",
+    "title": "Move the steak bag from freezer to fridge",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Tenderloin steaks, plain · 750 g · him 2/3, her 1/3 · cook day · date"
+  },
+  "safety": {
+   "note": "Her steak to 63 °C then rest 3 min; his can be pulled rarer.",
+   "herTargetTempC": 63
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No bread. Optional carb night: 200 g raw weight roasted potato.",
+  "tags": [
+   "scout",
+   "grill",
+   "beef",
+   "steak",
+   "argentinian"
+  ]
+ },
+ {
+  "id": "dish-scout-pollo-a-la-brasa",
+  "name": "Peruvian grilled chicken thighs with aji verde",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "chicken",
+  "tradition": "Peruvian",
+  "heat": 2,
+  "activeMin": 15,
+  "totalMin": 30,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.laylita.com/recipes/peruvian-chicken-thighs-with-aji-verde-green-sauce/",
+  "equipment": "Electric grill",
+  "summary": "Boneless thighs with soy, lime, cumin and smoked paprika, grilled and served with a creamy jalapeno-cilantro aji verde. Native name: Pollo a la Brasa.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 18,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "qty": 4,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "qty": 2,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "qty": 30,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "added at thaw"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "qty": 15,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "added at thaw"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "qty": 50,
+    "unit": "g",
+    "group": "Aji verde"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "qty": 40,
+    "unit": "g",
+    "group": "Aji verde",
+    "note": "jalapeno, seeds in for heat"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "qty": 120,
+    "unit": "g",
+    "group": "Aji verde"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 6,
+    "unit": "g",
+    "group": "Aji verde"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "qty": 20,
+    "unit": "g",
+    "group": "Aji verde"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 20,
+    "unit": "g",
+    "group": "Aji verde"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 2,
+    "unit": "g",
+    "group": "Aji verde"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "qty": 150,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 200,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "qty": 50,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Heat the grill on max for 5 min; lay the thighs flat.",
+   "Grill 6 min per side, 12 to 14 min in total.",
+   "Thighs to 74 °C for her; rest 3 min.",
+   "Serve sliced with the aji verde and a lime-dressed salad."
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Mix soy, garlic, spices and oil through the thighs, bag and freeze flat",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10
+   },
+   {
+    "id": "aji",
+    "title": "Blend the aji verde, jar and chill (keeps 1 week)",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 8
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add the lime juice and vinegar",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Thighs in brasa marinade · 750 g · him 2/3, her 1/3 · add lime and vinegar at thaw"
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for her.",
+   "herTargetTempC": 74
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No rice. Optional carb night: 150 g cooked basmati for her.",
+  "tags": [
+   "scout",
+   "grill",
+   "chicken",
+   "peruvian"
+  ]
+ },
+ {
+  "id": "dish-scout-anticuchos-de-lomo",
+  "name": "Aji panca-style beef anticuchos with chili sauce",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "beef",
+  "tradition": "Peruvian",
+  "heat": 2,
+  "activeMin": 15,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://perudelights.com/anticuchos-cows-heart-kebabs-flavor-on-a-stick/",
+  "equipment": "Electric grill",
+  "summary": "Tenderloin cubes in a smoky red pepper, cumin and vinegar paste, grilled hot on skewers with a fresh chili-lime sauce. Native name: Anticuchos de Lomo.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-tenderloin",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein",
+    "note": "cubes, 3 cm"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "qty": 10,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "stands in for aji panca"
+   },
+   {
+    "ingredientId": "ing-tomato-paste",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-harissa",
+    "qty": 15,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "qty": 30,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "added at thaw"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 18,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "qty": 5,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "qty": 2,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-skewers",
+    "qty": 6,
+    "unit": "pc",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-red-chili",
+    "qty": 20,
+    "unit": "g",
+    "group": "Sauce",
+    "note": "bold, seeded"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "qty": 20,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "qty": 25,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 4,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "qty": 60,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-turmeric",
+    "qty": 1,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "qty": 150,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 200,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "qty": 50,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Heat the grill on max for 5 min and thread the beef onto skewers.",
+   "Grill 3 min per side, 6 to 8 min in total; her skewers stay 2 min longer to reach 63 °C.",
+   "Rest 3 min, then serve with the chili sauce and salad."
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Cube and marinate the beef (no vinegar yet), bag and freeze flat",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12
+   },
+   {
+    "id": "sauce",
+    "title": "Blend the chili-lime sauce, jar and chill",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 6
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add the vinegar",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Anticucho cubes · 750 g · him 2/3, her 1/3 · add vinegar at thaw"
+  },
+  "safety": {
+   "note": "Her skewers to 63 °C then rest 3 min. Tenderloin replaces the traditional heart.",
+   "herTargetTempC": 63
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "Skip potato and corn; optional 150 g cooked legumes.",
+  "tags": [
+   "scout",
+   "grill",
+   "beef",
+   "kebab",
+   "peruvian"
+  ]
+ },
+ {
+  "id": "dish-scout-frango-piri-piri",
+  "name": "Piri-piri chicken thighs with cucumber-tomato salad",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "chicken",
+  "tradition": "Portuguese",
+  "heat": 3,
+  "activeMin": 15,
+  "totalMin": 30,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://urbanfarmandkitchen.com/grilled-piri-piri-chicken-thighs/",
+  "equipment": "Electric grill",
+  "summary": "Boneless thighs in an olive oil, smoked paprika and heavy chili flake marinade, with a lemon-garlic piri-piri sauce for the table. Native name: Frango Piri-Piri.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 30,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "qty": 8,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "qty": 4,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "qty": 10,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "bold"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 40,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "added at thaw"
+   },
+   {
+    "ingredientId": "ing-red-chili",
+    "qty": 30,
+    "unit": "g",
+    "group": "Piri-piri sauce",
+    "note": "minced"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Piri-piri sauce"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 25,
+    "unit": "g",
+    "group": "Piri-piri sauce"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 6,
+    "unit": "g",
+    "group": "Piri-piri sauce"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "qty": 2,
+    "unit": "g",
+    "group": "Piri-piri sauce"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "qty": 50,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 10,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Heat the grill on max for 5 min; lay the thighs flat.",
+   "Grill 6 min per side, 12 to 14 min in total.",
+   "Thighs to 74 °C for her; rest 3 min.",
+   "Spoon the piri-piri sauce over and serve with the salad and lemon wedges."
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Rub the thighs with oil, garlic and spices, bag and freeze flat",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10
+   },
+   {
+    "id": "sauce",
+    "title": "Mix the piri-piri sauce in a jar",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 6
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add the lemon juice",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Piri-piri thighs · 750 g · him 2/3, her 1/3 · add lemon at thaw"
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for her.",
+   "herTargetTempC": 74
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No rice or fries. Optional carb night: 200 g raw weight roasted potato.",
+  "tags": [
+   "scout",
+   "grill",
+   "chicken",
+   "portuguese"
+  ]
+ },
+ {
+  "id": "dish-scout-ojingeo-gui",
+  "name": "Spicy Korean grilled calamari with lettuce wraps",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "seafood",
+  "tradition": "Korean",
+  "heat": 3,
+  "activeMin": 15,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.koreanbapsang.com/ojingeo-gui-spicy-grilled-squid/",
+  "equipment": "Heavy pan + electric grill",
+  "summary": "Scored calamari (كاليماري) tossed in a chili, soy, garlic and sesame paste for 30 minutes, charred hard and wrapped in romaine. Native name: Ojingeo Gui (오징어 구이).",
+  "ingredients": [
+   {
+    "ingredientId": "ing-calamari",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein",
+    "note": "cleaned, bodies scored in a grid"
+   },
+   {
+    "ingredientId": "ing-harissa",
+    "qty": 40,
+    "unit": "g",
+    "group": "Paste",
+    "note": "stands in for gochujang"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "qty": 10,
+    "unit": "g",
+    "group": "Paste",
+    "note": "bold, gochugaru-style"
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "qty": 25,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 15,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-ginger",
+    "qty": 10,
+    "unit": "g",
+    "group": "Paste",
+    "note": "grated"
+   },
+   {
+    "ingredientId": "ing-sesame-oil",
+    "qty": 10,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-rice-vinegar",
+    "qty": 15,
+    "unit": "g",
+    "group": "Paste",
+    "note": "replaces the rice wine"
+   },
+   {
+    "ingredientId": "ing-erythritol",
+    "qty": 5,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 15,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "qty": 8,
+    "unit": "g",
+    "group": "Finish"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "qty": 250,
+    "unit": "g",
+    "group": "Wraps"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 250,
+    "unit": "g",
+    "group": "Wraps",
+    "note": "sticks"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "qty": 50,
+    "unit": "g",
+    "group": "Wraps",
+    "note": "thin"
+   }
+  ],
+  "steps": [
+   "Heat a heavy pan or the grill on max for 5 min. Toss the calamari with the paste.",
+   "Sear the calamari in two batches, 2 to 3 min per side, until opaque and charred.",
+   "Cook until fully opaque and firm for her; do not go past 6 min or it turns rubbery.",
+   "Scatter with sesame and serve in romaine leaves with cucumber and onion."
+  ],
+  "prepTasks": [
+   {
+    "id": "paste",
+    "title": "Mix the chili paste in a jar, chill",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 6
+   },
+   {
+    "id": "clean",
+    "title": "Clean and score the calamari, keep dry in the fridge (buy fresh Friday)",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 8
+   },
+   {
+    "id": "coat",
+    "title": "Toss the calamari with the paste 30 min before cooking",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 3,
+    "maxWaitMin": 30
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "labelNote": "Chili paste jar · mix Friday, toss with calamari on cook day"
+  },
+  "safety": {
+   "note": "Calamari fully opaque for her; low mercury. Rice wine replaced by rice vinegar, no alcohol; scallion left out.",
+   "herTargetTempC": 63
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No rice; leaves are the wrap.",
+  "tags": [
+   "scout",
+   "grill",
+   "seafood",
+   "korean"
+  ]
+ },
+ {
+  "id": "dish-scout-bulgogi",
+  "name": "Beef bulgogi lettuce wraps with cucumber salad",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "beef",
+  "tradition": "Korean",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.koreanbapsang.com/bulgogi-korean-bbq-beef/",
+  "equipment": "Heavy pan",
+  "summary": "Thin tenderloin slices tenderized with grated pear in soy, sesame and black pepper, seared fast and wrapped in romaine with a quick cucumber salad. Native name: Bulgogi (불고기).",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-tenderloin",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein",
+    "note": "partly frozen, sliced 3 mm"
+   },
+   {
+    "ingredientId": "ing-pear",
+    "qty": 100,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "grated"
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "qty": 50,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-sesame-oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-erythritol",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "qty": 100,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "sliced thin"
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "qty": 8,
+    "unit": "g",
+    "group": "Finish"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 300,
+    "unit": "g",
+    "group": "Cucumber salad",
+    "note": "thin"
+   },
+   {
+    "ingredientId": "ing-rice-vinegar",
+    "qty": 25,
+    "unit": "g",
+    "group": "Cucumber salad"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "qty": 4,
+    "unit": "g",
+    "group": "Cucumber salad",
+    "note": "bold"
+   },
+   {
+    "ingredientId": "ing-sesame-oil",
+    "qty": 5,
+    "unit": "g",
+    "group": "Cucumber salad"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "qty": 250,
+    "unit": "g",
+    "group": "Wraps"
+   }
+  ],
+  "steps": [
+   "Heat a heavy pan on high for 4 min.",
+   "Sear the beef in 3 batches, 2 min per batch, until browned.",
+   "Return all beef for 1 min; her portion to 63 °C.",
+   "Scatter sesame, serve in romaine leaves with the cucumber salad."
+  ],
+  "prepTasks": [
+   {
+    "id": "slice",
+    "title": "Part-freeze and slice the tenderloin thinly",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12
+   },
+   {
+    "id": "marinate",
+    "title": "Mix with the marinade, bag and freeze flat or fridge up to 4 days",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 8,
+    "dependsOn": [
+     "slice"
+    ]
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag from freezer to fridge",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Bulgogi beef slices · 750 g · him 2/3, her 1/3 · cook day · date"
+  },
+  "safety": {
+   "note": "Thin slices cook through fast; her portion to 63 °C. Mirin and rice wine replaced with rice vinegar and a little sweetener, no alcohol.",
+   "herTargetTempC": 63
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No rice; lettuce wrap.",
+  "tags": [
+   "scout",
+   "grill",
+   "beef",
+   "korean"
+  ]
+ },
+ {
+  "id": "dish-scout-teba-shio",
+  "name": "Salted crispy wings with lemon and shichimi",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "chicken",
+  "tradition": "Japanese",
+  "heat": 1,
+  "activeMin": 20,
+  "totalMin": 50,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.justonecookbook.com/teba-shio-salted-chicken-wings/",
+  "equipment": "Oven or air fryer",
+  "summary": "Dry-brined wings in the fridge overnight, air-fried crisp and finished with lemon and a chili-sesame shichimi-style mix. Native name: Teba Shio (手羽先塩焼き).",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-wings",
+    "qty": 1400,
+    "unit": "g",
+    "group": "Protein",
+    "note": "split at the joint"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 16,
+    "unit": "g",
+    "group": "Dry brine"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "qty": 4,
+    "unit": "g",
+    "group": "Dry brine"
+   },
+   {
+    "ingredientId": "ing-ground-ginger",
+    "qty": 3,
+    "unit": "g",
+    "group": "Dry brine"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "qty": 4,
+    "unit": "g",
+    "group": "Shichimi mix",
+    "note": "bold"
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "qty": 6,
+    "unit": "g",
+    "group": "Shichimi mix"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "qty": 1,
+    "unit": "g",
+    "group": "Shichimi mix"
+   },
+   {
+    "ingredientId": "ing-lemon",
+    "qty": 2,
+    "unit": "pc",
+    "group": "Finish",
+    "note": "wedges"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-rice-vinegar",
+    "qty": 25,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-sesame-oil",
+    "qty": 5,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "qty": 150,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Heat the air fryer or oven to 200 °C.",
+   "Cook the wings 20 min, turn, then 10 to 12 min more until deep golden and crisp.",
+   "Wings to 74 °C at the thickest joint for her.",
+   "Dust with the shichimi mix and serve with lemon wedges and the cucumber salad."
+  ],
+  "prepTasks": [
+   {
+    "id": "brine",
+    "title": "Pat the wings dry, toss with the brine mix and leave uncovered on a rack in the fridge overnight",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10
+   },
+   {
+    "id": "mix",
+    "title": "Mix the shichimi dust",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 3
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "labelNote": "Dry-brined wings · 1.4 kg · him 2/3, her 1/3 · cook within 2 days"
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for her; sake soak dropped (alcohol).",
+   "herTargetTempC": 74
+  },
+  "splitNote": "Him: two-thirds of the wings and a double salad. Her: one-third.",
+  "carbSide": "No sides needed; optional 150 g cooked legumes.",
+  "tags": [
+   "scout",
+   "oven",
+   "chicken",
+   "japanese"
+  ]
+ },
+ {
+  "id": "dish-scout-momo-yakitori",
+  "name": "Glazed chicken thigh yakitori with sunomono",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "chicken",
+  "tradition": "Japanese",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.justonecookbook.com/yakitori/",
+  "equipment": "Electric grill",
+  "summary": "Thigh skewers brushed with a reduced soy tare while grilling, with a vinegared cucumber salad and a shichimi-style dust. Native name: Momo Yakitori (焼き鳥).",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein",
+    "note": "cubed"
+   },
+   {
+    "ingredientId": "ing-skewers",
+    "qty": 8,
+    "unit": "pc",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "qty": 45,
+    "unit": "g",
+    "group": "Tare"
+   },
+   {
+    "ingredientId": "ing-rice-vinegar",
+    "qty": 20,
+    "unit": "g",
+    "group": "Tare",
+    "note": "replaces mirin and sake"
+   },
+   {
+    "ingredientId": "ing-erythritol",
+    "qty": 10,
+    "unit": "g",
+    "group": "Tare"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 6,
+    "unit": "g",
+    "group": "Tare"
+   },
+   {
+    "ingredientId": "ing-ginger",
+    "qty": 6,
+    "unit": "g",
+    "group": "Tare"
+   },
+   {
+    "ingredientId": "ing-water",
+    "qty": 60,
+    "unit": "ml",
+    "group": "Tare"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "qty": 4,
+    "unit": "g",
+    "group": "Dust",
+    "note": "bold"
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "qty": 6,
+    "unit": "g",
+    "group": "Dust"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 350,
+    "unit": "g",
+    "group": "Sunomono",
+    "note": "thin"
+   },
+   {
+    "ingredientId": "ing-rice-vinegar",
+    "qty": 30,
+    "unit": "g",
+    "group": "Sunomono"
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "qty": 8,
+    "unit": "g",
+    "group": "Sunomono"
+   },
+   {
+    "ingredientId": "ing-sesame-oil",
+    "qty": 5,
+    "unit": "g",
+    "group": "Sunomono"
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "qty": 4,
+    "unit": "g",
+    "group": "Sunomono"
+   }
+  ],
+  "steps": [
+   "Heat the grill on max for 5 min and thread the cubes onto skewers.",
+   "Grill 4 min per side, brushing with tare each turn, 10 to 12 min in total.",
+   "Chicken to 74 °C for her.",
+   "Dust with the shichimi mix and serve beside the sunomono."
+  ],
+  "prepTasks": [
+   {
+    "id": "tare",
+    "title": "Simmer the tare 8 min until syrupy, cool, jar (keeps 2 weeks)",
+    "who": "him",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 12
+   },
+   {
+    "id": "skewer",
+    "title": "Cube and skewer the thighs, tray and freeze flat",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12
+   },
+   {
+    "id": "thaw",
+    "title": "Move the skewers from freezer to fridge",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Thigh skewers · 750 g · him 2/3, her 1/3 · cook day · date"
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for her. No alcohol in the tare; no scallion skewers.",
+   "herTargetTempC": 74
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No rice; optional 150 g cooked legumes.",
+  "tags": [
+   "scout",
+   "grill",
+   "chicken",
+   "kebab",
+   "japanese"
+  ]
+ },
+ {
+  "id": "dish-scout-tandoori-prawns",
+  "name": "Tandoori prawns with mint chutney and cucumber salad",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "shrimp",
+  "tradition": "Indian",
+  "heat": 2,
+  "activeMin": 10,
+  "totalMin": 20,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.indianhealthyrecipes.com/tandoori-shrimp/",
+  "equipment": "Heavy pan + electric grill",
+  "summary": "Shrimp (جمبري) tossed for 30 minutes in a chili, garam masala-style and yogurt paste, then charred fast and served with mint-cilantro chutney. Native name: Tandoori Jhinga (तंदूरी झींगा).",
+  "ingredients": [
+   {
+    "ingredientId": "ing-shrimp",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein",
+    "note": "peeled, deveined, tails off"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "qty": 80,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "qty": 6,
+    "unit": "g",
+    "group": "Paste",
+    "note": "bold, Kashmiri-style"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "qty": 3,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "qty": 3,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "qty": 1,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-cardamom",
+    "qty": 1,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "qty": 1.5,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-ginger",
+    "qty": 12,
+    "unit": "g",
+    "group": "Paste",
+    "note": "grated"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 12,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 25,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 7,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "qty": 30,
+    "unit": "g",
+    "group": "Chutney"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "qty": 30,
+    "unit": "g",
+    "group": "Chutney"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "qty": 10,
+    "unit": "g",
+    "group": "Chutney"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 20,
+    "unit": "g",
+    "group": "Chutney"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "qty": 60,
+    "unit": "g",
+    "group": "Chutney"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 2,
+    "unit": "g",
+    "group": "Chutney"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "qty": 70,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 200,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Toss the shrimp with the paste and leave 30 min. Heat a heavy pan or the grill on max for 5 min.",
+   "Sear the shrimp 2 min per side in two batches until just opaque and charred.",
+   "Shrimp must be fully opaque for her; rest 1 min.",
+   "Serve with the chutney and the cucumber salad."
+  ],
+  "prepTasks": [
+   {
+    "id": "paste",
+    "title": "Mix the dry and yogurt spice paste, jar and chill",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 8
+   },
+   {
+    "id": "chutney",
+    "title": "Blend the mint chutney, jar and chill",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 6
+   },
+   {
+    "id": "coat",
+    "title": "Toss the shrimp with the paste 30 min before cooking",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 3,
+    "maxWaitMin": 30
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "labelNote": "Paste jar · coat the shrimp on cook day, 30 min"
+  },
+  "safety": {
+   "note": "Shrimp fully opaque for her. Kasuri methi left out (not in pantry)."
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No rice or naan; optional 150 g cooked basmati for her.",
+  "tags": [
+   "scout",
+   "grill",
+   "shrimp",
+   "indian"
+  ]
+ },
+ {
+  "id": "dish-scout-tandoori-chicken",
+  "name": "Tandoori chicken thighs with raita and mint chutney",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "chicken",
+  "tradition": "Indian",
+  "heat": 2,
+  "activeMin": 18,
+  "totalMin": 30,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.indianhealthyrecipes.com/tandoori-chicken-recipe/",
+  "equipment": "Oven or air fryer",
+  "summary": "Boneless thighs in a thick yogurt, ginger-garlic, chili and garam masala-style marinade, roasted until blistered with a chili-oil baste and cucumber raita. Native name: Tandoori Murgh (तंदूरी चिकन).",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "qty": 120,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-ginger",
+    "qty": 15,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "grated"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "qty": 8,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "bold"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "qty": 1,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-cardamom",
+    "qty": 1,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-turmeric",
+    "qty": 2,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 35,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "added at thaw"
+   },
+   {
+    "ingredientId": "ing-avocado-oil",
+    "qty": 10,
+    "unit": "g",
+    "group": "Baste",
+    "note": "mixed with 3 g chili flakes"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "qty": 200,
+    "unit": "g",
+    "group": "Raita"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 120,
+    "unit": "g",
+    "group": "Raita"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "qty": 5,
+    "unit": "g",
+    "group": "Raita"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "qty": 1,
+    "unit": "g",
+    "group": "Raita"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "qty": 80,
+    "unit": "g",
+    "group": "Salad",
+    "note": "rings"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 200,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Heat the oven or air fryer to 230 °C.",
+   "Lay the thighs on a rack and cook 14 min, turn, brush with the chili oil and cook 6 to 8 min more.",
+   "Thighs to 74 °C for her; rest 3 min.",
+   "Serve with the raita, onion rings and the tomato-cucumber salad."
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Mix the yogurt marinade through the thighs (no lemon yet), bag and freeze flat",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12
+   },
+   {
+    "id": "raita",
+    "title": "Mix the raita and the chili baste oil",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 8
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and stir in the lemon juice",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Tandoori thighs · 750 g · him 2/3, her 1/3 · add lemon at thaw"
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for her; pasteurized yogurt only.",
+   "herTargetTempC": 74
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No naan. Optional carb night: 150 g cooked basmati for her.",
+  "tags": [
+   "scout",
+   "oven",
+   "chicken",
+   "indian"
+  ]
+ },
+ {
+  "id": "dish-scout-pollo-asado",
+  "name": "Sinaloa pollo asado with pico de gallo and avocado",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "chicken",
+  "tradition": "Mexican",
+  "heat": 2,
+  "activeMin": 15,
+  "totalMin": 30,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.recipetineats.com/mexican-grilled-chicken-tacos/",
+  "equipment": "Electric grill",
+  "summary": "Thighs in an orange, lime, smoked paprika and allspice marinade with cinnamon, grilled and piled with pico de gallo and sliced avocado. Native name: Pollo Asado.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-orange-juice",
+    "qty": 50,
+    "unit": "ml",
+    "group": "Marinade",
+    "note": "fresh"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 18,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "qty": 8,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "bold, chipotle-style"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "qty": 2,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "qty": 1,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-allspice",
+    "qty": 1.5,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 300,
+    "unit": "g",
+    "group": "Pico de gallo",
+    "note": "diced"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "qty": 70,
+    "unit": "g",
+    "group": "Pico de gallo"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "qty": 20,
+    "unit": "g",
+    "group": "Pico de gallo",
+    "note": "jalapeno"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "qty": 20,
+    "unit": "g",
+    "group": "Pico de gallo"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "qty": 25,
+    "unit": "g",
+    "group": "Pico de gallo"
+   },
+   {
+    "ingredientId": "ing-avocado",
+    "qty": 200,
+    "unit": "g",
+    "group": "Side",
+    "note": "sliced"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "qty": 100,
+    "unit": "g",
+    "group": "Side",
+    "note": "in place of sour cream"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "qty": 150,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Heat the grill on max for 5 min; lay the thighs flat.",
+   "Grill 6 min per side, 12 to 14 min in total.",
+   "Thighs to 74 °C for her; rest 3 min.",
+   "Slice and serve with pico de gallo, avocado, yogurt and romaine."
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Mix the paste through the thighs, bag and freeze flat (juice and vinegar at thaw)",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10
+   },
+   {
+    "id": "pico",
+    "title": "Dice the pico de gallo without the lime and salt",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add the orange juice, lime and vinegar",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Pollo asado thighs · 750 g · him 2/3, her 1/3 · add orange, lime and vinegar at thaw"
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for her.",
+   "herTargetTempC": 74
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No tortillas or cabbage salad; optional 150 g cooked beans.",
+  "tags": [
+   "scout",
+   "grill",
+   "chicken",
+   "mexican"
+  ]
+ },
+ {
+  "id": "dish-scout-carne-asada",
+  "name": "Citrus-cilantro carne asada with pico de gallo",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "beef",
+  "tradition": "Mexican",
+  "heat": 2,
+  "activeMin": 15,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.recipetineats.com/carne-asada/",
+  "equipment": "Heavy pan + electric grill",
+  "summary": "Tenderloin steaks marinated 4 to 8 hours in orange, lime, jalapeno and cilantro, seared hard and sliced over pico de gallo and avocado. Native name: Carne Asada.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-tenderloin",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein",
+    "note": "in 3 steaks"
+   },
+   {
+    "ingredientId": "ing-orange-juice",
+    "qty": 45,
+    "unit": "ml",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "qty": 35,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "jalapeno, minced"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 15,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "qty": 15,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 300,
+    "unit": "g",
+    "group": "Pico de gallo"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "qty": 70,
+    "unit": "g",
+    "group": "Pico de gallo"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "qty": 20,
+    "unit": "g",
+    "group": "Pico de gallo"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "qty": 20,
+    "unit": "g",
+    "group": "Pico de gallo"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "qty": 20,
+    "unit": "g",
+    "group": "Pico de gallo"
+   },
+   {
+    "ingredientId": "ing-avocado",
+    "qty": 200,
+    "unit": "g",
+    "group": "Side",
+    "note": "sliced"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "qty": 150,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Heat a heavy pan or the grill on max for 5 min.",
+   "Sear the steaks 3 to 4 min per side for his; her steak 5 min per side.",
+   "Her steak to 63 °C; rest all steaks 4 min.",
+   "Slice thinly against the grain, serve over pico de gallo with avocado and romaine."
+  ],
+  "prepTasks": [
+   {
+    "id": "blend",
+    "title": "Blend the citrus marinade and jar in the fridge",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 8
+   },
+   {
+    "id": "marinate",
+    "title": "Pour the marinade over the steaks 4 to 8 h before cooking",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 3,
+    "maxWaitMin": 480
+   },
+   {
+    "id": "pico",
+    "title": "Dice the pico without lime and salt",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": true,
+   "labelNote": "Steaks plain in the freezer · 750 g · him 2/3, her 1/3 · add citrus marinade 4 to 8 h before cooking"
+  },
+  "safety": {
+   "note": "Her steak to 63 °C plus 3 min rest; marinate no longer than 8 h or the citrus turns the meat mushy.",
+   "herTargetTempC": 63
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No tortillas; optional 150 g cooked beans.",
+  "tags": [
+   "scout",
+   "grill",
+   "beef",
+   "steak",
+   "mexican"
+  ]
+ },
+ {
+  "id": "dish-scout-katmis-mtsvadi",
+  "name": "Georgian pomegranate chicken skewers with red onion",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "chicken",
+  "tradition": "Georgian",
+  "heat": 0,
+  "activeMin": 15,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://nofrillskitchen.com/chicken-mtsvadi-recipe/",
+  "equipment": "Electric grill",
+  "summary": "Thigh cubes marinated overnight in unsweetened pomegranate juice, onion, paprika and sumac, grilled and heaped with raw red onion and pomegranate seeds. Native name: ქათმის მწვადი (Katmis Mtsvadi).",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein",
+    "note": "cubed"
+   },
+   {
+    "ingredientId": "ing-pomegranate-juice",
+    "qty": 100,
+    "unit": "ml",
+    "group": "Marinade",
+    "note": "unsweetened"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "qty": 100,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "grated"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 15,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "qty": 4,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "qty": 2,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-skewers",
+    "qty": 6,
+    "unit": "pc",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "qty": 100,
+    "unit": "g",
+    "group": "Finish",
+    "note": "thin"
+   },
+   {
+    "ingredientId": "ing-pomegranate-seeds",
+    "qty": 60,
+    "unit": "g",
+    "group": "Finish"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "qty": 15,
+    "unit": "g",
+    "group": "Finish"
+   },
+   {
+    "ingredientId": "ing-pomegranate-molasses",
+    "qty": 20,
+    "unit": "g",
+    "group": "Sauce",
+    "note": "thinned, stands in for tkemali"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "qty": 150,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Heat the grill on max for 5 min and thread the cubes onto skewers.",
+   "Grill 5 min per side, 10 to 12 min in total.",
+   "Chicken to 74 °C for her.",
+   "Top with red onion, pomegranate seeds and parsley, drizzle the molasses and serve with the salad."
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Cube and marinate in the juice mix overnight, fridge",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "labelNote": "Mtsvadi cubes in pomegranate marinade · 750 g · him 2/3, her 1/3 · cook next day"
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for her.",
+   "herTargetTempC": 74
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No bread; optional 150 g cooked legumes.",
+  "tags": [
+   "scout",
+   "grill",
+   "chicken",
+   "kebab",
+   "georgian"
+  ]
+ },
+ {
+  "id": "dish-scout-chermoula-lamb-chops",
+  "name": "Chermoula lamb chops with charred zucchini",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "lamb",
+  "tradition": "Moroccan",
+  "heat": 2,
+  "activeMin": 15,
+  "totalMin": 30,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://urbanfarmandkitchen.com/north-african-grilled-lamb-loin-chops-with-chermoula-sauce/",
+  "equipment": "Heavy pan + electric grill",
+  "summary": "Bone-in lamb chops marinated overnight in a parsley, cilantro, cumin and chili chermoula, with a third kept fresh as sauce and zucchini charred alongside. Native name: Cotelettes a la Chermoula.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-lamb-chops",
+    "qty": 1500,
+    "unit": "g",
+    "group": "Protein",
+    "note": "bone-in"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "qty": 40,
+    "unit": "g",
+    "group": "Chermoula"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "qty": 40,
+    "unit": "g",
+    "group": "Chermoula"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 20,
+    "unit": "g",
+    "group": "Chermoula"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "qty": 5,
+    "unit": "g",
+    "group": "Chermoula"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "qty": 4,
+    "unit": "g",
+    "group": "Chermoula"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "qty": 5,
+    "unit": "g",
+    "group": "Chermoula"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "qty": 6,
+    "unit": "g",
+    "group": "Chermoula",
+    "note": "bold"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 60,
+    "unit": "g",
+    "group": "Chermoula"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 40,
+    "unit": "g",
+    "group": "Chermoula",
+    "note": "added at thaw"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Chermoula"
+   },
+   {
+    "ingredientId": "ing-zucchini",
+    "qty": 400,
+    "unit": "g",
+    "group": "Side",
+    "note": "halved lengthwise"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 10,
+    "unit": "g",
+    "group": "Side"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "qty": 150,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 200,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Heat a heavy pan or the grill on max for 5 min; wipe the excess marinade off the chops.",
+   "Sear the chops 3 min per side for his, then 2 min more for hers.",
+   "Her chops to 63 °C; rest all 4 min.",
+   "Char the zucchini 3 min per side, then spoon the reserved fresh chermoula over everything."
+  ],
+  "prepTasks": [
+   {
+    "id": "blend",
+    "title": "Blitz the chermoula without lemon; set aside one third as sauce",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12
+   },
+   {
+    "id": "marinate",
+    "title": "Rub two thirds into the chops, bag and freeze flat",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 8,
+    "dependsOn": [
+     "blend"
+    ]
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add the lemon juice",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Chermoula chops · 1.5 kg bone-in · him 2/3, her 1/3 · add lemon at thaw"
+  },
+  "safety": {
+   "note": "Her chops to 63 °C plus 3 min rest; his can be rarer.",
+   "herTargetTempC": 63
+  },
+  "splitNote": "Him: two-thirds of the chops and a double salad. Her: one-third.",
+  "carbSide": "No couscous; optional 150 g cooked legumes.",
+  "tags": [
+   "scout",
+   "grill",
+   "lamb",
+   "moroccan"
+  ]
+ },
+ {
+  "id": "dish-scout-ras-el-hanout-lamb",
+  "name": "Ras el hanout lamb chops with lemon-garlic yogurt and green beans",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "lamb",
+  "tradition": "Moroccan",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 30,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.recipetineats.com/moroccan-lamb-backstrap/",
+  "equipment": "Heavy pan + electric grill",
+  "summary": "Bone-in lamb chops rubbed with a warm cumin, ginger and allspice mix, seared, and served with garlicky yogurt and roasted green beans. Native name: Mechoui-style.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-lamb-chops",
+    "qty": 1500,
+    "unit": "g",
+    "group": "Protein",
+    "note": "bone-in"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "qty": 5,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-ground-ginger",
+    "qty": 4,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-allspice",
+    "qty": 3,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "qty": 2,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-turmeric",
+    "qty": 2,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "qty": 3,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 9,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 30,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "qty": 200,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 8,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 25,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "qty": 5,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-green-beans",
+    "qty": 400,
+    "unit": "g",
+    "group": "Side"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Side"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "qty": 150,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 200,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Heat the oven or air fryer to 220 °C and roast the green beans 12 min.",
+   "Heat a heavy pan on high 4 min and sear the chops 3 min per side, then 2 min more for hers.",
+   "Her chops to 63 °C; rest all 4 min.",
+   "Serve with the lemon-garlic yogurt, beans and salad."
+  ],
+  "prepTasks": [
+   {
+    "id": "rub",
+    "title": "Mix the spice rub, rub the chops, bag and freeze flat",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10
+   },
+   {
+    "id": "sauce",
+    "title": "Whisk the yogurt sauce into a jar",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 5
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag from freezer to fridge",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Ras el hanout chops · 1.5 kg bone-in · him 2/3, her 1/3 · cook day · date"
+  },
+  "safety": {
+   "note": "Her chops to 63 °C plus 3 min rest.",
+   "herTargetTempC": 63
+  },
+  "splitNote": "Him: two-thirds of the chops and a double salad. Her: one-third.",
+  "carbSide": "No couscous; optional 150 g cooked legumes.",
+  "tags": [
+   "scout",
+   "grill",
+   "oven",
+   "lamb",
+   "moroccan"
+  ]
+ },
+ {
+  "id": "dish-scout-crying-tiger-beef",
+  "name": "Crying tiger beef with nam jim jaew",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "beef",
+  "tradition": "Thai",
+  "heat": 3,
+  "activeMin": 15,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://hot-thai-kitchen.com/thai-marinated-steak/",
+  "equipment": "Heavy pan + electric grill",
+  "summary": "Pepper-garlic-soy marinated tenderloin steaks, seared and sliced, with a hot, sour nam jim jaew of lime, fish sauce, chili flakes and shallot. Native name: Sua Rong Hai (เสือร้องไห้).",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-tenderloin",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein",
+    "note": "in 3 steaks"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "qty": 4,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "coarsely crushed"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 15,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-soy-sauce-dark",
+    "qty": 10,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "for the oyster sauce"
+   },
+   {
+    "ingredientId": "ing-avocado-oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "qty": 40,
+    "unit": "g",
+    "group": "Nam jim jaew",
+    "note": "added on the day"
+   },
+   {
+    "ingredientId": "ing-fish-sauce",
+    "qty": 25,
+    "unit": "g",
+    "group": "Nam jim jaew"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "qty": 8,
+    "unit": "g",
+    "group": "Nam jim jaew",
+    "note": "bold"
+   },
+   {
+    "ingredientId": "ing-pomegranate-molasses",
+    "qty": 10,
+    "unit": "g",
+    "group": "Nam jim jaew",
+    "note": "stands in for tamarind"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "qty": 40,
+    "unit": "g",
+    "group": "Nam jim jaew",
+    "note": "shallot, sliced thin"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "qty": 10,
+    "unit": "g",
+    "group": "Nam jim jaew"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "qty": 10,
+    "unit": "g",
+    "group": "Nam jim jaew"
+   },
+   {
+    "ingredientId": "ing-erythritol",
+    "qty": 3,
+    "unit": "g",
+    "group": "Nam jim jaew"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "qty": 200,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 200,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Heat a heavy pan or the grill on max for 5 min.",
+   "Sear the steaks 3 min per side for his, 5 min per side for hers.",
+   "Her steak to 63 °C; rest all 4 min.",
+   "Slice thin, serve with the nam jim jaew and a cucumber, tomato and romaine plate."
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Rub the steaks with the pepper-garlic-soy mix, bag and freeze flat",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 8
+   },
+   {
+    "id": "sauce",
+    "title": "Mix the nam jim jaew without lime, jar in the fridge",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 8
+   },
+   {
+    "id": "thaw",
+    "title": "Move the steak bag from freezer to fridge",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Crying tiger steaks · 750 g · him 2/3, her 1/3 · cook day · date; add lime to the sauce on the day"
+  },
+  "safety": {
+   "note": "Her steak to 63 °C plus 3 min rest. Oyster sauce replaced by dark soy; shallot only, no green onion.",
+   "herTargetTempC": 63
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No sticky rice.",
+  "tags": [
+   "scout",
+   "grill",
+   "beef",
+   "steak",
+   "thai"
+  ]
+ },
+ {
+  "id": "dish-scout-gai-yang",
+  "name": "Thai grilled chicken thighs (gai yang) with nam jim jaew",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "chicken",
+  "tradition": "Thai",
+  "heat": 2,
+  "activeMin": 15,
+  "totalMin": 30,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.recipetineats.com/thai-grilled-chicken-gai-yang/",
+  "equipment": "Electric grill",
+  "summary": "Thighs in a garlic, ginger, fish sauce and coriander paste, grilled to a sticky char with the same hot-sour dipping sauce as the crying tiger. Native name: Gai Yang (ไก่ย่าง).",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-ginger",
+    "qty": 15,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "qty": 30,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "stems too"
+   },
+   {
+    "ingredientId": "ing-fish-sauce",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-soy-sauce-dark",
+    "qty": 10,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-avocado-oil",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-erythritol",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "qty": 30,
+    "unit": "g",
+    "group": "Marinade",
+    "note": "added at thaw, lime and ginger stand in for lemongrass"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "qty": 40,
+    "unit": "g",
+    "group": "Nam jim jaew"
+   },
+   {
+    "ingredientId": "ing-fish-sauce",
+    "qty": 25,
+    "unit": "g",
+    "group": "Nam jim jaew"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "qty": 8,
+    "unit": "g",
+    "group": "Nam jim jaew",
+    "note": "bold"
+   },
+   {
+    "ingredientId": "ing-pomegranate-molasses",
+    "qty": 10,
+    "unit": "g",
+    "group": "Nam jim jaew"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "qty": 40,
+    "unit": "g",
+    "group": "Nam jim jaew",
+    "note": "shallot"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "qty": 10,
+    "unit": "g",
+    "group": "Nam jim jaew"
+   },
+   {
+    "ingredientId": "ing-erythritol",
+    "qty": 3,
+    "unit": "g",
+    "group": "Nam jim jaew"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "qty": 150,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Heat the grill on max for 5 min; lay the thighs flat.",
+   "Grill 6 min per side, 12 to 14 min in total, until sticky and charred.",
+   "Thighs to 74 °C for her; rest 3 min.",
+   "Slice and serve with the nam jim jaew, cucumber and tomato."
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Blitz the paste, coat the thighs, bag and freeze flat",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12
+   },
+   {
+    "id": "sauce",
+    "title": "Mix the nam jim jaew, jar in the fridge",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 8
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add the lime juice",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Gai yang thighs · 750 g · him 2/3, her 1/3 · add lime at thaw"
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for her. Lemongrass is not in the pantry, so lime and ginger carry the brightness.",
+   "herTargetTempC": 74
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No sticky or coconut rice.",
+  "tags": [
+   "scout",
+   "grill",
+   "chicken",
+   "thai"
+  ]
+ },
+ {
+  "id": "dish-scout-churrasco-na-brasa",
+  "name": "Brazilian churrasco-style tenderloin with red-pepper chimichurri",
+  "nameAr": null,
+  "mealType": "dinner",
+  "proteinType": "beef",
+  "tradition": "Brazilian",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "scout",
+  "sourceUrl": "https://www.easyanddelish.com/churrasco-de-picanha/",
+  "equipment": "Heavy pan + electric grill",
+  "summary": "Thick tenderloin steaks crusted in coarse salt and seared hard, sliced and served with parsley-garlic chimichurri, lime and charred zucchini. Native name: Churrasco na Brasa.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-tenderloin",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein",
+    "note": "in 3 thick steaks"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "qty": 10,
+    "unit": "g",
+    "group": "Protein",
+    "note": "coarse"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "qty": 2,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "qty": 45,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "qty": 12,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "qty": 5,
+    "unit": "g",
+    "group": "Chimichurri",
+    "note": "bold"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "qty": 25,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "qty": 2,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 40,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-zucchini",
+    "qty": 400,
+    "unit": "g",
+    "group": "Side",
+    "note": "thick planks"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "qty": 10,
+    "unit": "g",
+    "group": "Side"
+   },
+   {
+    "ingredientId": "ing-lime",
+    "qty": 2,
+    "unit": "pc",
+    "group": "Side",
+    "note": "wedges"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "qty": 150,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "qty": 200,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   "Take the steaks out 20 min ahead and crust with coarse salt. Heat a heavy pan or the grill on max for 5 min.",
+   "Sear the steaks 3 to 4 min per side, 5 min per side for hers.",
+   "Her steak to 63 °C; rest all 4 min.",
+   "Char the zucchini 3 min per side; slice the steaks and serve with chimichurri, lime and salad."
+  ],
+  "prepTasks": [
+   {
+    "id": "sauce",
+    "title": "Chop and mix the chimichurri, jar and chill",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10
+   },
+   {
+    "id": "portion",
+    "title": "Portion the thick steaks, bag and freeze flat",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 8
+   },
+   {
+    "id": "thaw",
+    "title": "Move the steak bag from freezer to fridge",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Churrasco steaks plain · 750 g · him 2/3, her 1/3 · cook day · date"
+  },
+  "safety": {
+   "note": "Her steak to 63 °C plus 3 min rest. Picanha swapped for tenderloin; no farofa.",
+   "herTargetTempC": 63
+  },
+  "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
+  "carbSide": "No farofa or rice; optional 200 g raw weight roasted potato.",
+  "tags": [
+   "scout",
+   "grill",
+   "beef",
+   "steak",
+   "brazilian"
+  ]
+ }
+]

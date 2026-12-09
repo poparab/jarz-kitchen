@@ -1,0 +1,60 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json
+
+# Flutter / Dart
+**/build/
+**/.dart_tool/
+**/.pub-cache/
+**/.pub/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/doc/api/
+**/coverage/
+**/app.*.symbols
+**/app.*.map.json
+**/ios/Flutter/.last_build_id
+**/migrate_working_dir/
+
+# Android
+**/.gradle/
+**/android/local.properties
+**/android/.cxx/
+**/android/captures/
+**/android/app/debug
+**/android/app/profile
+**/android/app/release
+**/GeneratedPluginRegistrant.java
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets (never commit)
+*.jks
+*.keystore
+**/android/key.properties
+**/.env
+**/.env.*
+!**/.env.example
+*service-account*.json
+_secrets/
+
+# Logs
+*.log
+
+# Kept on purpose (CI does not run build_runner / asset fetch):
+#   jarz_kitchen/lib/core/db/database.g.dart
+#   jarz_kitchen/web/sqlite3.wasm, jarz_kitchen/web/drift_worker.js
+#   jarz_kitchen/assets/seed/*

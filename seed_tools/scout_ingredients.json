@@ -1,0 +1,36 @@
+[
+ {
+  "key": "allspice",
+  "en": "Allspice (ground)",
+  "ar": "بهارات",
+  "cat": "spices",
+  "shop": "grocery",
+  "unit": "g",
+  "kcal": 263,
+  "p": 6.1,
+  "c": 72.1,
+  "f": 8.7,
+  "fib": 21.6,
+  "kws": [
+   "allspice"
+  ],
+  "notes": "Scout addition: add to the spice kit."
+ },
+ {
+  "key": "orange-juice",
+  "en": "Orange juice (fresh)",
+  "ar": "عصير برتقال",
+  "cat": "produce",
+  "shop": "grocery",
+  "unit": "ml",
+  "kcal": 45,
+  "p": 0.7,
+  "c": 10.4,
+  "f": 0.2,
+  "fib": 0.2,
+  "kws": [
+   "orange juice"
+  ],
+  "notes": "Scout addition: squeeze fresh, used only in small marinade amounts."
+ }
+]

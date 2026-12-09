@@ -1,0 +1,383 @@
+// Auto-plan: drafts the 7 dinners (+ breakfasts) of a Friday->Thursday prep week.
+//
+//   Future<List<PlanEntriesCompanion>> draftWeek(AppDatabase db, DateTime friday,
+//       {Set<String> lockedIds, int seed})
+//
+// [lockedIds] are PlanEntry ids that must stay as they are: their slots are not
+// re-drafted and their dishes count toward the week's rhythm. The result only
+// holds NEW entries (fresh ids) for the open slots; the caller inserts them
+// (PlanRepository.applyDraft does that and replaces the open slots).
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:drift/drift.dart';
+
+import '../../../core/db/database.dart';
+import '../../../core/models/models.dart';
+import '../../../core/providers.dart';
+import 'household_rules.dart';
+
+/// Settings key written by the TRAIN worker: {"swimDays":[1..7],"gymDays":[],"homeDays":[]}.
+const trainScheduleKey = 'train.schedule';
+
+Future<List<int>> readSwimDays(AppDatabase db) async {
+  final row = await (db.select(db.settings)..where((t) => t.key.equals(trainScheduleKey))).getSingleOrNull();
+  if (row == null) return const [];
+  try {
+    final j = jsonDecode(row.value);
+    if (j is Map && j['swimDays'] is List) {
+      return [for (final v in j['swimDays'] as List) if (v is num) v.toInt()];
+    }
+  } catch (_) {}
+  return const [];
+}
+
+enum _Need { chicken, red, fish, shrimp, any }
+
+bool _matches(Dish d, _Need n) {
+  final t = d.proteinType;
+  switch (n) {
+    case _Need.chicken:
+      return t == 'chicken';
+    case _Need.red:
+      return t == 'beef' || t == 'lamb';
+    case _Need.fish:
+      return t == 'fish';
+    case _Need.shrimp:
+      return t == 'shrimp' || t == 'seafood';
+    case _Need.any:
+      return true;
+  }
+}
+
+_Need _needOf(Dish d) {
+  final t = d.proteinType;
+  if (t == 'chicken') return _Need.chicken;
+  if (t == 'beef' || t == 'lamb') return _Need.red;
+  if (t == 'fish') return _Need.fish;
+  if (t == 'shrimp' || t == 'seafood') return _Need.shrimp;
+  return _Need.any;
+}
+
+final _limited = RegExp(r'grouper|emperor|hamour|وقار|شعور', caseSensitive: false);
+
+/// Pure planner input so the choice logic is testable without a database.
+class DraftInput {
+  final DateTime friday;
+  final List<Dish> dinners; // eligible candidates (already filtered for exclusions)
+  final List<Dish> breakfasts;
+  final Map<String, double> avgStars;
+  final Map<String, int> verdictScore; // keep +1, tweak -1 sum
+  final Set<String> recentIds; // cooked/planned in the last 2 weeks
+  final Map<DateTime, String> lockedDinnerDish; // day -> dishId for locked dinners
+  final Set<DateTime> lockedBreakfastDays;
+  final List<int> swimDays;
+  final Set<DateTime> lockedCarbDays;
+  const DraftInput({
+    required this.friday,
+    required this.dinners,
+    this.breakfasts = const [],
+    this.avgStars = const {},
+    this.verdictScore = const {},
+    this.recentIds = const {},
+    this.lockedDinnerDish = const {},
+    this.lockedBreakfastDays = const {},
+    this.swimDays = const [],
+    this.lockedCarbDays = const {},
+  });
+}
+
+class DraftResult {
+  /// day -> dish id for open dinner slots.
+  final Map<DateTime, String> dinners;
+  final Map<DateTime, String> breakfasts;
+  final Set<DateTime> carbDays;
+  const DraftResult(this.dinners, this.breakfasts, this.carbDays);
+}
+
+/// Deterministic for the same input + seed.
+DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
+  final rng = Random(seed);
+  final days = [for (var i = 0; i < 7; i++) DateTime(inp.friday.year, inp.friday.month, inp.friday.day + i)];
+  final dishById = {for (final d in inp.dinners) d.id: d};
+  final open = days.where((d) => !inp.lockedDinnerDish.containsKey(d)).toList();
+
+  // rhythm needs minus what locked dinners already cover
+  final need = <_Need>[
+    ..._rep(_Need.chicken, 3),
+    ..._rep(_Need.red, 2),
+    _Need.fish,
+    _Need.shrimp,
+  ];
+  var limitedUsed = 0;
+  var wantUsed = 0;
+  final usedIds = <String>{};
+  for (final id in inp.lockedDinnerDish.values) {
+    usedIds.add(id);
+    final d = dishById[id];
+    if (d == null) continue;
+    final n = _needOf(d);
+    need.remove(n);
+    if (_limited.hasMatch(d.name)) limitedUsed++;
+    if (d.status == 'want_to_try') wantUsed++;
+  }
+
+  // class per open day: Sat = chef's night (red first), Fri = fish/chicken (cooks itself)
+  final assign = <DateTime, _Need>{};
+  final order = [...open]..sort((a, b) {
+      int rank(DateTime x) => x.weekday == DateTime.saturday ? 0 : (x.weekday == DateTime.friday ? 1 : 2);
+      return rank(a).compareTo(rank(b)) != 0 ? rank(a).compareTo(rank(b)) : a.compareTo(b);
+    });
+  final remaining = [...need];
+  _Need? pickFrom(List<_Need> prefs) {
+    for (final p in prefs) {
+      if (remaining.remove(p)) return p;
+    }
+    return null;
+  }
+
+  final prevClass = <DateTime, _Need>{};
+  for (final day in order) {
+    _Need? c;
+    if (day.weekday == DateTime.saturday) {
+      c = pickFrom([_Need.red, _Need.fish, _Need.shrimp, _Need.chicken]);
+    } else if (day.weekday == DateTime.friday) {
+      c = pickFrom([_Need.fish, _Need.chicken, _Need.shrimp, _Need.red]);
+    } else {
+      // weeknight: avoid the same class as the previous day when possible
+      final before = day.subtract(const Duration(days: 1));
+      final last = assign[DateTime(before.year, before.month, before.day)] ?? prevClass[before];
+      final opts = remaining.toSet().toList()..shuffle(rng);
+      final different = opts.where((o) => o != last).toList();
+      final pick = (different.isNotEmpty ? different : opts);
+      if (pick.isNotEmpty) {
+        c = pick.first;
+        remaining.remove(c);
+      }
+    }
+    assign[day] = c ?? _Need.any;
+  }
+
+  double score(Dish d, DateTime day) {
+    var s = switch (d.status) { 'keep' => 1.0, 'tweak' => -0.3, 'want_to_try' => 0.25, _ => 0.0 };
+    final avg = inp.avgStars[d.id];
+    if (avg != null) s += (avg - 3) * 0.4;
+    s += (inp.verdictScore[d.id] ?? 0) * 0.15;
+    if (day.weekday == DateTime.friday && cooksItself(d)) s += 2;
+    if (day.weekday == DateTime.saturday && d.difficulty != 'easy') s += 0.8;
+    if (day.weekday == DateTime.saturday && (d.proteinType == 'beef' || d.proteinType == 'lamb')) s += 0.4;
+    return s + rng.nextDouble() * 0.6;
+  }
+
+  bool dayOk(Dish d, DateTime day) {
+    if (day.weekday == DateTime.saturday || day.weekday == DateTime.friday) return true;
+    return d.difficulty == 'easy' && (d.activeMin ?? 0) <= 20;
+  }
+
+  Dish? best(DateTime day, _Need n, {required bool strictDay, required bool strictRecent}) {
+    Dish? top;
+    var topScore = -1e9;
+    for (final d in inp.dinners) {
+      if (usedIds.contains(d.id)) continue;
+      if (!_matches(d, n)) continue;
+      if (strictDay && !dayOk(d, day)) continue;
+      if (strictRecent && inp.recentIds.contains(d.id)) continue;
+      if (d.status == 'want_to_try' && wantUsed >= 1) continue;
+      if (_limited.hasMatch(d.name) && limitedUsed >= 1) continue;
+      final sc = score(d, day);
+      if (sc > topScore) {
+        topScore = sc;
+        top = d;
+      }
+    }
+    return top;
+  }
+
+  final dinners = <DateTime, String>{};
+  for (final day in order) {
+    final n = assign[day]!;
+    Dish? pick = best(day, n, strictDay: true, strictRecent: true) ??
+        best(day, n, strictDay: true, strictRecent: false) ??
+        best(day, _Need.any, strictDay: true, strictRecent: true) ??
+        best(day, _Need.any, strictDay: true, strictRecent: false) ??
+        best(day, _Need.any, strictDay: false, strictRecent: false);
+    if (pick == null) continue;
+    usedIds.add(pick.id);
+    if (pick.status == 'want_to_try') wantUsed++;
+    if (_limited.hasMatch(pick.name)) limitedUsed++;
+    dinners[day] = pick.id;
+  }
+
+  // ---- carb days: 2-3 dinners; on/after swim days, else spread (Sat, Mon, Wed) ----
+  final carb = <DateTime>{};
+  {
+    final all = {...inp.lockedDinnerDish.keys, ...dinners.keys};
+    bool free(DateTime d) => dinners.containsKey(d) && !inp.lockedCarbDays.contains(d);
+    String? dishOf(DateTime d) => dinners[d] ?? inp.lockedDinnerDish[d];
+    bool hasSide(DateTime d) {
+      final x = dishById[dishOf(d)];
+      return x != null && (x.carbSide?.trim().isNotEmpty ?? false);
+    }
+
+    int swimRank(DateTime d) => inp.swimDays.contains(d.weekday) ? 0 : 1;
+    final swimCand = <DateTime>[];
+    if (inp.swimDays.isNotEmpty) {
+      for (final d in days) {
+        if (!all.contains(d)) continue;
+        final prev = d.weekday == 1 ? 7 : d.weekday - 1;
+        if (inp.swimDays.contains(d.weekday) || inp.swimDays.contains(prev)) swimCand.add(d);
+      }
+      swimCand.sort((a, b) {
+        final c = (hasSide(b) ? 1 : 0).compareTo(hasSide(a) ? 1 : 0);
+        return c != 0 ? c : (swimRank(a).compareTo(swimRank(b)) != 0 ? swimRank(a).compareTo(swimRank(b)) : a.compareTo(b));
+      });
+    }
+    var room = 3 - inp.lockedCarbDays.length;
+    for (final d in swimCand) {
+      if (room <= 0) break;
+      if (free(d)) {
+        carb.add(d);
+        room--;
+      }
+    }
+    // top up to at least 2 in total with spread days
+    var total = inp.lockedCarbDays.length + carb.length;
+    if (total < 2) {
+      final spread = [
+        for (final wd in const [DateTime.saturday, DateTime.monday, DateTime.wednesday])
+          ...days.where((d) => d.weekday == wd)
+      ].where((d) => free(d) && !carb.contains(d)).toList()
+        ..sort((a, b) => (hasSide(b) ? 1 : 0).compareTo(hasSide(a) ? 1 : 0));
+      final rest = days.where((d) => free(d) && !carb.contains(d) && !spread.contains(d)).toList();
+      for (final d in [...spread, ...rest]) {
+        if (total >= 2) break;
+        carb.add(d);
+        total++;
+      }
+    }
+  }
+
+  // ---- breakfasts: office Sun-Thu, home Fri/Sat, rotating -----------------------
+  final breakfasts = <DateTime, String>{};
+  if (inp.breakfasts.isNotEmpty) {
+    bool tag(Dish d, String t) => decodeStrings(d.tagsJson).map((e) => e.toLowerCase()).contains(t);
+    final used = <String>{};
+    for (final day in days) {
+      if (inp.lockedBreakfastDays.contains(day)) continue;
+      final office = day.weekday != DateTime.friday && day.weekday != DateTime.saturday;
+      final want = office ? 'office' : 'home';
+      final pool = [...inp.breakfasts]..sort((a, b) => a.id.compareTo(b.id));
+      pool.shuffle(rng);
+      final other = office ? 'home' : 'office';
+      bool fresh(Dish d) => !used.contains(d.id);
+      Dish? first(bool Function(Dish) test) {
+        for (final d in pool) {
+          if (test(d)) return d;
+        }
+        return null;
+      }
+
+      final pick = first((d) => tag(d, want) && fresh(d)) ??
+          first((d) => !tag(d, other) && fresh(d)) ??
+          first((d) => tag(d, want)) ??
+          first((d) => !tag(d, other)) ??
+          first(fresh) ??
+          pool.first;
+      used.add(pick.id);
+      if (used.length >= pool.length) used.clear();
+      breakfasts[day] = pick.id;
+    }
+  }
+  return DraftResult(dinners, breakfasts, carb);
+}
+
+List<_Need> _rep(_Need n, int c) => List.filled(c, n);
+
+/// Load everything from the database and draft a week.
+Future<List<PlanEntriesCompanion>> draftWeek(
+  AppDatabase db,
+  DateTime friday, {
+  Set<String> lockedIds = const {},
+  int seed = 0,
+}) async {
+  final fri = dateOnly(friday);
+  final end = fri.add(const Duration(days: 7));
+  final dishes = await (db.select(db.dishes)..where((t) => t.deleted.equals(false))).get();
+  final ings = {for (final i in await (db.select(db.ingredients)..where((t) => t.deleted.equals(false))).get()) i.id: i};
+  final comps = {for (final c in await (db.select(db.components)..where((t) => t.deleted.equals(false))).get()) c.id: c};
+  final people = await (db.select(db.people)..where((t) => t.deleted.equals(false))).get();
+  final ratings = await (db.select(db.ratings)..where((t) => t.deleted.equals(false))).get();
+  final entries = await (db.select(db.planEntries)..where((t) => t.deleted.equals(false))).get();
+  const okStatus = {'active', 'keep', 'tweak', 'want_to_try'};
+
+  bool allowed(Dish d) =>
+      okStatus.contains(d.status) && !hasBlock(checkDish(d, people: people, ingredients: ings, components: comps));
+  final dinners = dishes.where((d) => d.mealType == 'dinner' && allowed(d)).toList();
+  final breakfasts = dishes.where((d) => d.mealType == 'breakfast' && allowed(d)).toList();
+
+  final stars = <String, List<int>>{};
+  final verdicts = <String, int>{};
+  for (final r in ratings) {
+    if (r.stars != null) (stars[r.dishId] ??= []).add(r.stars!);
+    verdicts[r.dishId] = (verdicts[r.dishId] ?? 0) + (r.verdict == 'keep' ? 1 : r.verdict == 'tweak' ? -1 : r.verdict == 'drop' ? -3 : 0);
+  }
+  final recentFrom = fri.subtract(const Duration(days: 14));
+  final recent = <String>{
+    for (final e in entries)
+      if (e.dishId != null && !e.day.isBefore(recentFrom) && e.day.isBefore(fri) && e.status != 'skipped') e.dishId!
+  };
+
+  final lockedDinner = <DateTime, String>{};
+  final lockedBreakfast = <DateTime>{};
+  final lockedCarb = <DateTime>{};
+  for (final e in entries) {
+    if (!lockedIds.contains(e.id) || e.day.isBefore(fri) || !e.day.isBefore(end)) continue;
+    final d = dateOnly(e.day);
+    if (e.slot == 'dinner') {
+      if (e.dishId != null) lockedDinner[d] = e.dishId!;
+      if (e.carbDay) lockedCarb.add(d);
+    } else if (e.slot == 'breakfast') {
+      lockedBreakfast.add(d);
+    }
+  }
+  // a locked dinner without a dish still blocks its slot: reserve it with a free-text marker
+  for (final e in entries) {
+    if (lockedIds.contains(e.id) && e.slot == 'dinner' && e.dishId == null && !e.day.isBefore(fri) && e.day.isBefore(end)) {
+      lockedDinner.putIfAbsent(dateOnly(e.day), () => '');
+    }
+  }
+  final swim = await readSwimDays(db);
+
+  final res = chooseWeek(
+    DraftInput(
+      friday: fri,
+      dinners: dinners,
+      breakfasts: breakfasts,
+      avgStars: {for (final e in stars.entries) e.key: e.value.reduce((a, b) => a + b) / e.value.length},
+      verdictScore: verdicts,
+      recentIds: recent,
+      lockedDinnerDish: lockedDinner,
+      lockedBreakfastDays: lockedBreakfast,
+      swimDays: swim,
+      lockedCarbDays: lockedCarb,
+    ),
+    seed: seed,
+  );
+
+  final out = <PlanEntriesCompanion>[];
+  res.dinners.forEach((day, dishId) {
+    out.add(PlanEntriesCompanion.insert(
+      id: newId(),
+      day: day,
+      slot: 'dinner',
+      dishId: Value(dishId),
+      carbDay: Value(res.carbDays.contains(day)),
+    ));
+  });
+  // carb flag on dinners that are locked is left alone.
+  res.breakfasts.forEach((day, dishId) {
+    out.add(PlanEntriesCompanion.insert(id: newId(), day: day, slot: 'breakfast', dishId: Value(dishId)));
+  });
+  out.sort((a, b) => a.day.value.compareTo(b.day.value));
+  return out;
+}

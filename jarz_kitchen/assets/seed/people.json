@@ -1,0 +1,58 @@
+[
+ {
+  "id": "him",
+  "name": "Him",
+  "heightCm": 182,
+  "startKg": 148,
+  "goalKg": 100,
+  "kcalMin": 2000,
+  "kcalMax": 2200,
+  "proteinMinG": 170,
+  "proteinMaxG": 190,
+  "fiberMinG": 30,
+  "portionFactor": 2.0,
+  "exclusions": [
+   "allergen:oats",
+   "allergen:quinoa",
+   "allergen:wheat_bran",
+   "allergen:bulgur",
+   "no_pork",
+   "no_alcohol",
+   "no_cabbage",
+   "unavailable",
+   "no_minced_chicken",
+   "no_salmon",
+   "dislike:mullet",
+   "dislike:canned_tuna",
+   "dislike:chicken_liver"
+  ],
+  "ttcSafety": false
+ },
+ {
+  "id": "her",
+  "name": "Her",
+  "heightCm": 165,
+  "startKg": 74,
+  "goalKg": 69,
+  "kcalMin": 1650,
+  "kcalMax": 1750,
+  "proteinMinG": 90,
+  "proteinMaxG": 110,
+  "fiberMinG": 25,
+  "portionFactor": 1.0,
+  "exclusions": [
+   "allergen:oats",
+   "allergen:quinoa",
+   "allergen:wheat_bran",
+   "allergen:bulgur",
+   "no_pork",
+   "no_alcohol",
+   "no_cabbage",
+   "unavailable",
+   "her_excluded",
+   "high_mercury",
+   "raw_fish"
+  ],
+  "ttcSafety": true
+ }
+]

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today_title">Today</string>
+    <string name="widget_today_description">Tonight\'s dinner, the bag to move, training and weigh-in.</string>
+</resources>

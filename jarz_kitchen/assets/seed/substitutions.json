@@ -1,0 +1,212 @@
+[
+ {
+  "id": "sub-chicken-liver",
+  "fromName": "Chicken liver",
+  "toName": "Lamb mince or beef mince for iron-rich dishes",
+  "note": "Status: Skip (don't like); Lean red meat gives similar iron"
+ },
+ {
+  "id": "sub-bouri-mullet",
+  "fromName": "Bouri (mullet)",
+  "toName": "Bolti or whole denis for special occasions",
+  "note": "Status: Skip (don't like); Bolti is $ daily, denis is $$$ weekend"
+ },
+ {
+  "id": "sub-canned-tuna-sardines",
+  "fromName": "Canned tuna / sardines",
+  "toName": "Poached chicken breast (batch) or boiled eggs",
+  "note": "Status: Skip (don't like); Same pantry-protein role"
+ },
+ {
+  "id": "sub-fresh-tuna-steak",
+  "fromName": "Fresh tuna steak",
+  "toName": "Seared beef steak or sea bass",
+  "note": "Status: Hard; Same 'premium quick-sear' slot"
+ },
+ {
+  "id": "sub-shallots",
+  "fromName": "Shallots",
+  "toName": "Red onion (1/4 qty) + pinch of garlic",
+  "note": "Status: Hard; Shallots = milder onion + garlic notes"
+ },
+ {
+  "id": "sub-fennel",
+  "fromName": "Fennel",
+  "toName": "Celery + pinch of fennel seeds",
+  "note": "Status: Hard; Celery for crunch, seeds for anise note"
+ },
+ {
+  "id": "sub-leeks",
+  "fromName": "Leeks",
+  "toName": "Green onion whites + 1/2 yellow onion",
+  "note": "Status: Hard; Similar mild-allium cooked profile"
+ },
+ {
+  "id": "sub-kale",
+  "fromName": "Kale",
+  "toName": "Spinach (cooked), arugula (salads)",
+  "note": "Status: Hard; Same role, locally easier"
+ },
+ {
+  "id": "sub-artichoke-hearts",
+  "fromName": "Artichoke hearts",
+  "toName": "Skip, or roasted zucchini in Mediterranean dishes",
+  "note": "Status: Hard; Not critical"
+ },
+ {
+  "id": "sub-red-wine-vinegar",
+  "fromName": "Red wine vinegar",
+  "toName": "Apple cider vinegar (most) or balsamic (richer)",
+  "note": "Status: Hard; ACV is your acid workhorse"
+ },
+ {
+  "id": "sub-white-wine-vinegar",
+  "fromName": "White wine vinegar",
+  "toName": "Apple cider vinegar or rice vinegar",
+  "note": "Status: Hard; Same acid level"
+ },
+ {
+  "id": "sub-sherry-vinegar",
+  "fromName": "Sherry vinegar",
+  "toName": "Balsamic (1/2 qty) + ACV",
+  "note": "Status: Hard; Mimics complexity"
+ },
+ {
+  "id": "sub-saffron-threads",
+  "fromName": "Saffron threads",
+  "toName": "Turmeric for color only; skip saffron-critical dishes",
+  "note": "Status: Hard (expensive); Flavor is different — accept or skip"
+ },
+ {
+  "id": "sub-miso-paste",
+  "fromName": "Miso paste",
+  "toName": "Tahini + soy sauce (equal parts) + pinch of sweetener",
+  "note": "Status: Hard; Replicates umami-salty-sweet profile"
+ },
+ {
+  "id": "sub-mirin",
+  "fromName": "Mirin",
+  "toName": "Rice vinegar + 1/2 tsp honey or allulose",
+  "note": "Status: Hard; Sweet-tangy substitute"
+ },
+ {
+  "id": "sub-gochugaru",
+  "fromName": "Gochugaru",
+  "toName": "Sweet paprika + cayenne (3:1) or dried shatta",
+  "note": "Status: Hard; Color-forward heat"
+ },
+ {
+  "id": "sub-chipotle-in-adobo",
+  "fromName": "Chipotle in adobo",
+  "toName": "Smoked paprika + pinch cayenne + splash ACV",
+  "note": "Status: Hard; Smoky-heat-tangy"
+ },
+ {
+  "id": "sub-nutritional-yeast",
+  "fromName": "Nutritional yeast",
+  "toName": "Grated parmesan (small amount)",
+  "note": "Status: Hard; Cheesy/umami role"
+ },
+ {
+  "id": "sub-shirataki-noodles",
+  "fromName": "Shirataki noodles",
+  "toName": "Cauliflower rice, zucchini noodles, cabbage ribbons",
+  "note": "Status: Hard; Zero/low-carb noodle swaps"
+ },
+ {
+  "id": "sub-sage",
+  "fromName": "Sage",
+  "toName": "Thyme + tiny pinch nutmeg",
+  "note": "Status: Hard; Closest profile"
+ },
+ {
+  "id": "sub-tarragon",
+  "fromName": "Tarragon",
+  "toName": "Basil + fennel seed",
+  "note": "Status: Hard; Closest profile"
+ },
+ {
+  "id": "sub-bok-choy",
+  "fromName": "Bok choy",
+  "toName": "Romaine hearts",
+  "note": "Status: Hard"
+ },
+ {
+  "id": "sub-lemongrass",
+  "fromName": "Lemongrass",
+  "toName": "Lemon zest + ginger",
+  "note": "Status: Hard"
+ },
+ {
+  "id": "sub-galangal",
+  "fromName": "Galangal",
+  "toName": "Ginger",
+  "note": "Status: Hard"
+ },
+ {
+  "id": "sub-daikon",
+  "fromName": "Daikon",
+  "toName": "Radish (when seasonal) or cucumber",
+  "note": "Status: Hard"
+ },
+ {
+  "id": "sub-duck-turkey-quail",
+  "fromName": "Duck / Turkey / Quail",
+  "toName": "Chicken thighs or whole chicken",
+  "note": "Status: Medium"
+ },
+ {
+  "id": "sub-halloumi-good",
+  "fromName": "Halloumi (good)",
+  "toName": "Feta (salads) or domiati (breakfast)",
+  "note": "Status: Medium-rare; Buy halloumi opportunistically"
+ },
+ {
+  "id": "sub-chinese-five-spice",
+  "fromName": "Chinese five-spice",
+  "toName": "Make at home — Sheet 4",
+  "note": "Status: Medium (DIY); You noted you can make it"
+ },
+ {
+  "id": "sub-pecans",
+  "fromName": "Pecans",
+  "toName": "Walnuts",
+  "note": "Status: Medium; Same texture/flavor role"
+ },
+ {
+  "id": "sub-pine-nuts",
+  "fromName": "Pine nuts",
+  "toName": "Slivered almonds for texture",
+  "note": "Status: Medium (expensive); Real pine nuts for garnish only"
+ },
+ {
+  "id": "sub-raspberries-blueberries",
+  "fromName": "Raspberries / Blueberries",
+  "toName": "Strawberries most days; berries weekend only",
+  "note": "Status: Easy but expensive; Budget balance"
+ },
+ {
+  "id": "sub-parmesan-real-aged",
+  "fromName": "Parmesan (real aged)",
+  "toName": "Grated finishing only",
+  "note": "Status: Easy but moderate use; 200g wedge lasts a month"
+ },
+ {
+  "id": "sub-radish-seasonal",
+  "fromName": "Radish (seasonal)",
+  "toName": "Cucumber + lemon for crunch+acid in its absence",
+  "note": "Status: Medium"
+ },
+ {
+  "id": "sub-celery-when-scarce",
+  "fromName": "Celery (when scarce)",
+  "toName": "Cucumber stalks (raw), or skip (carrot instead)",
+  "note": "Status: Medium"
+ },
+ {
+  "id": "sub-green-cabbage-when-scarce",
+  "fromName": "Green cabbage (when scarce)",
+  "toName": "Romaine hearts (shredded), lettuce, or cucumber",
+  "note": "Status: Household dislikes it (Oct 2026); Lettuce is fine; cabbage in any form is not"
+ }
+]

@@ -1,0 +1,7842 @@
+[
+ {
+  "id": "dish-lib-main-079",
+  "nameAr": "باييا بأرز القرنبيط",
+  "summary": "Spanish-style paella with cauliflower rice, chicken thigh and shrimp, smoky with paprika and turmeric.",
+  "heat": 1,
+  "activeMin": 20,
+  "totalMin": 35,
+  "difficulty": "easy",
+  "tags": [
+   "one-pan",
+   "seafood",
+   "spanish"
+  ],
+  "splitNote": "500 g him / 250 g her (chicken + shrimp together)",
+  "carbSide": "Optional carb night: 150 g cooked basmati stirred in for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "name": "Chicken thigh, boneless, diced",
+    "qty": 450,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-shrimp",
+    "name": "Shrimp, peeled",
+    "qty": 300,
+    "unit": "g",
+    "group": "Protein",
+    "note": "fully opaque for her"
+   },
+   {
+    "ingredientId": "ing-cauliflower",
+    "name": "Cauliflower, riced",
+    "qty": 700,
+    "unit": "g",
+    "group": "Base"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion, diced",
+    "qty": 120,
+    "unit": "g",
+    "group": "Base"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Red bell pepper, strips",
+    "qty": 200,
+    "unit": "g",
+    "group": "Base"
+   },
+   {
+    "ingredientId": "ing-green-peas",
+    "name": "Peas, frozen",
+    "qty": 90,
+    "unit": "g",
+    "group": "Base"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic, minced",
+    "qty": 20,
+    "unit": "g",
+    "group": "Base"
+   },
+   {
+    "ingredientId": "ing-tomato-paste",
+    "name": "Tomato paste",
+    "qty": 30,
+    "unit": "g",
+    "group": "Base"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 8,
+    "unit": "g",
+    "group": "Spices"
+   },
+   {
+    "ingredientId": "ing-turmeric",
+    "name": "Turmeric",
+    "qty": 3,
+    "unit": "g",
+    "group": "Spices"
+   },
+   {
+    "ingredientId": "ing-saffron",
+    "name": "Saffron threads, soaked in 3 tbsp hot water",
+    "qty": 0.3,
+    "unit": "g",
+    "group": "Spices"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 2,
+    "unit": "g",
+    "group": "Spices"
+   },
+   {
+    "ingredientId": "ing-chicken-stock",
+    "name": "Chicken stock",
+    "qty": 200,
+    "unit": "ml",
+    "group": "Liquid"
+   },
+   {
+    "ingredientId": "ing-lemon",
+    "name": "Lemon wedges",
+    "qty": 1,
+    "unit": "pc",
+    "group": "Finish"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 15,
+    "unit": "g",
+    "group": "Finish"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 30,
+    "unit": "g",
+    "group": "Base",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g",
+    "group": "Base"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Season the chicken with half the paprika and salt. Heat the oil in a wide pan over high heat and brown the chicken 5 min; lift out.",
+    "textAr": "تبلي الفراخ بنصف البابريكا والملح. سخني الزيت في طاسة واسعة على نار عالية وحمّري الفراخ 5 دقايق ثم ارفعيها.",
+    "minutes": 5,
+    "timerLabel": "Brown chicken"
+   },
+   {
+    "text": "Soften onion and pepper 4 min, add garlic, tomato paste, remaining paprika, turmeric and cayenne; stir 1 min.",
+    "textAr": "وسّعي البصل والفلفل 4 دقايق، ضيفي التوم والمعجون والتوابل وقلّبي دقيقة.",
+    "minutes": 4,
+    "timerLabel": "Soften"
+   },
+   {
+    "text": "Add stock and saffron water, return the chicken, simmer 8 min until the chicken reads 74 °C.",
+    "textAr": "ضيفي الشوربة ومية الزعفران ورجّعي الفراخ واتركيها على نار هادية 8 دقايق لحد 74 درجة.",
+    "minutes": 8,
+    "timerLabel": "Simmer",
+    "tempC": 74
+   },
+   {
+    "text": "Stir in cauliflower rice and peas, spread flat, cook 4 min without stirring for a light crust.",
+    "textAr": "قلّبي القرنبيط المفروم والبسلة وافردي الخليط واتركيه 4 دقايق من غير تقليب.",
+    "minutes": 4,
+    "timerLabel": "Rice crust"
+   },
+   {
+    "text": "Nestle in the shrimp, cover 3 min until fully opaque. Finish with lemon and parsley.",
+    "textAr": "حطي الجمبري فوق، غطي 3 دقايق لحد ما يبقى أبيض بالكامل. زيني بالليمون والبقدونس.",
+    "minutes": 3,
+    "timerLabel": "Shrimp"
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "cut",
+    "title": "Dice chicken, strip pepper, rice cauliflower, pack in two boxes",
+    "titleAr": "قطّعي الفراخ والفلفل وافرمي القرنبيط في علبتين",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 15,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Cook the paella pan",
+    "titleAr": "اطبخي الباييا",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 20,
+    "dependsOn": [
+     "cut"
+    ],
+    "maxWaitMin": 20
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "labelNote": "Cook fresh; shrimp added last."
+  },
+  "safety": {
+   "note": "Chicken and shrimp to 74 °C / fully opaque for her plate; no alcohol.",
+   "herTargetTempC": 74
+  }
+ },
+ {
+  "id": "dish-lib-main-080",
+  "nameAr": "غازباتشو بارد مع فراخ مشوية",
+  "summary": "Cold tomato, cucumber and pepper gazpacho with spiced grilled chicken breast.",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 25,
+  "difficulty": "easy",
+  "tags": [
+   "cold",
+   "grill",
+   "spanish",
+   "chicken"
+  ],
+  "splitNote": "500 g him / 250 g her chicken; soup split 2:1",
+  "carbSide": "No carb. Optional cooked chickpea topping 150 g for him on a swim day.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-breast",
+    "name": "Chicken breast, split thin",
+    "qty": 750,
+    "unit": "g",
+    "group": "Chicken"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 6,
+    "unit": "g",
+    "group": "Chicken"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic, grated",
+    "qty": 10,
+    "unit": "g",
+    "group": "Chicken"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Chicken",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g",
+    "group": "Chicken"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 2,
+    "unit": "g",
+    "group": "Chicken"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Ripe tomatoes",
+    "qty": 1100,
+    "unit": "g",
+    "group": "Gazpacho"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 300,
+    "unit": "g",
+    "group": "Gazpacho"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Green pepper",
+    "qty": 150,
+    "unit": "g",
+    "group": "Gazpacho"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion",
+    "qty": 60,
+    "unit": "g",
+    "group": "Gazpacho"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 10,
+    "unit": "g",
+    "group": "Gazpacho"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 25,
+    "unit": "ml",
+    "group": "Gazpacho"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil, blended in",
+    "qty": 35,
+    "unit": "g",
+    "group": "Gazpacho",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 2,
+    "unit": "g",
+    "group": "Gazpacho"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili",
+    "qty": 1,
+    "unit": "pc",
+    "group": "Gazpacho"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g",
+    "group": "Gazpacho"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Blend all gazpacho ingredients until smooth, season, chill at least 2 h (best overnight).",
+    "textAr": "اخلطي كل مكونات الغازباتشو لحد ما تبقى ناعمة، تبلي وبرّدي ساعتين على الأقل.",
+    "minutes": 120,
+    "timerLabel": "Chill soup"
+   },
+   {
+    "text": "Rub the chicken with paprika, garlic, oil, salt, pepper. Rest 10 min.",
+    "textAr": "دلّكي الفراخ بالبابريكا والتوم والزيت والملح والفلفل واتركيها 10 دقايق.",
+    "minutes": 10,
+    "timerLabel": "Rest"
+   },
+   {
+    "text": "Grill or pan-sear on high, 4–5 min per side, until 74 °C in the thickest part. Rest 3 min and slice.",
+    "textAr": "اشويها على نار عالية 4–5 دقايق من كل ناحية لحد 74 درجة. اتركيها 3 دقايق وقطّعي.",
+    "minutes": 10,
+    "timerLabel": "Sear",
+    "tempC": 74
+   },
+   {
+    "text": "Ladle the cold soup into bowls, top with chicken, a drizzle of oil and cucumber dice.",
+    "textAr": "صبّي الشوربة الباردة وحطي الفراخ والخيار وشوية زيت."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "soup",
+    "title": "Blend and chill the gazpacho",
+    "titleAr": "اخلطي الغازباتشو وحطيه في التلاجة",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 12,
+    "dependsOn": []
+   },
+   {
+    "id": "grill",
+    "title": "Grill the chicken and slice",
+    "titleAr": "اشوي الفراخ وقطّعيها",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 15,
+    "dependsOn": [
+     "soup"
+    ],
+    "maxWaitMin": 20
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Chicken marinade freezes in; soup fresh, keeps 2 days.",
+   "keepsDaysFridge": 2
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for both plates; soup is raw vegetables, washed well.",
+   "herTargetTempC": 74
+  }
+ },
+ {
+  "id": "dish-lib-main-084",
+  "nameAr": "بول فاهيتا لحمة",
+  "summary": "Bold cumin-paprika beef fajita over crisp romaine with pico, avocado and lime crema.",
+  "heat": 1,
+  "activeMin": 20,
+  "totalMin": 25,
+  "difficulty": "easy",
+  "tags": [
+   "grill",
+   "mexican",
+   "bowl",
+   "beef"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Optional 150 g cooked black beans for him on a carb night.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-sirloin",
+    "name": "Beef strips (sirloin or tenderloin trimmings), thin",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 8,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic, grated",
+    "qty": 15,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 40,
+    "unit": "ml",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Bell peppers, strips",
+    "qty": 400,
+    "unit": "g",
+    "group": "Veg"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion, strips",
+    "qty": 200,
+    "unit": "g",
+    "group": "Veg"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine, shredded",
+    "qty": 350,
+    "unit": "g",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato, pico de gallo diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion, for pico",
+    "qty": 50,
+    "unit": "g",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 20,
+    "unit": "g",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-avocado",
+    "name": "Avocado",
+    "qty": 150,
+    "unit": "g",
+    "group": "Bowl",
+    "note": "half for him, rest split",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt, lime crema",
+    "qty": 120,
+    "unit": "g",
+    "group": "Bowl",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lime",
+    "name": "Lime wedges",
+    "qty": 2,
+    "unit": "pc",
+    "group": "Bowl"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix the spices, garlic, oil and half the lime juice; coat the meat and rest 15 min (or use the thawed bag, add the lime at thaw).",
+    "textAr": "اخلطي التوابل والتوم والزيت ونص الليمون، غطّي اللحمة واتركيها 15 دقيقة.",
+    "minutes": 15,
+    "timerLabel": "Marinate"
+   },
+   {
+    "text": "Make pico: tomato, red onion, cilantro, lime, salt. Stir yogurt with lime and a pinch of salt for crema.",
+    "textAr": "اعملي البيكو: طماطم وبصل أحمر وكزبرة وليمون وملح، وقلّبي الزبادي مع الليمون للكريمة."
+   },
+   {
+    "text": "Heat a heavy pan very hot. Sear the strips in two batches, 2–3 min each, until browned.",
+    "textAr": "سخني طاسة تقيلة جداً وحمّري الشرائح على دفعتين، 2–3 دقايق لكل دفعة.",
+    "minutes": 6,
+    "timerLabel": "Sear",
+    "tempC": 63
+   },
+   {
+    "text": "Char the peppers and onion in the same pan 4 min, still with bite.",
+    "textAr": "حمّري الفلفل والبصل في نفس الطاسة 4 دقايق ويفضلوا مقرمشين شوية.",
+    "minutes": 4,
+    "timerLabel": "Char veg"
+   },
+   {
+    "text": "Build bowls on romaine: meat, veg, pico, avocado, crema.",
+    "textAr": "رتّبي الأطباق: خس ثم اللحمة والخضار والبيكو والأفوكادو والكريمة."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Slice protein and marinate (lime added at thaw)",
+    "titleAr": "قطّعي البروتين وتبّليه (الليمون يتضاف عند الإذابة)",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12,
+    "dependsOn": []
+   },
+   {
+    "id": "pico",
+    "title": "Make pico and lime crema, slice peppers and onion",
+    "titleAr": "اعملي البيكو وكريمة الليمون وقطّعي الفلفل والبصل",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "sear",
+    "title": "Sear protein and veg",
+    "titleAr": "اسوّي البروتين والخضار",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 12,
+    "dependsOn": [
+     "marinate"
+    ],
+    "maxWaitMin": 15
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Marinade without lime; add lime at thaw.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Beef strips to 63 °C for her (cook hers 1 min longer), sliced thin.",
+   "herTargetTempC": 63
+  }
+ },
+ {
+  "id": "dish-lib-main-085",
+  "nameAr": "بول فاهيتا فراخ",
+  "summary": "Same smoky fajita treatment on chicken strips, over crisp romaine with pico and lime crema.",
+  "heat": 1,
+  "activeMin": 20,
+  "totalMin": 25,
+  "difficulty": "easy",
+  "tags": [
+   "grill",
+   "mexican",
+   "bowl",
+   "chicken"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Optional 150 g cooked black beans for him on a carb night.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-breast",
+    "name": "Chicken breast or thigh, thin strips",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 8,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic, grated",
+    "qty": 15,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 40,
+    "unit": "ml",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Bell peppers, strips",
+    "qty": 400,
+    "unit": "g",
+    "group": "Veg"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion, strips",
+    "qty": 200,
+    "unit": "g",
+    "group": "Veg"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine, shredded",
+    "qty": 350,
+    "unit": "g",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato, pico de gallo diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion, for pico",
+    "qty": 50,
+    "unit": "g",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 20,
+    "unit": "g",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-avocado",
+    "name": "Avocado",
+    "qty": 150,
+    "unit": "g",
+    "group": "Bowl",
+    "note": "half for him, rest split",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt, lime crema",
+    "qty": 120,
+    "unit": "g",
+    "group": "Bowl",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lime",
+    "name": "Lime wedges",
+    "qty": 2,
+    "unit": "pc",
+    "group": "Bowl"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix the spices, garlic, oil and half the lime juice; coat the meat and rest 15 min (or use the thawed bag, add the lime at thaw).",
+    "textAr": "اخلطي التوابل والتوم والزيت ونص الليمون، غطّي اللحمة واتركيها 15 دقيقة.",
+    "minutes": 15,
+    "timerLabel": "Marinate"
+   },
+   {
+    "text": "Make pico: tomato, red onion, cilantro, lime, salt. Stir yogurt with lime and a pinch of salt for crema.",
+    "textAr": "اعملي البيكو: طماطم وبصل أحمر وكزبرة وليمون وملح، وقلّبي الزبادي مع الليمون للكريمة."
+   },
+   {
+    "text": "Heat a heavy pan very hot. Sear the strips in two batches, 2–3 min each, until browned.",
+    "textAr": "سخني طاسة تقيلة جداً وحمّري الشرائح على دفعتين، 2–3 دقايق لكل دفعة.",
+    "minutes": 6,
+    "timerLabel": "Sear",
+    "tempC": 74
+   },
+   {
+    "text": "Char the peppers and onion in the same pan 4 min, still with bite.",
+    "textAr": "حمّري الفلفل والبصل في نفس الطاسة 4 دقايق ويفضلوا مقرمشين شوية.",
+    "minutes": 4,
+    "timerLabel": "Char veg"
+   },
+   {
+    "text": "Build bowls on romaine: meat, veg, pico, avocado, crema.",
+    "textAr": "رتّبي الأطباق: خس ثم اللحمة والخضار والبيكو والأفوكادو والكريمة."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Slice protein and marinate (lime added at thaw)",
+    "titleAr": "قطّعي البروتين وتبّليه (الليمون يتضاف عند الإذابة)",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12,
+    "dependsOn": []
+   },
+   {
+    "id": "pico",
+    "title": "Make pico and lime crema, slice peppers and onion",
+    "titleAr": "اعملي البيكو وكريمة الليمون وقطّعي الفلفل والبصل",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "sear",
+    "title": "Sear protein and veg",
+    "titleAr": "اسوّي البروتين والخضار",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 12,
+    "dependsOn": [
+     "marinate"
+    ],
+    "maxWaitMin": 15
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Marinade without lime; add lime at thaw.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Chicken strips to 74 °C for both plates.",
+   "herTargetTempC": 74
+  }
+ },
+ {
+  "id": "dish-lib-main-087",
+  "nameAr": "فراخ ألباستور (معدّلة)",
+  "summary": "Chicken in an achiote-style paprika and vinegar marinade, charred and served in lettuce tacos with a little pineapple.",
+  "heat": 1,
+  "activeMin": 20,
+  "totalMin": 30,
+  "difficulty": "easy",
+  "tags": [
+   "grill",
+   "mexican",
+   "chicken",
+   "tacos"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "No carb.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "name": "Chicken thigh, boneless",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika (achiote stand-in)",
+    "qty": 12,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-turmeric",
+    "name": "Turmeric",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 5,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 4,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 40,
+    "unit": "ml",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-pineapple",
+    "name": "Fresh pineapple, small dice",
+    "qty": 90,
+    "unit": "g",
+    "group": "Tacos"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine leaves for cups",
+    "qty": 300,
+    "unit": "g",
+    "group": "Tacos"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion",
+    "qty": 60,
+    "unit": "g",
+    "group": "Tacos"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 20,
+    "unit": "g",
+    "group": "Tacos"
+   },
+   {
+    "ingredientId": "ing-lime",
+    "name": "Lime",
+    "qty": 2,
+    "unit": "pc",
+    "group": "Tacos"
+   },
+   {
+    "ingredientId": "ing-avocado",
+    "name": "Avocado",
+    "qty": 120,
+    "unit": "g",
+    "group": "Tacos",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk marinade, coat chicken, rest 20 min at room temperature.",
+    "textAr": "اخلطي المارينيد وغطّي الفراخ واتركيها 20 دقيقة.",
+    "minutes": 20,
+    "timerLabel": "Marinate"
+   },
+   {
+    "text": "Grill or pan-sear on high 5–6 min per side to 74 °C; rest 3 min, chop into small pieces.",
+    "textAr": "اشويها على نار عالية 5–6 دقايق لكل ناحية لحد 74 درجة، اتركيها 3 دقايق وقطّعي.",
+    "minutes": 12,
+    "timerLabel": "Grill",
+    "tempC": 74
+   },
+   {
+    "text": "Char the pineapple in the same pan 2 min; mix with onion, cilantro, lime.",
+    "textAr": "حمّري الأناناس دقيقتين وقلّبيه مع البصل والكزبرة والليمون.",
+    "minutes": 2,
+    "timerLabel": "Pineapple"
+   },
+   {
+    "text": "Fill romaine cups with chicken, pineapple salsa and avocado.",
+    "textAr": "املي أكواب الخس بالفراخ وسالسا الأناناس والأفوكادو."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Make marinade, coat chicken, bag and freeze",
+    "titleAr": "اعملي المارينيد وغطّي الفراخ وفريزي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "prep",
+    "title": "Dice onion, pineapple, wash romaine cups",
+    "titleAr": "قطّعي البصل والأناناس واغسلي الخس",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "grill",
+    "title": "Grill the chicken",
+    "titleAr": "اشوي الفراخ",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 15,
+    "dependsOn": [
+     "marinate"
+    ],
+    "maxWaitMin": 15
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Mild vinegar marinade freezes in; keep pineapple fresh.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for both plates.",
+   "herTargetTempC": 74
+  }
+ },
+ {
+  "id": "dish-lib-main-088",
+  "nameAr": "تاكو تينجا فراخ بالخس",
+  "summary": "Shredded chicken in smoky tomato and chipotle-style sauce, served in romaine cups.",
+  "heat": 2,
+  "activeMin": 20,
+  "totalMin": 35,
+  "difficulty": "easy",
+  "tags": [
+   "mexican",
+   "chicken",
+   "tacos",
+   "passive"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "No carb.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-breast",
+    "name": "Chicken breast",
+    "qty": 750,
+    "unit": "g",
+    "group": "Chicken"
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Water to cover",
+    "qty": 600,
+    "unit": "ml",
+    "group": "Chicken"
+   },
+   {
+    "ingredientId": "ing-bay-leaves",
+    "name": "Bay leaf",
+    "qty": 2,
+    "unit": "pc",
+    "group": "Chicken"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g",
+    "group": "Chicken"
+   },
+   {
+    "ingredientId": "ing-canned-tomatoes",
+    "name": "Canned tomatoes, blended",
+    "qty": 400,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion",
+    "qty": 150,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 20,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika (chipotle stand-in)",
+    "qty": 10,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 5,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 3,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 4,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Cider vinegar",
+    "qty": 15,
+    "unit": "ml",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 20,
+    "unit": "g",
+    "group": "Sauce",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine cups",
+    "qty": 300,
+    "unit": "g",
+    "group": "Serve"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 100,
+    "unit": "g",
+    "group": "Serve",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 15,
+    "unit": "g",
+    "group": "Serve"
+   },
+   {
+    "ingredientId": "ing-lime",
+    "name": "Lime",
+    "qty": 1,
+    "unit": "pc",
+    "group": "Serve"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Simmer the chicken in salted water with bay 15 min until 74 °C; shred.",
+    "textAr": "اسلقي الفراخ في مية وملح وورق لورا 15 دقيقة لحد 74 درجة ثم فتّتيها.",
+    "minutes": 15,
+    "timerLabel": "Poach",
+    "tempC": 74
+   },
+   {
+    "text": "Fry onion and garlic in oil 4 min, add spices, then blended tomato and vinegar; simmer 8 min until thick.",
+    "textAr": "حمّري البصل والتوم في الزيت 4 دقايق وضيفي التوابل والطماطم والخل واتركيها 8 دقايق لحد ما تتخن.",
+    "minutes": 12,
+    "timerLabel": "Sauce"
+   },
+   {
+    "text": "Fold the shredded chicken into the sauce, simmer 3 min.",
+    "textAr": "قلّبي الفراخ المفتتة في الصلصة وسيبيها 3 دقايق.",
+    "minutes": 3,
+    "timerLabel": "Combine"
+   },
+   {
+    "text": "Spoon into romaine cups, top with yogurt, cilantro and lime.",
+    "textAr": "املي الخس بالتينجا وزبادي وكزبرة وليمون."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "poach",
+    "title": "Poach and shred the chicken (can be Friday)",
+    "titleAr": "اسلقي الفراخ وفتّتيها",
+    "who": "him",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 20,
+    "dependsOn": []
+   },
+   {
+    "id": "sauce",
+    "title": "Make the tinga sauce, cool and pack",
+    "titleAr": "اعملي صلصة التينجا",
+    "who": "either",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 15,
+    "dependsOn": [
+     "poach"
+    ]
+   },
+   {
+    "id": "serve",
+    "title": "Warm tinga, wash romaine",
+    "titleAr": "سخّني التينجا واغسلي الخس",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 8,
+    "dependsOn": [
+     "sauce"
+    ]
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Cooked tinga freezes flat; reheat steaming hot.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Cooked chicken reheated until steaming hot; eat within 3 days.",
+   "herTargetTempC": 74
+  }
+ },
+ {
+  "id": "dish-lib-main-090",
+  "nameAr": "تشيلي كون كارني (قليل الكارب)",
+  "summary": "Thick chili with beef mince, a modest portion of kidney beans, cumin and smoked paprika.",
+  "heat": 2,
+  "activeMin": 20,
+  "totalMin": 45,
+  "difficulty": "easy",
+  "tags": [
+   "one-pot",
+   "mexican",
+   "beef",
+   "freezes",
+   "passive"
+  ],
+  "splitNote": "500 g him / 250 g her mince",
+  "carbSide": "Beans are his measured carb: 150 g cooked for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-mince",
+    "name": "Lean beef mince",
+    "qty": 750,
+    "unit": "g",
+    "group": "Base"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion",
+    "qty": 200,
+    "unit": "g",
+    "group": "Base"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 20,
+    "unit": "g",
+    "group": "Base"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Bell pepper",
+    "qty": 200,
+    "unit": "g",
+    "group": "Base"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 20,
+    "unit": "g",
+    "group": "Base",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 8,
+    "unit": "g",
+    "group": "Spices"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 10,
+    "unit": "g",
+    "group": "Spices"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 4,
+    "unit": "g",
+    "group": "Spices"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 3,
+    "unit": "g",
+    "group": "Spices"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 6,
+    "unit": "g",
+    "group": "Spices"
+   },
+   {
+    "ingredientId": "ing-cocoa",
+    "name": "Cocoa powder",
+    "qty": 5,
+    "unit": "g",
+    "group": "Spices"
+   },
+   {
+    "ingredientId": "ing-canned-tomatoes",
+    "name": "Canned tomatoes",
+    "qty": 400,
+    "unit": "g",
+    "group": "Pot"
+   },
+   {
+    "ingredientId": "ing-tomato-paste",
+    "name": "Tomato paste",
+    "qty": 30,
+    "unit": "g",
+    "group": "Pot"
+   },
+   {
+    "ingredientId": "ing-kidney-beans",
+    "name": "Kidney beans, cooked",
+    "qty": 250,
+    "unit": "g",
+    "group": "Pot"
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Water",
+    "qty": 200,
+    "unit": "ml",
+    "group": "Pot"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 15,
+    "unit": "g",
+    "group": "Serve"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 120,
+    "unit": "g",
+    "group": "Serve",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Fresh chili",
+    "qty": 2,
+    "unit": "pc",
+    "group": "Serve"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Brown the mince hard in a heavy pot, 6 min, breaking it up; spoon out excess fat.",
+    "textAr": "حمّري اللحمة المفرومة في حلة تقيلة 6 دقايق وفتّتيها وشيلي الدهن الزيادة.",
+    "minutes": 6,
+    "timerLabel": "Brown"
+   },
+   {
+    "text": "Add onion, pepper, garlic; cook 4 min. Stir in spices, cocoa and paste 1 min.",
+    "textAr": "ضيفي البصل والفلفل والتوم 4 دقايق ثم التوابل والكاكاو والمعجون دقيقة.",
+    "minutes": 5,
+    "timerLabel": "Soften"
+   },
+   {
+    "text": "Add tomatoes, beans and water; simmer 20 min until thick; mince must reach 71 °C.",
+    "textAr": "ضيفي الطماطم والفاصوليا والمية واتركيها 20 دقيقة لحد ما تتخن (اللحمة 71 درجة).",
+    "minutes": 20,
+    "timerLabel": "Simmer",
+    "tempC": 71
+   },
+   {
+    "text": "Serve with yogurt, cilantro and fresh chili.",
+    "textAr": "قدّميها بالزبادي والكزبرة والشطة."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "cook",
+    "title": "Cook the chili batch (Friday or Saturday)",
+    "titleAr": "اطبخي التشيلي",
+    "who": "him",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 30,
+    "dependsOn": []
+   },
+   {
+    "id": "cool",
+    "title": "Cool, portion into 3 boxes",
+    "titleAr": "بردي وقسّمي على 3 علب",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": [
+     "cook"
+    ]
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Freezes well flat; reheat steaming hot.",
+   "keepsDaysFridge": 4
+  },
+  "safety": {
+   "note": "Mince to 71 °C; reheat leftovers until steaming hot.",
+   "herTargetTempC": 71
+  }
+ },
+ {
+  "id": "dish-lib-main-091",
+  "nameAr": "جمبري ديابلا",
+  "summary": "Shrimp in a fiery tomato sauce, over cauliflower rice, finished with cilantro.",
+  "heat": 2,
+  "activeMin": 18,
+  "totalMin": 25,
+  "difficulty": "easy",
+  "tags": [
+   "seafood",
+   "mexican",
+   "shrimp",
+   "burner"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Cauliflower rice is the base; no extra carb.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-shrimp",
+    "name": "Shrimp, peeled",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-canned-tomatoes",
+    "name": "Canned tomatoes, blended",
+    "qty": 400,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 20,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion",
+    "qty": 100,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 8,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 5,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-dried-chili",
+    "name": "Dried chili flakes",
+    "qty": 4,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Vinegar",
+    "qty": 15,
+    "unit": "ml",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Sauce",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-cauliflower",
+    "name": "Cauliflower rice",
+    "qty": 700,
+    "unit": "g",
+    "group": "Rice"
+   },
+   {
+    "ingredientId": "ing-butter",
+    "name": "Butter",
+    "qty": 10,
+    "unit": "g",
+    "group": "Rice",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 20,
+    "unit": "g",
+    "group": "Finish"
+   },
+   {
+    "ingredientId": "ing-lime",
+    "name": "Lime",
+    "qty": 1,
+    "unit": "pc",
+    "group": "Finish"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Simmer the diabla sauce (onion, garlic, spices, tomato, vinegar) 10 min until thick.",
+    "textAr": "اطبخي صلصة الديابلا (بصل وتوم وتوابل وطماطم وخل) 10 دقايق لحد ما تتخن.",
+    "minutes": 10,
+    "timerLabel": "Sauce"
+   },
+   {
+    "text": "Sauté the cauliflower rice in butter 5 min with salt.",
+    "textAr": "قلّبي القرنبيط المفروم في الزبدة 5 دقايق بالملح.",
+    "minutes": 5,
+    "timerLabel": "Rice"
+   },
+   {
+    "text": "Add shrimp to the sauce, cook 3–4 min until fully opaque and curled.",
+    "textAr": "ضيفي الجمبري للصلصة 3–4 دقايق لحد ما يبقى أبيض بالكامل.",
+    "minutes": 4,
+    "timerLabel": "Shrimp"
+   },
+   {
+    "text": "Serve over the rice with cilantro and lime.",
+    "textAr": "قدّميه على الأرز بالكزبرة والليمون."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "sauce",
+    "title": "Make the diabla sauce and cool",
+    "titleAr": "اعملي صلصة الديابلا",
+    "who": "him",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 15,
+    "dependsOn": []
+   },
+   {
+    "id": "rice",
+    "title": "Rice the cauliflower and thaw shrimp",
+    "titleAr": "افرمي القرنبيط وفكّي الجمبري",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Finish shrimp in sauce",
+    "titleAr": "اطبخي الجمبري في الصلصة",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 8,
+    "dependsOn": [
+     "sauce"
+    ],
+    "maxWaitMin": 10
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Sauce freezes; shrimp freeze raw separately.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Shrimp fully opaque for both plates."
+  }
+ },
+ {
+  "id": "dish-lib-main-093",
+  "nameAr": "تشوراسكو أرجنتيني مع تشيميتشوري",
+  "summary": "Argentinian churrasco: sirloin cut thin, coarse salt and char, served with garlicky chimichurri and grilled onion.",
+  "heat": 2,
+  "activeMin": 18,
+  "totalMin": 30,
+  "difficulty": "easy",
+  "tags": [
+   "grill",
+   "beef",
+   "argentinian",
+   "sauce"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Carb night: 200 g raw potato wedges, roasted, for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-sirloin",
+    "name": "Beef sirloin / skirt-style cut (سيرلوين)",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein",
+    "note": "cut in 1.5 cm strips"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Coarse salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil for the pan",
+    "qty": 15,
+    "unit": "g",
+    "group": "Protein",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley, finely chopped",
+    "qty": 50,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Oregano",
+    "qty": 5,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 15,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes",
+    "qty": 4,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Vinegar",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 40,
+    "unit": "g",
+    "group": "Chimichurri",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion, thick rings",
+    "qty": 250,
+    "unit": "g",
+    "group": "Grill"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato salad",
+    "qty": 300,
+    "unit": "g",
+    "group": "Grill"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Take the meat out 20 min early; pat dry and salt generously.",
+    "textAr": "طلّعي اللحمة من التلاجة قبلها بـ20 دقيقة وجفّفيها وملّحيها.",
+    "minutes": 20,
+    "timerLabel": "Temper"
+   },
+   {
+    "text": "Stir the chimichurri and rest 15 min so the garlic mellows.",
+    "textAr": "قلّبي التشيميتشوري واتركيه 15 دقيقة.",
+    "minutes": 15,
+    "timerLabel": "Chimichurri"
+   },
+   {
+    "text": "Sear in a smoking pan or on the grill, ~3 min per side for medium-rare (his); hers goes back 1–2 min.",
+    "textAr": "اسوّيها في طاسة مدخنة أو على الشواية حوالي 3 دقايق لكل ناحية.",
+    "minutes": 8,
+    "timerLabel": "Sear",
+    "tempC": 63
+   },
+   {
+    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C.",
+    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "minutes": 5,
+    "timerLabel": "Rest",
+    "tempC": 63
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "pull",
+    "title": "Move the steak from freezer to fridge the night before",
+    "titleAr": "طلّعي اللحمة من الفريزر للتلاجة",
+    "who": "her",
+    "when": "at_thaw",
+    "kind": "passive",
+    "minutes": 3,
+    "dependsOn": []
+   },
+   {
+    "id": "chim",
+    "title": "Chop herbs and mix chimichurri",
+    "titleAr": "اعملي التشيميتشوري",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Sear the steak and rest",
+    "titleAr": "اسوّي الستيك",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 15,
+    "dependsOn": [
+     "pull"
+    ],
+    "maxWaitMin": 10
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Whole cut, bag with salt only; thaw in fridge.",
+   "keepsDaysFridge": 2
+  },
+  "safety": {
+   "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
+   "herTargetTempC": 63
+  }
+ },
+ {
+  "id": "dish-lib-main-094",
+  "nameAr": "ستيك ريب آي مع تشيميتشوري",
+  "summary": "Pan-seared ribeye, deeply browned, with chimichurri, grilled onion and tomato salad.",
+  "heat": 1,
+  "activeMin": 18,
+  "totalMin": 30,
+  "difficulty": "easy",
+  "tags": [
+   "grill",
+   "beef",
+   "argentinian",
+   "sauce",
+   "chefs-night"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Carb night: 200 g raw potato wedges, roasted, for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-ribeye",
+    "name": "Ribeye (ريب آي), 3 cm thick",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Coarse salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil for the pan",
+    "qty": 15,
+    "unit": "g",
+    "group": "Protein",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley, finely chopped",
+    "qty": 50,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Oregano",
+    "qty": 5,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 15,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes",
+    "qty": 4,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Vinegar",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 40,
+    "unit": "g",
+    "group": "Chimichurri",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Chimichurri"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion, rings",
+    "qty": 200,
+    "unit": "g",
+    "group": "Grill"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 200,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 20,
+    "unit": "ml",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Take the meat out 20 min early; pat dry and salt generously.",
+    "textAr": "طلّعي اللحمة من التلاجة قبلها بـ20 دقيقة وجفّفيها وملّحيها.",
+    "minutes": 20,
+    "timerLabel": "Temper"
+   },
+   {
+    "text": "Stir the chimichurri and rest 15 min so the garlic mellows.",
+    "textAr": "قلّبي التشيميتشوري واتركيه 15 دقيقة.",
+    "minutes": 15,
+    "timerLabel": "Chimichurri"
+   },
+   {
+    "text": "Sear in a smoking pan or on the grill, ~3 min per side for medium-rare (his); hers goes back 1–2 min.",
+    "textAr": "اسوّيها في طاسة مدخنة أو على الشواية حوالي 3 دقايق لكل ناحية.",
+    "minutes": 8,
+    "timerLabel": "Sear",
+    "tempC": 63
+   },
+   {
+    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C.",
+    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "minutes": 5,
+    "timerLabel": "Rest",
+    "tempC": 63
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "pull",
+    "title": "Move the steak from freezer to fridge the night before",
+    "titleAr": "طلّعي اللحمة من الفريزر للتلاجة",
+    "who": "her",
+    "when": "at_thaw",
+    "kind": "passive",
+    "minutes": 3,
+    "dependsOn": []
+   },
+   {
+    "id": "chim",
+    "title": "Chop herbs and mix chimichurri",
+    "titleAr": "اعملي التشيميتشوري",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Sear the steak and rest",
+    "titleAr": "اسوّي الستيك",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 15,
+    "dependsOn": [
+     "pull"
+    ],
+    "maxWaitMin": 10
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Whole cut, bag with salt only; thaw in fridge.",
+   "keepsDaysFridge": 2
+  },
+  "safety": {
+   "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
+   "herTargetTempC": 63
+  }
+ },
+ {
+  "id": "dish-lib-main-096",
+  "nameAr": "فيجوادا قليلة الكارب",
+  "summary": "Brazilian-style black bean and beef stew, orange-scented, with wilted spinach; beans kept to a measured portion.",
+  "heat": 1,
+  "activeMin": 20,
+  "totalMin": 70,
+  "difficulty": "medium",
+  "tags": [
+   "one-pot",
+   "brazilian",
+   "beef",
+   "freezes",
+   "passive"
+  ],
+  "splitNote": "500 g him / 250 g her beef",
+  "carbSide": "Black beans are the measured carb: 150 g cooked for him, 75 g for her.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-shoulder",
+    "name": "Beef shoulder, cubed",
+    "qty": 750,
+    "unit": "g",
+    "group": "Beef"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 20,
+    "unit": "g",
+    "group": "Beef",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion",
+    "qty": 200,
+    "unit": "g",
+    "group": "Beef"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 25,
+    "unit": "g",
+    "group": "Beef"
+   },
+   {
+    "ingredientId": "ing-bay-leaves",
+    "name": "Bay leaves",
+    "qty": 2,
+    "unit": "pc",
+    "group": "Beef"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 8,
+    "unit": "g",
+    "group": "Beef"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 4,
+    "unit": "g",
+    "group": "Beef"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 3,
+    "unit": "g",
+    "group": "Beef"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 6,
+    "unit": "g",
+    "group": "Beef"
+   },
+   {
+    "ingredientId": "ing-black-beans",
+    "name": "Black beans, cooked",
+    "qty": 300,
+    "unit": "g",
+    "group": "Pot"
+   },
+   {
+    "ingredientId": "ing-tomato-paste",
+    "name": "Tomato paste",
+    "qty": 25,
+    "unit": "g",
+    "group": "Pot"
+   },
+   {
+    "ingredientId": "ing-orange-juice",
+    "name": "Orange juice + zest",
+    "qty": 60,
+    "unit": "ml",
+    "group": "Pot"
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Water",
+    "qty": 500,
+    "unit": "ml",
+    "group": "Pot"
+   },
+   {
+    "ingredientId": "ing-spinach",
+    "name": "Spinach (collard stand-in)",
+    "qty": 300,
+    "unit": "g",
+    "group": "Greens"
+   },
+   {
+    "ingredientId": "ing-lime",
+    "name": "Lime",
+    "qty": 1,
+    "unit": "pc",
+    "group": "Finish"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Brown the beef in batches in hot oil, 6 min; lift out.",
+    "textAr": "حمّري اللحمة على دفعات 6 دقايق.",
+    "minutes": 6,
+    "timerLabel": "Brown"
+   },
+   {
+    "text": "Cook onion and garlic 4 min, add spices and paste.",
+    "textAr": "وسّعي البصل والتوم 4 دقايق وضيفي التوابل والمعجون.",
+    "minutes": 4
+   },
+   {
+    "text": "Return beef, add water, bay and orange; cover and simmer 45 min until tender.",
+    "textAr": "رجّعي اللحمة وضيفي المية والبرتقال وغطي واتركيها 45 دقيقة.",
+    "minutes": 45,
+    "timerLabel": "Braise"
+   },
+   {
+    "text": "Add beans, simmer 10 min; beef is well past 63 °C. Wilt spinach in at the end.",
+    "textAr": "ضيفي الفاصوليا 10 دقايق ثم السبانخ.",
+    "minutes": 10,
+    "timerLabel": "Beans",
+    "tempC": 63
+   },
+   {
+    "text": "Finish with lime and serve.",
+    "textAr": "زيني بالليمون وقدّمي."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "cook",
+    "title": "Cook the feijoada on Friday prep night (passive)",
+    "titleAr": "اطبخي الفيجوادا",
+    "who": "him",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 25,
+    "dependsOn": []
+   },
+   {
+    "id": "pack",
+    "title": "Cool and portion; reheat Sat-Sun",
+    "titleAr": "بردي وقسّمي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": [
+     "cook"
+    ]
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Freezes flat; reheat steaming hot.",
+   "keepsDaysFridge": 4
+  },
+  "safety": {
+   "note": "Beef braised well past 63 °C; reheat until steaming hot.",
+   "herTargetTempC": 63
+  }
+ },
+ {
+  "id": "dish-lib-main-099",
+  "nameAr": "تشوراسكو كولومبي مع صلصة أجي",
+  "summary": "Colombian-style skirt steak with fresh aji verde (cilantro, chili, lime) and tomato-onion salad.",
+  "heat": 2,
+  "activeMin": 18,
+  "totalMin": 30,
+  "difficulty": "easy",
+  "tags": [
+   "grill",
+   "beef",
+   "colombian",
+   "sauce"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Carb night: 200 g raw potato wedges, roasted, for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-sirloin",
+    "name": "Beef sirloin / skirt-style cut",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein",
+    "note": "thin strips"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Coarse salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil for the pan",
+    "qty": 15,
+    "unit": "g",
+    "group": "Protein",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 60,
+    "unit": "g",
+    "group": "Aji"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili",
+    "qty": 3,
+    "unit": "pc",
+    "group": "Aji"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 10,
+    "unit": "g",
+    "group": "Aji"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Aji"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Aji",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 60,
+    "unit": "g",
+    "group": "Aji",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Aji"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 350,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion",
+    "qty": 80,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lime",
+    "name": "Lime",
+    "qty": 1,
+    "unit": "pc",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Take the meat out 20 min early; pat dry and salt generously.",
+    "textAr": "طلّعي اللحمة من التلاجة قبلها بـ20 دقيقة وجفّفيها وملّحيها.",
+    "minutes": 20,
+    "timerLabel": "Temper"
+   },
+   {
+    "text": "Blend the aji verde ingredients; salt to taste. Slice the tomato and onion salad with lime.",
+    "textAr": "اخلطي صلصة الأجي في الخلاط وتبلي، وقطّعي سلطة الطماطم والبصل بالليمون."
+   },
+   {
+    "text": "Sear in a smoking pan or on the grill, ~3 min per side for medium-rare (his); hers goes back 1–2 min.",
+    "textAr": "اسوّيها في طاسة مدخنة أو على الشواية حوالي 3 دقايق لكل ناحية.",
+    "minutes": 8,
+    "timerLabel": "Sear",
+    "tempC": 63
+   },
+   {
+    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C.",
+    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "minutes": 5,
+    "timerLabel": "Rest",
+    "tempC": 63
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "pull",
+    "title": "Move the steak from freezer to fridge the night before",
+    "titleAr": "طلّعي اللحمة من الفريزر للتلاجة",
+    "who": "her",
+    "when": "at_thaw",
+    "kind": "passive",
+    "minutes": 3,
+    "dependsOn": []
+   },
+   {
+    "id": "aji",
+    "title": "Blend the aji verde",
+    "titleAr": "اعملي صلصة الأجي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 8,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Sear the steak and rest",
+    "titleAr": "اسوّي الستيك",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 15,
+    "dependsOn": [
+     "pull"
+    ],
+    "maxWaitMin": 10
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Whole cut, bag with salt only; thaw in fridge.",
+   "keepsDaysFridge": 2
+  },
+  "safety": {
+   "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
+   "herTargetTempC": 63
+  }
+ },
+ {
+  "id": "dish-lib-main-100",
+  "nameAr": "بيبري تشيلي مع لحمة مشوية",
+  "summary": "Chilean pebre salsa (tomato, cilantro, onion, chili, vinegar) spooned over grilled beef.",
+  "heat": 2,
+  "activeMin": 18,
+  "totalMin": 30,
+  "difficulty": "easy",
+  "tags": [
+   "grill",
+   "beef",
+   "chilean",
+   "sauce"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Optional 200 g raw potato roasted for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-sirloin",
+    "name": "Beef sirloin steaks",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 7,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 3,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Protein",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato, small dice",
+    "qty": 400,
+    "unit": "g",
+    "group": "Pebre"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion, fine dice",
+    "qty": 100,
+    "unit": "g",
+    "group": "Pebre"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 40,
+    "unit": "g",
+    "group": "Pebre"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili, minced",
+    "qty": 3,
+    "unit": "pc",
+    "group": "Pebre"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 10,
+    "unit": "g",
+    "group": "Pebre"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Vinegar",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Pebre"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Pebre",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 4,
+    "unit": "g",
+    "group": "Pebre"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 200,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 20,
+    "unit": "ml",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix the pebre and let it sit 15 min; the onion softens in the vinegar.",
+    "textAr": "اخلطي البيبري واتركيه 15 دقيقة.",
+    "minutes": 15,
+    "timerLabel": "Pebre"
+   },
+   {
+    "text": "Pat the steaks dry, season with salt and cumin, sear 3 min per side in a very hot pan.",
+    "textAr": "جفّفي الاستيك وتبّليه وحمّريه 3 دقايق لكل ناحية.",
+    "minutes": 7,
+    "timerLabel": "Sear",
+    "tempC": 63
+   },
+   {
+    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C.",
+    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "minutes": 5,
+    "timerLabel": "Rest",
+    "tempC": 63
+   },
+   {
+    "text": "Slice, pile pebre on top, serve with salad.",
+    "textAr": "قطّعي وغطّي بالبيبري وقدّمي مع السلطة."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "pebre",
+    "title": "Chop and mix the pebre",
+    "titleAr": "اعملي البيبري",
+    "who": "her",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 12,
+    "dependsOn": []
+   },
+   {
+    "id": "pull",
+    "title": "Move steak to fridge",
+    "titleAr": "طلّعي اللحمة للتلاجة",
+    "who": "her",
+    "when": "at_thaw",
+    "kind": "passive",
+    "minutes": 3,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Sear the beef",
+    "titleAr": "اسوّي اللحمة",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 15,
+    "dependsOn": [
+     "pull"
+    ],
+    "maxWaitMin": 10
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Beef bag with salt/cumin; pebre fresh, 3 days.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
+   "herTargetTempC": 63
+  }
+ },
+ {
+  "id": "dish-lib-main-108",
+  "nameAr": "فراخ ترياكي بالعسل والصويا",
+  "summary": "Sticky honey-soy chicken thighs with ginger and garlic, roasted hot and served with sesame cauliflower.",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 40,
+  "difficulty": "easy",
+  "tags": [
+   "oven",
+   "chicken",
+   "japanese",
+   "passive"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Carb night: 150 g cooked basmati for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "name": "Chicken thighs, boneless",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "name": "Soy sauce",
+    "qty": 45,
+    "unit": "ml",
+    "group": "Glaze"
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey",
+    "qty": 20,
+    "unit": "g",
+    "group": "Glaze"
+   },
+   {
+    "ingredientId": "ing-rice-vinegar",
+    "name": "Rice vinegar",
+    "qty": 20,
+    "unit": "ml",
+    "group": "Glaze",
+    "note": "stand-in for mirin, no alcohol"
+   },
+   {
+    "ingredientId": "ing-ginger",
+    "name": "Ginger, grated",
+    "qty": 15,
+    "unit": "g",
+    "group": "Glaze"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic, grated",
+    "qty": 15,
+    "unit": "g",
+    "group": "Glaze"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Chili flakes",
+    "qty": 4,
+    "unit": "g",
+    "group": "Glaze"
+   },
+   {
+    "ingredientId": "ing-sesame-oil",
+    "name": "Sesame oil",
+    "qty": 10,
+    "unit": "g",
+    "group": "Glaze",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-cauliflower",
+    "name": "Cauliflower florets (broccoli stand-in)",
+    "qty": 600,
+    "unit": "g",
+    "group": "Veg"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Veg",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "name": "Sesame seeds",
+    "qty": 12,
+    "unit": "g",
+    "group": "Veg",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Veg"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix soy, honey, vinegar, ginger, garlic, chili; coat chicken, rest 15 min.",
+    "textAr": "اخلطي الصويا والعسل والخل والزنجبيل والتوم والشطة وغطّي الفراخ واتركيها 15 دقيقة.",
+    "minutes": 15,
+    "timerLabel": "Marinate"
+   },
+   {
+    "text": "Oven 220 °C fan. Roast chicken on a lined tray 20 min, brushing with the glaze at 10 min.",
+    "textAr": "سخني الفرن 220 مروحة وحمّري الفراخ 20 دقيقة مع دهنها بالصلصة عند الدقيقة 10.",
+    "minutes": 20,
+    "timerLabel": "Roast",
+    "tempC": 220
+   },
+   {
+    "text": "Toss florets in oil and salt, roast alongside 15 min; chicken must reach 74 °C.",
+    "textAr": "قلّبي الزهور بزيت وملح وحمّريها معاهم 15 دقيقة، الفراخ 74 درجة.",
+    "minutes": 15,
+    "timerLabel": "Veg",
+    "tempC": 74
+   },
+   {
+    "text": "Slice the chicken, drizzle with sesame oil and seeds.",
+    "textAr": "قطّعي الفراخ ورشي زيت السمسم والسمسم."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Mix glaze, coat chicken, bag and freeze",
+    "titleAr": "اعملي الصوص وغطّي الفراخ وفريزي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "cut",
+    "title": "Cut florets",
+    "titleAr": "قطّعي الزهور",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 5,
+    "dependsOn": []
+   },
+   {
+    "id": "roast",
+    "title": "Roast chicken and veg",
+    "titleAr": "حمّري الفراخ والخضار",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "oven",
+    "minutes": 25,
+    "dependsOn": [
+     "marinate"
+    ],
+    "maxWaitMin": 15
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Glaze marinade freezes in.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Chicken to 74 °C.",
+   "herTargetTempC": 74
+  }
+ },
+ {
+  "id": "dish-lib-main-114",
+  "nameAr": "فو لحمة بدون شعرية",
+  "summary": "Aromatic star-anise and cinnamon broth with paper-thin beef cooked in the bowl, zucchini noodles and herbs.",
+  "heat": 2,
+  "activeMin": 15,
+  "totalMin": 35,
+  "difficulty": "easy",
+  "tags": [
+   "soup",
+   "vietnamese",
+   "beef",
+   "burner"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "No carb; zucchini noodles replace rice noodles.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-bones-broth",
+    "name": "Bone broth",
+    "qty": 1800,
+    "unit": "ml",
+    "group": "Broth"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion, charred",
+    "qty": 120,
+    "unit": "g",
+    "group": "Broth"
+   },
+   {
+    "ingredientId": "ing-ginger",
+    "name": "Ginger, sliced",
+    "qty": 30,
+    "unit": "g",
+    "group": "Broth"
+   },
+   {
+    "ingredientId": "ing-star-anise",
+    "name": "Star anise",
+    "qty": 3,
+    "unit": "pc",
+    "group": "Broth"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon stick",
+    "qty": 1,
+    "unit": "pc",
+    "group": "Broth"
+   },
+   {
+    "ingredientId": "ing-cloves",
+    "name": "Cloves",
+    "qty": 4,
+    "unit": "pc",
+    "group": "Broth"
+   },
+   {
+    "ingredientId": "ing-fish-sauce",
+    "name": "Fish sauce",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Broth"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Broth"
+   },
+   {
+    "ingredientId": "ing-beef-tenderloin",
+    "name": "Beef tenderloin, sliced paper-thin",
+    "qty": 750,
+    "unit": "g",
+    "group": "Bowl",
+    "note": "freeze 30 min first for easy slicing"
+   },
+   {
+    "ingredientId": "ing-zucchini",
+    "name": "Zucchini, spiralized",
+    "qty": 600,
+    "unit": "g",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-basil",
+    "name": "Basil",
+    "qty": 20,
+    "unit": "g",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 20,
+    "unit": "g",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 15,
+    "unit": "g",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Chili, sliced",
+    "qty": 2,
+    "unit": "pc",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-lime",
+    "name": "Lime wedges",
+    "qty": 2,
+    "unit": "pc",
+    "group": "Bowl"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Char onion and ginger in a dry pan 5 min. Simmer with broth and spices 20 min; strain; season with fish sauce.",
+    "textAr": "حمّري البصل والزنجبيل 5 دقايق وغلّيهم مع الشوربة والتوابل 20 دقيقة وصفّي وتبلي.",
+    "minutes": 25,
+    "timerLabel": "Infuse broth"
+   },
+   {
+    "text": "Divide zucchini noodles and herbs into bowls.",
+    "textAr": "وزّعي الكوسة والأعشاب في الأطباق."
+   },
+   {
+    "text": "Bring the broth to a rolling boil and ladle over the beef slices so they cook through; cover her bowl 2 min to reach 63 °C.",
+    "textAr": "غلّي الشوربة وصبّيها على شرائح اللحمة؛ غطّي طبقها دقيقتين لحد 63 درجة.",
+    "minutes": 3,
+    "timerLabel": "Poach",
+    "tempC": 63
+   },
+   {
+    "text": "Serve with lime, chili and herbs.",
+    "textAr": "قدّمي بالليمون والشطة والأعشاب."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "broth",
+    "title": "Make the broth base (Friday), strain and chill",
+    "titleAr": "اعملي الشوربة وصفّيها",
+    "who": "him",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 30,
+    "dependsOn": []
+   },
+   {
+    "id": "slice",
+    "title": "Slice beef paper-thin, spiralize zucchini",
+    "titleAr": "قطّعي اللحمة رفيعة جداً وافرمي الكوسة",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 15,
+    "dependsOn": []
+   },
+   {
+    "id": "serve",
+    "title": "Boil broth and assemble",
+    "titleAr": "اغلي الشوربة وسوّي الأطباق",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 8,
+    "dependsOn": [
+     "broth",
+     "slice"
+    ]
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Broth freezes; beef raw-sliced fresh.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Thin slices cooked by boiling broth; hers covered to 63 °C. Reheat broth to a boil.",
+   "herTargetTempC": 63
+  },
+  "proteinType": "beef"
+ },
+ {
+  "id": "dish-lib-main-115",
+  "nameAr": "بون بو هوي بدون شعرية",
+  "summary": "Spicy chili-tomato beef broth with shredded braised beef, zucchini noodles, herbs and lime.",
+  "heat": 2,
+  "activeMin": 18,
+  "totalMin": 60,
+  "difficulty": "medium",
+  "tags": [
+   "soup",
+   "vietnamese",
+   "beef",
+   "passive"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "No carb.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-shoulder",
+    "name": "Beef shoulder, whole chunk",
+    "qty": 750,
+    "unit": "g",
+    "group": "Beef"
+   },
+   {
+    "ingredientId": "ing-bones-broth",
+    "name": "Bone broth",
+    "qty": 1800,
+    "unit": "ml",
+    "group": "Broth"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion",
+    "qty": 150,
+    "unit": "g",
+    "group": "Broth"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 20,
+    "unit": "g",
+    "group": "Broth"
+   },
+   {
+    "ingredientId": "ing-ginger",
+    "name": "Ginger",
+    "qty": 20,
+    "unit": "g",
+    "group": "Broth"
+   },
+   {
+    "ingredientId": "ing-tomato-paste",
+    "name": "Tomato paste",
+    "qty": 30,
+    "unit": "g",
+    "group": "Broth"
+   },
+   {
+    "ingredientId": "ing-dried-chili",
+    "name": "Dried chili flakes",
+    "qty": 8,
+    "unit": "g",
+    "group": "Broth"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Paprika",
+    "qty": 10,
+    "unit": "g",
+    "group": "Broth"
+   },
+   {
+    "ingredientId": "ing-fish-sauce",
+    "name": "Fish sauce",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Broth"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Broth",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-zucchini",
+    "name": "Zucchini, spiralized",
+    "qty": 600,
+    "unit": "g",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 20,
+    "unit": "g",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 15,
+    "unit": "g",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion, thin",
+    "qty": 60,
+    "unit": "g",
+    "group": "Bowl"
+   },
+   {
+    "ingredientId": "ing-lime",
+    "name": "Lime",
+    "qty": 2,
+    "unit": "pc",
+    "group": "Bowl"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Fry onion, garlic, ginger, paste, chili and paprika in oil 6 min.",
+    "textAr": "وسّعي البصل والتوم والزنجبيل والمعجون والشطة والبابريكا 6 دقايق.",
+    "minutes": 6,
+    "timerLabel": "Chili base"
+   },
+   {
+    "text": "Add broth and beef, simmer covered 45 min until tender (well above 63 °C).",
+    "textAr": "ضيفي الشوربة واللحمة وغطي 45 دقيقة لحد ما تستوي.",
+    "minutes": 45,
+    "timerLabel": "Braise",
+    "tempC": 63
+   },
+   {
+    "text": "Lift out and shred the beef, season broth with fish sauce.",
+    "textAr": "فتّتي اللحمة وتبلي الشوربة."
+   },
+   {
+    "text": "Divide zucchini noodles into bowls, ladle boiling broth over, top with beef and herbs.",
+    "textAr": "وزّعي الكوسة وصبّي الشوربة المغلية وحطي اللحمة والأعشاب والليمون."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "braise",
+    "title": "Braise beef in the chili broth (passive)",
+    "titleAr": "اطبخي اللحمة في شوربة الشطة",
+    "who": "him",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 25,
+    "dependsOn": []
+   },
+   {
+    "id": "pack",
+    "title": "Cool, shred, pack broth and beef",
+    "titleAr": "بردي وفتّتي وعبّي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12,
+    "dependsOn": [
+     "braise"
+    ]
+   },
+   {
+    "id": "serve",
+    "title": "Spiralize zucchini, reheat and assemble",
+    "titleAr": "سوّي الأطباق",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": [
+     "pack"
+    ]
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Broth and beef freeze; fresh herbs on the day.",
+   "keepsDaysFridge": 4
+  },
+  "safety": {
+   "note": "Beef braised well past 63 °C; reheat to a rolling boil.",
+   "herTargetTempC": 63
+  }
+ },
+ {
+  "id": "dish-lib-main-117",
+  "nameAr": "سمر رولز في ورق الخس",
+  "summary": "Lettuce-wrapped rolls of poached shrimp, herbs, carrot and cucumber with a tahini-lime dipping sauce.",
+  "heat": 1,
+  "activeMin": 20,
+  "totalMin": 30,
+  "difficulty": "easy",
+  "tags": [
+   "seafood",
+   "no-cook",
+   "vietnamese",
+   "shrimp"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "No carb.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-shrimp",
+    "name": "Shrimp, peeled",
+    "qty": 750,
+    "unit": "g",
+    "group": "Rolls"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Large romaine leaves",
+    "qty": 16,
+    "unit": "pc",
+    "group": "Rolls"
+   },
+   {
+    "ingredientId": "ing-carrot",
+    "name": "Carrot, matchsticks",
+    "qty": 200,
+    "unit": "g",
+    "group": "Rolls"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber, strips",
+    "qty": 250,
+    "unit": "g",
+    "group": "Rolls"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 20,
+    "unit": "g",
+    "group": "Rolls"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 20,
+    "unit": "g",
+    "group": "Rolls"
+   },
+   {
+    "ingredientId": "ing-basil",
+    "name": "Basil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Rolls"
+   },
+   {
+    "ingredientId": "ing-tahini",
+    "name": "Tahini",
+    "qty": 40,
+    "unit": "g",
+    "group": "Sauce",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 5,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "name": "Soy sauce",
+    "qty": 15,
+    "unit": "ml",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey",
+    "qty": 8,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-sriracha",
+    "name": "Sriracha",
+    "qty": 15,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Warm water",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Sauce"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Poach shrimp in simmering salted water 2–3 min until fully opaque; chill.",
+    "textAr": "اسلقي الجمبري 2–3 دقايق لحد ما يبقى أبيض وبرّديه.",
+    "minutes": 3,
+    "timerLabel": "Poach shrimp"
+   },
+   {
+    "text": "Whisk the dipping sauce until smooth and pourable.",
+    "textAr": "اخفقي الصوص لحد ما يبقى ناعم."
+   },
+   {
+    "text": "Lay a romaine leaf, add shrimp, carrot, cucumber and herbs; fold and roll tight.",
+    "textAr": "حطي الجمبري والجزر والخيار والأعشاب على ورقة خس وقفليها."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "poach",
+    "title": "Poach and chill the shrimp",
+    "titleAr": "اسلقي الجمبري وبرّديه",
+    "who": "him",
+    "when": "day_before",
+    "kind": "burner",
+    "minutes": 8,
+    "dependsOn": []
+   },
+   {
+    "id": "cut",
+    "title": "Cut veg, wash herbs and leaves, mix sauce",
+    "titleAr": "قطّعي الخضار واعملي الصوص",
+    "who": "her",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 15,
+    "dependsOn": []
+   },
+   {
+    "id": "roll",
+    "title": "Roll at the table",
+    "titleAr": "لفّي الرولز",
+    "who": "either",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": [
+     "poach",
+     "cut"
+    ]
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "labelNote": "Poach and chill; rolls fresh."
+  },
+  "safety": {
+   "note": "Shrimp fully opaque; eat poached shrimp within 2 days."
+  }
+ },
+ {
+  "id": "dish-lib-main-123",
+  "nameAr": "يام نوا (سلطة لحمة تايلاندية)",
+  "summary": "Thai grilled steak salad with lime, fish sauce, chili, mint and cilantro: bright, hot and fresh.",
+  "heat": 2,
+  "activeMin": 18,
+  "totalMin": 25,
+  "difficulty": "easy",
+  "tags": [
+   "grill",
+   "beef",
+   "thai",
+   "salad"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "No carb.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-sirloin",
+    "name": "Beef sirloin steaks",
+    "qty": 750,
+    "unit": "g",
+    "group": "Steak"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 4,
+    "unit": "g",
+    "group": "Steak"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Oil for searing",
+    "qty": 15,
+    "unit": "g",
+    "group": "Steak",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 60,
+    "unit": "ml",
+    "group": "Dressing"
+   },
+   {
+    "ingredientId": "ing-fish-sauce",
+    "name": "Fish sauce",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Dressing"
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey",
+    "qty": 10,
+    "unit": "g",
+    "group": "Dressing"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Fresh chili, sliced",
+    "qty": 3,
+    "unit": "pc",
+    "group": "Dressing"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 10,
+    "unit": "g",
+    "group": "Dressing"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato wedges",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion, thin",
+    "qty": 80,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 25,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro",
+    "qty": 25,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cashews",
+    "name": "Cashews, crushed",
+    "qty": 20,
+    "unit": "g",
+    "group": "Salad",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk the dressing and let it stand 10 min.",
+    "textAr": "اخفقي الصوص واتركيه 10 دقايق.",
+    "minutes": 10,
+    "timerLabel": "Dressing"
+   },
+   {
+    "text": "Salt the steaks, sear 3 min per side in a very hot pan. Rest 5 min.",
+    "textAr": "ملّحي الاستيك وحمّريه 3 دقايق لكل ناحية واتركيه 5 دقايق.",
+    "minutes": 11,
+    "timerLabel": "Sear",
+    "tempC": 63
+   },
+   {
+    "text": "Slice thin against the grain; hers back in the pan 1–2 min to 63 °C.",
+    "textAr": "قطّعي شرائح رفيعة، شرائحها ترجع الطاسة لحد 63 درجة.",
+    "minutes": 2,
+    "timerLabel": "Finish hers",
+    "tempC": 63
+   },
+   {
+    "text": "Toss the steak with salad and dressing and top with cashews.",
+    "textAr": "اخلطي اللحمة مع السلطة والصوص وزيني بالكاجو."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "dress",
+    "title": "Mix the dressing",
+    "titleAr": "اعملي الصوص",
+    "who": "her",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 6,
+    "dependsOn": []
+   },
+   {
+    "id": "chop",
+    "title": "Chop salad and herbs",
+    "titleAr": "قطّعي السلطة والأعشاب",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 12,
+    "dependsOn": []
+   },
+   {
+    "id": "sear",
+    "title": "Sear the steaks",
+    "titleAr": "اسوّي الاستيك",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 15,
+    "dependsOn": [],
+    "maxWaitMin": 10
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Steak with salt only; dressing fresh.",
+   "keepsDaysFridge": 2
+  },
+  "safety": {
+   "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer).",
+   "herTargetTempC": 63
+  },
+  "proteinType": "beef"
+ },
+ {
+  "id": "dish-lib-main-124",
+  "nameAr": "كاري أخضر مبسّط فراخ",
+  "summary": "Light Thai-style green curry: fresh green paste, chicken, coconut milk, zucchini and basil.",
+  "heat": 2,
+  "activeMin": 20,
+  "totalMin": 30,
+  "difficulty": "easy",
+  "tags": [
+   "curry",
+   "chicken",
+   "thai",
+   "burner"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Carb night: 150 g cooked basmati for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "name": "Chicken thigh, boneless",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili",
+    "qty": 5,
+    "unit": "pc",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-ginger",
+    "name": "Ginger",
+    "qty": 20,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 20,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro stems and leaves",
+    "qty": 40,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Ground coriander",
+    "qty": 5,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 3,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 25,
+    "unit": "ml",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g",
+    "group": "Paste"
+   },
+   {
+    "ingredientId": "ing-coconut-milk",
+    "name": "Coconut milk, light",
+    "qty": 400,
+    "unit": "ml",
+    "group": "Curry",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-zucchini",
+    "name": "Zucchini, half-moons",
+    "qty": 500,
+    "unit": "g",
+    "group": "Curry"
+   },
+   {
+    "ingredientId": "ing-fish-sauce",
+    "name": "Fish sauce",
+    "qty": 15,
+    "unit": "ml",
+    "group": "Curry"
+   },
+   {
+    "ingredientId": "ing-basil",
+    "name": "Basil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Curry"
+   },
+   {
+    "ingredientId": "ing-coconut-oil",
+    "name": "Coconut oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Curry",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Blend the paste with a splash of water until fine.",
+    "textAr": "اخلطي الباستا مع شوية مية في الخلاط."
+   },
+   {
+    "text": "Fry the paste in coconut oil 2 min; add chicken pieces and stir 3 min.",
+    "textAr": "قلّبي الباستا في الزيت دقيقتين وضيفي الفراخ 3 دقايق.",
+    "minutes": 5,
+    "timerLabel": "Fry paste"
+   },
+   {
+    "text": "Pour in coconut milk and fish sauce; simmer 10 min until the chicken is 74 °C.",
+    "textAr": "ضيفي جوز الهند وصوص السمك واتركيها 10 دقايق لحد 74 درجة.",
+    "minutes": 10,
+    "timerLabel": "Simmer",
+    "tempC": 74
+   },
+   {
+    "text": "Add zucchini 4 min, finish with basil and lime.",
+    "textAr": "ضيفي الكوسة 4 دقايق وفي الآخر الريحان.",
+    "minutes": 4,
+    "timerLabel": "Zucchini"
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "paste",
+    "title": "Blend the green paste, cut chicken",
+    "titleAr": "اعملي الباستا وقطّعي الفراخ",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 15,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Cook the curry",
+    "titleAr": "اطبخي الكاري",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 18,
+    "dependsOn": [
+     "paste"
+    ]
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Paste and chicken freeze in a bag; coconut milk added fresh.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Chicken to 74 °C.",
+   "herTargetTempC": 74
+  }
+ },
+ {
+  "id": "dish-lib-main-130",
+  "nameAr": "أوراك فراخ بخمس توابل",
+  "summary": "Five-spice chicken thighs roasted with a soy-honey glaze, served on crisp romaine.",
+  "heat": 1,
+  "activeMin": 12,
+  "totalMin": 40,
+  "difficulty": "easy",
+  "tags": [
+   "oven",
+   "chicken",
+   "chinese",
+   "passive"
+  ],
+  "splitNote": "1.4 kg bone-in: ~900 g him / ~500 g her",
+  "carbSide": "Carb night: 150 g cooked basmati for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-bone-in-skin-on",
+    "name": "Chicken thighs, bone-in",
+    "qty": 1400,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-five-spice",
+    "name": "Five-spice powder",
+    "qty": 8,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 15,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-ground-ginger",
+    "name": "Ground ginger",
+    "qty": 3,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 3,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 6,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 20,
+    "unit": "g",
+    "group": "Rub",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "name": "Soy sauce",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Glaze"
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey",
+    "qty": 20,
+    "unit": "g",
+    "group": "Glaze"
+   },
+   {
+    "ingredientId": "ing-rice-vinegar",
+    "name": "Rice vinegar",
+    "qty": 15,
+    "unit": "ml",
+    "group": "Glaze"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine",
+    "qty": 350,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-sesame-seeds",
+    "name": "Sesame seeds",
+    "qty": 10,
+    "unit": "g",
+    "group": "Salad",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 25,
+    "unit": "ml",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Coat the chicken in the rub; rest 15 min.",
+    "textAr": "غطّي الفراخ بالتتبيلة واتركيها 15 دقيقة.",
+    "minutes": 15,
+    "timerLabel": "Rest"
+   },
+   {
+    "text": "Oven 220 °C fan. Roast skin-up 25 min.",
+    "textAr": "سخني الفرن 220 مروحة وحمّريها 25 دقيقة.",
+    "minutes": 25,
+    "timerLabel": "Roast",
+    "tempC": 220
+   },
+   {
+    "text": "Brush with the glaze, roast 8 more min until 74 °C at the bone.",
+    "textAr": "ادهنيها بالصوص وحمّريها 8 دقايق تانية لحد 74 درجة.",
+    "minutes": 8,
+    "timerLabel": "Glaze",
+    "tempC": 74
+   },
+   {
+    "text": "Rest 5 min; serve on romaine with cucumber, lime and sesame.",
+    "textAr": "اتركيها 5 دقايق وقدّميها على الخس والخيار.",
+    "minutes": 5,
+    "timerLabel": "Rest"
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "rub",
+    "title": "Rub the chicken, bag and freeze (glaze separate)",
+    "titleAr": "تبّلي الفراخ وفريزي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "roast",
+    "title": "Roast the thighs",
+    "titleAr": "حمّري الفراخ",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "oven",
+    "minutes": 12,
+    "dependsOn": [
+     "rub"
+    ],
+    "maxWaitMin": 20
+   },
+   {
+    "id": "salad",
+    "title": "Chop the salad veg and set out the protein",
+    "titleAr": "قطّعي خضار السلطة واطلعي البروتين",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Rub marinade freezes; glaze in a small jar.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Bone-in chicken to 74 °C at the bone; juices clear.",
+   "herTargetTempC": 74
+  }
+ },
+ {
+  "id": "dish-lib-main-133",
+  "nameAr": "ريش لحمة مطبوخة ببطء",
+  "summary": "Beef short ribs braised until falling off the bone in tomato, soy and honey, with mashed cauliflower.",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 200,
+  "difficulty": "medium",
+  "tags": [
+   "beef",
+   "braise",
+   "passive",
+   "freezes",
+   "oven"
+  ],
+  "splitNote": "1.5 kg bone-in short ribs: ~1 kg him / ~500 g her",
+  "carbSide": "Mashed cauliflower is the side; carb night potato 200 g raw for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-short-ribs",
+    "name": "Beef short ribs, bone-in",
+    "qty": 1500,
+    "unit": "g",
+    "group": "Beef"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Beef"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Beef"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 20,
+    "unit": "g",
+    "group": "Beef",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion",
+    "qty": 200,
+    "unit": "g",
+    "group": "Braise"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 25,
+    "unit": "g",
+    "group": "Braise"
+   },
+   {
+    "ingredientId": "ing-tomato-paste",
+    "name": "Tomato paste",
+    "qty": 30,
+    "unit": "g",
+    "group": "Braise"
+   },
+   {
+    "ingredientId": "ing-canned-tomatoes",
+    "name": "Canned tomatoes",
+    "qty": 300,
+    "unit": "g",
+    "group": "Braise"
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "name": "Soy sauce",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Braise"
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey",
+    "qty": 15,
+    "unit": "g",
+    "group": "Braise"
+   },
+   {
+    "ingredientId": "ing-water",
+    "name": "Water",
+    "qty": 300,
+    "unit": "ml",
+    "group": "Braise"
+   },
+   {
+    "ingredientId": "ing-bay-leaves",
+    "name": "Bay leaves",
+    "qty": 2,
+    "unit": "pc",
+    "group": "Braise"
+   },
+   {
+    "ingredientId": "ing-cauliflower",
+    "name": "Cauliflower florets",
+    "qty": 900,
+    "unit": "g",
+    "group": "Mash"
+   },
+   {
+    "ingredientId": "ing-butter",
+    "name": "Butter",
+    "qty": 20,
+    "unit": "g",
+    "group": "Mash",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 8,
+    "unit": "g",
+    "group": "Mash"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Salt the ribs and brown on all sides in hot oil, 10 min.",
+    "textAr": "ملّحي الريش وحمّريها من كل الجهات 10 دقايق.",
+    "minutes": 10,
+    "timerLabel": "Brown"
+   },
+   {
+    "text": "Soften onion and garlic 4 min; add paste, tomato, soy, honey, water and bay.",
+    "textAr": "وسّعي البصل والتوم وضيفي المعجون والطماطم والصويا والعسل والمية.",
+    "minutes": 4
+   },
+   {
+    "text": "Cover and braise at 160 °C (or low simmer) 2.5 h until the meat nearly falls off the bone.",
+    "textAr": "غطي واطبخي على 160 درجة حوالي ساعتين ونص.",
+    "minutes": 150,
+    "timerLabel": "Braise",
+    "tempC": 160
+   },
+   {
+    "text": "Boil cauliflower 12 min, mash with butter and garlic. Reduce the sauce 5 min and spoon over the ribs.",
+    "textAr": "اسلقي القرنبيط واهرسيه بالزبدة والتوم وسيّحي الصلصة وصبّيها على الريش.",
+    "minutes": 15,
+    "timerLabel": "Mash"
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "braise",
+    "title": "Brown and braise the ribs (Friday, mostly passive)",
+    "titleAr": "حمّري واطبخي الريش",
+    "who": "him",
+    "when": "friday",
+    "kind": "oven",
+    "minutes": 25,
+    "dependsOn": []
+   },
+   {
+    "id": "cool",
+    "title": "Cool, portion, fridge for Sat or freezer",
+    "titleAr": "بردي وقسّمي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": [
+     "braise"
+    ]
+   },
+   {
+    "id": "mash",
+    "title": "Mash cauliflower and reheat",
+    "titleAr": "اعملي هريس القرنبيط وسخني الريش",
+    "who": "either",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 20,
+    "dependsOn": [
+     "cool"
+    ]
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Freezes in sauce; reheat steaming hot.",
+   "keepsDaysFridge": 4
+  },
+  "safety": {
+   "note": "Braised well past 63 °C; reheat until steaming hot.",
+   "herTargetTempC": 63
+  }
+ },
+ {
+  "id": "dish-lib-main-135",
+  "nameAr": "أجنحة بافلو بالإير فراير",
+  "summary": "Crisp air-fried wings (no flour) tossed in a fiery cayenne-butter-vinegar sauce, with celery and a yogurt dip.",
+  "heat": 2,
+  "activeMin": 12,
+  "totalMin": 40,
+  "difficulty": "easy",
+  "tags": [
+   "air-fryer",
+   "chicken",
+   "american",
+   "oven"
+  ],
+  "splitNote": "1.4 kg wings: ~900 g him / ~500 g her",
+  "carbSide": "No carb.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-wings",
+    "name": "Chicken wings, split",
+    "qty": 1400,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Paprika",
+    "qty": 6,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic, grated",
+    "qty": 10,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-butter",
+    "name": "Butter, melted",
+    "qty": 40,
+    "unit": "g",
+    "group": "Sauce",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 6,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-sriracha",
+    "name": "Sriracha",
+    "qty": 30,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Vinegar",
+    "qty": 40,
+    "unit": "ml",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 150,
+    "unit": "g",
+    "group": "Dip",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 5,
+    "unit": "g",
+    "group": "Dip"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 10,
+    "unit": "ml",
+    "group": "Dip"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 2,
+    "unit": "g",
+    "group": "Dip"
+   },
+   {
+    "ingredientId": "ing-celery",
+    "name": "Celery sticks",
+    "qty": 250,
+    "unit": "g",
+    "group": "Sticks"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber sticks",
+    "qty": 250,
+    "unit": "g",
+    "group": "Sticks"
+   },
+   {
+    "ingredientId": "ing-carrot",
+    "name": "Carrot sticks",
+    "qty": 200,
+    "unit": "g",
+    "group": "Sticks"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Pat the wings very dry; toss with salt, paprika, garlic.",
+    "textAr": "جفّفي الأجنحة تماماً وقلّبيها بالملح والبابريكا والتوم."
+   },
+   {
+    "text": "Air-fry 200 °C: 12 min, flip, 12 more, then 3 min at 220 °C until deep golden; 74 °C inside.",
+    "textAr": "في الإير فراير على 200 درجة 12 دقيقة ثم اقلبي 12 دقيقة ثم 3 دقايق على 220 لحد 74 درجة.",
+    "minutes": 27,
+    "timerLabel": "Air fry",
+    "tempC": 200
+   },
+   {
+    "text": "Melt the butter with cayenne, sriracha and vinegar; toss the hot wings.",
+    "textAr": "سيّحي الزبدة مع الشطة والصوص والخل وقلّبي الأجنحة."
+   },
+   {
+    "text": "Stir the yogurt dip; serve with the crunchy sticks.",
+    "textAr": "قلّبي صوص الزبادي وقدّمي مع الخضار."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "season",
+    "title": "Pat dry, season and freeze wings flat",
+    "titleAr": "جفّفي وتبّلي الأجنحة وفريزي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "sauce",
+    "title": "Mix the buffalo sauce and yogurt dip, cut sticks",
+    "titleAr": "اعملي الصوص والديب",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "fry",
+    "title": "Air-fry and toss",
+    "titleAr": "اسوّي الأجنحة",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "oven",
+    "minutes": 12,
+    "dependsOn": [
+     "season"
+    ],
+    "maxWaitMin": 10
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Dry-seasoned wings freeze flat; sauce fresh.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Wings to 74 °C inside, juices clear.",
+   "herTargetTempC": 74
+  }
+ },
+ {
+  "id": "dish-lib-main-139",
+  "nameAr": "فرخة كاملة مشطورة (سباتشكوك)",
+  "summary": "Spatchcocked whole chicken roasted over vegetables with lemon, garlic, thyme and rosemary.",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 70,
+  "difficulty": "easy",
+  "tags": [
+   "oven",
+   "chicken",
+   "passive",
+   "friday"
+  ],
+  "splitNote": "1.5 kg whole chicken: ~900 g him / ~600 g her",
+  "carbSide": "Roasted veg are the side; carb night 200 g raw potato in the tray.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-whole-chicken",
+    "name": "Whole chicken, spatchcocked",
+    "qty": 1500,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 25,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-thyme",
+    "name": "Thyme",
+    "qty": 8,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-rosemary",
+    "name": "Rosemary",
+    "qty": 6,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-lemon",
+    "name": "Lemon, zest and juice",
+    "qty": 1,
+    "unit": "pc",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Paprika",
+    "qty": 6,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 9,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 30,
+    "unit": "g",
+    "group": "Rub",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-zucchini",
+    "name": "Zucchini chunks",
+    "qty": 400,
+    "unit": "g",
+    "group": "Veg"
+   },
+   {
+    "ingredientId": "ing-bell-pepper",
+    "name": "Peppers",
+    "qty": 300,
+    "unit": "g",
+    "group": "Veg"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion wedges",
+    "qty": 250,
+    "unit": "g",
+    "group": "Veg"
+   },
+   {
+    "ingredientId": "ing-carrot",
+    "name": "Carrot",
+    "qty": 250,
+    "unit": "g",
+    "group": "Veg"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cut out the backbone and flatten the bird. Rub herbs, lemon, garlic, paprika, salt and oil under and over the skin.",
+    "textAr": "شيلي العمود الفقري وافردي الفرخة، ودلّكي التتبيلة تحت وفوق الجلد.",
+    "minutes": 10,
+    "timerLabel": "Rub"
+   },
+   {
+    "text": "Oven 220 °C fan. Spread vegetables in a deep tray, lay the chicken on a rack or directly on top skin-up.",
+    "textAr": "سخني الفرن 220 مروحة وافردي الخضار وحطي الفرخة فوقها.",
+    "minutes": 5
+   },
+   {
+    "text": "Roast 45–55 min until the thickest thigh reads 74 °C and juices run clear.",
+    "textAr": "حمّريها 45–55 دقيقة لحد ما الورك يوصل 74 درجة.",
+    "minutes": 50,
+    "timerLabel": "Roast",
+    "tempC": 74
+   },
+   {
+    "text": "Rest 10 min, carve; pour tray juices over the veg.",
+    "textAr": "اتركيها 10 دقايق وقطّعي وصبّي العصارة على الخضار.",
+    "minutes": 10,
+    "timerLabel": "Rest"
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "spatch",
+    "title": "Spatchcock and rub the bird (acid at thaw)",
+    "titleAr": "اشطري الفرخة وتبّليها",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 15,
+    "dependsOn": []
+   },
+   {
+    "id": "veg",
+    "title": "Cut roasting veg",
+    "titleAr": "قطّعي خضار الفرن",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "roast",
+    "title": "Roast the chicken",
+    "titleAr": "حمّري الفرخة",
+    "who": "him",
+    "when": "friday",
+    "kind": "oven",
+    "minutes": 15,
+    "dependsOn": [
+     "spatch"
+    ],
+    "maxWaitMin": 25
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Add lemon juice at thaw; freeze with herb-oil rub.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Whole bird: 74 °C at thickest thigh; juices clear.",
+   "herTargetTempC": 74
+  }
+ },
+ {
+  "id": "dish-lib-main-140",
+  "nameAr": "قاروص كامل بالفرن",
+  "summary": "Whole roasted sea bass (qarous) or sea bream (denis) with lemon in the cavity, herbs, garlic, olive oil and tomatoes.",
+  "heat": 1,
+  "activeMin": 12,
+  "totalMin": 35,
+  "difficulty": "easy",
+  "tags": [
+   "oven",
+   "fish",
+   "passive",
+   "friday",
+   "mediterranean"
+  ],
+  "splitNote": "~1.7 kg whole fish: ~1.1 kg him / ~600 g her (edible weight ~750 g)",
+  "carbSide": "Carb night: 150 g cooked basmati.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-sea-bass",
+    "name": "Sea bass (قاروص) or sea bream (دنيس), whole, scaled and cleaned",
+    "qty": 1700,
+    "unit": "g",
+    "group": "Protein",
+    "note": "ask the fish shop to score it"
+   },
+   {
+    "ingredientId": "ing-lemon",
+    "name": "Lemon, sliced",
+    "qty": 2,
+    "unit": "pc",
+    "group": "Stuffing"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 20,
+    "unit": "g",
+    "group": "Stuffing"
+   },
+   {
+    "ingredientId": "ing-thyme",
+    "name": "Thyme",
+    "qty": 6,
+    "unit": "g",
+    "group": "Stuffing"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 25,
+    "unit": "g",
+    "group": "Stuffing"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 40,
+    "unit": "g",
+    "group": "Stuffing",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Stuffing"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Stuffing"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Chili flakes",
+    "qty": 3,
+    "unit": "g",
+    "group": "Stuffing"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato wedges",
+    "qty": 400,
+    "unit": "g",
+    "group": "Tray"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion rings",
+    "qty": 150,
+    "unit": "g",
+    "group": "Tray"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Pat the fish dry, season the cavity and slashes with salt, pepper and chili; fill with lemon, herbs and garlic; rub with oil.",
+    "textAr": "جفّفي السمكة وتبّلي البطن والشقوق واحشيها بالليمون والأعشاب والتوم ودهنيها بالزيت.",
+    "minutes": 10,
+    "timerLabel": "Prep fish"
+   },
+   {
+    "text": "Oven 230 °C fan. Spread tomato and onion on a tray; lay the fish on top.",
+    "textAr": "سخني الفرن 230 مروحة وافردي الطماطم والبصل وحطي السمكة.",
+    "minutes": 5
+   },
+   {
+    "text": "Roast 18–22 min until the thickest part reads 63 °C and the flesh is opaque.",
+    "textAr": "حمّريها 18–22 دقيقة لحد 63 درجة والسمك يبقى معتم.",
+    "minutes": 20,
+    "timerLabel": "Roast",
+    "tempC": 230
+   },
+   {
+    "text": "Rest 3 min, fillet at the table, spoon the tray juices over.",
+    "textAr": "اتركيها 3 دقايق وافصلي الفيليه وصبّي العصارة.",
+    "minutes": 3
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "prep",
+    "title": "Stuff and oil the fish; add lemon slices at cook (acid at thaw if frozen)",
+    "titleAr": "احشي السمكة",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 12,
+    "dependsOn": []
+   },
+   {
+    "id": "roast",
+    "title": "Roast the fish (fish cooks itself during prep)",
+    "titleAr": "حمّري السمك",
+    "who": "him",
+    "when": "friday",
+    "kind": "oven",
+    "minutes": 25,
+    "dependsOn": [
+     "prep"
+    ],
+    "maxWaitMin": 10
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false,
+   "labelNote": "Cook fresh on prep night; no freezer bag."
+  },
+  "safety": {
+   "note": "Fish to 63 °C at the thickest point, opaque. Low-mercury fish only (sea bass / sea bream).",
+   "herTargetTempC": 63
+  }
+ },
+ {
+  "id": "dish-lib-main-143",
+  "nameAr": "كوسة محشية لحمة في الفرن",
+  "summary": "Zucchini halves filled with spiced beef mince, onion, tomato and herbs, baked until browned.",
+  "heat": 1,
+  "activeMin": 20,
+  "totalMin": 45,
+  "difficulty": "easy",
+  "tags": [
+   "oven",
+   "beef",
+   "passive"
+  ],
+  "splitNote": "500 g him / 250 g her mince",
+  "carbSide": "Optional 150 g cooked rice added to his filling.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-zucchini",
+    "name": "Zucchini, halved and scooped",
+    "qty": 1000,
+    "unit": "g",
+    "group": "Boats"
+   },
+   {
+    "ingredientId": "ing-beef-mince",
+    "name": "Lean beef mince",
+    "qty": 600,
+    "unit": "g",
+    "group": "Filling"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion",
+    "qty": 150,
+    "unit": "g",
+    "group": "Filling"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato, diced",
+    "qty": 200,
+    "unit": "g",
+    "group": "Filling"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 15,
+    "unit": "g",
+    "group": "Filling"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 25,
+    "unit": "g",
+    "group": "Filling"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 4,
+    "unit": "g",
+    "group": "Filling"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Paprika",
+    "qty": 5,
+    "unit": "g",
+    "group": "Filling"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 1,
+    "unit": "g",
+    "group": "Filling"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 2,
+    "unit": "g",
+    "group": "Filling"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g",
+    "group": "Filling"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 20,
+    "unit": "g",
+    "group": "Filling",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-tomato-paste",
+    "name": "Tomato paste, thinned",
+    "qty": 30,
+    "unit": "g",
+    "group": "Top"
+   },
+   {
+    "ingredientId": "ing-mozzarella",
+    "name": "Mozzarella (pasteurized)",
+    "qty": 60,
+    "unit": "g",
+    "group": "Top",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Scoop the zucchini, chop the flesh. Brown mince 5 min, add onion, garlic and zucchini flesh 4 min, then tomato and spices; cook 4 min.",
+    "textAr": "فرّغي الكوسة وقطّعي اللب. حمّري اللحمة 5 دقايق وضيفي البصل والتوم واللب 4 دقايق ثم الطماطم والتوابل.",
+    "minutes": 13,
+    "timerLabel": "Filling"
+   },
+   {
+    "text": "Oven 200 °C fan. Fill boats, brush with thinned paste, scatter cheese.",
+    "textAr": "سخني الفرن 200 مروحة واحشي الكوسة وادهنيها بالصلصة وضيفي الجبنة.",
+    "minutes": 5
+   },
+   {
+    "text": "Bake 25 min until the zucchini is tender and the filling reads 71 °C.",
+    "textAr": "اخبزيها 25 دقيقة والحشو 71 درجة.",
+    "minutes": 25,
+    "timerLabel": "Bake",
+    "tempC": 71
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "fill",
+    "title": "Make the filling and stuff the boats (fridge)",
+    "titleAr": "اعملي الحشو واحشي الكوسة",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 25,
+    "dependsOn": []
+   },
+   {
+    "id": "bake",
+    "title": "Bake the boats",
+    "titleAr": "اخبزي الكوسة",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "oven",
+    "minutes": 8,
+    "dependsOn": [
+     "fill"
+    ],
+    "maxWaitMin": 10
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Fill and freeze unbaked; bake from thawed.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Mince to 71 °C; pasteurized mozzarella only.",
+   "herTargetTempC": 71
+  }
+ },
+ {
+  "id": "dish-lib-main-146",
+  "nameAr": "بول لحمة ضاني يوناني-كوري",
+  "summary": "Lamb marinated in a harissa-honey-oregano blend (gochujang-style heat), roasted and served with tzatziki and tomato-cucumber salad.",
+  "heat": 2,
+  "activeMin": 15,
+  "totalMin": 45,
+  "difficulty": "medium",
+  "tags": [
+   "oven",
+   "lamb",
+   "fusion",
+   "bowl",
+   "kebab"
+  ],
+  "splitNote": "1.5 kg bone-in lamb: ~950 g him / ~550 g her",
+  "carbSide": "Carb night: 150 g cooked basmati for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-lamb-chops",
+    "name": "Lamb chops or shoulder pieces, bone-in",
+    "qty": 1500,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-harissa",
+    "name": "Harissa (gochujang-style heat)",
+    "qty": 45,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-soy-sauce",
+    "name": "Soy sauce",
+    "qty": 20,
+    "unit": "ml",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 5,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 4,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 250,
+    "unit": "g",
+    "group": "Tzatziki",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber, grated and squeezed",
+    "qty": 100,
+    "unit": "g",
+    "group": "Tzatziki"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 8,
+    "unit": "g",
+    "group": "Tzatziki"
+   },
+   {
+    "ingredientId": "ing-mint",
+    "name": "Mint",
+    "qty": 10,
+    "unit": "g",
+    "group": "Tzatziki"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 15,
+    "unit": "ml",
+    "group": "Tzatziki"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion",
+    "qty": 60,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix marinade, coat the lamb, rest 20 min.",
+    "textAr": "اخلطي المارينيد وغطّي الضاني 20 دقيقة.",
+    "minutes": 20,
+    "timerLabel": "Marinate"
+   },
+   {
+    "text": "Oven 220 °C fan. Roast on a rack 20–25 min, turning once, until 63 °C at the thickest part (hers); his may be pulled earlier.",
+    "textAr": "حمّريها 20–25 دقيقة لحد 63 درجة وشرائحها تروح لحد النهاية.",
+    "minutes": 22,
+    "timerLabel": "Roast",
+    "tempC": 63
+   },
+   {
+    "text": "Rest 5 min while mixing tzatziki and salad.",
+    "textAr": "اتركيها 5 دقايق واعملي التزاتزيكي والسلطة.",
+    "minutes": 5,
+    "timerLabel": "Rest"
+   },
+   {
+    "text": "Serve in bowls: salad, lamb, tzatziki.",
+    "textAr": "قدّمي في بول: سلطة ثم الضاني والتزاتزيكي."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Marinate lamb, bag and freeze (no acid)",
+    "titleAr": "تبّلي الضاني وفريزي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "tz",
+    "title": "Make tzatziki, chop salad",
+    "titleAr": "اعملي التزاتزيكي والسلطة",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 12,
+    "dependsOn": []
+   },
+   {
+    "id": "roast",
+    "title": "Roast the lamb",
+    "titleAr": "حمّري الضاني",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "oven",
+    "minutes": 10,
+    "dependsOn": [
+     "marinate"
+    ],
+    "maxWaitMin": 15
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Oil, spice and yogurt-free marinade freezes in.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Lamb cuts to ≥63 °C + 3 min rest for her portion.",
+   "herTargetTempC": 63
+  }
+ },
+ {
+  "id": "dish-lib-main-148",
+  "nameAr": "جمبري بالتوم مع سبانخ وطماطم كرزية",
+  "summary": "Garlicky shrimp seared in olive oil with wilted spinach, blistered cherry tomatoes, lemon and chili flakes.",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 18,
+  "difficulty": "easy",
+  "tags": [
+   "seafood",
+   "shrimp",
+   "burner",
+   "quick"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Optional 150 g cooked white beans for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-shrimp",
+    "name": "Shrimp, peeled",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic, sliced",
+    "qty": 35,
+    "unit": "g",
+    "group": "Aromatics"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes",
+    "qty": 5,
+    "unit": "g",
+    "group": "Aromatics"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 40,
+    "unit": "g",
+    "group": "Aromatics",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g",
+    "group": "Aromatics"
+   },
+   {
+    "ingredientId": "ing-spinach",
+    "name": "Spinach",
+    "qty": 400,
+    "unit": "g",
+    "group": "Veg"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Cherry tomatoes",
+    "qty": 300,
+    "unit": "g",
+    "group": "Veg"
+   },
+   {
+    "ingredientId": "ing-lemon",
+    "name": "Lemon",
+    "qty": 1,
+    "unit": "pc",
+    "group": "Finish"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 15,
+    "unit": "g",
+    "group": "Finish"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat oil, bloom garlic and chili flakes 40 s; blister tomatoes 3 min.",
+    "textAr": "سخني الزيت وشوحي التوم والشطة 40 ثانية وحمّري الطماطم 3 دقايق.",
+    "minutes": 4,
+    "timerLabel": "Tomatoes"
+   },
+   {
+    "text": "Add shrimp in a single layer, 2 min per side until fully opaque.",
+    "textAr": "ضيفي الجمبري في طبقة واحدة 2 دقيقة لكل ناحية لحد ما يبقى أبيض بالكامل.",
+    "minutes": 4,
+    "timerLabel": "Shrimp"
+   },
+   {
+    "text": "Fold in spinach until just wilted; finish with lemon and parsley.",
+    "textAr": "قلّبي السبانخ لحد ما تدبل وزيني بالليمون والبقدونس.",
+    "minutes": 1
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "prep",
+    "title": "Peel/thaw shrimp, slice garlic, wash spinach",
+    "titleAr": "جهّزي الجمبري والتوم والسبانخ",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Cook in one pan",
+    "titleAr": "اطبخي في طاسة واحدة",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 10,
+    "dependsOn": [
+     "prep"
+    ]
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Shrimp freeze raw in oil and garlic; lemon added fresh.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Shrimp fully opaque for both plates."
+  }
+ },
+ {
+  "id": "dish-lib-main-149",
+  "nameAr": "دنيس بالزعتر وزيت الزيتون",
+  "summary": "Sea bream (دنيس) fillets roasted with za'atar, olive oil, garlic and lemon over cherry tomatoes.",
+  "heat": 1,
+  "activeMin": 12,
+  "totalMin": 25,
+  "difficulty": "easy",
+  "tags": [
+   "oven",
+   "fish",
+   "mediterranean",
+   "passive"
+  ],
+  "splitNote": "500 g him / 250 g her fillets",
+  "carbSide": "Carb night: 150 g cooked basmati.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-sea-bream",
+    "name": "Sea bream (دنيس) fillets, skin-on",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-zaatar",
+    "name": "Za'atar",
+    "qty": 20,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 12,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 35,
+    "unit": "g",
+    "group": "Rub",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 5,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Chili flakes",
+    "qty": 3,
+    "unit": "g",
+    "group": "Rub"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Cherry tomatoes",
+    "qty": 350,
+    "unit": "g",
+    "group": "Tray"
+   },
+   {
+    "ingredientId": "ing-lemon",
+    "name": "Lemon",
+    "qty": 1,
+    "unit": "pc",
+    "group": "Finish"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 20,
+    "unit": "ml",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Oven 220 °C fan. Tomatoes on a tray with half the oil; roast 8 min.",
+    "textAr": "سخني الفرن 220 مروحة وحمّري الطماطم 8 دقايق بنصف الزيت.",
+    "minutes": 8,
+    "timerLabel": "Tomatoes",
+    "tempC": 220
+   },
+   {
+    "text": "Rub the fillets with za'atar, garlic, salt, chili, and the rest of the oil; lay on top skin-up.",
+    "textAr": "دلّكي الفيليه بالزعتر والتوم والملح والشطة والزيت وحطيه فوق الطماطم.",
+    "minutes": 3
+   },
+   {
+    "text": "Roast 8–10 min until 63 °C and opaque; squeeze lemon on.",
+    "textAr": "حمّري 8–10 دقايق لحد 63 درجة وبعدين الليمون.",
+    "minutes": 9,
+    "timerLabel": "Roast fish",
+    "tempC": 63
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "rub",
+    "title": "Rub fillets with za'atar-oil (cook fresh or freeze, lemon at thaw)",
+    "titleAr": "تبّلي الفيليه بالزعتر",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 8,
+    "dependsOn": []
+   },
+   {
+    "id": "roast",
+    "title": "Roast tomatoes then fish",
+    "titleAr": "حمّري",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "oven",
+    "minutes": 15,
+    "dependsOn": [
+     "rub"
+    ],
+    "maxWaitMin": 10
+   },
+   {
+    "id": "salad",
+    "title": "Chop the salad veg and set out the protein",
+    "titleAr": "قطّعي خضار السلطة واطلعي البروتين",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Za'atar-oil freezes in; add lemon at thaw.",
+   "keepsDaysFridge": 2
+  },
+  "safety": {
+   "note": "Fish to 63 °C, opaque and flaking, for both plates.",
+   "herTargetTempC": 63
+  }
+ },
+ {
+  "id": "dish-lib-main-151",
+  "nameAr": "جمبري ساجاناكي (طماطم وفيتا)",
+  "summary": "Greek-style shrimp baked in garlicky tomato sauce topped with feta, oregano and parsley.",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 30,
+  "difficulty": "easy",
+  "tags": [
+   "oven",
+   "seafood",
+   "shrimp",
+   "greek"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Optional 150 g cooked white beans for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-shrimp",
+    "name": "Shrimp, peeled",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-canned-tomatoes",
+    "name": "Canned whole tomatoes, crushed",
+    "qty": 500,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 25,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion",
+    "qty": 120,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Oregano",
+    "qty": 4,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Chili flakes",
+    "qty": 4,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 30,
+    "unit": "g",
+    "group": "Sauce",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 4,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-feta",
+    "name": "Feta (pasteurized)",
+    "qty": 90,
+    "unit": "g",
+    "group": "Top",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 20,
+    "unit": "g",
+    "group": "Top"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 20,
+    "unit": "ml",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Sauté onion and garlic in oil 5 min; add tomatoes, oregano, chili; simmer 10 min.",
+    "textAr": "وسّعي البصل والتوم 5 دقايق وضيفي الطماطم والأوريجانو والشطة وسيّحي 10 دقايق.",
+    "minutes": 15,
+    "timerLabel": "Sauce"
+   },
+   {
+    "text": "Oven 200 °C fan. Pour sauce into a dish, nestle in the shrimp, crumble feta on top.",
+    "textAr": "سخني الفرن 200 مروحة وحطي الصلصة في طبق والجمبري والفيتا فوقه.",
+    "minutes": 3
+   },
+   {
+    "text": "Bake 8–10 min until the shrimp are fully opaque and the feta softens; scatter parsley.",
+    "textAr": "اخبزي 8–10 دقايق لحد ما الجمبري يبقى أبيض بالكامل.",
+    "minutes": 9,
+    "timerLabel": "Bake"
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "sauce",
+    "title": "Make the tomato sauce (Friday or day before)",
+    "titleAr": "اعملي صلصة الطماطم",
+    "who": "him",
+    "when": "day_before",
+    "kind": "burner",
+    "minutes": 18,
+    "dependsOn": []
+   },
+   {
+    "id": "bake",
+    "title": "Assemble and bake",
+    "titleAr": "جمّعي واخبزي",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "oven",
+    "minutes": 8,
+    "dependsOn": [
+     "sauce"
+    ],
+    "maxWaitMin": 10
+   },
+   {
+    "id": "salad",
+    "title": "Chop the salad veg and set out the protein",
+    "titleAr": "قطّعي خضار السلطة واطلعي البروتين",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Sauce freezes; shrimp added fresh.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Shrimp fully opaque; pasteurized feta only."
+  }
+ },
+ {
+  "id": "dish-lib-main-152",
+  "nameAr": "باييار فراخ بالليمون والفلفل",
+  "summary": "Thin lemon-pepper chicken paillard, seared fast with olive oil and parsley.",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 25,
+  "difficulty": "easy",
+  "tags": [
+   "chicken",
+   "quick",
+   "pan"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Carb night: 150 g cooked basmati for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-breast",
+    "name": "Chicken breast, pounded 1 cm thin",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper, coarse",
+    "qty": 5,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-lemon",
+    "name": "Lemon zest + juice",
+    "qty": 1,
+    "unit": "pc",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 30,
+    "unit": "g",
+    "group": "Marinade",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 10,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine, shredded",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad",
+    "note": "his bowl gets double"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Pound the breasts thin; coat with oil, pepper, zest, garlic and salt (juice goes on at thaw).",
+    "textAr": "اضربي الفراخ لحد ما تبقى رفيعة وغطّيها بالزيت والفلفل والتوم، والليمون عند الإذابة.",
+    "minutes": 15,
+    "timerLabel": "Marinate"
+   },
+   {
+    "text": "Sear in a very hot pan 2–3 min per side to 74 °C; finish with lemon juice and parsley.",
+    "textAr": "اسوّيها على نار عالية 2–3 دقايق كل ناحية لحد 74 درجة وزيني بالليمون.",
+    "minutes": 6,
+    "timerLabel": "Cook",
+    "tempC": 74
+   },
+   {
+    "text": "Rest 4 min, slice. Check hers reads 74 °C.",
+    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن شريحتها 74 درجة.",
+    "minutes": 4,
+    "timerLabel": "Rest",
+    "tempC": 74
+   },
+   {
+    "text": "Toss the salad with lemon, oil and salt just before serving so the romaine stays crisp.",
+    "textAr": "اخلطي السلطة بالليمون والزيت والملح قبل التقديم مباشرة عشان الخس يفضل مقرمش."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Coat the chicken and bag it (add acid at thaw)",
+    "titleAr": "تبّلي الفراخ وفريزي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "salad",
+    "title": "Chop the salad veg and set out the protein",
+    "titleAr": "قطّعي خضار السلطة واطلعي البروتين",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Cook the chicken",
+    "titleAr": "اطبخي الفراخ",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 15,
+    "dependsOn": [
+     "marinate"
+    ],
+    "maxWaitMin": 15
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Acid (lemon/vinegar) added at thaw.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for both plates.",
+   "herTargetTempC": 74
+  }
+ },
+ {
+  "id": "dish-lib-main-153",
+  "nameAr": "فيليه فراخ بزبدة التوم",
+  "summary": "Pan-seared chicken breast fillet basted in garlic-lemon butter and parsley.",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 25,
+  "difficulty": "easy",
+  "tags": [
+   "chicken",
+   "quick",
+   "pan"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Carb night: 150 g cooked basmati for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-breast",
+    "name": "Chicken breast fillets",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Paprika",
+    "qty": 5,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-butter",
+    "name": "Butter",
+    "qty": 30,
+    "unit": "g",
+    "group": "Marinade",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic, crushed",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-lemon",
+    "name": "Lemon",
+    "qty": 1,
+    "unit": "pc",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine, shredded",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad",
+    "note": "his bowl gets double"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Season fillets with salt, pepper and paprika.",
+    "textAr": "تبّلي الفيليه بالملح والفلفل والبابريكا.",
+    "minutes": 15,
+    "timerLabel": "Marinate"
+   },
+   {
+    "text": "Sear 4 min per side; add butter and garlic and baste 2 min until 74 °C; finish with lemon and parsley.",
+    "textAr": "حمّريها 4 دقايق كل ناحية وضيفي الزبدة والتوم وقلّبي 2 دقيقة لحد 74 درجة.",
+    "minutes": 10,
+    "timerLabel": "Cook",
+    "tempC": 74
+   },
+   {
+    "text": "Rest 4 min, slice. Check hers reads 74 °C.",
+    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن شريحتها 74 درجة.",
+    "minutes": 4,
+    "timerLabel": "Rest",
+    "tempC": 74
+   },
+   {
+    "text": "Toss the salad with lemon, oil and salt just before serving so the romaine stays crisp.",
+    "textAr": "اخلطي السلطة بالليمون والزيت والملح قبل التقديم مباشرة عشان الخس يفضل مقرمش."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Coat the chicken and bag it and freeze",
+    "titleAr": "تبّلي الفراخ وفريزي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "salad",
+    "title": "Chop the salad veg and set out the protein",
+    "titleAr": "قطّعي خضار السلطة واطلعي البروتين",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Cook the chicken",
+    "titleAr": "اطبخي الفراخ",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 15,
+    "dependsOn": [
+     "marinate"
+    ],
+    "maxWaitMin": 15
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Marinade freezes in.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for both plates.",
+   "herTargetTempC": 74
+  }
+ },
+ {
+  "id": "dish-lib-main-154",
+  "nameAr": "فراخ بالزبادي طرية",
+  "summary": "Boneless thighs marinated in yogurt, lemon, garlic and chili, roasted until tender with charred edges.",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 35,
+  "difficulty": "easy",
+  "tags": [
+   "chicken",
+   "oven",
+   "passive"
+  ],
+  "splitNote": "1.4 kg bone-in: ~900 g him / ~500 g her",
+  "carbSide": "Carb night: 150 g cooked basmati for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "name": "Chicken thighs, boneless",
+    "qty": 1400,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt",
+    "qty": 120,
+    "unit": "g",
+    "group": "Marinade",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Paprika",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 4,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine, shredded",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad",
+    "note": "his bowl gets double"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix yogurt, lemon, garlic, spices and oil; coat chicken. Rest 15 min, or freeze and add the lemon at thaw.",
+    "textAr": "اخلطي الزبادي والليمون والتوم والتوابل وغطّي الفراخ.",
+    "minutes": 15,
+    "timerLabel": "Marinate"
+   },
+   {
+    "text": "Oven 230 °C fan, 18–20 min on a rack until 74 °C and charred.",
+    "textAr": "فرن 230 مروحة 18–20 دقيقة لحد 74 درجة.",
+    "minutes": 20,
+    "timerLabel": "Cook",
+    "tempC": 74
+   },
+   {
+    "text": "Rest 4 min, slice. Check hers reads 74 °C.",
+    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن شريحتها 74 درجة.",
+    "minutes": 4,
+    "timerLabel": "Rest",
+    "tempC": 74
+   },
+   {
+    "text": "Toss the salad with lemon, oil and salt just before serving so the romaine stays crisp.",
+    "textAr": "اخلطي السلطة بالليمون والزيت والملح قبل التقديم مباشرة عشان الخس يفضل مقرمش."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Coat the chicken and bag it (add acid at thaw)",
+    "titleAr": "تبّلي الفراخ وفريزي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "salad",
+    "title": "Chop the salad veg and set out the protein",
+    "titleAr": "قطّعي خضار السلطة واطلعي البروتين",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Cook the chicken",
+    "titleAr": "اطبخي الفراخ",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "oven",
+    "minutes": 15,
+    "dependsOn": [
+     "marinate"
+    ],
+    "maxWaitMin": 15
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Acid (lemon/vinegar) added at thaw.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for both plates.",
+   "herTargetTempC": 74
+  }
+ },
+ {
+  "id": "dish-lib-main-155",
+  "nameAr": "فراخ بالعسل والخردل في الفرن",
+  "summary": "Chicken baked in a honey-mustard-thyme glaze until sticky and golden.",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 35,
+  "difficulty": "easy",
+  "tags": [
+   "chicken",
+   "oven",
+   "passive"
+  ],
+  "splitNote": "1.4 kg bone-in: ~900 g him / ~500 g her",
+  "carbSide": "Carb night: 150 g cooked basmati for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "name": "Chicken thighs, boneless",
+    "qty": 1400,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-honey",
+    "name": "Honey",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-dijon",
+    "name": "Dijon mustard",
+    "qty": 40,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-mustard-wholegrain",
+    "name": "Wholegrain mustard",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-thyme",
+    "name": "Thyme",
+    "qty": 5,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 15,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine, shredded",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad",
+    "note": "his bowl gets double"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk honey, mustards, garlic, thyme, oil, salt; coat the chicken.",
+    "textAr": "اخلطي العسل والخردل والتوم والزعتر والزيت وغطّي الفراخ.",
+    "minutes": 15,
+    "timerLabel": "Marinate"
+   },
+   {
+    "text": "Oven 210 °C fan, 22–25 min, basting once, until 74 °C and glazed.",
+    "textAr": "فرن 210 مروحة 22–25 دقيقة مع دهنها مرة لحد 74 درجة.",
+    "minutes": 24,
+    "timerLabel": "Cook",
+    "tempC": 74
+   },
+   {
+    "text": "Rest 4 min, slice. Check hers reads 74 °C.",
+    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن شريحتها 74 درجة.",
+    "minutes": 4,
+    "timerLabel": "Rest",
+    "tempC": 74
+   },
+   {
+    "text": "Toss the salad with lemon, oil and salt just before serving so the romaine stays crisp.",
+    "textAr": "اخلطي السلطة بالليمون والزيت والملح قبل التقديم مباشرة عشان الخس يفضل مقرمش."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Coat the chicken and bag it and freeze",
+    "titleAr": "تبّلي الفراخ وفريزي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "salad",
+    "title": "Chop the salad veg and set out the protein",
+    "titleAr": "قطّعي خضار السلطة واطلعي البروتين",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Cook the chicken",
+    "titleAr": "اطبخي الفراخ",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "oven",
+    "minutes": 15,
+    "dependsOn": [
+     "marinate"
+    ],
+    "maxWaitMin": 15
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Marinade freezes in.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for both plates.",
+   "herTargetTempC": 74
+  }
+ },
+ {
+  "id": "dish-lib-main-156",
+  "nameAr": "فراخ مشوية بالأوريجانو والليمون",
+  "summary": "Greek-style grilled chicken with oregano, lemon, garlic and olive oil; chili for bold heat.",
+  "heat": 2,
+  "activeMin": 15,
+  "totalMin": 25,
+  "difficulty": "easy",
+  "tags": [
+   "chicken",
+   "grill"
+  ],
+  "splitNote": "1.4 kg bone-in: ~900 g him / ~500 g her",
+  "carbSide": "Carb night: 150 g cooked basmati for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "name": "Chicken breast or thigh, boneless",
+    "qty": 1400,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 8,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 45,
+    "unit": "ml",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 30,
+    "unit": "g",
+    "group": "Marinade",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Chili flakes",
+    "qty": 5,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine, shredded",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad",
+    "note": "his bowl gets double"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix oregano, garlic, chili, salt, oil; lemon juice goes on at thaw.",
+    "textAr": "اخلطي الأوريجانو والتوم والشطة والملح والزيت، والليمون عند الإذابة.",
+    "minutes": 15,
+    "timerLabel": "Marinate"
+   },
+   {
+    "text": "Grill or sear on high 5–6 min per side to 74 °C; brush with leftover marinade only before the last 2 min.",
+    "textAr": "اشويها على نار عالية 5–6 دقايق كل ناحية لحد 74 درجة.",
+    "minutes": 12,
+    "timerLabel": "Cook",
+    "tempC": 74
+   },
+   {
+    "text": "Rest 4 min, slice. Check hers reads 74 °C.",
+    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن شريحتها 74 درجة.",
+    "minutes": 4,
+    "timerLabel": "Rest",
+    "tempC": 74
+   },
+   {
+    "text": "Toss the salad with lemon, oil and salt just before serving so the romaine stays crisp.",
+    "textAr": "اخلطي السلطة بالليمون والزيت والملح قبل التقديم مباشرة عشان الخس يفضل مقرمش."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Coat the chicken and bag it (add acid at thaw)",
+    "titleAr": "تبّلي الفراخ وفريزي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "salad",
+    "title": "Chop the salad veg and set out the protein",
+    "titleAr": "قطّعي خضار السلطة واطلعي البروتين",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Cook the chicken",
+    "titleAr": "اطبخي الفراخ",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 15,
+    "dependsOn": [
+     "marinate"
+    ],
+    "maxWaitMin": 15
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Acid (lemon/vinegar) added at thaw.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for both plates.",
+   "herTargetTempC": 74
+  }
+ },
+ {
+  "id": "dish-lib-main-157",
+  "nameAr": "ستيك فراخ بزبدة الروزماري والزعتر",
+  "summary": "Chicken breast steaks seared and basted in rosemary-thyme-garlic butter.",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 25,
+  "difficulty": "easy",
+  "tags": [
+   "chicken",
+   "quick",
+   "pan"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Carb night: 150 g cooked basmati for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-breast",
+    "name": "Chicken breast steaks, 2 cm thick",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-rosemary",
+    "name": "Rosemary",
+    "qty": 8,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-thyme",
+    "name": "Thyme",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-butter",
+    "name": "Butter",
+    "qty": 35,
+    "unit": "g",
+    "group": "Marinade",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 20,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 6,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil for the pan",
+    "qty": 10,
+    "unit": "g",
+    "group": "Marinade",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine, shredded",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad",
+    "note": "his bowl gets double"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Season the steaks with salt and pepper.",
+    "textAr": "تبّلي الستيك بالملح والفلفل.",
+    "minutes": 15,
+    "timerLabel": "Marinate"
+   },
+   {
+    "text": "Sear 4 min per side, add butter, herbs and garlic, baste 2 min to 74 °C.",
+    "textAr": "حمّريها 4 دقايق كل ناحية وضيفي الزبدة والأعشاب والتوم 2 دقيقة لحد 74 درجة.",
+    "minutes": 10,
+    "timerLabel": "Cook",
+    "tempC": 74
+   },
+   {
+    "text": "Rest 4 min, slice. Check hers reads 74 °C.",
+    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن شريحتها 74 درجة.",
+    "minutes": 4,
+    "timerLabel": "Rest",
+    "tempC": 74
+   },
+   {
+    "text": "Toss the salad with lemon, oil and salt just before serving so the romaine stays crisp.",
+    "textAr": "اخلطي السلطة بالليمون والزيت والملح قبل التقديم مباشرة عشان الخس يفضل مقرمش."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Coat the chicken and bag it and freeze",
+    "titleAr": "تبّلي الفراخ وفريزي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "salad",
+    "title": "Chop the salad veg and set out the protein",
+    "titleAr": "قطّعي خضار السلطة واطلعي البروتين",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Cook the chicken",
+    "titleAr": "اطبخي الفراخ",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 15,
+    "dependsOn": [
+     "marinate"
+    ],
+    "maxWaitMin": 15
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Marinade freezes in.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for both plates.",
+   "herTargetTempC": 74
+  },
+  "proteinType": "chicken"
+ },
+ {
+  "id": "dish-lib-main-158",
+  "nameAr": "أوراك فراخ بالسماق والبصل",
+  "summary": "Bone-in thighs roasted over onion with sumac, lemon and olive oil, in the style of musakhan.",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 35,
+  "difficulty": "easy",
+  "tags": [
+   "chicken",
+   "oven",
+   "passive"
+  ],
+  "splitNote": "1.4 kg bone-in: ~900 g him / ~500 g her",
+  "carbSide": "Carb night: 150 g cooked basmati for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-chicken-thigh-bone-in",
+    "name": "Chicken thighs, bone-in",
+    "qty": 1400,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-sumac",
+    "name": "Sumac",
+    "qty": 15,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "Onion, sliced",
+    "qty": 300,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 40,
+    "unit": "ml",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 35,
+    "unit": "g",
+    "group": "Marinade",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 15,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 7,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine, shredded",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad",
+    "note": "his bowl gets double"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix sumac, garlic, cumin, salt and oil; coat thighs, bury under the onion. Lemon goes on at thaw.",
+    "textAr": "اخلطي السماق والتوم والكمون والملح والزيت وغطّي الأوراك تحت البصل.",
+    "minutes": 15,
+    "timerLabel": "Marinate"
+   },
+   {
+    "text": "Oven 220 °C fan, 35 min, thighs reading 74 °C at the bone, onions soft and charred.",
+    "textAr": "فرن 220 مروحة 35 دقيقة لحد 74 درجة عند العظم.",
+    "minutes": 35,
+    "timerLabel": "Cook",
+    "tempC": 74
+   },
+   {
+    "text": "Rest 4 min, slice. Check hers reads 74 °C.",
+    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن شريحتها 74 درجة.",
+    "minutes": 4,
+    "timerLabel": "Rest",
+    "tempC": 74
+   },
+   {
+    "text": "Toss the salad with lemon, oil and salt just before serving so the romaine stays crisp.",
+    "textAr": "اخلطي السلطة بالليمون والزيت والملح قبل التقديم مباشرة عشان الخس يفضل مقرمش."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "marinate",
+    "title": "Coat the chicken and bag it (add acid at thaw)",
+    "titleAr": "تبّلي الفراخ وفريزي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "salad",
+    "title": "Chop the salad veg and set out the protein",
+    "titleAr": "قطّعي خضار السلطة واطلعي البروتين",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Cook the chicken",
+    "titleAr": "اطبخي الفراخ",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "oven",
+    "minutes": 15,
+    "dependsOn": [
+     "marinate"
+    ],
+    "maxWaitMin": 15
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": true,
+   "labelNote": "Acid (lemon/vinegar) added at thaw.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Chicken to 74 °C for both plates.",
+   "herTargetTempC": 74
+  }
+ },
+ {
+  "id": "dish-lib-main-159",
+  "nameAr": "ستيك فيليه بزبدة الثوم والأعشاب",
+  "summary": "Tenderloin pan-seared and basted with garlic-thyme butter finished with flaky salt.",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 30,
+  "difficulty": "easy",
+  "tags": [
+   "beef",
+   "grill",
+   "chefs-night",
+   "butter"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Carb night: 200 g raw potato, roasted, for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-tenderloin",
+    "name": "Beef tenderloin steaks, 3 cm",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Sea salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Season"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Season"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Oil for the pan",
+    "qty": 10,
+    "unit": "g",
+    "group": "Season",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-butter",
+    "name": "Butter",
+    "qty": 35,
+    "unit": "g",
+    "group": "Butter",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 20,
+    "unit": "g",
+    "group": "Butter"
+   },
+   {
+    "ingredientId": "ing-thyme",
+    "name": "Thyme",
+    "qty": 6,
+    "unit": "g",
+    "group": "Butter"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 15,
+    "unit": "g",
+    "group": "Butter"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine, shredded",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad",
+    "note": "his bowl gets double"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Take meat out 20 min early; pat dry, season.",
+    "textAr": "طلّعي اللحمة قبلها بـ20 دقيقة وجفّفي وتبّلي.",
+    "minutes": 20,
+    "timerLabel": "Temper"
+   },
+   {
+    "text": "Mash butter with garlic, thyme and parsley; chill as a log.",
+    "textAr": "اهرسي الزبدة مع التوم والزعتر والبقدونس وبرّديها.",
+    "minutes": 5,
+    "timerLabel": "Herb butter"
+   },
+   {
+    "text": "Sear in a smoking hot pan or on the grill 3 min per side for medium-rare (his); her slices return for 1–2 min to reach 63 °C.",
+    "textAr": "حمّريها 3 دقايق كل ناحية وشرائحها ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "minutes": 8,
+    "timerLabel": "Sear",
+    "tempC": 63
+   },
+   {
+    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C.",
+    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "minutes": 5,
+    "timerLabel": "Rest",
+    "tempC": 63
+   },
+   {
+    "text": "Toss the salad with lemon, oil and salt just before serving so the romaine stays crisp.",
+    "textAr": "اخلطي السلطة بالليمون والزيت والملح قبل التقديم مباشرة عشان الخس يفضل مقرمش."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "pull",
+    "title": "Move steak to the fridge to thaw",
+    "titleAr": "طلّعي اللحمة للتلاجة",
+    "who": "her",
+    "when": "at_thaw",
+    "kind": "passive",
+    "minutes": 3,
+    "dependsOn": []
+   },
+   {
+    "id": "butter",
+    "title": "Make the garlic-herb butter log",
+    "titleAr": "اعملي زبدة الأعشاب",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 8,
+    "dependsOn": []
+   },
+   {
+    "id": "salad",
+    "title": "Chop the salad veg and set out the protein",
+    "titleAr": "قطّعي خضار السلطة واطلعي البروتين",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Sear the steak and rest",
+    "titleAr": "اسوّي الستيك",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 14,
+    "dependsOn": [
+     "pull"
+    ],
+    "maxWaitMin": 10
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Steak bagged with salt only; sauce separate.",
+   "keepsDaysFridge": 2
+  },
+  "safety": {
+   "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
+   "herTargetTempC": 63
+  }
+ },
+ {
+  "id": "dish-lib-main-160",
+  "nameAr": "ريب آي مشوي بزيت الزيتون والملح",
+  "summary": "Thick grilled ribeye with olive oil, coarse sea salt and cracked pepper, plain and excellent.",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 30,
+  "difficulty": "easy",
+  "tags": [
+   "beef",
+   "grill",
+   "chefs-night",
+   "simple"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Carb night: 200 g raw potato, roasted, for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-ribeye",
+    "name": "Ribeye (ريب آي)",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Coarse sea salt",
+    "qty": 9,
+    "unit": "g",
+    "group": "Season"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Cracked pepper",
+    "qty": 4,
+    "unit": "g",
+    "group": "Season"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 25,
+    "unit": "g",
+    "group": "Season",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Chili flakes, for hot-lovers",
+    "qty": 2,
+    "unit": "g",
+    "group": "Side"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine, shredded",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad",
+    "note": "his bowl gets double"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Take meat out 20 min early; pat dry, season.",
+    "textAr": "طلّعي اللحمة قبلها بـ20 دقيقة وجفّفي وتبّلي.",
+    "minutes": 20,
+    "timerLabel": "Temper"
+   },
+   {
+    "text": "Brush the ribeye with oil; salt 40 min ahead so it browns better.",
+    "textAr": "دهني الريب آي بالزيت وملّحيه قبل 40 دقيقة.",
+    "minutes": 5
+   },
+   {
+    "text": "Sear in a smoking hot pan or on the grill 3 min per side for medium-rare (his); her slices return for 1–2 min to reach 63 °C.",
+    "textAr": "حمّريها 3 دقايق كل ناحية وشرائحها ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "minutes": 8,
+    "timerLabel": "Sear",
+    "tempC": 63
+   },
+   {
+    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C.",
+    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "minutes": 5,
+    "timerLabel": "Rest",
+    "tempC": 63
+   },
+   {
+    "text": "Toss the salad with lemon, oil and salt just before serving so the romaine stays crisp.",
+    "textAr": "اخلطي السلطة بالليمون والزيت والملح قبل التقديم مباشرة عشان الخس يفضل مقرمش."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "pull",
+    "title": "Move steak to the fridge to thaw",
+    "titleAr": "طلّعي اللحمة للتلاجة",
+    "who": "her",
+    "when": "at_thaw",
+    "kind": "passive",
+    "minutes": 3,
+    "dependsOn": []
+   },
+   {
+    "id": "salad",
+    "title": "Chop the salad veg and set out the protein",
+    "titleAr": "قطّعي خضار السلطة واطلعي البروتين",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Sear the steak and rest",
+    "titleAr": "اسوّي الستيك",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 14,
+    "dependsOn": [
+     "pull"
+    ],
+    "maxWaitMin": 10
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Steak bagged with salt only; sauce separate.",
+   "keepsDaysFridge": 2
+  },
+  "safety": {
+   "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
+   "herTargetTempC": 63
+  }
+ },
+ {
+  "id": "dish-lib-main-161",
+  "nameAr": "ميوت ستيك بالليمون والأعشاب",
+  "summary": "Quick thin minute steaks seared hot and finished with lemon, parsley and garlic.",
+  "heat": 1,
+  "activeMin": 12,
+  "totalMin": 30,
+  "difficulty": "easy",
+  "tags": [
+   "beef",
+   "grill",
+   "quick",
+   "weeknight"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Carb night: 200 g raw potato, roasted, for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-tenderloin",
+    "name": "Beef minute steaks (thin cut)",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 6,
+    "unit": "g",
+    "group": "Season"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Season"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 20,
+    "unit": "g",
+    "group": "Season",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 25,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 15,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine, shredded",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad",
+    "note": "his bowl gets double"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Take meat out 20 min early; pat dry, season.",
+    "textAr": "طلّعي اللحمة قبلها بـ20 دقيقة وجفّفي وتبّلي.",
+    "minutes": 20,
+    "timerLabel": "Temper"
+   },
+   {
+    "text": "Chop parsley with garlic and lemon; spoon over the cooked steaks.",
+    "textAr": "اقطعي البقدونس مع التوم والليمون وصبّيه على اللحمة."
+   },
+   {
+    "text": "Sear in a smoking hot pan or on the grill 3 min per side for medium-rare (his); her slices return for 1–2 min to reach 63 °C.",
+    "textAr": "حمّريها 3 دقايق كل ناحية وشرائحها ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "minutes": 8,
+    "timerLabel": "Sear",
+    "tempC": 63
+   },
+   {
+    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C.",
+    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "minutes": 5,
+    "timerLabel": "Rest",
+    "tempC": 63
+   },
+   {
+    "text": "Toss the salad with lemon, oil and salt just before serving so the romaine stays crisp.",
+    "textAr": "اخلطي السلطة بالليمون والزيت والملح قبل التقديم مباشرة عشان الخس يفضل مقرمش."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "pull",
+    "title": "Move steak to the fridge to thaw",
+    "titleAr": "طلّعي اللحمة للتلاجة",
+    "who": "her",
+    "when": "at_thaw",
+    "kind": "passive",
+    "minutes": 3,
+    "dependsOn": []
+   },
+   {
+    "id": "gremolata",
+    "title": "Chop the lemon-parsley garlic topping",
+    "titleAr": "اعملي صوص الليمون والبقدونس",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 8,
+    "dependsOn": []
+   },
+   {
+    "id": "salad",
+    "title": "Chop the salad veg and set out the protein",
+    "titleAr": "قطّعي خضار السلطة واطلعي البروتين",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Sear the steak and rest",
+    "titleAr": "اسوّي الستيك",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 14,
+    "dependsOn": [
+     "pull"
+    ],
+    "maxWaitMin": 10
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Steak bagged with salt only; sauce separate.",
+   "keepsDaysFridge": 2
+  },
+  "safety": {
+   "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
+   "herTargetTempC": 63
+  }
+ },
+ {
+  "id": "dish-lib-main-162",
+  "nameAr": "سيرلوين بصلصة الأعشاب والثوم",
+  "summary": "Sirloin seared and sliced with a sharp parsley, garlic, oregano and vinegar sauce.",
+  "heat": 1,
+  "activeMin": 15,
+  "totalMin": 30,
+  "difficulty": "easy",
+  "tags": [
+   "beef",
+   "grill",
+   "sauce"
+  ],
+  "splitNote": "500 g him / 250 g her",
+  "carbSide": "Carb night: 200 g raw potato, roasted, for him.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-sirloin",
+    "name": "Beef sirloin steaks",
+    "qty": 750,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Season"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Season"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Season",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley",
+    "qty": 50,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 15,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Oregano",
+    "qty": 4,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Vinegar",
+    "qty": 25,
+    "unit": "ml",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 35,
+    "unit": "g",
+    "group": "Sauce",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Chili flakes",
+    "qty": 4,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine, shredded",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad",
+    "note": "his bowl gets double"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Take meat out 20 min early; pat dry, season.",
+    "textAr": "طلّعي اللحمة قبلها بـ20 دقيقة وجفّفي وتبّلي.",
+    "minutes": 20,
+    "timerLabel": "Temper"
+   },
+   {
+    "text": "Mix the herb sauce and let it sit 10 min.",
+    "textAr": "اخلطي صوص الأعشاب واتركيه 10 دقايق.",
+    "minutes": 10,
+    "timerLabel": "Sauce"
+   },
+   {
+    "text": "Sear in a smoking hot pan or on the grill 3 min per side for medium-rare (his); her slices return for 1–2 min to reach 63 °C.",
+    "textAr": "حمّريها 3 دقايق كل ناحية وشرائحها ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "minutes": 8,
+    "timerLabel": "Sear",
+    "tempC": 63
+   },
+   {
+    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C.",
+    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "minutes": 5,
+    "timerLabel": "Rest",
+    "tempC": 63
+   },
+   {
+    "text": "Toss the salad with lemon, oil and salt just before serving so the romaine stays crisp.",
+    "textAr": "اخلطي السلطة بالليمون والزيت والملح قبل التقديم مباشرة عشان الخس يفضل مقرمش."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "pull",
+    "title": "Move steak to the fridge to thaw",
+    "titleAr": "طلّعي اللحمة للتلاجة",
+    "who": "her",
+    "when": "at_thaw",
+    "kind": "passive",
+    "minutes": 3,
+    "dependsOn": []
+   },
+   {
+    "id": "sauce",
+    "title": "Make the herb sauce",
+    "titleAr": "اعملي صوص الأعشاب",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "salad",
+    "title": "Chop the salad veg and set out the protein",
+    "titleAr": "قطّعي خضار السلطة واطلعي البروتين",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Sear the steak and rest",
+    "titleAr": "اسوّي الستيك",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 14,
+    "dependsOn": [
+     "pull"
+    ],
+    "maxWaitMin": 10
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Steak bagged with salt only; sauce separate.",
+   "keepsDaysFridge": 2
+  },
+  "safety": {
+   "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
+   "herTargetTempC": 63
+  }
+ },
+ {
+  "id": "dish-lib-main-164",
+  "nameAr": "ريش ضاني بالروزماري والثوم",
+  "summary": "Bone-in lamb chops with rosemary, garlic, olive oil and lemon, seared hard and rested.",
+  "heat": 1,
+  "activeMin": 12,
+  "totalMin": 25,
+  "difficulty": "easy",
+  "tags": [
+   "lamb",
+   "grill",
+   "chefs-night"
+  ],
+  "splitNote": "1.5 kg bone-in chops: ~950 g him / ~550 g her",
+  "carbSide": "Carb night: 150 g cooked basmati, or 200 g raw potato roasted.",
+  "ingredients": [
+   {
+    "ingredientId": "ing-lamb-chops",
+    "name": "Lamb chops, bone-in",
+    "qty": 1500,
+    "unit": "g",
+    "group": "Protein"
+   },
+   {
+    "ingredientId": "ing-rosemary",
+    "name": "Rosemary, chopped",
+    "qty": 10,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 25,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 35,
+    "unit": "g",
+    "group": "Marinade",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 9,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 4,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Chili flakes",
+    "qty": 3,
+    "unit": "g",
+    "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-lemon",
+    "name": "Lemon wedges",
+    "qty": 2,
+    "unit": "pc",
+    "group": "Finish"
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine, shredded",
+    "qty": 300,
+    "unit": "g",
+    "group": "Salad",
+    "note": "his bowl gets double"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato, diced",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 30,
+    "unit": "ml",
+    "group": "Salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil",
+    "qty": 15,
+    "unit": "g",
+    "group": "Salad",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 3,
+    "unit": "g",
+    "group": "Salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Coat chops in rosemary, garlic, oil, salt, pepper, chili; rest 20 min.",
+    "textAr": "غطّي الريش بالروزماري والتوم والزيت والملح والفلفل واتركيها 20 دقيقة.",
+    "minutes": 20,
+    "timerLabel": "Rest"
+   },
+   {
+    "text": "Sear on a smoking grill pan 3 min per side; finish the thicker chops 3–4 min in a 200 °C oven if needed. Hers to 63 °C.",
+    "textAr": "اسوّيها 3 دقايق كل ناحية ولو لزم 3–4 دقايق في فرن 200، وريشها هي 63 درجة.",
+    "minutes": 8,
+    "timerLabel": "Sear",
+    "tempC": 63
+   },
+   {
+    "text": "Rest 5 min (3 min minimum for hers) before serving with lemon.",
+    "textAr": "اتركيها 5 دقايق وقدّمي بالليمون.",
+    "minutes": 5,
+    "timerLabel": "Rest",
+    "tempC": 63
+   },
+   {
+    "text": "Toss the salad with lemon, oil and salt just before serving so the romaine stays crisp.",
+    "textAr": "اخلطي السلطة بالليمون والزيت والملح قبل التقديم مباشرة عشان الخس يفضل مقرمش."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "coat",
+    "title": "Coat chops, bag and freeze (lemon at serving)",
+    "titleAr": "تبّلي الريش وفريزي",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "salad",
+    "title": "Chop the salad veg and set out the protein",
+    "titleAr": "قطّعي خضار السلطة واطلعي البروتين",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "sear",
+    "title": "Sear the chops",
+    "titleAr": "اسوّي الريش",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 12,
+    "dependsOn": [
+     "coat"
+    ],
+    "maxWaitMin": 10
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "labelNote": "Oil, herb marinade freezes in; lemon at serving.",
+   "keepsDaysFridge": 3
+  },
+  "safety": {
+   "note": "Lamb to ≥63 °C at the thickest part for her, then rest 3 min.",
+   "herTargetTempC": 63
+  }
+ }
+]
