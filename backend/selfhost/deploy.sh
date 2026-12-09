@@ -52,6 +52,8 @@ if [ ! -e webroot/current ]; then mkdir -p webroot/placeholder && echo '<!doctyp
 
 docker compose -p jarz-kitchen pull </dev/null
 docker compose -p jarz-kitchen up -d </dev/null
+# nginx.conf is a single-file bind mount: a new file needs a container restart to be seen.
+docker restart jk-web >/dev/null 2>&1 || true
 
 echo "deploy: waiting for health..."
 for i in $(seq 1 60); do

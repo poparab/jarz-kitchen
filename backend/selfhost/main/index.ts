@@ -8,7 +8,7 @@ import * as jose from "https://deno.land/x/jose@v4.14.4/index.ts";
 const JWT_SECRET = Deno.env.get("JWT_SECRET") ?? "";
 const VERIFY_JWT = Deno.env.get("VERIFY_JWT") !== "false";
 const FUNCTIONS_ROOT = "/home/deno/functions";
-const KNOWN = new Set(["import-recipe", "tag-prep-steps", "weekly-review", "dish-scout"]);
+const KNOWN = new Set(["import-recipe", "tag-prep-steps", "weekly-review", "dish-scout", "claim-account"]);
 const WORKER_MEMORY_MB = 128;
 const WORKER_TIMEOUT_MS = 150_000;
 
