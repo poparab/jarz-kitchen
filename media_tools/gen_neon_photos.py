@@ -15,6 +15,14 @@ MIN_FREE_MB = 2048
 lock = threading.Lock(); stop = threading.Event(); start_lock = threading.Lock()
 fails = {"quota": 0}
 
+# Per-dish corrections after photo QA (what the first image got wrong).
+HINTS = {
+    "dish-bf-yogurt-bowl": "One bowl of thick Greek yogurt swirled with tahini and date molasses, topped with chopped walnuts. No eggs anywhere in the picture.",
+    "dish-lib-soup-153": "Clear spiced beef broth with thin slices of fully cooked brown beef, bean sprouts, herbs, lime and chili. No noodles and no noodle-like vegetable spirals.",
+    "dish-lib-main-049": "Fish pieces with chermoula, peppers, tomato and olives cooked and served in a clay Moroccan tagine with its conical lid set beside it.",
+}
+
+
 def prompt(d, wd):
     txt = g.dish_text(d); mt = d["mealType"]
     ing = ", ".join(g.key_ingredients(d))
@@ -30,6 +38,7 @@ def prompt(d, wd):
     grill = " Real char and sear where grilled." if re.search(r"grill|kebab|kofta|tikka|skewer|chop|steak|tenderloin", txt) else ""
     desc = g.clean_summary(d.get("summary"))
     vis = f"Main elements: {ing}." + (f" Context: {desc}" if desc and len(desc) > 20 else "")
+    if d["id"] in HINTS: vis += " " + HINTS[d["id"]]
     photo = (f"Photorealistic square food photograph of {d['name']}. {vis} {d['tradition']} style, restaurant-quality but plated for a home dinner in Cairo. "
              f"{style} Natural window light, shallow depth of field, warm wooden table, linen napkin, fresh herbs.{grill}{sauce} "
              f"No text, no logos, no watermark, no people, no hands. Must not contain: {', '.join(banned)}.")
