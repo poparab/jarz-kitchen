@@ -35235,7 +35235,7 @@
   "activeMin": 3,
   "totalMin": 7,
   "status": "want_to_try",
-  "source": "manual",
+  "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Microwave + electric grill",
   "summary": "Friday-rolled, frozen burrito. Microwave 1 min then 3 min on the grill. Carb day.",
@@ -35243,7 +35243,7 @@
    {
     "role": "base",
     "componentId": "cmp-burrito-beef-filling",
-    "qty": 350,
+    "qty": 235,
     "unit": "g",
     "note": "Rolled Friday, frozen",
     "noteAr": "بتتلف الجمعة وتتجمّد"
@@ -35251,7 +35251,7 @@
    {
     "role": "sauce",
     "componentId": "cmp-shatta",
-    "qty": 10,
+    "qty": 5,
     "unit": "g",
     "note": "Extra heat",
     "noteAr": "شطة زيادة"
@@ -35275,20 +35275,29 @@
     "componentId": "cmp-baladi-dressing",
     "qty": 30,
     "unit": "g"
+   },
+   {
+    "role": "side",
+    "componentId": "cmp-boiled-eggs",
+    "qty": 2,
+    "unit": "pc",
+    "himOnly": true,
+    "note": "Him only: 2 boiled eggs on the side",
+    "noteAr": "له بس: 2 بيض مسلوق على الجنب"
    }
   ],
   "ingredients": [
    {
     "ingredientId": "ing-tortilla",
     "name": "Flour tortilla (30 cm)",
-    "qty": 210,
+    "qty": 140,
     "unit": "g",
     "group": "Burrito"
    },
    {
     "ingredientId": "ing-mozzarella",
     "name": "Fresh mozzarella",
-    "qty": 90,
+    "qty": 60,
     "unit": "g",
     "finisher": true,
     "group": "Burrito"
@@ -35334,8 +35343,8 @@
    },
    {
     "id": "thaw",
-    "title": "Move 3 burritos from the freezer to the fridge",
-    "titleAr": "نقل 3 بريتو من الفريزر للتلاجة",
+    "title": "Move 2 burritos from the freezer to the fridge",
+    "titleAr": "نقل 2 بريتو من الفريزر للتلاجة",
     "who": "either",
     "when": "day_before",
     "kind": "hands",
@@ -35354,13 +35363,13 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Burritos · 3 · beef · date",
+   "labelNote": "Burritos · 2 · beef · date",
    "keepsDaysFridge": 1
   },
   "safety": {
    "note": "Egg-free. Pasteurized cheese only; mince 71 C, cooked chicken 74 C, sogo' 74 C; leftovers reheated steaming hot."
   },
-  "splitNote": "One shared version: her 1 portion, him 2 portions; his extra protein = boiled eggs on the side.",
+  "splitNote": "One shared plate: her 1 portion; him 1 portion + 2 boiled eggs and a double salad.",
   "carbSide": null,
   "costNote": null,
   "photoUrl": null,
@@ -35377,20 +35386,24 @@
    "activeMin": 3,
    "nightBefore": [
     {
-     "text": "Move 3 burritos from the freezer to the fridge",
-     "textAr": "نقل 3 بريتو من الفريزر للتلاجة"
+     "text": "Move 2 burritos from the freezer to the fridge",
+     "textAr": "نقل 2 بريتو من الفريزر للتلاجة"
+    },
+    {
+     "text": "Peel 2 boiled eggs for him",
+     "textAr": "قشّر 2 بيض مسلوق له"
     }
    ],
    "pull": [
     {
      "componentId": "cmp-burrito-beef-filling",
-     "text": "Burrito beef filling (350 g)",
-     "textAr": "حشوة بريتو لحمة (350 جم)"
+     "text": "Burrito beef filling (235 g)",
+     "textAr": "حشوة بريتو لحمة (235 جم)"
     },
     {
      "componentId": "cmp-shatta",
-     "text": "Shatta (Egyptian chili relish) (10 g)",
-     "textAr": "شطة (10 جم)"
+     "text": "Shatta (Egyptian chili relish) (5 g)",
+     "textAr": "شطة (5 جم)"
     },
     {
      "componentId": "cmp-greens-kit",
@@ -35408,11 +35421,11 @@
      "textAr": "صوص بلدي ليمون وكمون (30 جم)"
     },
     {
-     "text": "Flour tortilla (30 cm) 210 g",
+     "text": "Flour tortilla (30 cm) 140 g",
      "textAr": "Flour tortilla (30 cm)"
     },
     {
-     "text": "Fresh mozzarella 90 g",
+     "text": "Fresh mozzarella 60 g",
      "textAr": "Fresh mozzarella"
     },
     {
@@ -35422,6 +35435,11 @@
     {
      "text": "Cucumber 200 g",
      "textAr": "Cucumber"
+    },
+    {
+     "componentId": "cmp-boiled-eggs",
+     "text": "2 boiled eggs (him only)",
+     "textAr": "2 بيض مسلوق (له بس)"
     }
    ],
    "fire": [
@@ -35440,12 +35458,25 @@
      "tempC": 74
     }
    ],
-   "finish": [],
+   "finish": [
+    {
+     "componentId": "cmp-boiled-eggs",
+     "text": "2 boiled eggs on his plate only, salt and cumin.",
+     "textAr": "2 بيض مسلوق في طبقه هو بس، مع ملح وكمون."
+    }
+   ],
    "herNote": "Her burrito steaming hot all through (74 °C).",
-   "herNoteAr": "بريتو هي سخن جداً في النص (74 درجة)."
+   "herNoteAr": "بريتو هي سخن جداً في النص (74 درجة).",
+   "himPlate": {
+    "portions": 1,
+    "extraKcal": 235,
+    "extraProteinG": 15.1,
+    "extra": "2 boiled eggs + double salad",
+    "extraAr": "2 بيض مسلوق + سلطة دبل"
+   }
   },
   "kcalPerPortion": 559,
-  "proteinPerPortion": 31.3,
+  "proteinPerPortion": 31.4,
   "carbsPerPortion": 52.1,
   "fiberPerPortion": 6.4
  },
@@ -35461,7 +35492,7 @@
   "activeMin": 3,
   "totalMin": 7,
   "status": "want_to_try",
-  "source": "manual",
+  "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Microwave + electric grill",
   "summary": "Friday-rolled, frozen burrito. Microwave 1 min then 3 min on the grill. Carb day.",
@@ -35469,7 +35500,7 @@
    {
     "role": "base",
     "componentId": "cmp-burrito-chicken-filling",
-    "qty": 300,
+    "qty": 200,
     "unit": "g",
     "note": "Rolled Friday, frozen",
     "noteAr": "بتتلف الجمعة وتتجمّد"
@@ -35477,7 +35508,7 @@
    {
     "role": "sauce",
     "componentId": "cmp-shatta",
-    "qty": 10,
+    "qty": 5,
     "unit": "g",
     "note": "Extra heat",
     "noteAr": "شطة زيادة"
@@ -35501,20 +35532,29 @@
     "componentId": "cmp-baladi-dressing",
     "qty": 30,
     "unit": "g"
+   },
+   {
+    "role": "side",
+    "componentId": "cmp-boiled-eggs",
+    "qty": 2,
+    "unit": "pc",
+    "himOnly": true,
+    "note": "Him only: 2 boiled eggs on the side",
+    "noteAr": "له بس: 2 بيض مسلوق على الجنب"
    }
   ],
   "ingredients": [
    {
     "ingredientId": "ing-tortilla",
     "name": "Flour tortilla (30 cm)",
-    "qty": 210,
+    "qty": 140,
     "unit": "g",
     "group": "Burrito"
    },
    {
     "ingredientId": "ing-cheddar",
     "name": "Cheddar",
-    "qty": 90,
+    "qty": 60,
     "unit": "g",
     "finisher": true,
     "group": "Burrito"
@@ -35560,8 +35600,8 @@
    },
    {
     "id": "thaw",
-    "title": "Move 3 burritos from the freezer to the fridge",
-    "titleAr": "نقل 3 بريتو من الفريزر للتلاجة",
+    "title": "Move 2 burritos from the freezer to the fridge",
+    "titleAr": "نقل 2 بريتو من الفريزر للتلاجة",
     "who": "either",
     "when": "day_before",
     "kind": "hands",
@@ -35580,13 +35620,13 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Burritos · 3 · chicken · date",
+   "labelNote": "Burritos · 2 · chicken · date",
    "keepsDaysFridge": 1
   },
   "safety": {
    "note": "Egg-free. Pasteurized cheese only; mince 71 C, cooked chicken 74 C, sogo' 74 C; leftovers reheated steaming hot."
   },
-  "splitNote": "One shared version: her 1 portion, him 2 portions; his extra protein = boiled eggs on the side.",
+  "splitNote": "One shared plate: her 1 portion; him 1 portion + 2 boiled eggs and a double salad.",
   "carbSide": null,
   "costNote": null,
   "photoUrl": null,
@@ -35603,20 +35643,24 @@
    "activeMin": 3,
    "nightBefore": [
     {
-     "text": "Move 3 burritos from the freezer to the fridge",
-     "textAr": "نقل 3 بريتو من الفريزر للتلاجة"
+     "text": "Move 2 burritos from the freezer to the fridge",
+     "textAr": "نقل 2 بريتو من الفريزر للتلاجة"
+    },
+    {
+     "text": "Peel 2 boiled eggs for him",
+     "textAr": "قشّر 2 بيض مسلوق له"
     }
    ],
    "pull": [
     {
      "componentId": "cmp-burrito-chicken-filling",
-     "text": "Burrito chicken filling (300 g)",
-     "textAr": "حشوة بريتو فراخ (300 جم)"
+     "text": "Burrito chicken filling (200 g)",
+     "textAr": "حشوة بريتو فراخ (200 جم)"
     },
     {
      "componentId": "cmp-shatta",
-     "text": "Shatta (Egyptian chili relish) (10 g)",
-     "textAr": "شطة (10 جم)"
+     "text": "Shatta (Egyptian chili relish) (5 g)",
+     "textAr": "شطة (5 جم)"
     },
     {
      "componentId": "cmp-greens-kit",
@@ -35634,11 +35678,11 @@
      "textAr": "صوص بلدي ليمون وكمون (30 جم)"
     },
     {
-     "text": "Flour tortilla (30 cm) 210 g",
+     "text": "Flour tortilla (30 cm) 140 g",
      "textAr": "Flour tortilla (30 cm)"
     },
     {
-     "text": "Cheddar 90 g",
+     "text": "Cheddar 60 g",
      "textAr": "Cheddar"
     },
     {
@@ -35648,6 +35692,11 @@
     {
      "text": "Cucumber 200 g",
      "textAr": "Cucumber"
+    },
+    {
+     "componentId": "cmp-boiled-eggs",
+     "text": "2 boiled eggs (him only)",
+     "textAr": "2 بيض مسلوق (له بس)"
     }
    ],
    "fire": [
@@ -35666,11 +35715,24 @@
      "tempC": 74
     }
    ],
-   "finish": [],
+   "finish": [
+    {
+     "componentId": "cmp-boiled-eggs",
+     "text": "2 boiled eggs on his plate only, salt and cumin.",
+     "textAr": "2 بيض مسلوق في طبقه هو بس، مع ملح وكمون."
+    }
+   ],
    "herNote": "Her burrito steaming hot all through (74 °C).",
-   "herNoteAr": "بريتو هي سخن جداً في النص (74 درجة)."
+   "herNoteAr": "بريتو هي سخن جداً في النص (74 درجة).",
+   "himPlate": {
+    "portions": 1,
+    "extraKcal": 235,
+    "extraProteinG": 15.1,
+    "extra": "2 boiled eggs + double salad",
+    "extraAr": "2 بيض مسلوق + سلطة دبل"
+   }
   },
-  "kcalPerPortion": 564,
+  "kcalPerPortion": 563,
   "proteinPerPortion": 34.2,
   "carbsPerPortion": 51.4,
   "fiberPerPortion": 6.3
@@ -35687,7 +35749,7 @@
   "activeMin": 3,
   "totalMin": 9,
   "status": "want_to_try",
-  "source": "manual",
+  "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Electric grill",
   "summary": "Beef sogo' (no pork) and pasteurized halloumi, 6 min on the grill, salad from the kit.",
@@ -35695,7 +35757,7 @@
    {
     "role": "pickle",
     "componentId": "cmp-pickled-turnips",
-    "qty": 60,
+    "qty": 40,
     "unit": "g"
    },
    {
@@ -35717,13 +35779,22 @@
     "componentId": "cmp-baladi-dressing",
     "qty": 30,
     "unit": "g"
+   },
+   {
+    "role": "side",
+    "componentId": "cmp-boiled-eggs",
+    "qty": 2,
+    "unit": "pc",
+    "himOnly": true,
+    "note": "Him only: 2 boiled eggs on the side",
+    "noteAr": "له بس: 2 بيض مسلوق على الجنب"
    }
   ],
   "ingredients": [
    {
     "ingredientId": "ing-halloumi",
     "name": "Halloumi",
-    "qty": 200,
+    "qty": 135,
     "unit": "g",
     "finisher": true,
     "group": "Grill"
@@ -35731,14 +35802,14 @@
    {
     "ingredientId": "ing-beef-sausage",
     "name": "Beef sogo' sausage (سجق)",
-    "qty": 270,
+    "qty": 180,
     "unit": "g",
     "group": "Grill"
    },
    {
     "ingredientId": "ing-tomato",
     "name": "Tomato",
-    "qty": 200,
+    "qty": 135,
     "unit": "g",
     "group": "Grill"
    },
@@ -35789,7 +35860,7 @@
   "safety": {
    "note": "Egg-free. Pasteurized cheese only; mince 71 C, cooked chicken 74 C, sogo' 74 C; leftovers reheated steaming hot."
   },
-  "splitNote": "One shared version: her 1 portion, him 2 portions; his extra protein = boiled eggs on the side.",
+  "splitNote": "One shared plate: her 1 portion; him 1 portion + 2 boiled eggs and a double salad.",
   "carbSide": null,
   "costNote": null,
   "photoUrl": null,
@@ -35807,13 +35878,17 @@
     {
      "text": "Cut the tomato and cucumber for the salad (2 min)",
      "textAr": "قطّع الطماطم والخيار للسلطة (دقيقتين)"
+    },
+    {
+     "text": "Peel 2 boiled eggs for him",
+     "textAr": "قشّر 2 بيض مسلوق له"
     }
    ],
    "pull": [
     {
      "componentId": "cmp-pickled-turnips",
-     "text": "Pink pickled turnips (mekhaleel lift) (60 g)",
-     "textAr": "مخلل لفت بالشمندر (60 جم)"
+     "text": "Pink pickled turnips (mekhaleel lift) (40 g)",
+     "textAr": "مخلل لفت بالشمندر (40 جم)"
     },
     {
      "componentId": "cmp-greens-kit",
@@ -35831,15 +35906,15 @@
      "textAr": "صوص بلدي ليمون وكمون (30 جم)"
     },
     {
-     "text": "Halloumi 200 g",
+     "text": "Halloumi 135 g",
      "textAr": "Halloumi"
     },
     {
-     "text": "Beef sogo' sausage (سجق) 270 g",
+     "text": "Beef sogo' sausage (سجق) 180 g",
      "textAr": "Beef sogo' sausage (سجق)"
     },
     {
-     "text": "Tomato 200 g",
+     "text": "Tomato 135 g",
      "textAr": "Tomato"
     },
     {
@@ -35849,6 +35924,11 @@
     {
      "text": "Cucumber 200 g",
      "textAr": "Cucumber"
+    },
+    {
+     "componentId": "cmp-boiled-eggs",
+     "text": "2 boiled eggs (him only)",
+     "textAr": "2 بيض مسلوق (له بس)"
     }
    ],
    "fire": [
@@ -35867,13 +35947,26 @@
      "tempC": 74
     }
    ],
-   "finish": [],
+   "finish": [
+    {
+     "componentId": "cmp-boiled-eggs",
+     "text": "2 boiled eggs on his plate only, salt and cumin.",
+     "textAr": "2 بيض مسلوق في طبقه هو بس، مع ملح وكمون."
+    }
+   ],
    "herNote": "Pasteurized halloumi only; her sogo' to 74 °C.",
-   "herNoteAr": "حلومي مبستر بس؛ وسجق هي 74 درجة."
+   "herNoteAr": "حلومي مبستر بس؛ وسجق هي 74 درجة.",
+   "himPlate": {
+    "portions": 1,
+    "extraKcal": 235,
+    "extraProteinG": 15.1,
+    "extra": "2 boiled eggs + double salad",
+    "extraAr": "2 بيض مسلوق + سلطة دبل"
+   }
   },
-  "kcalPerPortion": 544,
-  "proteinPerPortion": 31.3,
-  "carbsPerPortion": 17.2,
+  "kcalPerPortion": 547,
+  "proteinPerPortion": 31.5,
+  "carbsPerPortion": 17.3,
   "fiberPerPortion": 4.2
  },
  {
@@ -35888,15 +35981,15 @@
   "activeMin": 3,
   "totalMin": 12,
   "status": "want_to_try",
-  "source": "manual",
+  "source": "sprint01",
   "sourceUrl": null,
-  "equipment": "Air fryer, 3 ramekins",
+  "equipment": "Air fryer, 2 ramekins",
   "summary": "Egg-free shakshuka in cups: tomato base from the mid-week session, white cheese cubes and mini kofta.",
   "components": [
    {
     "role": "sauce",
     "componentId": "cmp-shakshuka-base",
-    "qty": 600,
+    "qty": 400,
     "unit": "g",
     "note": "Mid-week sauce session",
     "noteAr": "جلسة الصوص نص الأسبوع"
@@ -35914,13 +36007,22 @@
     "componentId": "cmp-baladi-dressing",
     "qty": 30,
     "unit": "g"
+   },
+   {
+    "role": "side",
+    "componentId": "cmp-boiled-eggs",
+    "qty": 2,
+    "unit": "pc",
+    "himOnly": true,
+    "note": "Him only: 2 boiled eggs on the side",
+    "noteAr": "له بس: 2 بيض مسلوق على الجنب"
    }
   ],
   "ingredients": [
    {
     "ingredientId": "ing-domiati",
     "name": "Domiati cheese (pasteurized)",
-    "qty": 120,
+    "qty": 80,
     "unit": "g",
     "finisher": true,
     "group": "Cups"
@@ -35928,35 +36030,35 @@
    {
     "ingredientId": "ing-beef-mince",
     "name": "Beef mince (lean)",
-    "qty": 250,
+    "qty": 165,
     "unit": "g",
     "group": "Cups"
    },
    {
     "ingredientId": "ing-onion",
     "name": "White / yellow onion",
-    "qty": 30,
+    "qty": 20,
     "unit": "g",
     "group": "Cups"
    },
    {
     "ingredientId": "ing-parsley",
     "name": "Parsley (flat-leaf)",
-    "qty": 10,
+    "qty": 5,
     "unit": "g",
     "group": "Cups"
    },
    {
     "ingredientId": "ing-cumin",
     "name": "Cumin (ground)",
-    "qty": 2,
+    "qty": 1.3,
     "unit": "g",
     "group": "Cups"
    },
    {
     "ingredientId": "ing-salt",
     "name": "Salt",
-    "qty": 3,
+    "qty": 2.0,
     "unit": "g",
     "group": "Cups"
    },
@@ -35977,8 +36079,8 @@
   ],
   "steps": [
    {
-    "text": "Fill 3 ramekins with the shakshuka base; top with cubes of white cheese and the mini kofta",
-    "textAr": "املا 3 ramekins بقاعدة الشكشوكة؛ وفوقها مكعبات الجبنة البيضاء والكفتة الصغيرة",
+    "text": "Fill 2 ramekins with the shakshuka base; top with cubes of white cheese and the mini kofta",
+    "textAr": "املا 2 ramekins بقاعدة الشكشوكة؛ وفوقها مكعبات الجبنة البيضاء والكفتة الصغيرة",
     "minutes": 2
    },
    {
@@ -35992,8 +36094,8 @@
   "prepTasks": [
    {
     "id": "kofta",
-    "title": "Mix and shape the mini kofta (24), freeze flat in a bag",
-    "titleAr": "اخلط وشكّل الكفتة الصغيرة (24) وجمّدها مسطّحة في كيس",
+    "title": "Mix and shape the mini kofta (16), freeze flat in a bag",
+    "titleAr": "اخلط وشكّل الكفتة الصغيرة (16) وجمّدها مسطّحة في كيس",
     "who": "him",
     "when": "friday",
     "kind": "hands",
@@ -36001,8 +36103,8 @@
    },
    {
     "id": "thaw",
-    "title": "Roll 12 mini kofta from the frozen logs onto a plate in the fridge",
-    "titleAr": "طلّع 12 كفتة صغيرة من الفريزر للتلاجة",
+    "title": "Move 8 mini kofta from the freezer to a plate in the fridge",
+    "titleAr": "طلّع 8 كفتة صغيرة من الفريزر للتلاجة",
     "who": "either",
     "when": "day_before",
     "kind": "hands",
@@ -36021,13 +36123,13 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Mini kofta · 12 · raw · date",
+   "labelNote": "Mini kofta · 16 · raw · date",
    "keepsDaysFridge": 1
   },
   "safety": {
    "note": "Egg-free. Pasteurized cheese only; mince 71 C, cooked chicken 74 C, sogo' 74 C; leftovers reheated steaming hot."
   },
-  "splitNote": "One shared version: her 1 portion, him 2 portions; his extra protein = boiled eggs on the side.",
+  "splitNote": "One shared plate: her 1 portion; him 1 portion + 2 boiled eggs and a double salad.",
   "carbSide": null,
   "costNote": null,
   "photoUrl": null,
@@ -36043,15 +36145,19 @@
    "activeMin": 3,
    "nightBefore": [
     {
-     "text": "Roll 12 mini kofta from the frozen logs onto a plate in the fridge",
-     "textAr": "طلّع 12 كفتة صغيرة من الفريزر للتلاجة"
+     "text": "Move 8 mini kofta from the freezer to a plate in the fridge",
+     "textAr": "طلّع 8 كفتة صغيرة من الفريزر للتلاجة"
+    },
+    {
+     "text": "Peel 2 boiled eggs for him",
+     "textAr": "قشّر 2 بيض مسلوق له"
     }
    ],
    "pull": [
     {
      "componentId": "cmp-shakshuka-base",
-     "text": "Shakshuka tomato base (no egg) (600 g)",
-     "textAr": "قاعدة شكشوكة طماطم (من غير بيض) (600 جم)"
+     "text": "Shakshuka tomato base (no egg) (400 g)",
+     "textAr": "قاعدة شكشوكة طماطم (من غير بيض) (400 جم)"
     },
     {
      "componentId": "cmp-greens-kit",
@@ -36064,27 +36170,27 @@
      "textAr": "صوص بلدي ليمون وكمون (30 جم)"
     },
     {
-     "text": "Domiati cheese (pasteurized) 120 g",
+     "text": "Domiati cheese (pasteurized) 80 g",
      "textAr": "Domiati cheese (pasteurized)"
     },
     {
-     "text": "Beef mince (lean) 250 g",
+     "text": "Beef mince (lean) 165 g",
      "textAr": "Beef mince (lean)"
     },
     {
-     "text": "White / yellow onion 30 g",
+     "text": "White / yellow onion 20 g",
      "textAr": "White / yellow onion"
     },
     {
-     "text": "Parsley (flat-leaf) 10 g",
+     "text": "Parsley (flat-leaf) 5 g",
      "textAr": "Parsley (flat-leaf)"
     },
     {
-     "text": "Cumin (ground) 2 g",
+     "text": "Cumin (ground) 1.3 g",
      "textAr": "Cumin (ground)"
     },
     {
-     "text": "Salt 3 g",
+     "text": "Salt 2.0 g",
      "textAr": "Salt"
     },
     {
@@ -36094,13 +36200,18 @@
     {
      "text": "Cucumber 150 g",
      "textAr": "Cucumber"
+    },
+    {
+     "componentId": "cmp-boiled-eggs",
+     "text": "2 boiled eggs (him only)",
+     "textAr": "2 بيض مسلوق (له بس)"
     }
    ],
    "fire": [
     {
      "atMin": 0,
-     "text": "Fill 3 ramekins with the shakshuka base; top with cubes of white cheese and the mini kofta",
-     "textAr": "املا 3 ramekins بقاعدة الشكشوكة؛ وفوقها مكعبات الجبنة البيضاء والكفتة الصغيرة",
+     "text": "Fill 2 ramekins with the shakshuka base; top with cubes of white cheese and the mini kofta",
+     "textAr": "املا 2 ramekins بقاعدة الشكشوكة؛ وفوقها مكعبات الجبنة البيضاء والكفتة الصغيرة",
      "minutes": 2
     },
     {
@@ -36112,14 +36223,27 @@
      "tempC": 71
     }
    ],
-   "finish": [],
+   "finish": [
+    {
+     "componentId": "cmp-boiled-eggs",
+     "text": "2 boiled eggs on his plate only, salt and cumin.",
+     "textAr": "2 بيض مسلوق في طبقه هو بس، مع ملح وكمون."
+    }
+   ],
    "herNote": "Her mini kofta to 71 °C (mince); white cheese pasteurized.",
-   "herNoteAr": "كفتة هي لحد 71 درجة (مفروم)؛ والجبنة البيضاء مبسترة."
+   "herNoteAr": "كفتة هي لحد 71 درجة (مفروم)؛ والجبنة البيضاء مبسترة.",
+   "himPlate": {
+    "portions": 1,
+    "extraKcal": 216,
+    "extraProteinG": 14.3,
+    "extra": "2 boiled eggs + double salad",
+    "extraAr": "2 بيض مسلوق + سلطة دبل"
+   }
   },
-  "kcalPerPortion": 423,
-  "proteinPerPortion": 27.3,
+  "kcalPerPortion": 421,
+  "proteinPerPortion": 27.1,
   "carbsPerPortion": 23.5,
-  "fiberPerPortion": 7.4
+  "fiberPerPortion": 7.3
  },
  {
   "id": "dish-bf-taameya",
@@ -36133,7 +36257,7 @@
   "activeMin": 3,
   "totalMin": 13,
   "status": "want_to_try",
-  "source": "manual",
+  "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Air fryer",
   "summary": "Raw ta'meya patties shaped on Friday and cooked from frozen in the air fryer; tahini and the salad kit.",
@@ -36141,7 +36265,7 @@
    {
     "role": "base",
     "componentId": "cmp-taameya-mix",
-    "qty": 400,
+    "qty": 265,
     "unit": "g",
     "note": "Raw patties, frozen",
     "noteAr": "أقراص وني متجمّدة"
@@ -36149,7 +36273,7 @@
    {
     "role": "sauce",
     "componentId": "cmp-tahini-lemon",
-    "qty": 100,
+    "qty": 65,
     "unit": "g"
    },
    {
@@ -36171,13 +36295,22 @@
     "componentId": "cmp-baladi-dressing",
     "qty": 30,
     "unit": "g"
+   },
+   {
+    "role": "side",
+    "componentId": "cmp-boiled-eggs",
+    "qty": 2,
+    "unit": "pc",
+    "himOnly": true,
+    "note": "Him only: 2 boiled eggs on the side",
+    "noteAr": "له بس: 2 بيض مسلوق على الجنب"
    }
   ],
   "ingredients": [
    {
     "ingredientId": "ing-olive-oil",
     "name": "Olive oil (extra virgin / light)",
-    "qty": 8,
+    "qty": 5,
     "unit": "g",
     "finisher": true,
     "group": "Ta'meya"
@@ -36185,7 +36318,7 @@
    {
     "ingredientId": "ing-domiati",
     "name": "Domiati cheese (pasteurized)",
-    "qty": 100,
+    "qty": 65,
     "unit": "g",
     "finisher": true,
     "group": "Gebna"
@@ -36256,7 +36389,7 @@
   "safety": {
    "note": "Egg-free. Pasteurized cheese only; mince 71 C, cooked chicken 74 C, sogo' 74 C; leftovers reheated steaming hot."
   },
-  "splitNote": "One shared version: her 1 portion, him 2 portions; his extra protein = boiled eggs on the side.",
+  "splitNote": "One shared plate: her 1 portion; him 1 portion + 2 boiled eggs and a double salad.",
   "carbSide": null,
   "costNote": null,
   "photoUrl": null,
@@ -36274,18 +36407,22 @@
     {
      "text": "Cut the tomato and cucumber for the salad (2 min)",
      "textAr": "قطّع الطماطم والخيار للسلطة (دقيقتين)"
+    },
+    {
+     "text": "Peel 2 boiled eggs for him",
+     "textAr": "قشّر 2 بيض مسلوق له"
     }
    ],
    "pull": [
     {
      "componentId": "cmp-taameya-mix",
-     "text": "Ta'meya mix (shaped raw and frozen) (400 g)",
-     "textAr": "عجينة طعمية (متشكّلة وني ومجمّدة) (400 جم)"
+     "text": "Ta'meya mix (shaped raw and frozen) (265 g)",
+     "textAr": "عجينة طعمية (متشكّلة وني ومجمّدة) (265 جم)"
     },
     {
      "componentId": "cmp-tahini-lemon",
-     "text": "Tahini-lemon (100 g)",
-     "textAr": "طحينة بالليمون (100 جم)"
+     "text": "Tahini-lemon (65 g)",
+     "textAr": "طحينة بالليمون (65 جم)"
     },
     {
      "componentId": "cmp-greens-kit",
@@ -36303,11 +36440,11 @@
      "textAr": "صوص بلدي ليمون وكمون (30 جم)"
     },
     {
-     "text": "Olive oil (extra virgin / light) 8 g",
+     "text": "Olive oil (extra virgin / light) 5 g",
      "textAr": "Olive oil (extra virgin / light)"
     },
     {
-     "text": "Domiati cheese (pasteurized) 100 g",
+     "text": "Domiati cheese (pasteurized) 65 g",
      "textAr": "Domiati cheese (pasteurized)"
     },
     {
@@ -36317,6 +36454,11 @@
     {
      "text": "Cucumber 200 g",
      "textAr": "Cucumber"
+    },
+    {
+     "componentId": "cmp-boiled-eggs",
+     "text": "2 boiled eggs (him only)",
+     "textAr": "2 بيض مسلوق (له بس)"
     }
    ],
    "fire": [
@@ -36339,15 +36481,27 @@
      "componentId": "cmp-tahini-lemon",
      "text": "Loosen with a spoon of ice water if it has set.",
      "textAr": "فكّها بملعقة مية متلجة لو تقلت."
+    },
+    {
+     "componentId": "cmp-boiled-eggs",
+     "text": "2 boiled eggs on his plate only, salt and cumin.",
+     "textAr": "2 بيض مسلوق في طبقه هو بس، مع ملح وكمون."
     }
    ],
    "herNote": "Cooked through and hot; no raw centre.",
-   "herNoteAr": "مستوية من جوه وسخنة؛ من غير نص وني."
+   "herNoteAr": "مستوية من جوه وسخنة؛ من غير نص وني.",
+   "himPlate": {
+    "portions": 1,
+    "extraKcal": 235,
+    "extraProteinG": 15.1,
+    "extra": "2 boiled eggs + double salad",
+    "extraAr": "2 بيض مسلوق + سلطة دبل"
+   }
   },
-  "kcalPerPortion": 521,
-  "proteinPerPortion": 26.8,
-  "carbsPerPortion": 54.6,
-  "fiberPerPortion": 21.2
+  "kcalPerPortion": 514,
+  "proteinPerPortion": 26.6,
+  "carbsPerPortion": 54.2,
+  "fiberPerPortion": 21.1
  },
  {
   "id": "dish-bf-ful-gebna",
@@ -36361,7 +36515,7 @@
   "activeMin": 3,
   "totalMin": 5,
   "status": "want_to_try",
-  "source": "manual",
+  "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Microwave",
   "summary": "Ful batch (150 g cooked legumes each) with gebna and the salad kit; counts as a legume carb serving.",
@@ -36369,7 +36523,7 @@
    {
     "role": "base",
     "componentId": "cmp-ful-medames",
-    "qty": 480,
+    "qty": 320,
     "unit": "g",
     "note": "Weekly batch, 160 g each",
     "noteAr": "دفعة الأسبوع، 160 جم لكل واحد"
@@ -36393,13 +36547,22 @@
     "componentId": "cmp-baladi-dressing",
     "qty": 30,
     "unit": "g"
+   },
+   {
+    "role": "side",
+    "componentId": "cmp-boiled-eggs",
+    "qty": 2,
+    "unit": "pc",
+    "himOnly": true,
+    "note": "Him only: 2 boiled eggs on the side",
+    "noteAr": "له بس: 2 بيض مسلوق على الجنب"
    }
   ],
   "ingredients": [
    {
     "ingredientId": "ing-domiati",
     "name": "Domiati cheese (pasteurized)",
-    "qty": 120,
+    "qty": 80,
     "unit": "g",
     "finisher": true,
     "group": "Gebna"
@@ -36446,7 +36609,7 @@
   "safety": {
    "note": "Egg-free. Pasteurized cheese only; mince 71 C, cooked chicken 74 C, sogo' 74 C; leftovers reheated steaming hot."
   },
-  "splitNote": "One shared version: her 1 portion, him 2 portions; his extra protein = boiled eggs on the side.",
+  "splitNote": "One shared plate: her 1 portion; him 1 portion + 2 boiled eggs and a double salad.",
   "carbSide": null,
   "costNote": null,
   "photoUrl": null,
@@ -36464,13 +36627,17 @@
     {
      "text": "Cut the tomato and cucumber for the salad (2 min)",
      "textAr": "قطّع الطماطم والخيار للسلطة (دقيقتين)"
+    },
+    {
+     "text": "Peel 2 boiled eggs for him",
+     "textAr": "قشّر 2 بيض مسلوق له"
     }
    ],
    "pull": [
     {
      "componentId": "cmp-ful-medames",
-     "text": "Ful medames (pressure cooker) (480 g)",
-     "textAr": "فول مدمس (480 جم)"
+     "text": "Ful medames (pressure cooker) (320 g)",
+     "textAr": "فول مدمس (320 جم)"
     },
     {
      "componentId": "cmp-greens-kit",
@@ -36488,7 +36655,7 @@
      "textAr": "صوص بلدي ليمون وكمون (30 جم)"
     },
     {
-     "text": "Domiati cheese (pasteurized) 120 g",
+     "text": "Domiati cheese (pasteurized) 80 g",
      "textAr": "Domiati cheese (pasteurized)"
     },
     {
@@ -36498,6 +36665,11 @@
     {
      "text": "Cucumber 200 g",
      "textAr": "Cucumber"
+    },
+    {
+     "componentId": "cmp-boiled-eggs",
+     "text": "2 boiled eggs (him only)",
+     "textAr": "2 بيض مسلوق (له بس)"
     }
    ],
    "fire": [
@@ -36515,10 +36687,22 @@
      "componentId": "cmp-ful-medames",
      "text": "Microwave 2 min, then stir in the olive oil, lemon, cumin and chopped parsley.",
      "textAr": "سخّنه في الميكروويف دقيقتين وقلّب فيه زيت الزيتون والليمون والكمون والبقدونس المفروم."
+    },
+    {
+     "componentId": "cmp-boiled-eggs",
+     "text": "2 boiled eggs on his plate only, salt and cumin.",
+     "textAr": "2 بيض مسلوق في طبقه هو بس، مع ملح وكمون."
     }
    ],
    "herNote": "Pasteurized white cheese; ful reheated steaming hot.",
-   "herNoteAr": "جبنة بيضاء مبسترة؛ والفول مسخّن سخن جداً."
+   "herNoteAr": "جبنة بيضاء مبسترة؛ والفول مسخّن سخن جداً.",
+   "himPlate": {
+    "portions": 1,
+    "extraKcal": 235,
+    "extraProteinG": 15.1,
+    "extra": "2 boiled eggs + double salad",
+    "extraAr": "2 بيض مسلوق + سلطة دبل"
+   }
   },
   "kcalPerPortion": 508,
   "proteinPerPortion": 27.2,
@@ -36537,7 +36721,7 @@
   "activeMin": 3,
   "totalMin": 11,
   "status": "want_to_try",
-  "source": "manual",
+  "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Electric grill",
   "summary": "Hawawshi stuffed on Friday, frozen, 8 min on the grill. Carb day.",
@@ -36545,7 +36729,7 @@
    {
     "role": "base",
     "componentId": "cmp-hawawshi-filling",
-    "qty": 420,
+    "qty": 280,
     "unit": "g",
     "note": "Stuffed Friday, frozen",
     "noteAr": "بتتحشي الجمعة وتتجمّد"
@@ -36553,7 +36737,7 @@
    {
     "role": "pickle",
     "componentId": "cmp-pickled-chilies",
-    "qty": 30,
+    "qty": 20,
     "unit": "g"
    },
    {
@@ -36575,13 +36759,22 @@
     "componentId": "cmp-baladi-dressing",
     "qty": 30,
     "unit": "g"
+   },
+   {
+    "role": "side",
+    "componentId": "cmp-boiled-eggs",
+    "qty": 2,
+    "unit": "pc",
+    "himOnly": true,
+    "note": "Him only: 2 boiled eggs on the side",
+    "noteAr": "له بس: 2 بيض مسلوق على الجنب"
    }
   ],
   "ingredients": [
    {
     "ingredientId": "ing-saj-bread",
     "name": "Saj / plain refined flatbread",
-    "qty": 240,
+    "qty": 160,
     "unit": "g",
     "group": "Bread"
    },
@@ -36626,8 +36819,8 @@
    },
    {
     "id": "thaw",
-    "title": "Move 3 hawawshi from the freezer to the fridge",
-    "titleAr": "نقل 3 حواوشي من الفريزر للتلاجة",
+    "title": "Move 2 hawawshi from the freezer to the fridge",
+    "titleAr": "نقل 2 حواوشي من الفريزر للتلاجة",
     "who": "either",
     "when": "day_before",
     "kind": "hands",
@@ -36646,13 +36839,13 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Hawawshi · 3 · raw in bread · date",
+   "labelNote": "Hawawshi · 2 · raw in bread · date",
    "keepsDaysFridge": 1
   },
   "safety": {
    "note": "Egg-free. Pasteurized cheese only; mince 71 C, cooked chicken 74 C, sogo' 74 C; leftovers reheated steaming hot."
   },
-  "splitNote": "One shared version: her 1 portion, him 2 portions; his extra protein = boiled eggs on the side.",
+  "splitNote": "One shared plate: her 1 portion; him 1 portion + 2 boiled eggs and a double salad.",
   "carbSide": null,
   "costNote": null,
   "photoUrl": null,
@@ -36669,20 +36862,24 @@
    "activeMin": 3,
    "nightBefore": [
     {
-     "text": "Move 3 hawawshi from the freezer to the fridge",
-     "textAr": "نقل 3 حواوشي من الفريزر للتلاجة"
+     "text": "Move 2 hawawshi from the freezer to the fridge",
+     "textAr": "نقل 2 حواوشي من الفريزر للتلاجة"
+    },
+    {
+     "text": "Peel 2 boiled eggs for him",
+     "textAr": "قشّر 2 بيض مسلوق له"
     }
    ],
    "pull": [
     {
      "componentId": "cmp-hawawshi-filling",
-     "text": "Hawawshi spiced beef (raw) (420 g)",
-     "textAr": "حشوة حواوشي (لحمة نية متبّلة) (420 جم)"
+     "text": "Hawawshi spiced beef (raw) (280 g)",
+     "textAr": "حشوة حواوشي (لحمة نية متبّلة) (280 جم)"
     },
     {
      "componentId": "cmp-pickled-chilies",
-     "text": "Quick-pickled chilies (30 g)",
-     "textAr": "شطة خضرا مخللة سريعة (30 جم)"
+     "text": "Quick-pickled chilies (20 g)",
+     "textAr": "شطة خضرا مخللة سريعة (20 جم)"
     },
     {
      "componentId": "cmp-greens-kit",
@@ -36700,7 +36897,7 @@
      "textAr": "صوص بلدي ليمون وكمون (30 جم)"
     },
     {
-     "text": "Saj / plain refined flatbread 240 g",
+     "text": "Saj / plain refined flatbread 160 g",
      "textAr": "Saj / plain refined flatbread"
     },
     {
@@ -36710,6 +36907,11 @@
     {
      "text": "Cucumber 200 g",
      "textAr": "Cucumber"
+    },
+    {
+     "componentId": "cmp-boiled-eggs",
+     "text": "2 boiled eggs (him only)",
+     "textAr": "2 بيض مسلوق (له بس)"
     }
    ],
    "fire": [
@@ -36728,9 +36930,22 @@
      "tempC": 71
     }
    ],
-   "finish": [],
+   "finish": [
+    {
+     "componentId": "cmp-boiled-eggs",
+     "text": "2 boiled eggs on his plate only, salt and cumin.",
+     "textAr": "2 بيض مسلوق في طبقه هو بس، مع ملح وكمون."
+    }
+   ],
    "herNote": "Her hawawshi to 71 °C (mince); cut open to check.",
-   "herNoteAr": "حواوشي هي لحد 71 درجة (مفروم)؛ اقطعه وشوف."
+   "herNoteAr": "حواوشي هي لحد 71 درجة (مفروم)؛ اقطعه وشوف.",
+   "himPlate": {
+    "portions": 1,
+    "extraKcal": 235,
+    "extraProteinG": 15.1,
+    "extra": "2 boiled eggs + double salad",
+    "extraAr": "2 بيض مسلوق + سلطة دبل"
+   }
   },
   "kcalPerPortion": 481,
   "proteinPerPortion": 28.4,
@@ -36749,7 +36964,7 @@
   "activeMin": 2,
   "totalMin": 2,
   "status": "want_to_try",
-  "source": "manual",
+  "source": "sprint01",
   "sourceUrl": null,
   "equipment": null,
   "summary": "Grab plate from the Friday prep: hummus batch, shawarma chicken, pickled turnips and the salad kit.",
@@ -36757,7 +36972,7 @@
    {
     "role": "side",
     "componentId": "cmp-hummus",
-    "qty": 300,
+    "qty": 200,
     "unit": "g",
     "note": "Weekly batch",
     "noteAr": "دفعة الأسبوع"
@@ -36765,7 +36980,7 @@
    {
     "role": "protein",
     "componentId": "cmp-shawarma-chicken",
-    "qty": 250,
+    "qty": 165,
     "unit": "g",
     "note": "Cold or 1 min microwave",
     "noteAr": "باردة أو دقيقة ميكروويف"
@@ -36773,7 +36988,7 @@
    {
     "role": "pickle",
     "componentId": "cmp-pickled-turnips",
-    "qty": 60,
+    "qty": 40,
     "unit": "g"
    },
    {
@@ -36795,6 +37010,15 @@
     "componentId": "cmp-baladi-dressing",
     "qty": 30,
     "unit": "g"
+   },
+   {
+    "role": "side",
+    "componentId": "cmp-boiled-eggs",
+    "qty": 2,
+    "unit": "pc",
+    "himOnly": true,
+    "note": "Him only: 2 boiled eggs on the side",
+    "noteAr": "له بس: 2 بيض مسلوق على الجنب"
    }
   ],
   "ingredients": [
@@ -36838,7 +37062,7 @@
   "safety": {
    "note": "Egg-free. Pasteurized cheese only; mince 71 C, cooked chicken 74 C, sogo' 74 C; leftovers reheated steaming hot."
   },
-  "splitNote": "One shared version: her 1 portion, him 2 portions; his extra protein = boiled eggs on the side.",
+  "splitNote": "One shared plate: her 1 portion; him 1 portion + 2 boiled eggs and a double salad.",
   "carbSide": null,
   "costNote": null,
   "photoUrl": null,
@@ -36856,23 +37080,27 @@
     {
      "text": "Cut the tomato and cucumber for the salad (2 min)",
      "textAr": "قطّع الطماطم والخيار للسلطة (دقيقتين)"
+    },
+    {
+     "text": "Peel 2 boiled eggs for him",
+     "textAr": "قشّر 2 بيض مسلوق له"
     }
    ],
    "pull": [
     {
      "componentId": "cmp-hummus",
-     "text": "Hummus (300 g)",
-     "textAr": "حمص بالطحينة (300 جم)"
+     "text": "Hummus (200 g)",
+     "textAr": "حمص بالطحينة (200 جم)"
     },
     {
      "componentId": "cmp-shawarma-chicken",
-     "text": "Shawarma chicken (sliced) (250 g)",
-     "textAr": "شاورما فراخ مقطّعة (250 جم)"
+     "text": "Shawarma chicken (sliced) (165 g)",
+     "textAr": "شاورما فراخ مقطّعة (165 جم)"
     },
     {
      "componentId": "cmp-pickled-turnips",
-     "text": "Pink pickled turnips (mekhaleel lift) (60 g)",
-     "textAr": "مخلل لفت بالشمندر (60 جم)"
+     "text": "Pink pickled turnips (mekhaleel lift) (40 g)",
+     "textAr": "مخلل لفت بالشمندر (40 جم)"
     },
     {
      "componentId": "cmp-greens-kit",
@@ -36896,6 +37124,11 @@
     {
      "text": "Cucumber 200 g",
      "textAr": "Cucumber"
+    },
+    {
+     "componentId": "cmp-boiled-eggs",
+     "text": "2 boiled eggs (him only)",
+     "textAr": "2 بيض مسلوق (له بس)"
     }
    ],
    "fire": [
@@ -36911,13 +37144,25 @@
      "componentId": "cmp-hummus",
      "text": "Swirl a spoon of olive oil and a pinch of paprika on top.",
      "textAr": "اعمل دوّامة بملعقة زيت زيتون ورشة بابريكا فوقه."
+    },
+    {
+     "componentId": "cmp-boiled-eggs",
+     "text": "2 boiled eggs on his plate only, salt and cumin.",
+     "textAr": "2 بيض مسلوق في طبقه هو بس، مع ملح وكمون."
     }
    ],
    "herNote": "Cooked chicken eaten within 3 days of cooking; reheated until steaming.",
-   "herNoteAr": "الفراخ المطبوخة تتاكل في 3 أيام؛ وتتسخّن لحد ما تبقى سخنة."
+   "herNoteAr": "الفراخ المطبوخة تتاكل في 3 أيام؛ وتتسخّن لحد ما تبقى سخنة.",
+   "himPlate": {
+    "portions": 1,
+    "extraKcal": 235,
+    "extraProteinG": 15.1,
+    "extra": "2 boiled eggs + double salad",
+    "extraAr": "2 بيض مسلوق + سلطة دبل"
+   }
   },
-  "kcalPerPortion": 510,
-  "proteinPerPortion": 33.2,
+  "kcalPerPortion": 508,
+  "proteinPerPortion": 33.0,
   "carbsPerPortion": 39.2,
   "fiberPerPortion": 11.8
  },
@@ -36933,7 +37178,7 @@
   "activeMin": 3,
   "totalMin": 7,
   "status": "want_to_try",
-  "source": "manual",
+  "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Electric grill",
   "summary": "Cheese toastie with za'atar on the grill. Carb day.",
@@ -36941,7 +37186,7 @@
    {
     "role": "rub",
     "componentId": "cmp-zaatar",
-    "qty": 9,
+    "qty": 5,
     "unit": "g",
     "note": "On the cheese",
     "noteAr": "على الجبنة"
@@ -36963,26 +37208,25 @@
    {
     "role": "side",
     "componentId": "cmp-boiled-eggs",
-    "qty": 1,
+    "qty": 2,
     "unit": "pc",
     "himOnly": true,
-    "optional": true,
-    "note": "Him only, optional: 1 boiled eggs on the side",
-    "noteAr": "له بس، اختياري: 1 بيض مسلوق على الجنب"
+    "note": "Him only: 2 boiled eggs on the side",
+    "noteAr": "له بس: 2 بيض مسلوق على الجنب"
    }
   ],
   "ingredients": [
    {
     "ingredientId": "ing-saj-bread",
     "name": "Saj / plain refined flatbread",
-    "qty": 240,
+    "qty": 160,
     "unit": "g",
     "group": "Toastie"
    },
    {
     "ingredientId": "ing-domiati",
     "name": "Domiati cheese (pasteurized)",
-    "qty": 150,
+    "qty": 100,
     "unit": "g",
     "finisher": true,
     "group": "Toastie"
@@ -36990,7 +37234,7 @@
    {
     "ingredientId": "ing-halloumi",
     "name": "Halloumi",
-    "qty": 120,
+    "qty": 80,
     "unit": "g",
     "finisher": true,
     "group": "Toastie"
@@ -36998,7 +37242,7 @@
    {
     "ingredientId": "ing-tomato",
     "name": "Tomato",
-    "qty": 200,
+    "qty": 135,
     "unit": "g",
     "group": "Toastie"
    },
@@ -37041,7 +37285,7 @@
   "safety": {
    "note": "Egg-free. Pasteurized cheese only; mince 71 C, cooked chicken 74 C, sogo' 74 C; leftovers reheated steaming hot."
   },
-  "splitNote": "One shared version: her 1 portion, him 2 portions; his extra protein = boiled eggs on the side.",
+  "splitNote": "One shared plate: her 1 portion; him 1 portion + 2 boiled eggs and a double salad.",
   "carbSide": null,
   "costNote": null,
   "photoUrl": null,
@@ -37062,15 +37306,15 @@
      "textAr": "قطّع الطماطم والخيار للسلطة (دقيقتين)"
     },
     {
-     "text": "Peel 1 boiled eggs for him (optional)",
-     "textAr": "قشّر 1 بيض مسلوق له (اختياري)"
+     "text": "Peel 2 boiled eggs for him",
+     "textAr": "قشّر 2 بيض مسلوق له"
     }
    ],
    "pull": [
     {
      "componentId": "cmp-zaatar",
-     "text": "Za'atar (DIY) (9 g)",
-     "textAr": "زعتر (9 جم)"
+     "text": "Za'atar (DIY) (5 g)",
+     "textAr": "زعتر (5 جم)"
     },
     {
      "componentId": "cmp-greens-kit",
@@ -37083,19 +37327,19 @@
      "textAr": "صوص بلدي ليمون وكمون (30 جم)"
     },
     {
-     "text": "Saj / plain refined flatbread 240 g",
+     "text": "Saj / plain refined flatbread 160 g",
      "textAr": "Saj / plain refined flatbread"
     },
     {
-     "text": "Domiati cheese (pasteurized) 150 g",
+     "text": "Domiati cheese (pasteurized) 100 g",
      "textAr": "Domiati cheese (pasteurized)"
     },
     {
-     "text": "Halloumi 120 g",
+     "text": "Halloumi 80 g",
      "textAr": "Halloumi"
     },
     {
-     "text": "Tomato 200 g",
+     "text": "Tomato 135 g",
      "textAr": "Tomato"
     },
     {
@@ -37104,8 +37348,8 @@
     },
     {
      "componentId": "cmp-boiled-eggs",
-     "text": "1 boiled eggs (him only, optional)",
-     "textAr": "1 بيض مسلوق (له بس، اختياري)"
+     "text": "2 boiled eggs (him only)",
+     "textAr": "2 بيض مسلوق (له بس)"
     }
    ],
    "fire": [
@@ -37126,12 +37370,19 @@
    "finish": [
     {
      "componentId": "cmp-boiled-eggs",
-     "text": "1 boiled eggs on his plate only, salt and cumin.",
-     "textAr": "1 بيض مسلوق في طبقه هو بس، مع ملح وكمون."
+     "text": "2 boiled eggs on his plate only, salt and cumin.",
+     "textAr": "2 بيض مسلوق في طبقه هو بس، مع ملح وكمون."
     }
    ],
    "herNote": "Pasteurized cheeses only.",
-   "herNoteAr": "جبن مبستر بس."
+   "herNoteAr": "جبن مبستر بس.",
+   "himPlate": {
+    "portions": 1,
+    "extraKcal": 209,
+    "extraProteinG": 14.0,
+    "extra": "2 boiled eggs + double salad",
+    "extraAr": "2 بيض مسلوق + سلطة دبل"
+   }
   },
   "kcalPerPortion": 545,
   "proteinPerPortion": 25.0,
@@ -37150,34 +37401,33 @@
   "activeMin": 2,
   "totalMin": 2,
   "status": "want_to_try",
-  "source": "manual",
+  "source": "sprint01",
   "sourceUrl": null,
   "equipment": null,
-  "summary": "Him only. Quantities are written for his two portions, not the 3-portion table.",
+  "summary": "Him only: one bowl, with 2 boiled eggs on the side.",
   "components": [
    {
     "role": "side",
     "componentId": "cmp-boiled-eggs",
-    "qty": 1,
+    "qty": 2,
     "unit": "pc",
     "himOnly": true,
-    "optional": true,
-    "note": "Him only, optional: 1 boiled eggs on the side",
-    "noteAr": "له بس، اختياري: 1 بيض مسلوق على الجنب"
+    "note": "Him only: 2 boiled eggs on the side",
+    "noteAr": "له بس: 2 بيض مسلوق على الجنب"
    }
   ],
   "ingredients": [
    {
     "ingredientId": "ing-greek-yogurt",
     "name": "Greek yogurt (full-fat)",
-    "qty": 400,
+    "qty": 200,
     "unit": "g",
     "group": "Bowl"
    },
    {
     "ingredientId": "ing-tahini",
     "name": "Tahini",
-    "qty": 30,
+    "qty": 15,
     "unit": "g",
     "finisher": true,
     "group": "Bowl"
@@ -37185,14 +37435,14 @@
    {
     "ingredientId": "ing-date-molasses",
     "name": "Date molasses (debs el tamr)",
-    "qty": 30,
+    "qty": 15,
     "unit": "g",
     "group": "Bowl"
    },
    {
     "ingredientId": "ing-walnuts",
     "name": "Walnuts",
-    "qty": 40,
+    "qty": 20,
     "unit": "g",
     "finisher": true,
     "group": "Bowl"
@@ -37223,7 +37473,7 @@
   "safety": {
    "note": "Egg-free. Pasteurized cheese only; mince 71 C, cooked chicken 74 C, sogo' 74 C; leftovers reheated steaming hot."
   },
-  "splitNote": "One shared version: her 1 portion, him 2 portions (him only: 2 portions); his extra protein = boiled eggs on the side.",
+  "splitNote": "Him only: one bowl + 2 boiled eggs.",
   "carbSide": null,
   "costNote": null,
   "photoUrl": null,
@@ -37240,31 +37490,31 @@
    "activeMin": 2,
    "nightBefore": [
     {
-     "text": "Peel 1 boiled eggs for him (optional)",
-     "textAr": "قشّر 1 بيض مسلوق له (اختياري)"
+     "text": "Peel 2 boiled eggs for him",
+     "textAr": "قشّر 2 بيض مسلوق له"
     }
    ],
    "pull": [
     {
-     "text": "Greek yogurt (full-fat) 400 g",
+     "text": "Greek yogurt (full-fat) 200 g",
      "textAr": "Greek yogurt (full-fat)"
     },
     {
-     "text": "Tahini 30 g",
+     "text": "Tahini 15 g",
      "textAr": "Tahini"
     },
     {
-     "text": "Date molasses (debs el tamr) 30 g",
+     "text": "Date molasses (debs el tamr) 15 g",
      "textAr": "Date molasses (debs el tamr)"
     },
     {
-     "text": "Walnuts 40 g",
+     "text": "Walnuts 20 g",
      "textAr": "Walnuts"
     },
     {
      "componentId": "cmp-boiled-eggs",
-     "text": "1 boiled eggs (him only, optional)",
-     "textAr": "1 بيض مسلوق (له بس، اختياري)"
+     "text": "2 boiled eggs (him only)",
+     "textAr": "2 بيض مسلوق (له بس)"
     }
    ],
    "fire": [
@@ -37278,12 +37528,19 @@
    "finish": [
     {
      "componentId": "cmp-boiled-eggs",
-     "text": "1 boiled eggs on his plate only, salt and cumin.",
-     "textAr": "1 بيض مسلوق في طبقه هو بس، مع ملح وكمون."
+     "text": "2 boiled eggs on his plate only, salt and cumin.",
+     "textAr": "2 بيض مسلوق في طبقه هو بس، مع ملح وكمون."
     }
    ],
-   "herNote": "Him only (quantities are for his two portions).",
-   "herNoteAr": "له بس (الكميات لحصتين له)."
+   "herNote": "Him only.",
+   "herNoteAr": "له بس.",
+   "himPlate": {
+    "portions": 1,
+    "extraKcal": 155,
+    "extraProteinG": 12.6,
+    "extra": "2 boiled eggs",
+    "extraAr": "2 بيض مسلوق"
+   }
   },
   "kcalPerPortion": 458,
   "proteinPerPortion": 23.7,

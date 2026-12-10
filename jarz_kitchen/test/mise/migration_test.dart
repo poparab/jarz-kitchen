@@ -141,6 +141,22 @@ void main() {
     expect(AppDatabase.syncedTables, contains('prep_batches'));
   });
 
+  test('seed refresh reaches breakfast_v2 dishes first seeded with source manual', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    String files(int kcal) => jsonEncode([
+          {'id': 'dish-bf-x', 'name': 'Burrito', 'mealType': 'breakfast', 'source': 'manual', 'kcalPerPortion': kcal}
+        ]);
+    Future<String?> v1(String n) async => n == 'dishes.json' ? files(600) : (n == 'people.json' ? jsonEncode([{'id': 'him', 'name': 'Him'}]) : null);
+    Future<String?> v2(String n) async => n == 'dishes.json' ? files(560) : (n == 'people.json' ? jsonEncode([{'id': 'him', 'name': 'Him'}]) : null);
+    await seedIfEmpty(db, loader: v1);
+    await (db.update(db.dishes)..where((t) => t.id.equals('dish-bf-x'))).write(const DishesCompanion(status: Value('keep')));
+    await reseedMissing(db, loader: v2);
+    final d = await db.select(db.dishes).getSingle();
+    expect(d.kcalPerPortion, 560);
+    expect(d.status, 'keep'); // the user's verdict stays
+    await db.close();
+  });
+
   group('seed refresh', () {
     Map<String, String> files({String sauceName = 'Sauce', Map<String, dynamic>? extra}) => {
           'people.json': jsonEncode([

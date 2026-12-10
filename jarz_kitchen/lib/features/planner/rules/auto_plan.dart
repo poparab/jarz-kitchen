@@ -18,6 +18,7 @@ import '../../../core/providers.dart';
 import '../../prep/prep_list.dart' show isAssembly;
 import '../../../core/data/settings_repo.dart';
 import 'breakfast_rules.dart';
+import 'plates.dart';
 import 'house_sauces.dart';
 import 'household_rules.dart';
 
@@ -88,11 +89,11 @@ class DraftInput {
   final Set<String> triedBreakfastIds;
   final int newBreakfastBudget;
 
-  /// Daily cap on breakfast + dinner, in kcal per *portion* (his plate is two portions, so this
-  /// is his planned-meal budget / 2). Null = no cap. [lockedBreakfastKcal] gives the portion kcal
-  /// of breakfasts the user locked, so their day's dinner is sized against them.
-  final double? mealCapPortion;
-  final Map<DateTime, double> lockedBreakfastKcal;
+  /// Daily kcal cap on breakfast + dinner, per person (his and her planned-meal budgets).
+  /// Null = no cap. [lockedBreakfasts] are the dishes of breakfasts the user locked, so their
+  /// day's dinner is sized against them.
+  final MealCaps? caps;
+  final Map<DateTime, Dish> lockedBreakfasts;
   const DraftInput({
     required this.friday,
     required this.dinners,
@@ -108,8 +109,8 @@ class DraftInput {
     this.dishComponents = const {},
     this.triedBreakfastIds = const {},
     this.newBreakfastBudget = 1,
-    this.mealCapPortion,
-    this.lockedBreakfastKcal = const {},
+    this.caps,
+    this.lockedBreakfasts = const {},
   });
 }
 
@@ -268,15 +269,16 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     return d.difficulty == 'easy' && (d.activeMin ?? 0) <= 20;
   }
 
-  final bfKcal = {
-    for (final d in inp.breakfasts) d.id: d.kcalPerPortion ?? 0.0,
-  };
-  // What the day's breakfast leaves for dinner under the daily cap.
+  final bfById = {for (final d in inp.breakfasts) d.id: d};
+  // What the day's breakfast leaves for dinner under the daily caps, in kcal per portion
+  // (dinner: his plate two portions, hers one).
   double? dinnerRoom(DateTime day) {
-    final cap = inp.mealCapPortion;
-    if (cap == null) return null;
-    final b = inp.lockedBreakfastKcal[day] ?? bfKcal[breakfasts[day]] ?? 0.0;
-    return cap - b;
+    final caps = inp.caps;
+    if (caps == null) return null;
+    final b = inp.lockedBreakfasts[day] ?? bfById[breakfasts[day]];
+    final himB = b == null ? 0.0 : himPlate(b).kcal;
+    final herB = b == null || isHimOnly(b) ? 0.0 : herPlate(b).kcal;
+    return min((caps.him - himB) / 2, caps.her - herB);
   }
 
   Dish? best(DateTime day, _Need n,
@@ -309,7 +311,7 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     // come before the cap).
     Dish? pick = best(day, n, strictDay: true, strictRecent: true, strictCap: true) ??
         best(day, n, strictDay: true, strictRecent: false, strictCap: true) ??
-        (inp.mealCapPortion != null ? best(day, n, strictDay: true, strictRecent: false, lightest: true) : null) ??
+        (inp.caps != null ? best(day, n, strictDay: true, strictRecent: false, lightest: true) : null) ??
         best(day, n, strictDay: true, strictRecent: true) ??
         best(day, n, strictDay: true, strictRecent: false) ??
         best(day, _Need.any, strictDay: true, strictRecent: true) ??
@@ -380,18 +382,24 @@ List<_Need> _rep(_Need n, int c) => List.filled(c, n);
 /// includes the morning coffee.
 const snackReserveKcal = {'him': 200.0, 'her': 150.0};
 
-/// Breakfast + dinner cap per portion: his plate is two portions, hers one. The tighter wins.
-/// Null when neither person has a kcal max set.
-double? mealCapPortion(Iterable<Person> people) {
-  double? cap;
-  for (final p in people) {
-    final max = p.kcalMax;
-    if (max == null) continue;
-    final portions = p.id == 'him' ? 2.0 : 1.0;
-    final c = (max - (snackReserveKcal[p.id] ?? 150.0)) / portions;
-    if (cap == null || c < cap) cap = c;
+/// Planned-meal (breakfast + dinner) budget per person: daily max minus the snack reserve.
+class MealCaps {
+  final double him;
+  final double her;
+  const MealCaps({required this.him, required this.her});
+}
+
+/// Null when neither person has a kcal max; a person without one is not limited.
+MealCaps? mealCaps(Iterable<Person> people) {
+  double? cap(String id) {
+    final p = people.where((x) => x.id == id).firstOrNull;
+    final max = p?.kcalMax;
+    return max == null ? null : max - (snackReserveKcal[id] ?? 150.0);
   }
-  return cap;
+
+  final him = cap('him'), her = cap('her');
+  if (him == null && her == null) return null;
+  return MealCaps(him: him ?? double.infinity, her: her ?? double.infinity);
 }
 
 /// Load everything from the database and draft a week.
@@ -438,7 +446,7 @@ Future<List<PlanEntriesCompanion>> draftWeek(
 
   final lockedDinner = <DateTime, String>{};
   final lockedBreakfast = <DateTime>{};
-  final lockedBreakfastKcal = <DateTime, double>{};
+  final lockedBreakfastDish = <DateTime, Dish>{};
   final lockedCarb = <DateTime>{};
   for (final e in entries) {
     if (!lockedIds.contains(e.id) || e.day.isBefore(fri) || !e.day.isBefore(end)) continue;
@@ -448,8 +456,8 @@ Future<List<PlanEntriesCompanion>> draftWeek(
       if (e.carbDay) lockedCarb.add(d);
     } else if (e.slot == 'breakfast') {
       lockedBreakfast.add(d);
-      final k = dishes.where((x) => x.id == e.dishId).firstOrNull?.kcalPerPortion;
-      if (k != null) lockedBreakfastKcal[d] = k;
+      final b = dishes.where((x) => x.id == e.dishId).firstOrNull;
+      if (b != null) lockedBreakfastDish[d] = b;
     }
   }
   // a locked dinner without a dish still blocks its slot: reserve it with a free-text marker
@@ -467,7 +475,8 @@ Future<List<PlanEntriesCompanion>> draftWeek(
       if (isAssembly(d)) d.id: [for (final r in decodeList(d.componentsJson, DishComponentRef.fromJson)) r.componentId],
   };
   var house = await readHouseSet(db, fri);
-  if (house == null && dishComps.isNotEmpty) {
+  // An empty saved set (every sauce removed) counts as not chosen: drafting suggests a new one.
+  if ((house == null || house.isEmpty) && dishComps.isNotEmpty) {
     house = pickHouseSet(
       dishes: [for (final e in dishComps.entries) HouseDish(e.key, e.value)],
       sauceIds: {for (final c in comps.values) if (houseSauceRoles.contains(c.role)) c.id},
@@ -499,8 +508,8 @@ Future<List<PlanEntriesCompanion>> draftWeek(
       lockedCarbDays: lockedCarb,
       houseIds: (house ?? const <String>[]).toSet(),
       dishComponents: dishComps,
-      mealCapPortion: mealCapPortion(people),
-      lockedBreakfastKcal: lockedBreakfastKcal,
+      caps: mealCaps(people),
+      lockedBreakfasts: lockedBreakfastDish,
     ),
     seed: seed,
   );

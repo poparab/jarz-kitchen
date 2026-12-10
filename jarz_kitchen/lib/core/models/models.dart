@@ -166,6 +166,33 @@ class FireStep implements JsonModel {
       };
 }
 
+/// His plate when it is not simply two portions (breakfasts: one portion + boiled eggs and a
+/// second salad share). [extraKcal]/[extraProteinG] are on top of [portions] x the dish's
+/// per-portion numbers.
+class HimPlate implements JsonModel {
+  final double portions;
+  final double extraKcal;
+  final double extraProteinG;
+  final String? extra;
+  final String? extraAr;
+  const HimPlate({this.portions = 2, this.extraKcal = 0, this.extraProteinG = 0, this.extra, this.extraAr});
+  factory HimPlate.fromJson(Map<String, dynamic> j) => HimPlate(
+        portions: (j['portions'] as num?)?.toDouble() ?? 2,
+        extraKcal: (j['extraKcal'] as num?)?.toDouble() ?? 0,
+        extraProteinG: (j['extraProteinG'] as num?)?.toDouble() ?? 0,
+        extra: j['extra'] as String?,
+        extraAr: j['extraAr'] as String?,
+      );
+  @override
+  Map<String, dynamic> toJson() => {
+        'portions': portions,
+        'extraKcal': extraKcal,
+        'extraProteinG': extraProteinG,
+        if (extra != null) 'extra': extra,
+        if (extraAr != null) 'extraAr': extraAr,
+      };
+}
+
 /// Service card of an assembly dish (column `serviceJson`): pull -> fire -> finish.
 class ServiceCard implements JsonModel {
   final int? activeMin;
@@ -186,6 +213,9 @@ class ServiceCard implements JsonModel {
 
   /// Steps for the evening before ("Move 2 burritos from freezer to fridge").
   final List<BiText> nightBefore;
+
+  /// His plate, when it differs from two portions (breakfasts). Null = two portions.
+  final HimPlate? himPlate;
   const ServiceCard({
     this.activeMin,
     this.pull = const [],
@@ -197,6 +227,7 @@ class ServiceCard implements JsonModel {
     this.appliance,
     this.waitMin,
     this.nightBefore = const [],
+    this.himPlate,
   });
   bool get isEmpty =>
       pull.isEmpty && fire.isEmpty && finish.isEmpty && (herNote ?? '').isEmpty && nightBefore.isEmpty && (mode ?? '').isEmpty;
@@ -211,6 +242,7 @@ class ServiceCard implements JsonModel {
         appliance: j['appliance'] as String?,
         waitMin: _i(j['waitMin']),
         nightBefore: _list(j['nightBefore'], BiText.fromJson),
+        himPlate: j['himPlate'] is Map ? HimPlate.fromJson(Map<String, dynamic>.from(j['himPlate'] as Map)) : null,
       );
   static ServiceCard parse(String? json) {
     if (json == null || json.isEmpty) return const ServiceCard();
@@ -233,6 +265,7 @@ class ServiceCard implements JsonModel {
         if (appliance != null) 'appliance': appliance,
         if (waitMin != null) 'waitMin': waitMin,
         if (nightBefore.isNotEmpty) 'nightBefore': nightBefore.map((e) => e.toJson()).toList(),
+        if (himPlate != null) 'himPlate': himPlate!.toJson(),
       };
 }
 

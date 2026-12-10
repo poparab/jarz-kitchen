@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jarz_kitchen/core/db/database.dart';
 import 'package:jarz_kitchen/core/models/models.dart';
 import 'package:jarz_kitchen/features/planner/rules/auto_plan.dart';
+import 'package:jarz_kitchen/features/planner/rules/plates.dart';
 import 'package:jarz_kitchen/features/planner/rules/breakfast_rules.dart';
 import 'package:jarz_kitchen/features/planner/rules/house_sauces.dart';
 import 'package:jarz_kitchen/features/shop/shopping_generator.dart';
@@ -282,10 +283,22 @@ void main() {
           id: id, updatedAt: DateTime(2026), deleted: false, name: id, kcalMax: max,
           portionFactor: id == 'him' ? 2 : 1, exclusionsJson: '[]', ttcSafety: id == 'her');
 
-      test('cap per portion: his max minus snack over two plates, hers over one; tighter wins', () {
-        expect(mealCapPortion([person('him', 2200), person('her', 1750)]), 1000);
-        expect(mealCapPortion([person('her', 1000)]), 850);
-        expect(mealCapPortion(const []), isNull);
+      test('meal caps: each daily max minus the snack reserve; no max, no limit', () {
+        final c = mealCaps([person('him', 2200), person('her', 1750)])!;
+        expect(c.him, 2000);
+        expect(c.her, 1600);
+        expect(mealCaps([person('her', 1000)])!.him, double.infinity);
+        expect(mealCaps(const []), isNull);
+      });
+
+      test('his plate: two portions by default, the service card plate for breakfasts', () {
+        final dinner = dishFx('d', kcal: 500);
+        expect(himPlate(dinner).kcal, 1000);
+        expect(herPlate(dinner).kcal, 500);
+        final bf = dishFx('b', mealType: 'breakfast', kcal: 560,
+            service: '{"himPlate":{"portions":1,"extraKcal":235,"extraProteinG":15.1}}');
+        expect(himPlate(bf).kcal, 795);
+        expect(herPlate(bf).kcal, 560);
       });
 
       List<Dish> menu({bool lightRed = true}) => [
@@ -302,6 +315,7 @@ void main() {
               dishFx('red-light2', protein: 'beef', kcal: 400),
             ],
           ];
+      const caps = MealCaps(him: 2000, her: 1600); // his plate is two portions here: 1000 per portion
       final bfs = [
         dishFx('bf-burrito', mealType: 'breakfast', tags: ['breakfast_v2'], kcal: 560),
         dishFx('bf-ful', mealType: 'breakfast', tags: ['breakfast_v2'], kcal: 380),
@@ -312,7 +326,7 @@ void main() {
           final all = menu();
           final kcal = {for (final d in [...all, ...bfs]) d.id: d.kcalPerPortion!};
           final r = chooseWeek(
-              DraftInput(friday: fri, dinners: all, breakfasts: bfs, triedBreakfastIds: {'bf-burrito', 'bf-ful'}, mealCapPortion: 1000),
+              DraftInput(friday: fri, dinners: all, breakfasts: bfs, triedBreakfastIds: {'bf-burrito', 'bf-ful'}, caps: caps),
               seed: seed);
           expect(r.dinners.length, 7);
           for (final day in r.dinners.keys) {
@@ -323,9 +337,29 @@ void main() {
         }
       });
 
+      test('his one-portion breakfast plate leaves more room for dinner than two portions', () {
+        final light = [
+          dishFx('bf-a', mealType: 'breakfast', tags: ['breakfast_v2'], kcal: 560, service: '{"himPlate":{"portions":1,"extraKcal":235}}'),
+          dishFx('bf-b', mealType: 'breakfast', tags: ['breakfast_v2'], kcal: 560, service: '{"himPlate":{"portions":1,"extraKcal":235}}'),
+        ];
+        final all = [
+          ...menu(),
+          for (final p in ['chicken', 'fish', 'shrimp']) dishFx('$p-mid', protein: p, kcal: 600),
+          dishFx('red-mid', protein: 'beef', kcal: 600),
+        ];
+        for (var seed = 0; seed < 8; seed++) {
+          final r = chooseWeek(DraftInput(friday: fri, dinners: all, breakfasts: light, triedBreakfastIds: {'bf-a', 'bf-b'}, caps: caps), seed: seed);
+          final k = {for (final d in all) d.id: d.kcalPerPortion!};
+          for (final day in r.dinners.keys) {
+            // his 2000 - 795 leaves 602 per portion; hers 1600 - 560 leaves 1040
+            expect(k[r.dinners[day]]!, lessThanOrEqualTo(602), reason: 'seed $seed $day');
+          }
+        }
+      });
+
       test('when no dish of the needed protein fits, the cap gives way instead of the rhythm', () {
         final r = chooseWeek(
-            DraftInput(friday: fri, dinners: menu(lightRed: false), breakfasts: bfs, triedBreakfastIds: {'bf-burrito', 'bf-ful'}, mealCapPortion: 1000),
+            DraftInput(friday: fri, dinners: menu(lightRed: false), breakfasts: bfs, triedBreakfastIds: {'bf-burrito', 'bf-ful'}, caps: caps),
             seed: 1);
         expect(r.dinners.values.where((id) => id.startsWith('red')).toSet(), {'red-heavy1', 'red-heavy2'});
       });
@@ -337,13 +371,13 @@ void main() {
               dinners: menu(),
               breakfasts: bfs,
               triedBreakfastIds: {'bf-burrito', 'bf-ful'},
-              mealCapPortion: 1000,
+              caps: caps,
               lockedBreakfastDays: {dayAt(2)},
-              lockedBreakfastKcal: {dayAt(2): 600},
+              lockedBreakfasts: {dayAt(2): dishFx('locked', mealType: 'breakfast', kcal: 600)},
             ),
             seed: 2);
         final kcal = {for (final d in menu()) d.id: d.kcalPerPortion!};
-        // 1000 - 600 leaves 400: a dish of that day's protein at or under 400, or the lightest one.
+        // his 2000 - 1200 leaves 400 per portion: a dish of that day's protein at or under 400, or the lightest one.
         final d = r.dinners[dayAt(2)]!;
         final cls = d.split('-').first;
         final lightestOfClass = menu().where((x) => x.id.startsWith(cls)).map((x) => x.kcalPerPortion!).reduce(min);

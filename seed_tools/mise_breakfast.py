@@ -7,6 +7,14 @@ import math
 from mise_components import LL
 
 EGG_P = 6.3  # g protein per boiled egg (50 g, 12.6 g/100 g)
+EGG_K = 77.5  # kcal per boiled egg (50 g, 155 kcal/100 g)
+HIM_EGGS = 2  # his breakfast = 1 portion (the same plate as hers) + 2 boiled eggs + a double salad
+
+# Breakfast quantities below are written for the old 3-portion table (her 1x + his 2x).
+# apply() scales the food to 2 portions (her 1 + him 1); the salad keeps its 3-portion amount
+# so his salad is double. The him-only yogurt bowl is written for 2 and scales to 1.
+TABLE_NOW = 2
+TABLE_WAS = 3
 
 
 def components(new):
@@ -73,8 +81,8 @@ NB_SALAD = ('Cut the tomato and cucumber for the salad (2 min)', 'قطّع ال�
 B('beef-burrito', 'بريتو لحمة وجبنة', 'Beef and cheese burrito', prot='beef', trad='Mexican', heat=1, carb=True, tags=['carb_day'],
   mode='set_and_forget', app='electric_grill', wait=4, active=3, equip='Microwave + electric grill',
   own=[('Burrito', 'tortilla 210; mozzarella 90')], refs=[('base', 'cmp-burrito-beef-filling', 350, 'Rolled Friday, frozen', 'بتتلف الجمعة وتتجمّد'), ('sauce', 'cmp-shatta', 10, 'Extra heat', 'شطة زيادة')] + SAL_REFS,
-  extra=[SAL_OWN], freezer=(True, 'Burritos · 3 · beef · date', 60),
-  nb=[('Move 3 burritos from the freezer to the fridge', 'نقل 3 بريتو من الفريزر للتلاجة')],
+  extra=[SAL_OWN], freezer=(True, 'Burritos · 2 · beef · date', 60),
+  nb=[('Move 2 burritos from the freezer to the fridge', 'نقل 2 بريتو من الفريزر للتلاجة')],
   fire=[(0, 'Microwave the burritos 1 min (unwrapped from foil)', 'سخّن البريتو في الميكروويف دقيقة (من غير الفويل)', 1, None, None), (1, 'Electric grill 3 min, turning once, until crisp and steaming', 'الشواية الكهربا 3 دقايق مع القلب مرة لحد ما تقرمش وتبقى سخنة', 3, 'Crisp the burritos', 74)],
   her='Her burrito steaming hot all through (74 °C).', herAr='بريتو هي سخن جداً في النص (74 درجة).',
   fri=[('roll', 'Roll the burritos (cooled filling, cheese, tortilla), wrap in parchment, freeze flat', 'لفّ البريتو (حشوة باردة وجبنة وتورتيلا) ولفّه في ورق زبدة وجمّده مسطّح', 'her', 'friday', 'hands', 15)],
@@ -82,8 +90,8 @@ B('beef-burrito', 'بريتو لحمة وجبنة', 'Beef and cheese burrito', p
 B('chicken-burrito', 'بريتو فراخ وجبنة', 'Chicken and cheese burrito', prot='chicken', trad='Mexican', heat=1, carb=True, tags=['carb_day'],
   mode='set_and_forget', app='electric_grill', wait=4, active=3, equip='Microwave + electric grill',
   own=[('Burrito', 'tortilla 210; cheddar 90')], refs=[('base', 'cmp-burrito-chicken-filling', 300, 'Rolled Friday, frozen', 'بتتلف الجمعة وتتجمّد'), ('sauce', 'cmp-shatta', 10, 'Extra heat', 'شطة زيادة')] + SAL_REFS,
-  extra=[SAL_OWN], freezer=(True, 'Burritos · 3 · chicken · date', 60),
-  nb=[('Move 3 burritos from the freezer to the fridge', 'نقل 3 بريتو من الفريزر للتلاجة')],
+  extra=[SAL_OWN], freezer=(True, 'Burritos · 2 · chicken · date', 60),
+  nb=[('Move 2 burritos from the freezer to the fridge', 'نقل 2 بريتو من الفريزر للتلاجة')],
   fire=[(0, 'Microwave the burritos 1 min (unwrapped from foil)', 'سخّن البريتو في الميكروويف دقيقة (من غير الفويل)', 1, None, None), (1, 'Electric grill 3 min, turning once, until crisp and steaming', 'الشواية الكهربا 3 دقايق مع القلب مرة لحد ما تقرمش وتبقى سخنة', 3, 'Crisp the burritos', 74)],
   her='Her burrito steaming hot all through (74 °C).', herAr='بريتو هي سخن جداً في النص (74 درجة).',
   fri=[('roll', 'Roll the burritos (cooled filling, cheese, tortilla), wrap in parchment, freeze flat', 'لفّ البريتو (حشوة باردة وجبنة وتورتيلا) ولفّه في ورق زبدة وجمّده مسطّح', 'her', 'friday', 'hands', 15)],
@@ -96,13 +104,13 @@ B('halloumi-sogo', 'طبق حلومي وسجق مشوي مع سلطة', 'Halloum
   her='Pasteurized halloumi only; her sogo\' to 74 °C.', herAr='حلومي مبستر بس؛ وسجق هي 74 درجة.',
   fri=[], summary='Beef sogo\' (no pork) and pasteurized halloumi, 6 min on the grill, salad from the kit.')
 B('shakshuka-cup', 'كوب شكشوكة بالجبنة البيضاء أو كفتة صغيرة (من غير بيض)', 'Shakshuka cup with white cheese or mini kofta (no egg)', prot='mixed', trad='Egyptian', heat=2,
-  mode='set_and_forget', app='air_fryer', wait=9, active=3, equip='Air fryer, 3 ramekins',
+  mode='set_and_forget', app='air_fryer', wait=9, active=3, equip='Air fryer, 2 ramekins',
   own=[('Cups', 'domiati 120; beef-mince 250; onion 30; parsley 10; cumin 2; salt 3')], refs=[('sauce', 'cmp-shakshuka-base', 600, 'Mid-week sauce session', 'جلسة الصوص نص الأسبوع')] + SAL_REFS[:1] + SAL_REFS[2:],
-  extra=[('Salad (cut each morning, 2 min)', 'tomato 150; cucumber 150')], freezer=(True, 'Mini kofta · 12 · raw · date', 60),
-  nb=[('Roll 12 mini kofta from the frozen logs onto a plate in the fridge', 'طلّع 12 كفتة صغيرة من الفريزر للتلاجة')],
-  fire=[(0, 'Fill 3 ramekins with the shakshuka base; top with cubes of white cheese and the mini kofta', 'املا 3 ramekins بقاعدة الشكشوكة؛ وفوقها مكعبات الجبنة البيضاء والكفتة الصغيرة', 2, None, None), (2, 'Air fryer 190 °C, 9 min; kofta to 71 °C', 'قلاية هوائية 190 درجة 9 دقايق؛ الكفتة لحد 71 درجة', 9, 'Bake the cups', 71)],
+  extra=[('Salad (cut each morning, 2 min)', 'tomato 150; cucumber 150')], freezer=(True, 'Mini kofta · 16 · raw · date', 60),
+  nb=[('Move 8 mini kofta from the freezer to a plate in the fridge', 'طلّع 8 كفتة صغيرة من الفريزر للتلاجة')],
+  fire=[(0, 'Fill 2 ramekins with the shakshuka base; top with cubes of white cheese and the mini kofta', 'املا 2 ramekins بقاعدة الشكشوكة؛ وفوقها مكعبات الجبنة البيضاء والكفتة الصغيرة', 2, None, None), (2, 'Air fryer 190 °C, 9 min; kofta to 71 °C', 'قلاية هوائية 190 درجة 9 دقايق؛ الكفتة لحد 71 درجة', 9, 'Bake the cups', 71)],
   her='Her mini kofta to 71 °C (mince); white cheese pasteurized.', herAr='كفتة هي لحد 71 درجة (مفروم)؛ والجبنة البيضاء مبسترة.',
-  fri=[('kofta', 'Mix and shape the mini kofta (24), freeze flat in a bag', 'اخلط وشكّل الكفتة الصغيرة (24) وجمّدها مسطّحة في كيس', 'him', 'friday', 'hands', 15)],
+  fri=[('kofta', 'Mix and shape the mini kofta (16), freeze flat in a bag', 'اخلط وشكّل الكفتة الصغيرة (16) وجمّدها مسطّحة في كيس', 'him', 'friday', 'hands', 15)],
   summary='Egg-free shakshuka in cups: tomato base from the mid-week session, white cheese cubes and mini kofta.')
 B('taameya', 'طعمية من الفريزر مع طحينة وسلطة', "Ta'meya from frozen with tahini and salad", prot='legumes', trad='Egyptian', heat=1, carb=False,
   mode='set_and_forget', app='air_fryer', wait=10, active=3, equip='Air fryer',
@@ -122,8 +130,8 @@ B('ful-gebna', 'فول بالزيت والكمون والليمون مع جبن�
 B('hawawshi', 'حواوشي على الشواية', 'Hawawshi on the electric grill', prot='beef', trad='Egyptian', heat=1, carb=True, tags=['carb_day'],
   mode='set_and_forget', app='electric_grill', wait=8, active=3, equip='Electric grill',
   own=[('Bread', 'saj-bread 240')], refs=[('base', 'cmp-hawawshi-filling', 420, 'Stuffed Friday, frozen', 'بتتحشي الجمعة وتتجمّد'), ('pickle', 'cmp-pickled-chilies', 30, None, None)] + SAL_REFS,
-  extra=[SAL_OWN], freezer=(True, 'Hawawshi · 3 · raw in bread · date', 60),
-  nb=[('Move 3 hawawshi from the freezer to the fridge', 'نقل 3 حواوشي من الفريزر للتلاجة')],
+  extra=[SAL_OWN], freezer=(True, 'Hawawshi · 2 · raw in bread · date', 60),
+  nb=[('Move 2 hawawshi from the freezer to the fridge', 'نقل 2 حواوشي من الفريزر للتلاجة')],
   fire=[(0, 'Electric grill medium-high; hawawshi on, lid down', 'الشواية الكهربا على نار متوسطة لعالية؛ حط الحواوشي واقفل الغطا', 1, None, None), (1, 'Grill 8 min, turning once; the mince must reach 71 °C', 'اشوي 8 دقايق مع القلب مرة؛ اللحمة لازم توصل 71 درجة', 8, 'Grill the hawawshi', 71)],
   her='Her hawawshi to 71 °C (mince); cut open to check.', herAr='حواوشي هي لحد 71 درجة (مفروم)؛ اقطعه وشوف.',
   fri=[('stuff', 'Stuff the saj bread with the raw hawawshi filling, press flat, wrap, freeze flat', 'احشي خبز الصاج بحشوة الحواوشي النية وافردها ولفّها وجمّدها مسطّحة', 'him', 'friday', 'hands', 20)],
@@ -145,21 +153,32 @@ B('yogurt-bowl', 'زبادي تركي بالطحينة ودبس التمر وا�
   mode='grab', app='none', wait=0, active=2, equip=None,
   own=[('Bowl', 'greek-yogurt 400; tahini 30; date-molasses 30; walnuts 40')], refs=[], extra=[], freezer=(False, None, None), nb=[],
   fire=[(0, 'Spoon the yogurt into a bowl, swirl in the tahini and date molasses, scatter the chopped walnuts', 'حط الزبادي في طبق وقلّب فيه الطحينة ودبس التمر ورش الجوز المفروم', 2, None, None)],
-  her='Him only (quantities are for his two portions).', herAr='له بس (الكميات لحصتين له).',
-  fri=[], summary='Him only. Quantities are written for his two portions, not the 3-portion table.')
+  her='Him only.', herAr='له بس.',
+  fri=[], summary='Him only: one bowl, with 2 boiled eggs on the side.')
 
 
 def apply(dishes, comps, make_step):
     n = 0
     for did, sp in SPEC.items():
+        was = sp.get('portions', TABLE_WAS)
+        now = 1 if sp.get('portions') == 2 else TABLE_NOW  # him-only bowl: one bowl
+        f = now / was
         own = []
         for grp, spec in sp['own'] + sp['extra']:
             for l in LL(spec):
                 l['group'] = grp
+                if grp.startswith('Salad'):
+                    l['_div'] = TABLE_WAS  # salad stays 3 shares: her 1, his 2
+                elif l.get('qty'):
+                    l['qty'] = _scaled(l['qty'], f, l.get('unit'))
                 own.append(l)
         refs = []
         for role, cid, qty, note, noteAr in sp['refs']:
+            if role not in ('salad', 'dressing'):
+                qty = _scaled(qty, f, comps[cid]['yieldUnit'])
             r = {'role': role, 'componentId': cid, 'qty': qty, 'unit': comps[cid]['yieldUnit']}
+            if role in ('salad', 'dressing'):
+                r['_div'] = TABLE_WAS
             if note:
                 r['note'] = note
                 r['noteAr'] = noteAr
@@ -196,33 +215,50 @@ def apply(dishes, comps, make_step):
         if sp['freezer'][0]:
             fz.update(labelNote=sp['freezer'][1], keepsDaysFridge=1)
         d = dict(id=did, name=sp['name'], nameAr=sp['ar'], mealType='breakfast', proteinType=sp['prot'], tradition=sp['trad'], heat=sp['heat'], difficulty='easy',
-                 activeMin=sp['active'], totalMin=sp['active'] + sp['wait'], status='want_to_try', source='manual', sourceUrl=None, equipment=sp['equip'],
+                 activeMin=sp['active'], totalMin=sp['active'] + sp['wait'], status='want_to_try', source='sprint01', sourceUrl=None, equipment=sp['equip'],
                  summary=sp['summary'], components=refs, ingredients=own, steps=steps, prepTasks=tasks, freezer=fz,
                  safety={'note': 'Egg-free. Pasteurized cheese only; mince 71 C, cooked chicken 74 C, sogo\' 74 C; leftovers reheated steaming hot.'},
-                 splitNote='One shared version: her 1 portion, him 2 portions' + (' (him only: 2 portions)' if sp.get('portions') == 2 else '') + '; his extra protein = boiled eggs on the side.',
+                 splitNote=('Him only: one bowl + %d boiled eggs.' % HIM_EGGS) if sp.get('portions') == 2 else
+                 ('One shared plate: her 1 portion; him 1 portion + %d boiled eggs and a double salad.' % HIM_EGGS),
                  carbSide=None, costNote=None, photoUrl=None, tags=['breakfast_v2', 'assembly'] + sp.get('tags', []), tweakNotes=None)
+        # extraKcal/extraProteinG get his second salad share added in add_eggs (after nutrition is known)
+        service['himPlate'] = {'portions': 1, 'extraKcal': HIM_EGGS * EGG_K, 'extraProteinG': round(HIM_EGGS * EGG_P, 1),
+                               'extra': '%d boiled eggs + double salad' % HIM_EGGS, 'extraAr': '%d بيض مسلوق + سلطة دبل' % HIM_EGGS}
         d['service'] = service
-        d['_portions'] = sp.get('portions', 3)
+        d['_portions'] = now
         dishes.append(d)
         n += 1
     return n
 
 
+def _scaled(qty, f, unit):
+    """Scale a quantity; pieces stay whole, grams/ml round to 5."""
+    v = qty * f
+    if unit in ('pc', 'piece', 'pcs'):
+        return max(1, round(v))
+    return max(5, int(round(v / 5.0)) * 5) if v >= 5 else round(v, 1)
+
+
 def add_eggs(dishes, comps):
-    """Him-only optional boiled eggs where his 2 portions are under ~45 g protein (max 3). Reported in d['_himProtein']."""
+    """His breakfast = 1 portion + HIM_EGGS boiled eggs (him only). Returns id -> (portion protein, his protein, eggs)."""
     report = {}
     for d in dishes:
         if d['id'] not in SPEC:
             continue
         p = d['proteinPerPortion']
-        him = 2 * p
-        eggs = 0
-        if him < 52:
-            eggs = min(3, math.ceil((52 - him) / EGG_P))
-            d['components'].append({'role': 'side', 'componentId': 'cmp-boiled-eggs', 'qty': eggs, 'unit': 'pc', 'himOnly': True, 'optional': True,
-                                    'note': 'Him only, optional: %d boiled eggs on the side' % eggs, 'noteAr': 'له بس، اختياري: %d بيض مسلوق على الجنب' % eggs})
-            d['service']['pull'].append({'componentId': 'cmp-boiled-eggs', 'text': '%d boiled eggs (him only, optional)' % eggs, 'textAr': '%d بيض مسلوق (له بس، اختياري)' % eggs})
-            d['service']['nightBefore'].append({'text': 'Peel %d boiled eggs for him (optional)' % eggs, 'textAr': 'قشّر %d بيض مسلوق له (اختياري)' % eggs})
-            d['service']['finish'].append({'componentId': 'cmp-boiled-eggs', 'text': '%d boiled eggs on his plate only, salt and cumin.' % eggs, 'textAr': '%d بيض مسلوق في طبقه هو بس، مع ملح وكمون.' % eggs})
-        report[d['id']] = (p, round(him + eggs * EGG_P, 1), eggs)
+        eggs = HIM_EGGS
+        sk, sp_ = d.pop('_saladShare', (0.0, 0.0))
+        hp = d['service'].get('himPlate')
+        if hp is not None and not any(t == 'him_only' for t in d['tags']):
+            hp['extraKcal'] = round(hp['extraKcal'] + sk)
+            hp['extraProteinG'] = round(hp['extraProteinG'] + sp_, 1)
+        elif hp is not None:
+            hp['extraKcal'] = round(hp['extraKcal'])
+            hp['extra'], hp['extraAr'] = '%d boiled eggs' % HIM_EGGS, '%d بيض مسلوق' % HIM_EGGS
+        d['components'].append({'role': 'side', 'componentId': 'cmp-boiled-eggs', 'qty': eggs, 'unit': 'pc', 'himOnly': True,
+                                'note': 'Him only: %d boiled eggs on the side' % eggs, 'noteAr': 'له بس: %d بيض مسلوق على الجنب' % eggs})
+        d['service']['pull'].append({'componentId': 'cmp-boiled-eggs', 'text': '%d boiled eggs (him only)' % eggs, 'textAr': '%d بيض مسلوق (له بس)' % eggs})
+        d['service']['nightBefore'].append({'text': 'Peel %d boiled eggs for him' % eggs, 'textAr': 'قشّر %d بيض مسلوق له' % eggs})
+        d['service']['finish'].append({'componentId': 'cmp-boiled-eggs', 'text': '%d boiled eggs on his plate only, salt and cumin.' % eggs, 'textAr': '%d بيض مسلوق في طبقه هو بس، مع ملح وكمون.' % eggs})
+        report[d['id']] = (p, round(p + (hp or {}).get('extraProteinG', eggs * EGG_P), 1), eggs)
     return report

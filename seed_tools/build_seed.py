@@ -138,20 +138,38 @@ def per_portion(lines):
 
 def assembly_nutrition(dish, comps):
     """Per-portion nutrition of an assembly: own lines + each component's share (qty / yieldQty) + its finish lines (per full-table use)."""
-    tot, _ = nutrition(dish['ingredients'])
+    n = dish.pop('_portions', 3)
+    # Lines/refs marked _div are shared differently (breakfast salad: 3 shares, her 1 and his 2);
+    # everything else is split over the dish's n portions. The per-portion numbers are her plate.
+    own_n = [l for l in dish['ingredients'] if '_div' not in l]
+    own_d = [l for l in dish['ingredients'] if '_div' in l]
+    tot, _ = nutrition(own_n)
+    tot = {k: v / n for k, v in tot.items()}
+    salad = {k: 0.0 for k in tot}
+    for l in own_d:
+        t, _ = nutrition([l])
+        for k in tot:
+            salad[k] += t[k] / l['_div']
+        del l['_div']
     for r in dish['components']:
         if r.get('himOnly'):
-            continue  # optional him-only extras are not part of the per-portion (her 1x) numbers
+            continue  # him-only extras are not part of the per-portion (her 1x) numbers
         c = comps[r['componentId']]
         t, _ = nutrition(c['ingredients'])
         share = (r['qty'] / c['yieldQty']) if r.get('qty') and c.get('yieldQty') else 1.0
-        for k in tot:
-            tot[k] += t[k] * share
         tf, _ = nutrition(c.get('finish') or [])
+        div = r.pop('_div', None)
         for k in tot:
-            tot[k] += tf[k]
-    n = dish.pop('_portions', 3)
-    dish.update(kcalPerPortion=round(tot['kcal'] / n), proteinPerPortion=round(tot['p'] / n, 1), carbsPerPortion=round(tot['c'] / n, 1), fiberPerPortion=round(tot['fib'] / n, 1))
+            # finish lines are per full-table use, i.e. 3 portions, whatever the dish's own split
+            if div:
+                salad[k] += (t[k] * share + tf[k]) / div
+            else:
+                tot[k] += t[k] * share / n + tf[k] / 3
+    for k in tot:
+        tot[k] += salad[k]
+    if any(salad.values()):
+        dish['_saladShare'] = (salad['kcal'], salad['p'])
+    dish.update(kcalPerPortion=round(tot['kcal']), proteinPerPortion=round(tot['p'], 1), carbsPerPortion=round(tot['c'], 1), fiberPerPortion=round(tot['fib'], 1))
 
 
 # =============================================================== components

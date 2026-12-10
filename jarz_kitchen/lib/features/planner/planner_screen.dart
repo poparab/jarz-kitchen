@@ -15,6 +15,7 @@ import 'house_row.dart';
 import 'plan_repository.dart';
 import 'rules/auto_plan.dart';
 import 'rules/household_rules.dart';
+import 'rules/plates.dart';
 
 const _slots = ['breakfast', 'dinner', 'snack'];
 const _entryStatuses = ['planned', 'cooked', 'skipped', 'eaten_out'];
@@ -253,10 +254,11 @@ class _DayCard extends StatelessWidget {
       if (e.status == 'skipped') continue;
       final d = e.dishId == null ? null : dishById[e.dishId];
       if (d == null) continue;
-      himK += (d.kcalPerPortion ?? 0) * 2;
-      himP += (d.proteinPerPortion ?? 0) * 2;
-      herK += d.kcalPerPortion ?? 0;
-      herP += d.proteinPerPortion ?? 0;
+      final him = himPlate(d), her = herPlate(d);
+      himK += him.kcal;
+      himP += him.proteinG;
+      herK += her.kcal;
+      herP += her.proteinG;
     }
     Person? p(String id) => people.where((x) => x.id == id).firstOrNull;
     final himMax = p('him')?.kcalMax;

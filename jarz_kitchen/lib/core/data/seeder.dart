@@ -120,7 +120,8 @@ Future<void> _refreshChanged(
               sourceUrl: const Value.absent(),
             );
             await (db.update(db.dishes)
-                  ..where((t) => t.id.equals(id) & t.source.isIn(const ['sprint01', 'scout'])))
+                  // breakfast_v2 dishes were first seeded with source 'manual': match them by id
+                  ..where((t) => t.id.equals(id) & (t.source.isIn(const ['sprint01', 'scout']) | t.id.like('dish-bf-%'))))
                 .write(upd);
           } catch (e) {
             _failedFiles.add('dishes.json');

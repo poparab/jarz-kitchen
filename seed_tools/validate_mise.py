@@ -102,8 +102,14 @@ def run(data, ings, err, check_lines, violates):
         for k in ('activeMin', 'pull', 'fire', 'finish', 'herNote', 'herNoteAr'):
             if k not in sv:
                 err('%s: service.%s missing' % (o, k))
-        if set(sv) - {'activeMin', 'pull', 'fire', 'finish', 'herNote', 'herNoteAr', 'mode', 'appliance', 'waitMin', 'nightBefore'}:
+        if set(sv) - {'activeMin', 'pull', 'fire', 'finish', 'herNote', 'herNoteAr', 'mode', 'appliance', 'waitMin', 'nightBefore', 'himPlate'}:
             err('%s: unknown service keys %s' % (o, sorted(sv)))
+        hp = sv.get('himPlate')
+        if hp is not None:
+            if not bf:
+                err(o + ': himPlate is for breakfasts only')
+            elif not (isinstance(hp, dict) and hp.get('portions') in (1, 1.5, 2) and 0 <= hp.get('extraKcal', 0) <= 400):
+                err(o + ': himPlate needs portions 1/1.5/2 and extraKcal 0-400')
         am = sv.get('activeMin')
         if not isinstance(am, int):
             err(o + ': service.activeMin')
@@ -139,8 +145,8 @@ def run(data, ings, err, check_lines, violates):
                     err(o + ': egg in own ingredients (breakfasts are egg-free)')
             for r in d['components']:
                 if r['componentId'] == 'cmp-boiled-eggs':
-                    if not (r.get('himOnly') and r.get('optional') and 1 <= r.get('qty', 0) <= 3):
-                        err(o + ': boiled eggs must be himOnly + optional, 1-3')
+                    if not (r.get('himOnly') and 1 <= r.get('qty', 0) <= 3):
+                        err(o + ': boiled eggs must be himOnly, 1-3')
                 elif r.get('himOnly'):
                     err(o + ': himOnly on a non-egg ref')
             has_bread = any(l.get('ingredientId') in ('ing-tortilla', 'ing-saj-bread') for l in d['ingredients'])
