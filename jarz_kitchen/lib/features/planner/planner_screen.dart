@@ -93,7 +93,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     final people = ref.watch(peopleProvider).value ?? const <Person>[];
     final swim = ref.watch(swimDaysProvider).value ?? const <int>[];
     final dishById = {for (final d in dishes) d.id: d};
-    final issues = checkWeek(entries, dishes, swimDays: swim);
+    final issues = [...checkWeek(entries, dishes, swimDays: swim), ...proteinIssues(entries, dishById, people)]..sort(compareIssues);
     final rhythm = weekRhythm(entries, dishes);
     final loc = Localizations.localeOf(context).toLanguageTag();
     final df = DateFormat('d MMM', loc);
@@ -262,6 +262,9 @@ class _DayCard extends StatelessWidget {
     }
     Person? p(String id) => people.where((x) => x.id == id).firstOrNull;
     final himMax = p('him')?.kcalMax;
+    final himPerson = p('him'), herPerson = p('her');
+    final himShort = himPerson == null ? null : proteinShortfall(entries, dishById, himPerson);
+    final herShort = herPerson == null ? null : proteinShortfall(entries, dishById, herPerson);
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpace.radius), side: isToday ? const BorderSide(color: AppColors.ember, width: 2) : BorderSide.none),
@@ -273,8 +276,20 @@ class _DayCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Wrap(spacing: 8, children: [
-                Text(context.tr('Abdelrahman ${himK.round()} kcal · ${himP.round()} g', 'عبد الرحمن ${himK.round()} سعرة · ${himP.round()} جم'), style: TextStyle(fontSize: 12, color: himMax != null && himK > himMax ? AppColors.chili : AppColors.him, fontWeight: FontWeight.w600)),
-                Text(context.tr('Reem ${herK.round()} kcal · ${herP.round()} g', 'ريم ${herK.round()} سعرة · ${herP.round()} جم'), style: const TextStyle(fontSize: 12, color: AppColors.her, fontWeight: FontWeight.w600)),
+                Text.rich(TextSpan(style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600), children: [
+                  TextSpan(
+                      text: context.tr('Abdelrahman ${himK.round()} kcal', 'عبد الرحمن ${himK.round()} سعرة'),
+                      style: TextStyle(color: himMax != null && himK > himMax ? AppColors.chili : AppColors.him)),
+                  TextSpan(
+                      text: context.tr(' · ${himP.round()} g', ' · ${himP.round()} جم'),
+                      style: TextStyle(color: himShort != null ? AppColors.saffron : AppColors.him)),
+                ])),
+                Text.rich(TextSpan(style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600), children: [
+                  TextSpan(text: context.tr('Reem ${herK.round()} kcal', 'ريم ${herK.round()} سعرة'), style: const TextStyle(color: AppColors.her)),
+                  TextSpan(
+                      text: context.tr(' · ${herP.round()} g', ' · ${herP.round()} جم'),
+                      style: TextStyle(color: herShort != null ? AppColors.saffron : AppColors.her)),
+                ])),
               ]),
             ),
           for (final slot in [..._slots, if (_entry('lunch') != null) 'lunch'])

@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jarz_kitchen/core/db/database.dart';
 import 'package:jarz_kitchen/core/models/models.dart';
@@ -355,6 +356,51 @@ void main() {
             expect(k[r.dinners[day]]!, lessThanOrEqualTo(602), reason: 'seed $seed $day');
           }
         }
+      });
+
+      test('protein floors: dinners reach both floors when a fitting dish exists', () {
+        final bf = [
+          dishFx('bf-a', mealType: 'breakfast', tags: ['breakfast_v2'], kcal: 500, service: '{"himPlate":{"portions":1,"extraKcal":200,"extraProteinG":15}}')
+            .copyWith(proteinPerPortion: const Value(30)),
+        ];
+        // his floor 145: 145 - 45 = 100 for dinner = 50 per portion; hers 75 - 30 = 45 -> need 50
+        final all = [
+          for (final p in ['chicken', 'fish', 'shrimp']) ...[
+            dishFx('$p-low', protein: p, kcal: 450).copyWith(proteinPerPortion: const Value(30)),
+            dishFx('$p-low2', protein: p, kcal: 440).copyWith(proteinPerPortion: const Value(32)),
+            dishFx('$p-low3', protein: p, kcal: 430).copyWith(proteinPerPortion: const Value(34)),
+            dishFx('$p-high', protein: p, kcal: 520).copyWith(proteinPerPortion: const Value(55)),
+            dishFx('$p-high2', protein: p, kcal: 530).copyWith(proteinPerPortion: const Value(58)),
+            dishFx('$p-high3', protein: p, kcal: 540).copyWith(proteinPerPortion: const Value(60)),
+          ],
+          dishFx('red-low', protein: 'beef', kcal: 450).copyWith(proteinPerPortion: const Value(30)),
+          dishFx('red-high', protein: 'beef', kcal: 520).copyWith(proteinPerPortion: const Value(55)),
+          dishFx('red-high2', protein: 'beef', kcal: 530).copyWith(proteinPerPortion: const Value(57)),
+        ];
+        for (var seed = 0; seed < 8; seed++) {
+          final r = chooseWeek(
+              DraftInput(friday: fri, dinners: all, breakfasts: bf, triedBreakfastIds: {'bf-a'}, caps: caps, proteinFloors: const MealCaps(him: 145, her: 75)),
+              seed: seed);
+          expect(r.dinners.length, 7);
+          expect(r.dinners.values.every((id) => id.contains('high')), isTrue, reason: 'seed $seed ${r.dinners.values}');
+        }
+      });
+
+      test('protein shortfall: judged on complete days, a snack assumed when none is planned', () {
+        final him = person('him', 2200).copyWith(proteinMinG: const Value(170));
+        final dishes = {
+          'b': dishFx('b', mealType: 'breakfast', kcal: 500).copyWith(proteinPerPortion: const Value(30)),
+          'd': dishFx('d', kcal: 500).copyWith(proteinPerPortion: const Value(40)),
+        };
+        final day = dayAt(0);
+        // breakfast 60 + dinner 80 + assumed snack 25 = 165 -> 5 short
+        expect(proteinShortfall([entryFx('1', day, 'b', slot: 'breakfast'), entryFx('2', day, 'd')], dishes, him), closeTo(5, 0.01));
+        expect(proteinShortfall([entryFx('2', day, 'd')], dishes, him), isNull); // no breakfast yet
+        final rich = {...dishes, 'd': dishes['d']!.copyWith(proteinPerPortion: const Value(50))};
+        expect(proteinShortfall([entryFx('1', day, 'b', slot: 'breakfast'), entryFx('2', day, 'd')], rich, him), isNull);
+        final issues = proteinIssues([entryFx('1', day, 'b', slot: 'breakfast'), entryFx('2', day, 'd')], dishes, [him]);
+        expect(issues.single.code, 'protein_short');
+        expect(issues.single.personId, 'him');
       });
 
       test('when no dish of the needed protein fits, the cap gives way instead of the rhythm', () {

@@ -94,6 +94,10 @@ class DraftInput {
   /// day's dinner is sized against them.
   final MealCaps? caps;
   final Map<DateTime, Dish> lockedBreakfasts;
+
+  /// Protein each person should get from breakfast + dinner (their daily minimum minus the
+  /// snack's share). Null = no preference.
+  final MealCaps? proteinFloors;
   const DraftInput({
     required this.friday,
     required this.dinners,
@@ -111,6 +115,7 @@ class DraftInput {
     this.newBreakfastBudget = 1,
     this.caps,
     this.lockedBreakfasts = const {},
+    this.proteinFloors,
   });
 }
 
@@ -281,14 +286,27 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     return min((caps.him - himB) / 2, caps.her - herB);
   }
 
+  // Protein per portion the day's dinner should bring so both reach their floor
+  // (his plate two portions, hers one).
+  double? proteinNeed(DateTime day) {
+    final f = inp.proteinFloors;
+    if (f == null) return null;
+    final b = inp.lockedBreakfasts[day] ?? bfById[breakfasts[day]];
+    final himB = b == null ? 0.0 : himPlate(b).proteinG;
+    final herB = b == null || isHimOnly(b) ? 0.0 : herPlate(b).proteinG;
+    return max((f.him - himB) / 2, f.her - herB);
+  }
+
   Dish? best(DateTime day, _Need n,
-      {required bool strictDay, required bool strictRecent, bool strictCap = false, bool lightest = false}) {
+      {required bool strictDay, required bool strictRecent, bool strictCap = false, bool strictProtein = false, bool lightest = false}) {
     Dish? top;
     var topScore = -1e9;
     final room = strictCap ? dinnerRoom(day) : null;
+    final need = strictProtein ? proteinNeed(day) : null;
     for (final d in inp.dinners) {
       if (usedIds.contains(d.id)) continue;
       if (room != null && (d.kcalPerPortion ?? 0) > room) continue;
+      if (need != null && (d.proteinPerPortion ?? 0) < need) continue;
       if (!_matches(d, n)) continue;
       if (strictDay && !dayOk(d, day)) continue;
       if (strictRecent && inp.recentIds.contains(d.id)) continue;
@@ -306,10 +324,12 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
   final dinners = <DateTime, String>{};
   for (final day in order) {
     final n = assign[day]!;
-    // The day's protein class within the daily calorie cap first; when no dish of that class
-    // fits, the lightest one of the class (the protein rhythm and the weeknight time limit
-    // come before the cap).
-    Dish? pick = best(day, n, strictDay: true, strictRecent: true, strictCap: true) ??
+    // The day's protein class within the daily calorie cap, reaching both protein floors;
+    // then within the cap only; when no dish of that class fits the cap, the lightest one of
+    // the class (the protein rhythm and the weeknight time limit come before the cap).
+    Dish? pick = best(day, n, strictDay: true, strictRecent: true, strictCap: true, strictProtein: true) ??
+        best(day, n, strictDay: true, strictRecent: false, strictCap: true, strictProtein: true) ??
+        best(day, n, strictDay: true, strictRecent: true, strictCap: true) ??
         best(day, n, strictDay: true, strictRecent: false, strictCap: true) ??
         (inp.caps != null ? best(day, n, strictDay: true, strictRecent: false, lightest: true) : null) ??
         best(day, n, strictDay: true, strictRecent: true) ??
@@ -382,11 +402,25 @@ List<_Need> _rep(_Need n, int c) => List.filled(c, n);
 /// includes the morning coffee.
 const snackReserveKcal = {'him': 200.0, 'her': 150.0};
 
-/// Planned-meal (breakfast + dinner) budget per person: daily max minus the snack reserve.
+/// A him/her pair of daily numbers for breakfast + dinner: the kcal budget (daily max minus
+/// the snack reserve) or the protein floor (daily minimum minus a protein snack).
 class MealCaps {
   final double him;
   final double her;
   const MealCaps({required this.him, required this.her});
+}
+
+/// Protein each person should get from breakfast + dinner: daily minimum minus one protein
+/// snack. Null when neither has a minimum; a person without one needs nothing.
+MealCaps? proteinFloors(Iterable<Person> people) {
+  double? floor(String id) {
+    final min = people.where((x) => x.id == id).firstOrNull?.proteinMinG;
+    return min == null ? null : min - (snackReserveProteinG[id] ?? 15.0);
+  }
+
+  final him = floor('him'), her = floor('her');
+  if (him == null && her == null) return null;
+  return MealCaps(him: him ?? 0, her: her ?? 0);
 }
 
 /// Null when neither person has a kcal max; a person without one is not limited.
@@ -509,6 +543,7 @@ Future<List<PlanEntriesCompanion>> draftWeek(
       houseIds: (house ?? const <String>[]).toSet(),
       dishComponents: dishComps,
       caps: mealCaps(people),
+      proteinFloors: proteinFloors(people),
       lockedBreakfasts: lockedBreakfastDish,
     ),
     seed: seed,
