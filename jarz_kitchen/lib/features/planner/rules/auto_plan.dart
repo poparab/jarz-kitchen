@@ -295,10 +295,14 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     ranked.sort((a, b) => sc[b.id]!.compareTo(sc[a.id]!));
     final picked = <Dish>[];
     var fresh = 0;
+    // The week always wants two alternating breakfasts. While fewer than two have been tried
+    // (the first weeks), new ones may fill the gap, so no breakfast runs all seven days.
+    final triedAvail = ranked.where((d) => inp.triedBreakfastIds.contains(d.id)).length;
+    final budget = max(inp.newBreakfastBudget, 2 - triedAvail);
     for (final d in ranked) {
       if (picked.length >= 2) break;
       final isNew = !inp.triedBreakfastIds.contains(d.id);
-      if (isNew && fresh >= inp.newBreakfastBudget) continue;
+      if (isNew && fresh >= budget) continue;
       if (isNew) fresh++;
       picked.add(d);
     }

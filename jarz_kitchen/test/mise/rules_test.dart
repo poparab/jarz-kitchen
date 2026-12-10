@@ -263,6 +263,19 @@ void main() {
       expect(ordered.toSet().length, 2);
     });
 
+    test('first weeks: with fewer than two tried, new breakfasts fill the second batch', () {
+      final bfs = [
+        for (final id in ['a', 'b', 'c', 'd']) dishFx(id, mealType: 'breakfast', tags: ['breakfast_v2']),
+      ];
+      for (var seed = 0; seed < 8; seed++) {
+        final none = chooseWeek(DraftInput(friday: fri, dinners: const [], breakfasts: bfs), seed: seed);
+        expect(none.breakfasts.values.toSet().length, 2);
+        final one = chooseWeek(DraftInput(friday: fri, dinners: const [], breakfasts: bfs, triedBreakfastIds: {'a'}, newBreakfastBudget: 0), seed: seed);
+        expect(one.breakfasts.values.toSet(), hasLength(2));
+        expect(one.breakfasts.values.toSet(), contains('a'));
+      }
+    });
+
     test('novelty budget 0 keeps never-tried breakfasts out', () {
       final bfs = [
         for (final id in ['a', 'b', 'c']) dishFx(id, mealType: 'breakfast', tags: ['breakfast_v2']),
