@@ -1,6 +1,6 @@
 """Resumable dish photo generator using agy (Gemini 4 Neon high). Reuses gen_dish_photos helpers.
 Usage: python gen_neon_photos.py [--ids a,b] [--limit N] [--workers 8] [--sheet N]"""
-import argparse, csv, json, re, subprocess, sys, threading, time
+import argparse, csv, json, os, re, subprocess, sys, threading, time
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, str(Path(__file__).parent))
@@ -58,7 +58,7 @@ def once(d):
     if stop.is_set(): return False, 0, "stopped"
     t = time.time()
     try:
-        r = subprocess.run([sys.executable, str(AGY), "--model", "gemini-4-neon-high", "--tools", "--write", "--job", str(wd), "--timeout", "8m", prompt(d, wd)],
+        r = subprocess.run([sys.executable, str(AGY), "--model", os.environ.get("JK_IMG_MODEL", "gemini-4-hydrogen-high"), "--tools", "--write", "--job", str(wd), "--timeout", "8m", prompt(d, wd)],
                            capture_output=True, text=True, timeout=600, encoding="utf8", errors="replace")
         out = (r.stdout or "") + (r.stderr or ""); rc = r.returncode
     except subprocess.TimeoutExpired:

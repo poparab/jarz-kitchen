@@ -87,6 +87,12 @@ class DraftInput {
   /// never-tried breakfasts this week may include.
   final Set<String> triedBreakfastIds;
   final int newBreakfastBudget;
+
+  /// Daily cap on breakfast + dinner, in kcal per *portion* (his plate is two portions, so this
+  /// is his planned-meal budget / 2). Null = no cap. [lockedBreakfastKcal] gives the portion kcal
+  /// of breakfasts the user locked, so their day's dinner is sized against them.
+  final double? mealCapPortion;
+  final Map<DateTime, double> lockedBreakfastKcal;
   const DraftInput({
     required this.friday,
     required this.dinners,
@@ -102,6 +108,8 @@ class DraftInput {
     this.dishComponents = const {},
     this.triedBreakfastIds = const {},
     this.newBreakfastBudget = 1,
+    this.mealCapPortion,
+    this.lockedBreakfastKcal = const {},
   });
 }
 
@@ -140,6 +148,73 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     if (d.status == 'want_to_try') wantUsed++;
   }
 
+  // ---- breakfasts: office Sun-Thu, home Fri/Sat, rotating -----------------------
+  final breakfasts = <DateTime, String>{};
+  final brng = Random(seed + 7919);
+  final v2 = inp.breakfasts.where(isBreakfastV2).toList();
+  if (v2.isNotEmpty) {
+    // New-style breakfasts: two batches alternate by day, so no breakfast is on two days in a row.
+    // Never-tried ones are limited by the novelty budget; liked ones come first.
+    double bscore(Dish d) {
+      var s = switch (d.status) { 'keep' => 1.0, 'tweak' => -0.3, _ => 0.0 };
+      final avg = inp.avgStars[d.id];
+      if (avg != null) s += (avg - 3) * 0.4;
+      s += (inp.verdictScore[d.id] ?? 0) * 0.15;
+      return s + brng.nextDouble() * 0.6;
+    }
+
+    final ranked = [...v2]..sort((a, b) => a.id.compareTo(b.id));
+    final sc = {for (final d in ranked) d.id: bscore(d)};
+    ranked.sort((a, b) => sc[b.id]!.compareTo(sc[a.id]!));
+    final picked = <Dish>[];
+    var fresh = 0;
+    // The week always wants two alternating breakfasts. While fewer than two have been tried
+    // (the first weeks), new ones may fill the gap, so no breakfast runs all seven days.
+    final triedAvail = ranked.where((d) => inp.triedBreakfastIds.contains(d.id)).length;
+    final budget = max(inp.newBreakfastBudget, 2 - triedAvail);
+    for (final d in ranked) {
+      if (picked.length >= 2) break;
+      final isNew = !inp.triedBreakfastIds.contains(d.id);
+      if (isNew && fresh >= budget) continue;
+      if (isNew) fresh++;
+      picked.add(d);
+    }
+    if (picked.isEmpty) picked.add(ranked.first);
+    var k = 0;
+    for (final day in days) {
+      if (inp.lockedBreakfastDays.contains(day)) continue;
+      breakfasts[day] = picked[k % picked.length].id;
+      k++;
+    }
+  } else if (inp.breakfasts.isNotEmpty) {
+    bool tag(Dish d, String t) => decodeStrings(d.tagsJson).map((e) => e.toLowerCase()).contains(t);
+    final used = <String>{};
+    for (final day in days) {
+      if (inp.lockedBreakfastDays.contains(day)) continue;
+      final office = day.weekday != DateTime.friday && day.weekday != DateTime.saturday;
+      final want = office ? 'office' : 'home';
+      final pool = [...inp.breakfasts]..sort((a, b) => a.id.compareTo(b.id));
+      pool.shuffle(brng);
+      final other = office ? 'home' : 'office';
+      bool fresh(Dish d) => !used.contains(d.id);
+      Dish? first(bool Function(Dish) test) {
+        for (final d in pool) {
+          if (test(d)) return d;
+        }
+        return null;
+      }
+
+      final pick = first((d) => tag(d, want) && fresh(d)) ??
+          first((d) => !tag(d, other) && fresh(d)) ??
+          first((d) => tag(d, want)) ??
+          first((d) => !tag(d, other)) ??
+          first(fresh) ??
+          pool.first;
+      used.add(pick.id);
+      if (used.length >= pool.length) used.clear();
+      breakfasts[day] = pick.id;
+    }
+  }
   // class per open day: Sat = chef's night (red first), Fri = fish/chicken (cooks itself)
   final assign = <DateTime, _Need>{};
   final order = [...open]..sort((a, b) {
@@ -193,17 +268,31 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     return d.difficulty == 'easy' && (d.activeMin ?? 0) <= 20;
   }
 
-  Dish? best(DateTime day, _Need n, {required bool strictDay, required bool strictRecent}) {
+  final bfKcal = {
+    for (final d in inp.breakfasts) d.id: d.kcalPerPortion ?? 0.0,
+  };
+  // What the day's breakfast leaves for dinner under the daily cap.
+  double? dinnerRoom(DateTime day) {
+    final cap = inp.mealCapPortion;
+    if (cap == null) return null;
+    final b = inp.lockedBreakfastKcal[day] ?? bfKcal[breakfasts[day]] ?? 0.0;
+    return cap - b;
+  }
+
+  Dish? best(DateTime day, _Need n,
+      {required bool strictDay, required bool strictRecent, bool strictCap = false, bool lightest = false}) {
     Dish? top;
     var topScore = -1e9;
+    final room = strictCap ? dinnerRoom(day) : null;
     for (final d in inp.dinners) {
       if (usedIds.contains(d.id)) continue;
+      if (room != null && (d.kcalPerPortion ?? 0) > room) continue;
       if (!_matches(d, n)) continue;
       if (strictDay && !dayOk(d, day)) continue;
       if (strictRecent && inp.recentIds.contains(d.id)) continue;
       if (d.status == 'want_to_try' && wantUsed >= 1) continue;
       if (_limited.hasMatch(d.name) && limitedUsed >= 1) continue;
-      final sc = score(d, day);
+      final sc = lightest ? -(d.kcalPerPortion ?? 0) : score(d, day);
       if (sc > topScore) {
         topScore = sc;
         top = d;
@@ -215,7 +304,13 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
   final dinners = <DateTime, String>{};
   for (final day in order) {
     final n = assign[day]!;
-    Dish? pick = best(day, n, strictDay: true, strictRecent: true) ??
+    // The day's protein class within the daily calorie cap first; when no dish of that class
+    // fits, the lightest one of the class (the protein rhythm and the weeknight time limit
+    // come before the cap).
+    Dish? pick = best(day, n, strictDay: true, strictRecent: true, strictCap: true) ??
+        best(day, n, strictDay: true, strictRecent: false, strictCap: true) ??
+        (inp.mealCapPortion != null ? best(day, n, strictDay: true, strictRecent: false, lightest: true) : null) ??
+        best(day, n, strictDay: true, strictRecent: true) ??
         best(day, n, strictDay: true, strictRecent: false) ??
         best(day, _Need.any, strictDay: true, strictRecent: true) ??
         best(day, _Need.any, strictDay: true, strictRecent: false) ??
@@ -276,76 +371,28 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     }
   }
 
-  // ---- breakfasts: office Sun-Thu, home Fri/Sat, rotating -----------------------
-  final breakfasts = <DateTime, String>{};
-  final v2 = inp.breakfasts.where(isBreakfastV2).toList();
-  if (v2.isNotEmpty) {
-    // New-style breakfasts: two batches alternate by day, so no breakfast is on two days in a row.
-    // Never-tried ones are limited by the novelty budget; liked ones come first.
-    double bscore(Dish d) {
-      var s = switch (d.status) { 'keep' => 1.0, 'tweak' => -0.3, _ => 0.0 };
-      final avg = inp.avgStars[d.id];
-      if (avg != null) s += (avg - 3) * 0.4;
-      s += (inp.verdictScore[d.id] ?? 0) * 0.15;
-      return s + rng.nextDouble() * 0.6;
-    }
-
-    final ranked = [...v2]..sort((a, b) => a.id.compareTo(b.id));
-    final sc = {for (final d in ranked) d.id: bscore(d)};
-    ranked.sort((a, b) => sc[b.id]!.compareTo(sc[a.id]!));
-    final picked = <Dish>[];
-    var fresh = 0;
-    // The week always wants two alternating breakfasts. While fewer than two have been tried
-    // (the first weeks), new ones may fill the gap, so no breakfast runs all seven days.
-    final triedAvail = ranked.where((d) => inp.triedBreakfastIds.contains(d.id)).length;
-    final budget = max(inp.newBreakfastBudget, 2 - triedAvail);
-    for (final d in ranked) {
-      if (picked.length >= 2) break;
-      final isNew = !inp.triedBreakfastIds.contains(d.id);
-      if (isNew && fresh >= budget) continue;
-      if (isNew) fresh++;
-      picked.add(d);
-    }
-    if (picked.isEmpty) picked.add(ranked.first);
-    var k = 0;
-    for (final day in days) {
-      if (inp.lockedBreakfastDays.contains(day)) continue;
-      breakfasts[day] = picked[k % picked.length].id;
-      k++;
-    }
-  } else if (inp.breakfasts.isNotEmpty) {
-    bool tag(Dish d, String t) => decodeStrings(d.tagsJson).map((e) => e.toLowerCase()).contains(t);
-    final used = <String>{};
-    for (final day in days) {
-      if (inp.lockedBreakfastDays.contains(day)) continue;
-      final office = day.weekday != DateTime.friday && day.weekday != DateTime.saturday;
-      final want = office ? 'office' : 'home';
-      final pool = [...inp.breakfasts]..sort((a, b) => a.id.compareTo(b.id));
-      pool.shuffle(rng);
-      final other = office ? 'home' : 'office';
-      bool fresh(Dish d) => !used.contains(d.id);
-      Dish? first(bool Function(Dish) test) {
-        for (final d in pool) {
-          if (test(d)) return d;
-        }
-        return null;
-      }
-
-      final pick = first((d) => tag(d, want) && fresh(d)) ??
-          first((d) => !tag(d, other) && fresh(d)) ??
-          first((d) => tag(d, want)) ??
-          first((d) => !tag(d, other)) ??
-          first(fresh) ??
-          pool.first;
-      used.add(pick.id);
-      if (used.length >= pool.length) used.clear();
-      breakfasts[day] = pick.id;
-    }
-  }
   return DraftResult(dinners, breakfasts, carb);
 }
 
 List<_Need> _rep(_Need n, int c) => List.filled(c, n);
+
+/// kcal kept back from each person's daily max for the day's snack(s); breakfast already
+/// includes the morning coffee.
+const snackReserveKcal = {'him': 200.0, 'her': 150.0};
+
+/// Breakfast + dinner cap per portion: his plate is two portions, hers one. The tighter wins.
+/// Null when neither person has a kcal max set.
+double? mealCapPortion(Iterable<Person> people) {
+  double? cap;
+  for (final p in people) {
+    final max = p.kcalMax;
+    if (max == null) continue;
+    final portions = p.id == 'him' ? 2.0 : 1.0;
+    final c = (max - (snackReserveKcal[p.id] ?? 150.0)) / portions;
+    if (cap == null || c < cap) cap = c;
+  }
+  return cap;
+}
 
 /// Load everything from the database and draft a week.
 Future<List<PlanEntriesCompanion>> draftWeek(
@@ -391,6 +438,7 @@ Future<List<PlanEntriesCompanion>> draftWeek(
 
   final lockedDinner = <DateTime, String>{};
   final lockedBreakfast = <DateTime>{};
+  final lockedBreakfastKcal = <DateTime, double>{};
   final lockedCarb = <DateTime>{};
   for (final e in entries) {
     if (!lockedIds.contains(e.id) || e.day.isBefore(fri) || !e.day.isBefore(end)) continue;
@@ -400,6 +448,8 @@ Future<List<PlanEntriesCompanion>> draftWeek(
       if (e.carbDay) lockedCarb.add(d);
     } else if (e.slot == 'breakfast') {
       lockedBreakfast.add(d);
+      final k = dishes.where((x) => x.id == e.dishId).firstOrNull?.kcalPerPortion;
+      if (k != null) lockedBreakfastKcal[d] = k;
     }
   }
   // a locked dinner without a dish still blocks its slot: reserve it with a free-text marker
@@ -449,6 +499,8 @@ Future<List<PlanEntriesCompanion>> draftWeek(
       lockedCarbDays: lockedCarb,
       houseIds: (house ?? const <String>[]).toSet(),
       dishComponents: dishComps,
+      mealCapPortion: mealCapPortion(people),
+      lockedBreakfastKcal: lockedBreakfastKcal,
     ),
     seed: seed,
   );

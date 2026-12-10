@@ -17,6 +17,7 @@ Dish dishFx(
   List<DishComponentRef> comps = const [],
   String? protein,
   String service = '{}',
+  double? kcal,
 }) =>
     Dish(
       id: id,
@@ -37,6 +38,7 @@ Dish dishFx(
       safetyJson: '{}',
       tagsJson: jsonEncode(tags),
       serviceJson: service,
+      kcalPerPortion: kcal,
     );
 
 PlanEntry entryFx(String id, DateTime day, String? dishId,
