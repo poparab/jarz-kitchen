@@ -66,6 +66,19 @@ void main() {
       ]);
       expect(hasBlock(await check('ok1')), isFalse);
     });
+    test('Arabic bran only as a whole word: mustard and "cold" are not bran', () async {
+      await addDish(db, 'ar-ok', ingredients: [
+        {'name': 'مسطردة ديجون'},
+        {'name': 'سلطة باردة'},
+      ]);
+      expect(has(await check('ar-ok'), 'allergen'), isFalse);
+      for (final n in ['ردة', 'الردة', 'نخالة القمح', 'بالنخالة']) {
+        await addDish(db, 'ar-$n', ingredients: [
+          {'name': n}
+        ]);
+        expect(has(await check('ar-$n'), 'allergen'), isTrue, reason: n);
+      }
+    });
     test('personal exclusion string', () async {
       await db.update(db.people).write(const PeopleCompanion(exclusionsJson: Value('["fennel"]')));
       await addDish(db, 'd5', ingredients: [

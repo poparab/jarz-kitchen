@@ -63,7 +63,9 @@ final _alcohol = _words(['wine', 'beer', 'vodka', 'rum', 'brandy', 'whisky', 'wh
 final _allergens = <String, RegExp>{
   'oats': _words(['oat', 'oats', 'oatmeal', 'rolled oats', 'شوفان']),
   'quinoa': _words(['quinoa', 'كينوا']),
-  'wheat bran': RegExp(r'(?<![a-z])bran(?![a-z])|ردة|نخالة', caseSensitive: false),
+  // Arabic as whole words only (with و/ب/ال prefixes): ردة sits inside مسطردة (mustard) and
+  // باردة (cold), which used to block dozens of dishes.
+  'wheat bran': RegExp(r'(?<![a-z])bran(?![a-z])|(?<![\u0600-\u06FF])[وب]?(?:ال)?(?:ردة|ردّة|نخالة)(?![\u0600-\u06FF])', caseSensitive: false),
   'bulgur': _words(['bulgur', 'bulghur', 'burghul', 'برغل']),
 };
 final _salmon = _words(['salmon', 'سلمون']);
