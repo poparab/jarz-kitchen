@@ -115,6 +115,9 @@ class DraftInput {
 
   /// How many different breakfasts alternate over the week (2 by default; the swipe deck can use 3).
   final int breakfastsPerWeek;
+
+  /// Most `want_to_try` dinners in the week (Draft: 1; the swipe deck passes its new-dish budget).
+  final int maxWantToTry;
   const DraftInput({
     required this.friday,
     required this.dinners,
@@ -134,6 +137,7 @@ class DraftInput {
     this.lockedBreakfasts = const {},
     this.proteinFloors,
     this.breakfastsPerWeek = 2,
+    this.maxWantToTry = 1,
   });
 
   /// The same input with another candidate pool (used by the swipe deck to plan only what was picked).
@@ -142,6 +146,7 @@ class DraftInput {
     required List<Dish> breakfasts,
     int? breakfastsPerWeek,
     int? newBreakfastBudget,
+    int? maxWantToTry,
   }) =>
       DraftInput(
         friday: friday,
@@ -162,6 +167,7 @@ class DraftInput {
         lockedBreakfasts: lockedBreakfasts,
         proteinFloors: proteinFloors,
         breakfastsPerWeek: breakfastsPerWeek ?? this.breakfastsPerWeek,
+        maxWantToTry: maxWantToTry ?? this.maxWantToTry,
       );
 }
 
@@ -362,7 +368,7 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
       if (!needMatches(d, n)) continue;
       if (strictDay && !dayOk(d, day)) continue;
       if (strictRecent && inp.recentIds.contains(d.id)) continue;
-      if (d.status == 'want_to_try' && wantUsed >= 1) continue;
+      if (d.status == 'want_to_try' && wantUsed >= inp.maxWantToTry) continue;
       if (_limited.hasMatch(d.name) && limitedUsed >= 1) continue;
       final sc = lightest ? -(d.kcalPerPortion ?? 0) : score(d, day);
       if (sc > topScore) {

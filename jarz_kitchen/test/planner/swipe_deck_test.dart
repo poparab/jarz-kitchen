@@ -139,26 +139,47 @@ void main() {
     expect(d.undo(), isNull);
   });
 
-  test('at most newDinnerBudget never-cooked dinners are shown; relax lifts the cap', () {
-    final d = deck(tried: {}); // every dish is new
-    d.no(d.currentDinner!.id);
-    d.no(d.currentDinner!.id);
-    expect(d.currentDinner, isNull);
-    expect(d.exhaustedNeeds, isNotEmpty);
-    final need = d.exhaustedNeeds.first;
-    expect(d.relax(need), isTrue);
-    expect(d.queueFor(need), isNotEmpty);
-    expect(d.relax(need), isFalse); // already relaxed
-    d.undo(); // takes the relax back
-    expect(d.queueFor(need), isEmpty);
+  /// The standard pool with every chicken dish marked `want_to_try` (never cooked = "new").
+  List<Dish> wantChicken() => [
+        for (final x in dinnerPool())
+          x.proteinType == 'chicken' ? x.copyWith(status: 'want_to_try') : x,
+      ];
+
+  test('swiping new dishes away does not use the new-dish budget', () {
+    final pool = wantChicken();
+    final d = deck(dinners: pool, tried: {for (final x in pool) if (x.proteinType != 'chicken') x.id});
+    final before = d.queueFor(ProteinNeed.chicken).length;
+    d.no(d.queueFor(ProteinNeed.chicken).first.id);
+    d.no(d.queueFor(ProteinNeed.chicken).first.id);
+    expect(d.queueFor(ProteinNeed.chicken).length, before - 2);
   });
 
-  test('new dishes accepted count toward the cap too', () {
-    final d = deck(tried: {for (final x in dinnerPool().where((x) => x.id != 'c0' && x.id != 'c1' && x.id != 'c2')) x.id});
-    // c0..c2 are new: after two of them, the third is not offered
+  test('established (active) dishes are never "new", whatever was cooked', () {
+    final d = deck(tried: {});
+    expect(dinnerPool().any(d.isNewDinner), isFalse);
+  });
+
+  test('at most newDinnerBudget new dishes can be accepted; relax lifts the cap', () {
+    final pool = wantChicken();
+    final d = deck(dinners: pool, tried: {for (final x in pool) if (x.proteinType != 'chicken') x.id});
     d.yes('c0');
     d.yes('c1');
-    expect(d.queueFor(ProteinNeed.chicken).any((x) => x.id == 'c2'), isFalse);
+    expect(d.queueFor(ProteinNeed.chicken), isEmpty); // the third chicken is not offered
+    expect(d.relax(ProteinNeed.chicken), isTrue);
+    expect(d.queueFor(ProteinNeed.chicken), isNotEmpty);
+    d.undo(); // takes the relax back
+    expect(d.queueFor(ProteinNeed.chicken), isEmpty);
+  });
+
+  test('two accepted new dinners both get a day in assignWeek', () {
+    final pool = wantChicken();
+    final d = deck(dinners: pool, tried: {for (final x in pool) if (x.proteinType != 'chicken') x.id});
+    d.yes('c0');
+    d.yes('c1');
+    d.autoFill();
+    final res = d.assignWeek();
+    expect(res.dinners.values, containsAll(['c0', 'c1']));
+    expect(res.dinners.length, 7);
   });
 
   test('assembly dishes first; non-assembly only as a fallback when fewer than 3', () {
@@ -185,7 +206,7 @@ void main() {
     expect(d.queueFor(ProteinNeed.chicken).map((x) => x.id).toSet(), {'c4', 'c5'});
   });
 
-  test('grouper and want_to_try: at most one each', () {
+  test('grouper: at most one; want_to_try: at most newDinnerBudget (2)', () {
     final pool = [
       ...dinnerPool().where((x) => x.proteinType != 'fish'),
       mk('g0', protein: 'fish', name: 'Grilled grouper A', tags: ['assembly']),
@@ -197,6 +218,8 @@ void main() {
     final w = [for (final x in dinnerPool()) x.id.startsWith('c') && x.id != 'c5' ? mk(x.id, protein: 'chicken', status: 'want_to_try', tags: ['assembly']) : x];
     final d2 = deck(dinners: w, tried: {for (final x in w) x.id});
     d2.yes('c0');
+    expect(d2.queueFor(ProteinNeed.chicken).any((x) => x.status == 'want_to_try'), isTrue);
+    d2.yes(d2.queueFor(ProteinNeed.chicken).firstWhere((x) => x.status == 'want_to_try').id);
     expect(d2.queueFor(ProteinNeed.chicken).any((x) => x.status == 'want_to_try'), isFalse);
   });
 

@@ -38,7 +38,8 @@ class NeedProgress {
 class SwipeDeck {
   final DraftInput input;
 
-  /// Dishes cooked or rated before; every other dinner counts as "new".
+  /// Dishes cooked or rated before. A dinner is "new" when its status is `want_to_try` and it is
+  /// not in this set; established dishes (active/keep/tweak) are never new.
   final Set<String> triedDishIds;
   final int newDinnerBudget;
   final int seed;
@@ -141,7 +142,7 @@ class SwipeDeck {
           if (a.phase == DeckPhase.breakfasts && a.dishId != null) a.dishId!
       };
 
-  bool isNewDinner(Dish d) => !triedDishIds.contains(d.id);
+  bool isNewDinner(Dish d) => d.status == 'want_to_try' && !triedDishIds.contains(d.id);
   bool isNewBreakfast(Dish d) => !input.triedBreakfastIds.contains(d.id);
 
   List<Dish> get acceptedDinners => [for (final id in acceptedDinnerIds) _dinnerById[id]!];
@@ -185,16 +186,16 @@ class SwipeDeck {
     final acted = _actedDinners;
     final relaxed = _relaxed[n] ?? false;
     final acceptedD = acceptedDinners;
-    final newActed = acceptedD.where(isNewDinner).length +
-        _history.where((a) => a.phase == DeckPhase.dinners && a.kind != DeckActionKind.yes && a.kind != DeckActionKind.extra && a.dishId != null && isNewDinner(_dinnerById[a.dishId]!)).length;
+    // Only ACCEPTED new dishes use the budget: swiping a new dish away must not stop the others.
+    final newActed = acceptedD.where(isNewDinner).length;
     final limitedUsed = _limitedUsed, wantUsed = _wantUsed;
     final asmOnly = !relaxed && (_assemblyCount[n] ?? 0) >= 3;
     final out = <Dish>[];
     for (final d in _ranked[n] ?? const <Dish>[]) {
       if (acted.contains(d.id)) continue;
       if (isLimitedFish(d) && limitedUsed >= 1) continue;
-      if (d.status == 'want_to_try' && wantUsed >= 1) continue;
       if (!relaxed) {
+        if (d.status == 'want_to_try' && wantUsed >= newDinnerBudget) continue;
         if (asmOnly && !isAssembly(d)) continue;
         if (isNewDinner(d) && newActed >= newDinnerBudget) continue;
       }
@@ -346,7 +347,7 @@ class SwipeDeck {
     for (final d in input.dinners) {
       if (acted.contains(d.id) || locked.contains(d.id)) continue;
       if (isLimitedFish(d) && limitedUsed >= 1) continue;
-      if (d.status == 'want_to_try' && wantUsed >= 1) continue;
+      if (d.status == 'want_to_try' && wantUsed >= newDinnerBudget) continue;
       final s = _score[d.id] ?? 0;
       if (s > topScore) {
         topScore = s;
@@ -395,6 +396,7 @@ class SwipeDeck {
         breakfasts: bfs,
         breakfastsPerWeek: max(1, bfs.length),
         newBreakfastBudget: bfs.length,
+        maxWantToTry: max(1, dinners.where((d) => d.status == 'want_to_try').length),
       ),
       seed: seed ?? this.seed,
     );
