@@ -1,5 +1,6 @@
 // Offline-first sync: pull remote changes (last-write-wins on updated_at), then push local changes.
 // Pull comes first so a stale local row can never overwrite a newer remote one.
+import '../data/settings_repo.dart' show applySharedSettings;
 import '../db/database.dart';
 import 'remote_store.dart';
 import 'row_mapping.dart';
@@ -36,6 +37,12 @@ class SyncService {
       } catch (e) {
         report.errors[t] = e.toString();
       }
+    }
+    try {
+      // Household settings arrive as coach_notes rows (kind 'setting'): fold them into the local table.
+      await applySharedSettings(db);
+    } catch (e) {
+      report.errors['settings'] = e.toString();
     }
     if (report.ok) await settings.set(lastSyncKey, DateTime.now().toIso8601String());
     return report;

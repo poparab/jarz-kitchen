@@ -11,6 +11,13 @@ const bufferTarget = 2;
 const thawReminderFirstId = 1200;
 const thawReminderLastId = 1299;
 
+/// Breakfast "night before" reminders: one per evening for the next 7 nights.
+const breakfastReminderFirstId = 1800;
+const breakfastReminderLastId = 1899;
+
+/// How many evenings ahead the thaw and breakfast reminders are scheduled (tonight + 6).
+const reminderNightsAhead = 7;
+
 enum Expiry { ok, soon, today, expired }
 
 DateTime _d(DateTime d) => DateTime(d.year, d.month, d.day);
@@ -194,18 +201,26 @@ class ThawReminder {
   const ThawReminder(this.id, this.at, this.title, this.body, this.bagId);
 }
 
-/// 21:00 tonight for each frozen bag whose cook day is tomorrow.
+/// 21:00 on the evening before the cook day, for each frozen bag cooked within the next
+/// [reminderNightsAhead] nights (tomorrow .. 7 days ahead). Evenings already past are skipped.
 List<ThawReminder> planThawReminders(Iterable<FreezerBag> bags, DateTime now, {int hour = 21}) {
-  final tomorrow = _d(now).add(const Duration(days: 1));
-  final at = DateTime(now.year, now.month, now.day, hour);
-  if (!at.isAfter(now)) return const [];
-  final due = bags
-      .where((b) => !b.deleted && b.status == 'frozen' && b.location == 'freezer' && b.cookDay != null && _d(b.cookDay!) == tomorrow)
-      .toList()
-    ..sort((a, b) => a.id.compareTo(b.id));
+  final today = _d(now);
+  final due = <(DateTime, FreezerBag)>[];
+  for (final b in bags) {
+    if (b.deleted || b.status != 'frozen' || b.location != 'freezer' || b.cookDay == null) continue;
+    final cook = _d(b.cookDay!);
+    final at = DateTime(cook.year, cook.month, cook.day - 1, hour);
+    final ahead = DateTime.utc(cook.year, cook.month, cook.day).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
+    if (ahead < 1 || ahead > reminderNightsAhead || !at.isAfter(now)) continue;
+    due.add((at, b));
+  }
+  due.sort((x, y) {
+    final c = x.$1.compareTo(y.$1);
+    return c != 0 ? c : x.$2.id.compareTo(y.$2.id);
+  });
   final out = <ThawReminder>[];
   for (var i = 0; i < due.length && thawReminderFirstId + i <= thawReminderLastId; i++) {
-    final b = due[i];
+    final (at, b) = due[i];
     final note = (b.atThaw == null || b.atThaw!.isEmpty) ? '' : ' ${b.atThaw}';
     out.add(ThawReminder(
       thawReminderFirstId + i,
@@ -213,6 +228,34 @@ List<ThawReminder> planThawReminders(Iterable<FreezerBag> bags, DateTime now, {i
       'Move tomorrow\'s dinner to the fridge',
       '${b.treatment ?? b.label}: take it out of the freezer now.$note',
       b.id,
+    ));
+  }
+  return out;
+}
+
+class BreakfastReminder {
+  final int id;
+  final DateTime at;
+  final String title, body;
+  const BreakfastReminder(this.id, this.at, this.title, this.body);
+}
+
+/// 21:00 reminders for the "night before" breakfast steps of the next [reminderNightsAhead]
+/// mornings. [stepsByMorning] maps a morning (date) to its steps; id = 1800 + nights from today.
+List<BreakfastReminder> planBreakfastReminders(Map<DateTime, List<String>> stepsByMorning, DateTime now, {int hour = 21}) {
+  final today = _d(now);
+  final out = <BreakfastReminder>[];
+  for (var n = 0; n < reminderNightsAhead; n++) {
+    final evening = DateTime(today.year, today.month, today.day + n);
+    final morning = DateTime(today.year, today.month, today.day + n + 1);
+    final steps = stepsByMorning.entries.where((e) => _d(e.key) == morning).expand((e) => e.value).toList();
+    final at = DateTime(evening.year, evening.month, evening.day, hour);
+    if (steps.isEmpty || !at.isAfter(now)) continue;
+    out.add(BreakfastReminder(
+      breakfastReminderFirstId + n,
+      at,
+      'Tonight: set up the breakfast for tomorrow',
+      steps.join('; '),
     ));
   }
   return out;

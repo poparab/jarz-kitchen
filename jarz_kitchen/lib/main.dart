@@ -11,6 +11,7 @@ import 'core/data/settings_repo.dart';
 import 'core/db/database.dart';
 import 'core/l10n/l10n.dart';
 import 'core/notifications/notifications.dart';
+import 'core/notifications/payload_routes.dart';
 import 'core/providers.dart';
 import 'core/router.dart';
 import 'core/sync/sync_providers.dart';
@@ -118,6 +119,7 @@ class _AppLifecycleState extends ConsumerState<_AppLifecycle> with WidgetsBindin
   Future<void> _housekeeping() async {
     final db = ref.read(dbProvider);
     for (final job in <Future<void> Function()>[
+      () => backfillSharedSettings(db),
       () => applyReminders(db),
       () => scheduleThawReminders(db),
       () => updateHomeWidget(db),
@@ -130,8 +132,9 @@ class _AppLifecycleState extends ConsumerState<_AppLifecycle> with WidgetsBindin
     }
   }
 
-  void _go(String route) {
-    if (!route.startsWith('/')) return;
+  void _go(String payload) {
+    final route = routeForPayload(payload);
+    if (route == null) return;
     appRouter.go(route);
   }
 
@@ -150,5 +153,12 @@ class _AppLifecycleState extends ConsumerState<_AppLifecycle> with WidgetsBindin
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    // A finished sync may bring bags, plans and settings from the other device: re-plan the
+    // thaw / breakfast / reminder notifications from the merged data.
+    ref.listen<SyncState>(syncControllerProvider, (prev, next) {
+      if (!next.running && next.lastAt != null && next.lastAt != prev?.lastAt) _housekeeping();
+    });
+    return widget.child;
+  }
 }

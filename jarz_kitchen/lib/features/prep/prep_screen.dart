@@ -11,6 +11,7 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../freezer/label_widgets.dart';
+import 'midweek_day_picker.dart';
 import 'prep_list.dart';
 import 'prep_repository.dart';
 import 'prep_stock.dart';
@@ -146,6 +147,13 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
           onSelectionChanged: (v) => setState(() => _kindPick = v.first),
           ),
         ),
+        if (_kind == 'midweek')
+          TextButton.icon(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: () => showMidweekDayPicker(context, ref),
+            icon: const Icon(Icons.event_repeat),
+            label: Text(context.tr('Change day', 'غيّر اليوم')),
+          ),
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
           onPressed: () => _pickStart(s),

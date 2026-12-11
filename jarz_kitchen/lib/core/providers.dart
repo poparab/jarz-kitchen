@@ -27,6 +27,13 @@ DateTime prepWeekStart(DateTime d) {
   return day.subtract(Duration(days: back));
 }
 
+/// The prep week (Friday) that planning and shopping open on: on Thursday the current week is
+/// ending, so it is the coming week; any other day it is the current week.
+DateTime planningWeekStart(DateTime d) {
+  final start = prepWeekStart(d);
+  return dateOnly(d).weekday == DateTime.thursday ? start.add(const Duration(days: 7)) : start;
+}
+
 /// Person ids.
 const him = 'him';
 const her = 'her';

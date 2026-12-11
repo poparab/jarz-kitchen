@@ -186,6 +186,19 @@ class PrepRepository {
     return BuiltSession(row, result);
   }
 
+  /// After the mid-week day changed: if this week's mid-week session exists on the new day,
+  /// re-plan the prep reminders from it (marinade heads-ups + session start).
+  Future<void> refreshMidweekReminders(DateTime weekStart) async {
+    final day = sessionDayOf(weekStart, 'midweek', await midweekIndex());
+    final s = await sessionFor(day, 'midweek');
+    if (s == null) return;
+    await schedulePrepReminders(
+      startAt: s.startAt ?? defaultStart(day, 'midweek'),
+      kind: 'midweek',
+      planned: await plannedForWeek(weekStart),
+    );
+  }
+
   Future<void> setStart(String sessionId, DateTime startAt) =>
       (db.update(db.prepSessions)..where((s) => s.id.equals(sessionId)))
           .write(PrepSessionsCompanion(startAt: Value(startAt), updatedAt: Value(DateTime.now())));

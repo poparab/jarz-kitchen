@@ -6,9 +6,11 @@
 //   1000–1099 weigh-in · 1100–1199 rate dinner · 1200–1299 thaw/move bag
 //   1300–1399 marinade heads-up · 1400–1499 prep session · 1500–1599 training
 //   1600–1699 cook timers · 1700–1799 weekly review / planning
+//   1800–1899 breakfast night-before (1800 + nights from today, 7 nights ahead)
 //
-// Tap navigation: notification payloads are app routes (e.g. "/track", "/cook/dish-a1").
-// main.dart listens to [onTap] (and handles [launchPayload] once) and calls router.go(payload).
+// Tap navigation: payloads are app routes ("/track") or short tags ("freezer:<id>", "prep",
+// "breakfast"); main.dart maps them with routeForPayload (payload_routes.dart) for [onTap] and
+// the cold-start [launchPayload].
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';

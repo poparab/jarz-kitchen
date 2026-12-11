@@ -20,6 +20,9 @@ import '../../core/sync/sync_providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../auth/sign_in_panel.dart';
 import '../planner/rules/breakfast_rules.dart';
+import '../prep/midweek_day_picker.dart';
+import '../prep/prep_list.dart' show weekdayOfDayIndex;
+import '../prep/prep_repository.dart' show midweekIndexProvider;
 import '../security/app_lock.dart';
 import '../track/reminders.dart';
 import '../track/reminders_config.dart';
@@ -106,6 +109,17 @@ class _KitchenCard extends ConsumerWidget {
             },
           ),
       ]),
+      const SizedBox(height: 8),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        minVerticalPadding: 12,
+        leading: const Icon(Icons.event_repeat),
+        title: Text(context.tr('Mid-week sauce day', 'يوم تحضير منتصف الأسبوع')),
+        subtitle: Text(DateFormat('EEEE', Localizations.localeOf(context).toLanguageTag())
+            .format(DateTime(2024, 1, weekdayOfDayIndex(ref.watch(midweekIndexProvider))))),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => showMidweekDayPicker(context, ref),
+      ),
     ]);
   }
 }

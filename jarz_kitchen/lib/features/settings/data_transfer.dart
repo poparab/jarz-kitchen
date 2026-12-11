@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import '../../core/data/settings_repo.dart' show isSharedSettingKey, setSetting;
 import '../../core/db/database.dart';
 import '../../core/sync/row_mapping.dart';
 import '../../core/sync/settings_repo.dart';
@@ -62,7 +63,11 @@ Future<ImportResult> importAllJson(AppDatabase db, String text) async {
     for (final e in settings.entries) {
       final k = e.key.toString();
       if (_skipSetting(k) || e.value is! String) continue;
-      await repo.set(k, e.value as String);
+      if (isSharedSettingKey(k)) {
+        await setSetting(db, k, e.value as String);
+      } else {
+        await repo.set(k, e.value as String);
+      }
       s++;
     }
   }

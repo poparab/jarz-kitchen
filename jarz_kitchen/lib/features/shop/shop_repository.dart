@@ -9,11 +9,7 @@ import 'shopping_generator.dart';
 /// Which prep week (Friday) the shop screen shows. On Thursday it jumps to the coming week.
 class ShopWeekNotifier extends Notifier<DateTime> {
   @override
-  DateTime build() {
-    final t = today();
-    final start = prepWeekStart(t);
-    return t.weekday == DateTime.thursday ? start.add(const Duration(days: 7)) : start;
-  }
+  DateTime build() => planningWeekStart(today());
 
   void shift(int weeks) => state = state.add(Duration(days: 7 * weeks));
 }

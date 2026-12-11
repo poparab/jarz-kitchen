@@ -108,26 +108,44 @@ void main() {
 
   group('thaw reminders', () {
     final now = DateTime(2026, 12, 11, 12);
-    test('frozen bags cooked tomorrow get a 21:00 reminder with the at-thaw note', () {
+    test('frozen bags get a 21:00 reminder the evening before their cook day, with the at-thaw note', () {
       final r = planThawReminders([
         bag(id: 'a', cookDay: DateTime(2026, 12, 12), atThaw: 'add the lemon juice when it thaws'),
         bag(id: 'b', cookDay: DateTime(2026, 12, 13)),
         bag(id: 'c', cookDay: DateTime(2026, 12, 12), location: 'fridge', status: 'thawing'),
         bag(id: 'd', cookDay: DateTime(2026, 12, 12), status: 'used'),
+        bag(id: 'e', cookDay: DateTime(2026, 12, 18)),
+        bag(id: 'f', cookDay: DateTime(2026, 12, 19)), // 8 days ahead: too far
+        bag(id: 'g', cookDay: DateTime(2026, 12, 11)), // today: tonight is too late
       ], now);
-      expect(r.length, 1);
-      expect(r.single.at, DateTime(2026, 12, 11, 21));
-      expect(r.single.id, thawReminderFirstId);
-      expect(r.single.body, contains('add the lemon juice when it thaws'));
-      expect(r.single.bagId, 'a');
+      expect(r.map((x) => x.bagId), ['a', 'b', 'e']);
+      expect(r.map((x) => x.at), [DateTime(2026, 12, 11, 21), DateTime(2026, 12, 12, 21), DateTime(2026, 12, 17, 21)]);
+      expect(r.map((x) => x.id), [thawReminderFirstId, thawReminderFirstId + 1, thawReminderFirstId + 2]);
+      expect(r.first.body, contains('add the lemon juice when it thaws'));
     });
 
-    test('nothing after 21:00 and ids stay in range', () {
-      expect(planThawReminders([bag(cookDay: DateTime(2026, 12, 12))], DateTime(2026, 12, 11, 22)), isEmpty);
+    test('tonight is skipped after 21:00 but later nights stay; ids stay in range', () {
+      final late = DateTime(2026, 12, 11, 22);
+      expect(planThawReminders([bag(cookDay: DateTime(2026, 12, 12))], late), isEmpty);
+      expect(planThawReminders([bag(cookDay: DateTime(2026, 12, 13))], late).single.at, DateTime(2026, 12, 12, 21));
       final many = [for (var i = 0; i < 150; i++) bag(id: 'b$i', cookDay: DateTime(2026, 12, 12))];
       final r = planThawReminders(many, now);
       expect(r.length, 100);
       expect(r.last.id, thawReminderLastId);
+    });
+
+    test('breakfast night-before reminders: one per night for the next 7 mornings', () {
+      final r = planBreakfastReminders({
+        DateTime(2026, 12, 12): ['move burritos to the fridge'],
+        DateTime(2026, 12, 14): ['soak the chia', 'slice the fruit'],
+        DateTime(2026, 12, 14, 8): ['extra'],
+        DateTime(2026, 12, 19): ['too far'],
+      }, now);
+      expect(r.map((x) => x.id), [breakfastReminderFirstId, breakfastReminderFirstId + 2]);
+      expect(r.first.at, DateTime(2026, 12, 11, 21));
+      expect(r.last.at, DateTime(2026, 12, 13, 21));
+      expect(r.last.body, 'soak the chia; slice the fruit; extra');
+      expect(planBreakfastReminders({DateTime(2026, 12, 12): ['x']}, DateTime(2026, 12, 11, 22)), isEmpty);
     });
   });
 

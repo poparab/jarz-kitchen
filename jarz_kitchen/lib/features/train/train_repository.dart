@@ -2,6 +2,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/data/settings_repo.dart' as core_settings;
 import '../../core/db/database.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
@@ -16,8 +17,8 @@ class TrainRepository {
   Future<String?> getSetting(String key) async =>
       (await (db.select(db.settings)..where((t) => t.key.equals(key))).getSingleOrNull())?.value;
 
-  Future<void> setSetting(String key, String value) =>
-      db.into(db.settings).insertOnConflictUpdate(SettingsCompanion(key: Value(key), value: Value(value)));
+  /// Goes through the shared helper so household keys (train.schedule) sync to the other device.
+  Future<void> setSetting(String key, String value) => core_settings.setSetting(db, key, value);
 
   Stream<String?> watchSetting(String key) =>
       (db.select(db.settings)..where((t) => t.key.equals(key))).watchSingleOrNull().map((r) => r?.value);

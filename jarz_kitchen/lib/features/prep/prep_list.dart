@@ -27,6 +27,13 @@ const midweekDaySettingKey = 'prep.midweekDay';
 /// Weekday number (DateTime.monday..sunday) -> day index from the prep-week Friday.
 int dayIndexOfWeekday(int weekday) => (weekday - DateTime.friday) % 7;
 
+/// Inverse of [dayIndexOfWeekday]: day index from the prep-week Friday -> DateTime weekday.
+int weekdayOfDayIndex(int index) => (index + DateTime.friday - 1) % 7 + 1;
+
+/// Weekdays the mid-week session can be moved to (Sunday..Wednesday). Friday and Saturday are the
+/// big prep days and fall back to Tuesday in [midweekIndexFromWeekday].
+const midweekPickableWeekdays = [DateTime.sunday, DateTime.monday, DateTime.tuesday, DateTime.wednesday];
+
 /// Mid-week session index from the stored weekday; Friday/Saturday/invalid fall back to Tuesday.
 int midweekIndexFromWeekday(int? weekday) {
   if (weekday == null || weekday < 1 || weekday > 7) return defaultMidweekIndex;

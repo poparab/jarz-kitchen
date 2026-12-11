@@ -10,10 +10,10 @@ import '../prep/prep_list.dart' show reheatNote;
 import '../prep/prep_stock.dart';
 import 'rules/auto_plan.dart';
 
-/// Friday that starts the week being viewed.
+/// Friday that starts the week being viewed (next week on Thursday, like Shop).
 class PlanWeekNotifier extends Notifier<DateTime> {
   @override
-  DateTime build() => prepWeekStart(today());
+  DateTime build() => planningWeekStart(today());
   void set(DateTime friday) => state = dateOnly(friday);
   void shift(int weeks) => state = state.add(Duration(days: 7 * weeks));
 }

@@ -99,32 +99,40 @@ class FreezerRepository {
 final freezerRepoProvider = Provider<FreezerRepository>((ref) => FreezerRepository(ref.watch(dbProvider)));
 final freezerBagsProvider = StreamProvider<List<FreezerBag>>((ref) => ref.watch(freezerRepoProvider).watchAll());
 
-/// Call on app start (and after bags change): schedules a 21:00 notification for
-/// every frozen bag cooked tomorrow. Ids 1200-1299; clears the range first, so it
-/// is idempotent.
+/// Call on app start/resume, after a sync, and after bags or plans change: schedules a 21:00
+/// notification on the evening before the cook day of every frozen bag (next 7 nights), plus the
+/// breakfast "night before" steps of the next 7 mornings. Ids 1200-1299 (thaw) and 1800-1899
+/// (breakfast); both ranges are cleared first, so it is idempotent and leaves nothing stale.
 Future<void> scheduleThawReminders(AppDatabase db, {DateTime? now}) async {
   final n = NotificationsService.instance;
+  final t = now ?? DateTime.now();
   await n.cancelRange(thawReminderFirstId, thawReminderLastId);
+  await n.cancelRange(breakfastReminderFirstId, breakfastReminderLastId);
   final bags = await FreezerRepository(db).all();
-  for (final r in planThawReminders(bags, now ?? DateTime.now())) {
+  for (final r in planThawReminders(bags, t)) {
     await n.scheduleAt(r.id, r.at, r.title, r.body, payload: 'freezer:${r.bagId}');
   }
-  // Tomorrow's breakfast "night before" steps (e.g. move burritos to the fridge), 21:00 tonight.
-  final t = now ?? DateTime.now();
-  final at = DateTime(t.year, t.month, t.day, 21);
-  if (at.isAfter(t)) {
-    final tomorrow = DateTime(t.year, t.month, t.day + 1);
-    final entries = await (db.select(db.planEntries)
-          ..where((e) => e.deleted.equals(false) & e.slot.equals('breakfast') & e.day.equals(tomorrow) & e.dishId.isNotNull()))
-        .get();
-    final steps = <String>[];
-    for (final e in entries) {
-      final d = await (db.select(db.dishes)..where((x) => x.id.equals(e.dishId!))).getSingleOrNull();
-      if (d == null) continue;
-      steps.addAll(ServiceCard.parse(d.serviceJson).nightBefore.map((b) => b.text));
+  final first = DateTime(t.year, t.month, t.day + 1);
+  final end = DateTime(t.year, t.month, t.day + reminderNightsAhead + 1);
+  final entries = await (db.select(db.planEntries)
+        ..where((e) =>
+            e.deleted.equals(false) &
+            e.slot.equals('breakfast') &
+            e.day.isBiggerOrEqualValue(first) &
+            e.day.isSmallerThanValue(end) &
+            e.dishId.isNotNull()))
+      .get();
+  final stepsByMorning = <DateTime, List<String>>{};
+  final serviceCache = <String, List<String>>{};
+  for (final e in entries) {
+    final id = e.dishId!;
+    if (!serviceCache.containsKey(id)) {
+      final d = await (db.select(db.dishes)..where((x) => x.id.equals(id))).getSingleOrNull();
+      serviceCache[id] = d == null ? const [] : ServiceCard.parse(d.serviceJson).nightBefore.map((b) => b.text).toList();
     }
-    if (steps.isNotEmpty) {
-      await n.scheduleAt(thawReminderLastId, at, 'Tonight: set up the breakfast for tomorrow', steps.join('; '), payload: 'prep');
-    }
+    stepsByMorning.putIfAbsent(DateTime(e.day.year, e.day.month, e.day.day), () => []).addAll(serviceCache[id]!);
+  }
+  for (final r in planBreakfastReminders(stepsByMorning, t)) {
+    await n.scheduleAt(r.id, r.at, r.title, r.body, payload: 'breakfast');
   }
 }
