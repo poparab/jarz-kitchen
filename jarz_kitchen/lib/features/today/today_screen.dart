@@ -22,6 +22,7 @@ import '../cook/dish_status.dart';
 import '../planner/swipe/swipe_repository.dart';
 import '../planner/swipe/swipe_state.dart' show swipeRoute;
 import 'mise_cards.dart';
+import 'service_on_today.dart';
 import 'today_logic.dart';
 import 'today_repository.dart';
 
@@ -181,6 +182,7 @@ class _DinnerCard extends ConsumerWidget {
         const SizedBox(height: AppSpace.s),
         who(her, eitherTasks.isEmpty ? context.tr('chop the salad veg and set out the protein', 'تقطّع خضار السلطة وتطلّع البروتين') : eitherTasks.join(context.tr(', ', '، '))),
         who(him, context.tr('cook it', 'يطبخه')),
+        if (dish != null) DinnerServiceSection(dish: dish, day: dateOnly(e.day)),
         if (dish != null) ...[
           const SizedBox(height: AppSpace.m),
           SizedBox(
@@ -466,11 +468,11 @@ class _MealsCard extends ConsumerWidget {
     final entries = ref.watch(planDayProvider(today())).value ?? const <PlanEntry>[];
     final dishes = ref.watch(dishesByIdProvider).value ?? const <String, Dish>{};
     String label(PlanEntry e) => dishes[e.dishId] != null ? dishTitle(context, dishes[e.dishId]!) : (e.freeText ?? '');
-    final rows = <(String, String)>[];
+    final rows = <(String, String, Dish?)>[];
     for (final slot in const ['breakfast', 'lunch', 'snack']) {
       for (final e in entries.where((e) => e.slot == slot)) {
         final l = label(e);
-        if (l.isNotEmpty) rows.add((_slotName(context, slot), l));
+        if (l.isNotEmpty) rows.add((_slotName(context, slot), l, slot == 'breakfast' ? dishes[e.dishId] : null));
       }
     }
     return SectionCard(
@@ -484,7 +486,10 @@ class _MealsCard extends ConsumerWidget {
             ])
           : Column(children: [
               for (final r in rows)
-                Padding(
+                if (r.$3 != null)
+                  BreakfastRow(slotLabel: r.$1, dish: r.$3!)
+                else
+                  Padding(
                   padding: const EdgeInsetsDirectional.symmetric(vertical: 3),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     SizedBox(width: 92, child: Text(r.$1, style: const TextStyle(fontWeight: FontWeight.w600))),
