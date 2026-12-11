@@ -58,7 +58,7 @@ Future<void> applyReminders(AppDatabase db) async {
       c.planWeek.minute,
       tr('Plan next week', 'خطّط للأسبوع الجاي'),
       tr('Pick the dinners and order the groceries for Friday.', 'اختار العشاوات واطلب البقالة ليوم الجمعة.'),
-      payload: '/plan',
+      payload: '/plan/swipe',
     );
   }
   if (c.rateDinner.on) await _scheduleRateDinner(db, c.rateDinner, ar);

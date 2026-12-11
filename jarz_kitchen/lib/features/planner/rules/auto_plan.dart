@@ -37,31 +37,45 @@ Future<List<int>> readSwimDays(AppDatabase db) async {
   return const [];
 }
 
-enum _Need { chicken, red, fish, shrimp, any }
+/// The protein slots of the weekly rhythm (3 chicken, 2 red, 1 fish, 1 shrimp/seafood).
+enum ProteinNeed { chicken, red, fish, shrimp, any }
 
-bool _matches(Dish d, _Need n) {
+/// The week's rhythm as one entry per dinner.
+const rhythmNeeds = [
+  ProteinNeed.chicken, ProteinNeed.chicken, ProteinNeed.chicken,
+  ProteinNeed.red, ProteinNeed.red,
+  ProteinNeed.fish,
+  ProteinNeed.shrimp,
+];
+
+/// Grouper / emperor: at most one per week.
+bool isLimitedFish(Dish d) => _limited.hasMatch(d.name);
+
+/// Does [d] fill the rhythm slot [n]?
+bool needMatches(Dish d, ProteinNeed n) {
   final t = d.proteinType;
   switch (n) {
-    case _Need.chicken:
+    case ProteinNeed.chicken:
       return t == 'chicken';
-    case _Need.red:
+    case ProteinNeed.red:
       return t == 'beef' || t == 'lamb';
-    case _Need.fish:
+    case ProteinNeed.fish:
       return t == 'fish';
-    case _Need.shrimp:
+    case ProteinNeed.shrimp:
       return t == 'shrimp' || t == 'seafood';
-    case _Need.any:
+    case ProteinNeed.any:
       return true;
   }
 }
 
-_Need _needOf(Dish d) {
+/// Which rhythm slot [d] fills (`any` when its protein is not part of the rhythm).
+ProteinNeed needOfDish(Dish d) {
   final t = d.proteinType;
-  if (t == 'chicken') return _Need.chicken;
-  if (t == 'beef' || t == 'lamb') return _Need.red;
-  if (t == 'fish') return _Need.fish;
-  if (t == 'shrimp' || t == 'seafood') return _Need.shrimp;
-  return _Need.any;
+  if (t == 'chicken') return ProteinNeed.chicken;
+  if (t == 'beef' || t == 'lamb') return ProteinNeed.red;
+  if (t == 'fish') return ProteinNeed.fish;
+  if (t == 'shrimp' || t == 'seafood') return ProteinNeed.shrimp;
+  return ProteinNeed.any;
 }
 
 final _limited = RegExp(r'grouper|emperor|hamour|وقار|شعور', caseSensitive: false);
@@ -98,6 +112,9 @@ class DraftInput {
   /// Protein each person should get from breakfast + dinner (their daily minimum minus the
   /// snack's share). Null = no preference.
   final MealCaps? proteinFloors;
+
+  /// How many different breakfasts alternate over the week (2 by default; the swipe deck can use 3).
+  final int breakfastsPerWeek;
   const DraftInput({
     required this.friday,
     required this.dinners,
@@ -116,7 +133,52 @@ class DraftInput {
     this.caps,
     this.lockedBreakfasts = const {},
     this.proteinFloors,
+    this.breakfastsPerWeek = 2,
   });
+
+  /// The same input with another candidate pool (used by the swipe deck to plan only what was picked).
+  DraftInput withPools({
+    required List<Dish> dinners,
+    required List<Dish> breakfasts,
+    int? breakfastsPerWeek,
+    int? newBreakfastBudget,
+  }) =>
+      DraftInput(
+        friday: friday,
+        dinners: dinners,
+        breakfasts: breakfasts,
+        avgStars: avgStars,
+        verdictScore: verdictScore,
+        recentIds: recentIds,
+        lockedDinnerDish: lockedDinnerDish,
+        lockedBreakfastDays: lockedBreakfastDays,
+        swimDays: swimDays,
+        lockedCarbDays: lockedCarbDays,
+        houseIds: houseIds,
+        dishComponents: dishComponents,
+        triedBreakfastIds: triedBreakfastIds,
+        newBreakfastBudget: newBreakfastBudget ?? this.newBreakfastBudget,
+        caps: caps,
+        lockedBreakfasts: lockedBreakfasts,
+        proteinFloors: proteinFloors,
+        breakfastsPerWeek: breakfastsPerWeek ?? this.breakfastsPerWeek,
+      );
+}
+
+/// How much the planner likes [d] (before the day bonus and the random jitter): status, ratings,
+/// verdicts and house-sauce fit, plus the Friday/Saturday day bonuses when [day] is given.
+double dinnerScore(DraftInput inp, Dish d, [DateTime? day]) {
+  var s = switch (d.status) { 'keep' => 1.0, 'tweak' => -0.3, 'want_to_try' => 0.25, _ => 0.0 };
+  final avg = inp.avgStars[d.id];
+  if (avg != null) s += (avg - 3) * 0.4;
+  s += (inp.verdictScore[d.id] ?? 0) * 0.15;
+  if (day != null) {
+    if (day.weekday == DateTime.friday && cooksItself(d)) s += 2;
+    if (day.weekday == DateTime.saturday && d.difficulty != 'easy') s += 0.8;
+    if (day.weekday == DateTime.saturday && (d.proteinType == 'beef' || d.proteinType == 'lamb')) s += 0.4;
+  }
+  s += houseBonus(inp.dishComponents[d.id] ?? const [], inp.houseIds);
+  return s;
 }
 
 class DraftResult {
@@ -135,11 +197,11 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
   final open = days.where((d) => !inp.lockedDinnerDish.containsKey(d)).toList();
 
   // rhythm needs minus what locked dinners already cover
-  final need = <_Need>[
-    ..._rep(_Need.chicken, 3),
-    ..._rep(_Need.red, 2),
-    _Need.fish,
-    _Need.shrimp,
+  final need = <ProteinNeed>[
+    ..._rep(ProteinNeed.chicken, 3),
+    ..._rep(ProteinNeed.red, 2),
+    ProteinNeed.fish,
+    ProteinNeed.shrimp,
   ];
   var limitedUsed = 0;
   var wantUsed = 0;
@@ -148,7 +210,7 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     usedIds.add(id);
     final d = dishById[id];
     if (d == null) continue;
-    final n = _needOf(d);
+    final n = needOfDish(d);
     need.remove(n);
     if (_limited.hasMatch(d.name)) limitedUsed++;
     if (d.status == 'want_to_try') wantUsed++;
@@ -177,9 +239,9 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     // The week always wants two alternating breakfasts. While fewer than two have been tried
     // (the first weeks), new ones may fill the gap, so no breakfast runs all seven days.
     final triedAvail = ranked.where((d) => inp.triedBreakfastIds.contains(d.id)).length;
-    final budget = max(inp.newBreakfastBudget, 2 - triedAvail);
+    final budget = max(inp.newBreakfastBudget, inp.breakfastsPerWeek - triedAvail);
     for (final d in ranked) {
-      if (picked.length >= 2) break;
+      if (picked.length >= inp.breakfastsPerWeek) break;
       final isNew = !inp.triedBreakfastIds.contains(d.id);
       if (isNew && fresh >= budget) continue;
       if (isNew) fresh++;
@@ -222,26 +284,26 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     }
   }
   // class per open day: Sat = chef's night (red first), Fri = fish/chicken (cooks itself)
-  final assign = <DateTime, _Need>{};
+  final assign = <DateTime, ProteinNeed>{};
   final order = [...open]..sort((a, b) {
       int rank(DateTime x) => x.weekday == DateTime.saturday ? 0 : (x.weekday == DateTime.friday ? 1 : 2);
       return rank(a).compareTo(rank(b)) != 0 ? rank(a).compareTo(rank(b)) : a.compareTo(b);
     });
   final remaining = [...need];
-  _Need? pickFrom(List<_Need> prefs) {
+  ProteinNeed? pickFrom(List<ProteinNeed> prefs) {
     for (final p in prefs) {
       if (remaining.remove(p)) return p;
     }
     return null;
   }
 
-  final prevClass = <DateTime, _Need>{};
+  final prevClass = <DateTime, ProteinNeed>{};
   for (final day in order) {
-    _Need? c;
+    ProteinNeed? c;
     if (day.weekday == DateTime.saturday) {
-      c = pickFrom([_Need.red, _Need.fish, _Need.shrimp, _Need.chicken]);
+      c = pickFrom([ProteinNeed.red, ProteinNeed.fish, ProteinNeed.shrimp, ProteinNeed.chicken]);
     } else if (day.weekday == DateTime.friday) {
-      c = pickFrom([_Need.fish, _Need.chicken, _Need.shrimp, _Need.red]);
+      c = pickFrom([ProteinNeed.fish, ProteinNeed.chicken, ProteinNeed.shrimp, ProteinNeed.red]);
     } else {
       // weeknight: avoid the same class as the previous day when possible
       final before = day.subtract(const Duration(days: 1));
@@ -254,20 +316,10 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
         remaining.remove(c);
       }
     }
-    assign[day] = c ?? _Need.any;
+    assign[day] = c ?? ProteinNeed.any;
   }
 
-  double score(Dish d, DateTime day) {
-    var s = switch (d.status) { 'keep' => 1.0, 'tweak' => -0.3, 'want_to_try' => 0.25, _ => 0.0 };
-    final avg = inp.avgStars[d.id];
-    if (avg != null) s += (avg - 3) * 0.4;
-    s += (inp.verdictScore[d.id] ?? 0) * 0.15;
-    if (day.weekday == DateTime.friday && cooksItself(d)) s += 2;
-    if (day.weekday == DateTime.saturday && d.difficulty != 'easy') s += 0.8;
-    if (day.weekday == DateTime.saturday && (d.proteinType == 'beef' || d.proteinType == 'lamb')) s += 0.4;
-    s += houseBonus(inp.dishComponents[d.id] ?? const [], inp.houseIds);
-    return s + rng.nextDouble() * 0.6;
-  }
+  double score(Dish d, DateTime day) => dinnerScore(inp, d, day) + rng.nextDouble() * 0.6;
 
   bool dayOk(Dish d, DateTime day) {
     if (day.weekday == DateTime.saturday || day.weekday == DateTime.friday) return true;
@@ -297,7 +349,7 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     return max((f.him - himB) / 2, f.her - herB);
   }
 
-  Dish? best(DateTime day, _Need n,
+  Dish? best(DateTime day, ProteinNeed n,
       {required bool strictDay, required bool strictRecent, bool strictCap = false, bool strictProtein = false, bool lightest = false}) {
     Dish? top;
     var topScore = -1e9;
@@ -307,7 +359,7 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
       if (usedIds.contains(d.id)) continue;
       if (room != null && (d.kcalPerPortion ?? 0) > room) continue;
       if (need != null && (d.proteinPerPortion ?? 0) < need) continue;
-      if (!_matches(d, n)) continue;
+      if (!needMatches(d, n)) continue;
       if (strictDay && !dayOk(d, day)) continue;
       if (strictRecent && inp.recentIds.contains(d.id)) continue;
       if (d.status == 'want_to_try' && wantUsed >= 1) continue;
@@ -334,9 +386,9 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
         (inp.caps != null ? best(day, n, strictDay: true, strictRecent: false, lightest: true) : null) ??
         best(day, n, strictDay: true, strictRecent: true) ??
         best(day, n, strictDay: true, strictRecent: false) ??
-        best(day, _Need.any, strictDay: true, strictRecent: true) ??
-        best(day, _Need.any, strictDay: true, strictRecent: false) ??
-        best(day, _Need.any, strictDay: false, strictRecent: false);
+        best(day, ProteinNeed.any, strictDay: true, strictRecent: true) ??
+        best(day, ProteinNeed.any, strictDay: true, strictRecent: false) ??
+        best(day, ProteinNeed.any, strictDay: false, strictRecent: false);
     if (pick == null) continue;
     usedIds.add(pick.id);
     if (pick.status == 'want_to_try') wantUsed++;
@@ -396,7 +448,7 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
   return DraftResult(dinners, breakfasts, carb);
 }
 
-List<_Need> _rep(_Need n, int c) => List.filled(c, n);
+List<ProteinNeed> _rep(ProteinNeed n, int c) => List.filled(c, n);
 
 /// kcal kept back from each person's daily max for the day's snack(s); breakfast already
 /// includes the morning coffee.
@@ -436,12 +488,37 @@ MealCaps? mealCaps(Iterable<Person> people) {
   return MealCaps(him: him ?? double.infinity, her: her ?? double.infinity);
 }
 
-/// Load everything from the database and draft a week.
-Future<List<PlanEntriesCompanion>> draftWeek(
+/// Everything the planner reads from the database for one week, so Draft and the swipe deck
+/// share the same data and rules. [input] holds the FULL candidate pools.
+class DraftContext {
+  final DateTime friday;
+  final DraftInput input;
+  final List<Dish> dishes;
+  final List<Person> people;
+
+  /// Dishes that were cooked or rated at least once; every other dinner is "new".
+  final Set<String> triedDishIds;
+
+  /// How many never-cooked dinners the swipe deck may show per week.
+  final int newDinnerBudget;
+  const DraftContext({
+    required this.friday,
+    required this.input,
+    required this.dishes,
+    required this.people,
+    required this.triedDishIds,
+    this.newDinnerBudget = 2,
+  });
+}
+
+/// Reads the dishes, ratings, plan and settings and builds the planner input. Entries in
+/// [lockedIds] keep their slots. With [persistHouseSet] false, a missing house sauce set is
+/// computed for scoring but not saved (the swipe deck saves it from the chosen dinners).
+Future<DraftContext> loadDraftContext(
   AppDatabase db,
   DateTime friday, {
   Set<String> lockedIds = const {},
-  int seed = 0,
+  bool persistHouseSet = true,
 }) async {
   final fri = dateOnly(friday);
   final end = fri.add(const Duration(days: 7));
@@ -516,7 +593,7 @@ Future<List<PlanEntriesCompanion>> draftWeek(
       sauceIds: {for (final c in comps.values) if (houseSauceRoles.contains(c.role)) c.id},
       extraIds: {for (final c in comps.values) if (houseExtraRoles.contains(c.role)) c.id},
     );
-    if (house.isNotEmpty) await writeHouseSet(db, fri, house);
+    if (house.isNotEmpty && persistHouseSet) await writeHouseSet(db, fri, house);
   }
 
   final bfIds = {for (final d in dishes) if (d.mealType == 'breakfast') d.id};
@@ -526,8 +603,13 @@ Future<List<PlanEntriesCompanion>> draftWeek(
   ];
   final base = int.tryParse(await getSetting(db, newPerWeekKey) ?? '') ?? defaultNewPerWeek;
 
-  final res = chooseWeek(
-    DraftInput(
+  final cookedIds = {for (final e in entries) if (e.dishId != null && e.status == 'cooked') e.dishId!};
+  return DraftContext(
+    friday: fri,
+    dishes: dishes,
+    people: people,
+    triedDishIds: {...cookedIds, for (final r in ratings) r.dishId},
+    input: DraftInput(
       triedBreakfastIds: tried,
       newBreakfastBudget: noveltyBudget(base, bfVerdicts),
       friday: fri,
@@ -546,8 +628,18 @@ Future<List<PlanEntriesCompanion>> draftWeek(
       proteinFloors: proteinFloors(people),
       lockedBreakfasts: lockedBreakfastDish,
     ),
-    seed: seed,
   );
+}
+
+/// Load everything from the database and draft a week.
+Future<List<PlanEntriesCompanion>> draftWeek(
+  AppDatabase db,
+  DateTime friday, {
+  Set<String> lockedIds = const {},
+  int seed = 0,
+}) async {
+  final ctx = await loadDraftContext(db, friday, lockedIds: lockedIds);
+  final res = chooseWeek(ctx.input, seed: seed);
 
   final out = <PlanEntriesCompanion>[];
   res.dinners.forEach((day, dishId) {

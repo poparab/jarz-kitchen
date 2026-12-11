@@ -19,6 +19,8 @@ import '../track/track_screen.dart' show verdictColor, verdictLabelOf;
 import '../track/track_widgets.dart';
 import '../track/trend_math.dart';
 import '../cook/dish_status.dart';
+import '../planner/swipe/swipe_repository.dart';
+import '../planner/swipe/swipe_state.dart' show swipeRoute;
 import 'mise_cards.dart';
 import 'today_logic.dart';
 import 'today_repository.dart';
@@ -46,6 +48,7 @@ class TodayScreen extends ConsumerWidget {
     final cards = <Widget>[
       if (ref.watch(backendStatusProvider) == BackendStatus.signedOut) const _SignInCard(),
       if (device.hasValue && device.value == null) const DevicePersonCard(),
+      if (_planNextWeekDue(now)) const _PlanNextWeekCard(),
       const _DinnerCard(),
       _RateCard(person: person),
       const _MoveBagCard(),
@@ -74,6 +77,37 @@ class TodayScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// ------------------------------------------------------------------ plan next week
+
+/// Wednesday to Friday: time to plan the week that starts on the coming Friday (today on Friday).
+bool _planNextWeekDue(DateTime now) => now.weekday >= DateTime.wednesday && now.weekday <= DateTime.friday;
+
+DateTime _comingFriday(DateTime now) => dateOnly(now).add(Duration(days: (DateTime.friday - now.weekday) % 7));
+
+class _PlanNextWeekCard extends ConsumerWidget {
+  const _PlanNextWeekCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final week = _comingFriday(DateTime.now());
+    if (ref.watch(confirmStampProvider(week)) != null) return const SizedBox.shrink();
+    return SectionCard(
+      title: context.tr('Plan next week', 'خطط الأسبوع الجاي'),
+      icon: Icons.swipe,
+      onTap: () => context.push(swipeRoute(week)),
+      child: Row(children: [
+        Expanded(child: Text(context.tr('About 3 minutes: swipe the dinners and breakfasts, then confirm.', 'حوالي 3 دقايق: اسحب العشاوات والفطار وبعدين أكد.'))),
+        const SizedBox(width: 8),
+        FilledButton(
+          style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+          onPressed: () => context.push(swipeRoute(week)),
+          child: Text(context.tr('Plan', 'خطط')),
+        ),
+      ]),
     );
   }
 }

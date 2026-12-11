@@ -9,6 +9,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../library/library_repository.dart';
 import '../library/library_widgets.dart';
+import '../shop/shop_repository.dart' show shopUiProvider;
 import '../prep/prep_list.dart' show isReheatEntry, isReheatOk;
 import 'dish_picker.dart';
 import 'house_row.dart';
@@ -16,6 +17,8 @@ import 'plan_repository.dart';
 import 'rules/auto_plan.dart';
 import 'rules/household_rules.dart';
 import 'rules/plates.dart';
+import 'swipe/swipe_repository.dart';
+import 'swipe/swipe_state.dart';
 
 const _slots = ['breakfast', 'dinner', 'snack'];
 const _entryStatuses = ['planned', 'cooked', 'skipped', 'eaten_out'];
@@ -117,7 +120,13 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
         Padding(
           padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 4),
           child: Wrap(spacing: 8, runSpacing: 4, children: [
-            FilledButton.icon(onPressed: () => _draft(week, entries), icon: const Icon(Icons.auto_awesome), label: Text(context.tr('Draft week', 'خطط الأسبوع'))),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: () => context.push(swipeRoute(week)),
+              icon: const Icon(Icons.swipe),
+              label: Text(context.tr('Plan the week', 'خطط الأسبوع بالسحب')),
+            ),
+            OutlinedButton.icon(onPressed: () => _draft(week, entries), icon: const Icon(Icons.auto_awesome), label: Text(context.tr('Draft week', 'خطط الأسبوع'))),
             OutlinedButton.icon(
               onPressed: entries.isEmpty
                   ? null
@@ -133,6 +142,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
             OutlinedButton.icon(onPressed: () => context.push('/prep'), icon: const Icon(Icons.timer_outlined), label: Text(context.tr('Prep', 'التحضير'))),
           ]),
         ),
+        if (entriesAsync.hasValue) _ConfirmStrip(week: week, entries: entries),
         HouseSaucesRow(week: week),
         BreakfastFlagsRow(entries: entries, dishById: dishById),
         Expanded(
@@ -168,6 +178,66 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
           }),
         ),
       ]),
+    );
+  }
+}
+
+/// "Confirmed" chip, or the amber banner when the plan changed after confirming.
+class _ConfirmStrip extends ConsumerStatefulWidget {
+  final DateTime week;
+  final List<PlanEntry> entries;
+  const _ConfirmStrip({required this.week, required this.entries});
+
+  @override
+  ConsumerState<_ConfirmStrip> createState() => _ConfirmStripState();
+}
+
+class _ConfirmStripState extends ConsumerState<_ConfirmStrip> {
+  bool _busy = false;
+
+  Future<void> _update() async {
+    setState(() => _busy = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final msg = context.tr('Shopping list updated', 'قائمة التسوق اتحدثت');
+    try {
+      await ref.read(swipeRepositoryProvider).refreshShopping(widget.week, includeBuffer: ref.read(shopUiProvider).buffer);
+      messenger.showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stamp = ref.watch(confirmStampProvider(widget.week));
+    if (stamp == null) return const SizedBox.shrink();
+    if (stamp.hash == planHash(widget.entries)) {
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
+          child: Chip(
+            avatar: const Icon(Icons.check_circle, size: 18, color: AppColors.herb),
+            label: Text(context.tr('Confirmed', 'متأكد')),
+          ),
+        ),
+      );
+    }
+    return Material(
+      color: AppColors.saffron.withValues(alpha: 0.22),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 8, 6),
+        child: Row(children: [
+          const Icon(Icons.warning_amber_rounded, color: AppColors.saffron),
+          const SizedBox(width: 8),
+          Expanded(child: Text(context.tr('Plan changed after confirming — update shopping list', 'الخطة اتغيرت بعد التأكيد — حدّث قائمة التسوق'), style: const TextStyle(fontWeight: FontWeight.w600))),
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: _busy ? null : _update,
+            child: Text(context.tr('Update', 'حدّث')),
+          ),
+        ]),
+      ),
     );
   }
 }

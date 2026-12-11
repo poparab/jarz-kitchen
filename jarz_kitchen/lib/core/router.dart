@@ -3,6 +3,7 @@
 //
 //   /                      Today            (features/today)
 //   /plan                  Planner          (features/planner)
+//   /plan/swipe[?week=yyyy-mm-dd]  Swipe to plan the week (features/planner/swipe)
 //   /kitchen               Kitchen hub      (features/kitchen)
 //   /library               Library          (features/library)
 //   /library/dish/:id      Dish detail
@@ -32,6 +33,7 @@ import '../features/library/dish_detail_screen.dart';
 import '../features/library/dish_edit_screen.dart';
 import '../features/library/library_screen.dart';
 import '../features/planner/planner_screen.dart';
+import '../features/planner/swipe/swipe_screen.dart';
 import '../features/prep/prep_fridge_screen.dart';
 import '../features/prep/prep_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -55,6 +57,10 @@ final appRouter = GoRouter(
         StatefulShellBranch(routes: [GoRoute(path: '/train', builder: (c, s) => const TrainScreen())]),
         StatefulShellBranch(routes: [GoRoute(path: '/track', builder: (c, s) => const TrackScreen())]),
       ],
+    ),
+    GoRoute(
+      path: '/plan/swipe',
+      builder: (c, s) => SwipeScreen(week: DateTime.tryParse(s.uri.queryParameters['week'] ?? '')),
     ),
     GoRoute(path: '/library', builder: (c, s) => const LibraryScreen()),
     GoRoute(path: '/library/dish/:id', builder: (c, s) => DishDetailScreen(id: s.pathParameters['id']!)),

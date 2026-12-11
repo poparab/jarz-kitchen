@@ -8,6 +8,7 @@ void main() {
   test('isSharedSettingKey: household keys shared, per-device keys never', () {
     for (final k in [
       'plan.house.2026-12-11',
+      'plan.confirmed.2026-12-11',
       'prep.mise.abc',
       'prep.midweekDay',
       'kitchen.appliances',
