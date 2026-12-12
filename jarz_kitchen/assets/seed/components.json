@@ -3213,7 +3213,7 @@
    }
   ],
   "steps": [
-   "Mix, rub on the chicken (no acid), freeze flat.",
+   "Mix everything (no acid); it freezes flat.",
    "Add 30 g lime juice at thaw."
   ],
   "keepsDays": 4,
@@ -3306,7 +3306,7 @@
    }
   ],
   "steps": [
-   "Mix; coat the chops; fridge overnight (up to 24 h).",
+   "Mix everything; the marinade keeps overnight in the fridge (up to 24 h).",
    "Salt at the grill."
   ],
   "keepsDays": 2,
@@ -3654,7 +3654,7 @@
    }
   ],
   "steps": [
-   "Mix everything; coat the sliced beef; freeze flat."
+   "Mix everything."
   ],
   "keepsDays": 3,
   "freezable": true,
@@ -3731,8 +3731,8 @@
    "who": "either",
    "finishSteps": [
     {
-     "text": "Cut the cucumber, salt 10 min, drain, toss with 35 g of the dressing.",
-     "textAr": "قطّع الخيار وملّحه 10 دقايق وصفّيه وقلّبه بـ 35 جم من الصوص."
+     "text": "Drain the salted cucumber (cut and salted 10 min earlier) and toss with 35 g of the dressing.",
+     "textAr": "صفّي الخيار المملّح (اللي اتقطّع واتملّح من 10 دقايق) وقلّبه بـ 35 جم من الصوص."
     }
    ],
    "container": "Glass jar with lid",
@@ -3899,7 +3899,7 @@
    }
   ],
   "steps": [
-   "Mix everything (no lemon); coat the thighs; freeze flat.",
+   "Mix everything (no lemon).",
    "Add lemon juice at thaw."
   ],
   "keepsDays": 3,
@@ -4125,8 +4125,8 @@
    "who": "either",
    "finishSteps": [
     {
-     "text": "Slice the cucumber paper-thin, salt 10 min, drain and dress with 30 g.",
-     "textAr": "قطّع الخيار شرايح رفيعة جداً وملّحه 10 دقايق وصفّيه وتبّله بـ 30 جم."
+     "text": "Drain the salted cucumber (sliced and salted 10 min earlier) and dress with 30 g.",
+     "textAr": "صفّي الخيار المملّح (اللي اتقطّع واتملّح من 10 دقايق) وتبّله بـ 30 جم."
     }
    ],
    "container": "Glass jar with lid",
@@ -6282,8 +6282,8 @@
   ],
   "steps": [
    {
-    "text": "Mix; coat the steak 30 min to 2 h. Garlic in oil/soy: 7 days fridge or freeze.",
-    "textAr": "اخلط؛ دهن الستيك من نص ساعة لساعتين. ثوم في زيت وصويا: 7 أيام تلاجة أو فريزر."
+    "text": "Mix. Garlic in oil/soy: 7 days fridge or freeze.",
+    "textAr": "اخلط. ثوم في زيت وصويا: 7 أيام تلاجة أو فريزر."
    }
   ],
   "keepsDays": 7,

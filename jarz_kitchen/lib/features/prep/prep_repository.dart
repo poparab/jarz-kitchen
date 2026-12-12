@@ -13,6 +13,7 @@ import 'prep_list.dart';
 import 'prep_reminders.dart';
 import 'scheduler.dart';
 import 'session_builder.dart';
+import 'session_fit.dart';
 
 /// Default session start (local): Friday 17:00, mid-week 19:30, Saturday 10:00.
 DateTime defaultStart(DateTime day, String kind) => switch (kind) {
@@ -21,13 +22,9 @@ DateTime defaultStart(DateTime day, String kind) => switch (kind) {
       _ => DateTime(day.year, day.month, day.day, 10),
     };
 
-/// The session window used for the overrun warning (Friday 17:00-20:30; Saturday <= 1 h
-/// of prep plus the chef's-night cook; mid-week capped at 2 h).
-int windowMinutes(String kind) => switch (kind) {
-      'friday' => 210,
-      'midweek' => midweekCapMin,
-      _ => 60,
-    };
+/// The session window used for the overrun warning (Friday 17:00-20:30; Saturday <= 1 h of prep,
+/// chef's-night cooking is in the evening and not counted; mid-week capped at 2 h).
+int windowMinutes(String kind) => sessionWindowMin(kind);
 
 /// Date of a session of the prep week starting at [weekStart] (a Friday).
 DateTime sessionDayOf(DateTime weekStart, String kind, int midweekIdx) {
@@ -124,13 +121,16 @@ class PrepRepository {
       for (final b in await (db.select(db.prepBatches)..where((t) => t.deleted.equals(false) & t.status.equals('active'))).get())
         if (b.qtyLeft > 0 && !(ignoreOwnWeekBatches && own.contains(b.sessionId))) StockBatch.fromRow(b),
     ];
-    return buildPrepList(
+    // Every session reads the same fitted split, so Friday, Saturday and mid-week agree on who
+    // makes what (and nothing is made twice).
+    return fitPrepList(
       weekStart: from,
       needs: needsFromPlan(weekStart: from, entries: entries, dishes: dishes, components: comps),
       components: comps,
+      planned: await plannedForWeek(from),
       stock: stock,
       midweekIndex: await midweekIndex(),
-    );
+    ).list;
   }
 
   Stream<PrepSession?> watchSession(DateTime day, String kind) =>
@@ -152,11 +152,8 @@ class PrepRepository {
     final day = sessionDayOf(weekStart, kind, await midweekIndex());
     final planned = await plannedForWeek(weekStart);
     final mise = await computePrepList(weekStart);
-    final tasks = [
-      ...buildSessionTasks(kind: kind, sessionDay: day, planned: planned),
-      ...miseSessionTasks(mise, kind),
-    ];
-    final result = scheduleSession(tasks, config: SchedulerConfig(burners: burners, shopWalkMin: kind == 'midweek' ? 0 : 30));
+    // The shop walk belongs to Friday only.
+    final result = scheduleWeekSession(kind: kind, sessionDay: day, planned: planned, list: mise, burners: burners);
     final start = startAt ?? defaultStart(day, kind);
     final json = encodeList(result.tasks);
     final existing = await sessionFor(day, kind);
@@ -183,7 +180,16 @@ class PrepRepository {
       await schedulePrepReminders(startAt: start, kind: kind, planned: planned);
     }
     final row = (await sessionFor(day, kind))!;
-    await setSetting(db, miseSettingKey(row.id), MiseSnapshot(mise.forSession(kind), mise.flags).encode());
+    await setSetting(
+      db,
+      miseSettingKey(row.id),
+      MiseSnapshot(
+        mise.forSession(kind),
+        mise.flags,
+        moved: [for (final m in mise.moved) if (m.from == kind || m.to == kind) m],
+        hints: mise.hints[kind] ?? const [],
+      ).encode(),
+    );
     return BuiltSession(row, result);
   }
 
@@ -205,7 +211,9 @@ class PrepRepository {
           .write(PrepSessionsCompanion(startAt: Value(startAt), updatedAt: Value(DateTime.now())));
 
   /// Sets one task's done flag; "Pack & label" tasks also create/remove the freezer bag.
-  Future<void> setDone(PrepSession session, String key, bool done) async {
+  /// Returns the label text the bag prints (protein · treatment · split · cook day · packed date,
+  /// where it goes) when ticking a pack task, so the screen can show it; null otherwise.
+  Future<String?> setDone(PrepSession session, String key, bool done) async {
     final fresh = await (db.select(db.prepSessions)..where((s) => s.id.equals(session.id))).getSingleOrNull();
     final stamp = DateTime.now();
     // Timestamped entries (an untick is kept as a tombstone) so two devices merge per task.
@@ -220,11 +228,14 @@ class PrepRepository {
     final pack = parsePackKey(key);
     if (pack != null) {
       if (done) {
-        await createBagForPack(pack.dishId, pack.cookDay, packedOn: session.day);
+        final id = await createBagForPack(pack.dishId, pack.cookDay, packedOn: session.day);
+        final bag = id == null ? null : await FreezerRepository(db).byId(id);
+        return bag == null ? null : '${bag.label} (${bag.location})';
       } else {
         await removeBagForPack(pack.dishId, pack.cookDay);
       }
     }
+    return null;
   }
 
   /// Ticking a component task puts the jar in the fridge (or freezer) stock; un-ticking takes it
@@ -246,14 +257,13 @@ class PrepRepository {
         return;
       }
       final madeOn = dateOnly(now ?? DateTime.now());
-      final shelf = dayIndex(session.day, b.useBy);
       await db.into(db.prepBatches).insert(PrepBatchesCompanion.insert(
             id: id,
             updatedAt: stamp,
             componentId: b.componentId,
             name: b.name,
             madeOn: madeOn,
-            useBy: madeOn.add(Duration(days: shelf < 0 ? 0 : shelf)),
+            useBy: b.useByWhenMadeOn(madeOn, session.day),
             qty: b.qty,
             qtyLeft: b.qty,
             unit: Value(b.unit),

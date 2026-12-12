@@ -1,12 +1,17 @@
 // Service card of an assembly dish in Cook mode: Pull -> Fire -> Finish (+ her note).
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
+import '../../core/data/settings_repo.dart' show setSetting;
 import '../../core/l10n/l10n.dart';
 import '../../core/models/models.dart';
+import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../shop/shop_format.dart';
+import '../today/service_on_today.dart' show decodeTicks, pullTicksKey;
+import '../track/track_repository.dart' show settingProvider;
 import 'cook_repository.dart';
 import 'cook_timers_provider.dart';
 import 'service_widgets.dart';
@@ -21,7 +26,15 @@ class ServiceTab extends ConsumerStatefulWidget {
 }
 
 class _ServiceTabState extends ConsumerState<ServiceTab> {
-  final _pulled = <int>{};
+  /// Pull ticks live in Settings under the same key Today's "From the fridge" list uses, so a tick
+  /// on one screen shows on the other.
+  String get _ticksKey => pullTicksKey(today(), widget.cd.dish.id);
+
+  Future<void> _setPulled(Set<int> now, int i, bool on) {
+    final next = {...now};
+    on ? next.add(i) : next.remove(i);
+    return setSetting(ref.read(dbProvider), _ticksKey, jsonEncode(next.toList()..sort()));
+  }
 
   String _t(BuildContext c, String en, String? ar) => c.isArabic && (ar ?? '').isNotEmpty ? ar! : en;
 
@@ -38,7 +51,7 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
   Widget build(BuildContext context) {
     final card = widget.cd.card;
     final ar = context.isArabic;
-    final df = DateFormat('EEE d MMM', Localizations.localeOf(context).toLanguageTag());
+    final pulled = decodeTicks(ref.watch(settingProvider(_ticksKey)).value);
     return ListView(padding: const EdgeInsets.all(AppSpace.m), children: [
       Wrap(spacing: 8, runSpacing: 4, children: [
         if (card.activeMin != null) Chip(avatar: const Icon(Icons.timer_outlined, size: 18), label: Text(context.tr('${card.activeMin} min active', '${card.activeMin} د شغل فعلي'))),
@@ -48,7 +61,7 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
       ]),
       if (card.pull.isNotEmpty) ...[
         _head(context, context.tr('Pull', 'اسحب'), Icons.kitchen_outlined),
-        for (var i = 0; i < card.pull.length; i++) _pullTile(context, i, card.pull[i], df, ar),
+        for (var i = 0; i < card.pull.length; i++) _pullTile(context, i, card.pull[i], pulled),
       ],
       if (card.fire.isNotEmpty) ...[
         _head(context, context.tr('Fire', 'شغّل'), Icons.local_fire_department),
@@ -57,10 +70,14 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
       if (card.finish.isNotEmpty || widget.cd.finishes.isNotEmpty) ...[
         _head(context, context.tr('Finish', 'اللمسة الأخيرة'), Icons.auto_awesome),
         for (final f in card.finish) ServiceBullet(f.of(ar)),
+        // The dish's finish list already copies its components' finish steps (seed generator), so only
+        // show a component's step or ingredient when the dish's own finish lines don't cover it.
         for (final cf in widget.cd.finishes) ...[
           for (final l in cf.lines)
-            ServiceBullet('${_t(context, cf.name, cf.nameAr)}: ${l.name} ${formatQty(l.qty, l.unit, arabic: ar)}'.trim()),
-          for (final s in cf.steps) ServiceBullet(s.of(ar)),
+            if (!_mentioned(card.finish, l.name))
+              ServiceBullet('${_t(context, cf.name, cf.nameAr)}: ${l.name} ${formatQty(l.qty, l.unit, arabic: ar)}'.trim()),
+          for (final s in cf.steps)
+            if (!_mentioned(card.finish, s.text)) ServiceBullet(s.of(ar)),
         ],
       ],
       if ((card.herNote ?? '').isNotEmpty) HerPlateNote(lines: [_t(context, card.herNote!, card.herNoteAr)]),
@@ -68,23 +85,24 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
     ]);
   }
 
-  Widget _pullTile(BuildContext context, int i, PullItem item, DateFormat df, bool ar) {
+  Widget _pullTile(BuildContext context, int i, PullItem item, Set<int> pulled) {
     final batch = item.componentId == null ? null : widget.cd.batches[item.componentId];
-    String? sub;
-    if (item.componentId != null) {
-      sub = batch == null
-          ? context.tr('No prepped batch in stock', 'مفيش دفعة جاهزة في المخزون')
-          : context.tr(
-              'From the batch made ${df.format(batch.madeOn)}, use by ${df.format(batch.useBy)} (${batch.qtyLeft.round()} ${batch.unit} left)',
-              'من دفعة ${df.format(batch.madeOn)}، تُستخدم قبل ${df.format(batch.useBy)} (فاضل ${batch.qtyLeft.round()} ${batch.unit})');
-    }
+    final line = pullStockLine(context, item, batch);
     return PullTile(
       text: _t(context, item.text, item.textAr),
-      done: _pulled.contains(i),
-      onChanged: (v) => setState(() => v ? _pulled.add(i) : _pulled.remove(i)),
-      subtitle: sub,
-      subtitleColor: batch == null && item.componentId != null ? AppColors.chili : null,
+      done: pulled.contains(i),
+      onChanged: (v) => _setPulled(pulled, i, v),
+      subtitle: line?.text,
+      subtitleColor: line != null && line.missing ? AppColors.chili : null,
     );
+  }
+
+  /// Whether [text] (a component finish step or ingredient name) is already in the dish's finish lines.
+  static bool _mentioned(List<BiText> finish, String text) {
+    String norm(String s) => s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9؀-ۿ]+'), ' ').trim();
+    final t = norm(text);
+    if (t.isEmpty) return true;
+    return finish.any((f) => norm(f.text).contains(t) || (norm(f.text).isNotEmpty && t.contains(norm(f.text))));
   }
 
   Widget _fireTile(BuildContext context, FireStep f) {

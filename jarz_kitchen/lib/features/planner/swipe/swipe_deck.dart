@@ -83,6 +83,11 @@ class SwipeDeck {
       if (isLimitedFish(d)) limited++;
       if (d.status == 'want_to_try') want++;
     }
+    // fewer open days than rhythm slots (past days of the week, locked days): shrink the rhythm
+    final fit = trimNeeds(need, _openDinnerDays);
+    need
+      ..clear()
+      ..addAll(fit);
     _limitedLocked = limited;
     _wantLocked = want;
     _targets = {for (final n in _rhythmKinds) n: need.where((x) => x == n).length};

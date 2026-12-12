@@ -25,6 +25,7 @@ class TrainSettingsSheet extends ConsumerWidget {
     final repo = ref.watch(trainRepositoryProvider);
     final eq = ref.watch(equipmentProvider).value ?? EquipmentProfile.defaults;
     final schedule = ref.watch(scheduleProvider).value ?? TrainSchedule.defaults;
+    final start = ref.watch(programStartProvider).value ?? kDefaultProgramStart;
     final t = Theme.of(context).textTheme;
 
     Future<void> saveEq(EquipmentProfile p) => repo.setSetting(kSettingEquipment, p.encode());
@@ -91,6 +92,22 @@ class TrainSettingsSheet extends ConsumerWidget {
                 ),
               ]),
             ),
+          const Divider(height: AppSpace.xl),
+          Text(context.tr('Program start', 'بداية البرنامج'), style: t.titleMedium),
+          Text(context.tr('Day 1 of the program. Month 1 is home workouts; swimming at the gym starts in month 2.', 'يوم 1 من البرنامج. الشهر الأول تمارين بيت؛ السباحة في الجيم بتبدأ من الشهر التاني.')),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            minTileHeight: 56,
+            leading: const Icon(Icons.event),
+            title: Text(formatProgramStart(start)),
+            trailing: TextButton(
+              onPressed: () async {
+                final d = await showDatePicker(context: context, initialDate: start, firstDate: DateTime(2025), lastDate: DateTime(2030));
+                if (d != null) await repo.setSetting(kSettingProgramStart, formatProgramStart(d));
+              },
+              child: Text(context.tr('Change', 'غيّر')),
+            ),
+          ),
           const Divider(height: AppSpace.xl),
           Text(context.tr('Home equipment', 'معدات البيت'), style: t.titleMedium),
           const SizedBox(height: AppSpace.s),

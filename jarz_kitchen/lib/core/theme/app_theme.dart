@@ -13,6 +13,10 @@ class AppColors {
   // Who-colours used across prep, plan and shop.
   static const him = Color(0xFF2F5D8C);
   static const her = Color(0xFF9C4F8C);
+
+  /// Readable text/icon colour on a custom filled-button background. Use together with
+  /// `backgroundColor:` in FilledButton.styleFrom; otherwise the dark-mode onPrimary (dark) stays on a dark fill.
+  static Color onColor(Color bg) => ThemeData.estimateBrightnessForColor(bg) == Brightness.dark ? Colors.white : const Color(0xFF1B1B1B);
 }
 
 class AppSpace {

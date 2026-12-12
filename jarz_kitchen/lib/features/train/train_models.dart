@@ -12,6 +12,12 @@ const kSettingSwaps = 'train.swaps';
 const kSettingSafetyAck = 'train.safetyAck';
 const kSettingDevicePerson = 'device.person';
 
+/// Day 1 of the training programme (yyyy-mm-dd). Defaults to the start of Sprint 01.
+const kSettingProgramStart = 'train.programStart';
+
+/// The phase the user chose to stay in after the "month 2" prompt ('gymSwim' = dismissed).
+const kSettingPhaseAck = 'train.phaseAck';
+
 const kDoctorNotice =
     'Check with your doctor before starting, especially with high blood pressure, prediabetes or a heart, '
     'joint or breathing problem. Start easy: you should be able to talk during every session, never train to failure.';
@@ -240,6 +246,43 @@ int nextDayIndex(int dayCount, List<WorkoutSession> doneForProgram) {
     ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
   if (done.isEmpty) return 0;
   return ((done.first.dayIndex ?? -1) + 1) % dayCount;
+}
+
+/// Sprint 01 started on 15 Sep 2026 (CLAUDE.md): month 1 = home workouts, then swimming at the gym.
+final kDefaultProgramStart = DateTime(2026, 9, 15);
+
+/// Length of the home-workout month (days 1-28 = weeks 1-4).
+const kHomePhaseDays = 28;
+
+/// Reads the programme start setting (yyyy-mm-dd); a missing or bad value gives the default.
+DateTime parseProgramStart(String? raw) {
+  final d = raw == null ? null : DateTime.tryParse(raw.trim());
+  return d == null ? kDefaultProgramStart : DateTime(d.year, d.month, d.day);
+}
+
+String formatProgramStart(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+enum TrainPhase { home, gymSwim }
+
+/// Where [now] is on the programme calendar that starts on [start].
+class ProgramClock {
+  /// 1-based day (day 1 = the start date; dates before it count as day 1).
+  final int day;
+
+  /// 1-based week (days 1-7 = week 1).
+  final int week;
+
+  /// 1-based month of 28 days (days 1-28 = month 1).
+  final int month;
+  final TrainPhase phase;
+  const ProgramClock(this.day, this.week, this.month, this.phase);
+}
+
+ProgramClock programClock(DateTime start, DateTime now) {
+  final diff = DateTime(now.year, now.month, now.day).difference(DateTime(start.year, start.month, start.day)).inDays;
+  final day = diff < 0 ? 1 : diff + 1;
+  return ProgramClock(day, (day - 1) ~/ 7 + 1, (day - 1) ~/ kHomePhaseDays + 1, day <= kHomePhaseDays ? TrainPhase.home : TrainPhase.gymSwim);
 }
 
 /// 1-based training week since [start] (first session). Week 1 if no start.

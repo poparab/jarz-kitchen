@@ -15,6 +15,7 @@ import '../../core/theme/app_theme.dart';
 import '../cook/doneness.dart';
 import '../cook/service_widgets.dart';
 import '../planner/rules/breakfast_rules.dart' show isHimOnly;
+import '../prep/prep_stock.dart' show prepBatchesProvider, stockForPull;
 import '../track/track_repository.dart' show dayKey, settingProvider;
 import '../track/track_widgets.dart' show dishTitle;
 
@@ -56,6 +57,7 @@ class DinnerServiceSection extends ConsumerWidget {
     final key = pullTicksKey(day, dish.id);
     final ticks = decodeTicks(ref.watch(settingProvider(key)).value);
     final finish = [for (final f in card.finish) f.of(ar)].where((s) => s.trim().isNotEmpty).toList();
+    final stock = ref.watch(prepBatchesProvider).value ?? const <PrepBatch>[];
 
     Future<void> toggle(int i, bool on) {
       final next = {...ticks};
@@ -68,12 +70,19 @@ class DinnerServiceSection extends ConsumerWidget {
       if (card.pull.isNotEmpty) ...[
         ServiceHeading(text: context.tr('From the fridge', 'من التلاجة'), icon: Icons.kitchen_outlined, compact: true),
         for (var i = 0; i < card.pull.length; i++)
-          PullTile(
-            text: serviceText(context, card.pull[i].text, card.pull[i].textAr),
-            done: ticks.contains(i),
-            onChanged: (v) => toggle(i, v),
-            fontSize: 16,
-          ),
+          Builder(builder: (context) {
+            final item = card.pull[i];
+            final id = item.componentId;
+            final line = pullStockLine(context, item, id == null ? null : stockForPull(stock, id, day));
+            return PullTile(
+              text: serviceText(context, item.text, item.textAr),
+              done: ticks.contains(i),
+              onChanged: (v) => toggle(i, v),
+              fontSize: 16,
+              subtitle: line?.text,
+              subtitleColor: line != null && line.missing ? AppColors.chili : null,
+            );
+          }),
       ],
       if (finish.isNotEmpty) ...[
         ServiceHeading(text: context.tr('Finish', 'اللمسة الأخيرة'), icon: Icons.auto_awesome, compact: true),

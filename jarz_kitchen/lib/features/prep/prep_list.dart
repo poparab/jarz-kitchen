@@ -16,6 +16,17 @@ const batchBuffer = 1.15;
 /// Mid-week session is capped at two hours.
 const midweekCapMin = 120;
 
+/// Friday big prep window 17:00-20:30 (includes the shop walk) and the Saturday short session.
+const fridayWindowMin = 210;
+const saturdayWindowMin = 60;
+
+/// Window (minutes) of a prep session kind: friday | saturday | midweek.
+int sessionWindowMin(String kind) => switch (kind) {
+      'friday' => fridayWindowMin,
+      'midweek' => midweekCapMin,
+      _ => saturdayWindowMin,
+    };
+
 /// Default mid-week session day: Tuesday = index 4.
 const defaultMidweekIndex = 4;
 
@@ -194,6 +205,20 @@ class PlannedBatch {
 
   int get totalMin => activeMin + passiveMin;
   String get location => frozen ? 'freezer' : 'fridge';
+
+  /// Shelf life in days (fridge keepsDays, or freezer days when frozen) for a batch made in the
+  /// session held on [sessionDay].
+  int shelfDays(DateTime sessionDay) {
+    final n = dayIndex(sessionDay, useBy);
+    return n < 0 ? 0 : n;
+  }
+
+  /// The one use-by formula: made on + shelf days (fridge keepsDays, freezer -> freezerDays).
+  /// Used by the batch sheet, the label, the stock row and the Prep fridge.
+  DateTime useByWhenMadeOn(DateTime madeOn, DateTime sessionDay) {
+    final m = DateTime(madeOn.year, madeOn.month, madeOn.day);
+    return DateTime(m.year, m.month, m.day + shelfDays(sessionDay));
+  }
   String get taskId => 'cmp-$key';
   String get taskKey => 'component:$taskId';
 
@@ -275,10 +300,34 @@ class PrepFlag {
       );
 }
 
+/// A batch the fitter moved to another session, or a big job named in an overrun hint.
+class FitNote {
+  final String name;
+  final String? nameAr;
+  final String from;
+  final String to;
+  final int minutes;
+  const FitNote({required this.name, this.nameAr, this.from = '', this.to = '', this.minutes = 0});
+  Map<String, dynamic> toJson() => {'name': name, if (nameAr != null) 'nameAr': nameAr, 'from': from, 'to': to, 'minutes': minutes};
+  factory FitNote.fromJson(Map<String, dynamic> j) => FitNote(
+        name: j['name'] as String? ?? '',
+        nameAr: j['nameAr'] as String?,
+        from: j['from'] as String? ?? '',
+        to: j['to'] as String? ?? '',
+        minutes: (j['minutes'] as num?)?.round() ?? 0,
+      );
+}
+
 class PrepList {
   final List<PlannedBatch> batches;
   final List<PrepFlag> flags;
-  const PrepList(this.batches, this.flags);
+
+  /// Batches moved between sessions to make the sessions fit their windows (see session_fit.dart).
+  final List<FitNote> moved;
+
+  /// Per session: the biggest component jobs, named when the session still overruns after fitting.
+  final Map<String, List<FitNote>> hints;
+  const PrepList(this.batches, this.flags, {this.moved = const [], this.hints = const {}});
 
   List<PlannedBatch> forSession(String session) => [for (final b in batches) if (b.session == session) b];
   bool get isEmpty => batches.isEmpty;
@@ -322,6 +371,37 @@ class _Acc {
   }
 }
 
+final _rawName = RegExp(r'\braw\b|kofta|kebab|mince|minced');
+
+/// Raw, freezable marinade / minced-meat components (contract section 5): fridge 2 d at most, so they
+/// are made ONCE on Friday and frozen when any dinner uses them after day 2.
+bool isRawComponent(MiseComponent c) {
+  if (!c.freezable) return false;
+  if (c.role == 'marinade') return true;
+  return _rawName.hasMatch('${c.id} ${c.name}'.toLowerCase());
+}
+
+final _proteinWord = RegExp(r'beef|chicken|lamb|steak|tenderloin|thigh|meat|fish|shrimp|prawn');
+final _freezeOnly = RegExp(r'^(then )?(bag and )?freeze(s)? (it )?flat$');
+final _proteinAction = RegExp(r'\b(coat|coats|rub|rubs|marinate|marinates|goes on|freeze flat|freezes flat|bag the|add the (cubed|sliced|diced))\b');
+
+/// Component steps without the clauses that handle the protein (those belong to the dish's own
+/// "portion / marinate / freeze" task, not to the sauce or marinade batch).
+List<BiText> componentOnlySteps(String role, List<BiText> steps) {
+  if (role != 'marinade' && role != 'rub') return steps;
+  final out = <BiText>[];
+  for (final st in steps) {
+    final clauses = [for (final c in st.text.split(RegExp(r'[;.]\s*'))) if (c.trim().isNotEmpty) c.trim()];
+    final kept = [
+      for (final c in clauses)
+        if (!(_proteinWord.hasMatch(c.toLowerCase()) && _proteinAction.hasMatch(c.toLowerCase())) && !_freezeOnly.hasMatch(c.toLowerCase())) c,
+    ];
+    if (kept.isEmpty) continue;
+    out.add(kept.length == clauses.length ? st : BiText('${kept.join('. ')}.'));
+  }
+  return out;
+}
+
 /// Plans the week's component batches.
 ///
 /// For every component the needs are walked by day. Stock on hand (FIFO, still good on the need
@@ -335,6 +415,10 @@ PrepList buildPrepList({
   List<StockBatch> stock = const [],
   int midweekIndex = defaultMidweekIndex,
   double buffer = batchBuffer,
+
+  /// `<componentId>@<session>` pairs the planner should skip when another session can cover the
+  /// need (used by the window fitter to move a batch later).
+  Set<String> avoid = const {},
 }) {
   final sessionIdx = <String, int>{'friday': 0, 'saturday': 1, 'midweek': midweekIndex < 2 ? defaultMidweekIndex : midweekIndex};
   final byComp = <String, List<MiseNeed>>{};
@@ -358,6 +442,9 @@ PrepList buildPrepList({
     final c = components[cid]!;
     final list = byComp[cid]!..sort((a, b) => a.day.compareTo(b.day));
     final accs = <String, _Acc>{};
+    final raw = isRawComponent(c);
+    final rawLimit = math.min(c.fridgeDays, 2);
+    final rawLeft = <(MiseNeed, int, double)>[];
     for (final n in list) {
       final d = dayIndex(weekStart, n.day);
       var qty = n.qty;
@@ -372,14 +459,22 @@ PrepList buildPrepList({
         qty -= take;
       }
       if (qty <= 1e-9) continue;
+      if (raw) {
+        rawLeft.add((n, d, qty));
+        continue;
+      }
       // 2. fridge session (Friday, then Saturday, then mid-week)
       String? chosen;
-      for (final s in sessionKinds) {
-        final si = sessionIdx[s]!;
-        if (si <= d && d - si <= c.fridgeDays) {
-          chosen = s;
-          break;
+      for (final respectAvoid in avoid.isEmpty ? const [false] : const [true, false]) {
+        for (final s in sessionKinds) {
+          final si = sessionIdx[s]!;
+          if (respectAvoid && avoid.contains('$cid@$s')) continue;
+          if (si <= d && d - si <= c.fridgeDays) {
+            chosen = s;
+            break;
+          }
         }
+        if (chosen != null) break;
       }
       final pick = chosen;
       if (pick != null) {
@@ -388,6 +483,14 @@ PrepList buildPrepList({
         accs.putIfAbsent('friday~frozen', () => _Acc('friday', true)).add(n, d, qty);
       } else {
         flags.add(PrepFlag(componentId: cid, name: c.name, nameAr: c.nameAr, dishName: n.dishName, day: n.day));
+      }
+    }
+    if (rawLeft.isNotEmpty) {
+      // Made once on Friday: fridge when every dinner is within 2 days, else ONE frozen batch.
+      final frozen = rawLeft.any((e) => e.$2 > rawLimit);
+      final acc = accs.putIfAbsent(frozen ? 'friday~frozen' : 'friday', () => _Acc('friday', frozen));
+      for (final e in rawLeft) {
+        acc.add(e.$1, e.$2, e.$3);
       }
     }
     for (final a in accs.values) {
@@ -411,7 +514,7 @@ PrepList buildPrepList({
         unit: c.unit,
         scale: scale,
         lines: scaleLines(c.lines, scale),
-        steps: c.steps,
+        steps: componentOnlySteps(c.role, c.steps),
         activeMin: scaledActiveMin(p.activeMin, scale),
         passiveMin: p.passiveMin,
         resource: resource,
@@ -548,12 +651,26 @@ bool midweekOverCap(int makespanMin) => makespanMin > midweekCapMin;
 class MiseSnapshot {
   final List<PlannedBatch> batches;
   final List<PrepFlag> flags;
-  const MiseSnapshot(this.batches, this.flags);
+
+  /// Batches the fitter moved into or out of this session.
+  final List<FitNote> moved;
+
+  /// The biggest component jobs of this session (named in the overrun warning).
+  final List<FitNote> hints;
+  const MiseSnapshot(this.batches, this.flags, {this.moved = const [], this.hints = const []});
   static const empty = MiseSnapshot([], []);
 
   Map<String, PlannedBatch> get byTaskKey => {for (final b in batches) b.taskKey: b};
 
-  String encode() => jsonEncode({'batches': batches.map((e) => e.toJson()).toList(), 'flags': flags.map((e) => e.toJson()).toList()});
+  String encode() => jsonEncode({
+        'batches': batches.map((e) => e.toJson()).toList(),
+        'flags': flags.map((e) => e.toJson()).toList(),
+        if (moved.isNotEmpty) 'moved': moved.map((e) => e.toJson()).toList(),
+        if (hints.isNotEmpty) 'hints': hints.map((e) => e.toJson()).toList(),
+      });
+
+  static List<T> _list<T>(Object? raw, T Function(Map<String, dynamic>) f) =>
+      [for (final m in (raw as List? ?? const [])) if (m is Map) f(Map<String, dynamic>.from(m))];
 
   static MiseSnapshot decode(String? json) {
     if (json == null || json.isEmpty) return empty;
@@ -561,8 +678,10 @@ class MiseSnapshot {
       final raw = jsonDecode(json);
       if (raw is! Map) return empty;
       return MiseSnapshot(
-        [for (final m in (raw['batches'] as List? ?? const [])) if (m is Map) PlannedBatch.fromJson(Map<String, dynamic>.from(m))],
-        [for (final m in (raw['flags'] as List? ?? const [])) if (m is Map) PrepFlag.fromJson(Map<String, dynamic>.from(m))],
+        _list(raw['batches'], PlannedBatch.fromJson),
+        _list(raw['flags'], PrepFlag.fromJson),
+        moved: _list(raw['moved'], FitNote.fromJson),
+        hints: _list(raw['hints'], FitNote.fromJson),
       );
     } catch (_) {
       return empty;

@@ -117,7 +117,10 @@ class _ReviewCard extends ConsumerWidget {
     Widget chip(String t, [Color? c]) => Chip(label: Text(t), backgroundColor: c?.withValues(alpha: 0.15));
     String w(String p) {
       final x = r.weight[p]!;
-      return x.changeKg == null ? context.tr('n/a', 'غير متاح') : '${x.changeKg! > 0 ? '+' : ''}${x.changeKg!.toStringAsFixed(1)} ${context.tr('kg', 'كجم')}';
+      final kg = context.tr('kg', 'كجم');
+      if (x.changeKg != null) return '${x.latestKg == null ? '' : '${x.latestKg!.toStringAsFixed(1)} $kg · '}${x.changeKg! > 0 ? '+' : ''}${x.changeKg!.toStringAsFixed(1)} $kg';
+      if (x.latestKg != null) return context.tr('${x.latestKg!.toStringAsFixed(1)} kg (first weigh-in)', '${x.latestKg!.toStringAsFixed(1)} كجم (أول وزن)');
+      return context.tr('no weigh-in', 'مفيش وزن');
     }
 
     return Card(

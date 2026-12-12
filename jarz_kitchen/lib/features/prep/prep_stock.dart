@@ -29,6 +29,19 @@ Map<String, double> fifoConsume(List<PrepBatch> batches, double qty, DateTime da
   return out;
 }
 
+/// The batch a dinner on [day] pulls for [componentId]: the active batch with the oldest use-by
+/// that is still good on [day] and has something left. The one lookup shared by Today's "From the
+/// fridge" list and Cook mode's Pull list.
+PrepBatch? stockForPull(Iterable<PrepBatch> all, String componentId, DateTime day) {
+  PrepBatch? best;
+  for (final b in all) {
+    if (b.deleted || b.status != 'active' || b.componentId != componentId || b.qtyLeft <= _eps) continue;
+    if (dateOnly(b.useBy).isBefore(dateOnly(day))) continue;
+    if (best == null || b.useBy.isBefore(best.useBy)) best = b;
+  }
+  return best;
+}
+
 /// Active batches that must be used within [days] days of [now] (use-by on or before that day).
 List<PrepBatch> useFirstBatches(Iterable<PrepBatch> all, DateTime now, {int days = 2}) {
   final limit = dateOnly(now).add(Duration(days: days));

@@ -117,7 +117,10 @@ enum SprintCardKind { none, ending, startNext }
 }
 
 /// Defaults of the "start next sprint" form.
-Sprint nextSprintDefaults(Sprint prev, List<Sprint> all, {double? latestHimKg, double? latestHerKg}) {
+///
+/// Goal = latest weight minus 13 kg (him) / 3 kg (her); with no weigh-in it falls back to the profile start
+/// weight minus the same step, and finally to the previous sprint's goal, so the field is never blank.
+Sprint nextSprintDefaults(Sprint prev, List<Sprint> all, {double? latestHimKg, double? latestHerKg, double? startHimKg, double? startHerKg}) {
   final m = RegExp(r'(\d+)\s*$').firstMatch(prev.name);
   final n = m != null ? int.parse(m.group(1)!) + 1 : all.length + 1;
   final start = prev.end.add(const Duration(days: 1));
@@ -127,7 +130,7 @@ Sprint nextSprintDefaults(Sprint prev, List<Sprint> all, {double? latestHimKg, d
     name: 'Sprint ${n.toString().padLeft(2, '0')}',
     start: start,
     end: start.add(const Duration(days: 90)),
-    goalHimKg: goal(latestHimKg, 13),
-    goalHerKg: goal(latestHerKg, 3),
+    goalHimKg: goal(latestHimKg ?? startHimKg, 13) ?? prev.goalHimKg,
+    goalHerKg: goal(latestHerKg ?? startHerKg, 3) ?? prev.goalHerKg,
   );
 }

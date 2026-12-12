@@ -27,9 +27,11 @@ import 'service_on_today.dart';
 import 'today_logic.dart';
 import 'today_repository.dart';
 
-String _greeting(BuildContext c, int hour) => hour < 12
-    ? c.tr('Good morning', 'صباح الخير')
-    : (hour < 18 ? c.tr('Good afternoon', 'نهارك سعيد') : c.tr('Good evening', 'مساء الخير'));
+String _greeting(BuildContext c, int hour) => switch (dayPartFor(hour)) {
+      'morning' => c.tr('Good morning', 'صباح الخير'),
+      'afternoon' => c.tr('Good afternoon', 'نهارك سعيد'),
+      _ => c.tr('Good evening', 'مساء الخير'),
+    };
 
 /// The phone owner, or him until it is chosen.
 final _personProvider = Provider<String>((ref) => ref.watch(devicePersonProvider).value ?? him);
@@ -242,26 +244,28 @@ class _RateCard extends ConsumerWidget {
     final tonightReady = t != null && tonightRatable(status: t.status, now: now);
     // Before cooking, Cook is the only primary action: no rating card competes with it.
     if (t != null && !tonightReady) return const SizedBox.shrink();
-    final candidates = [if (tonightReady) t, ?l];
-    PlanEntry? target;
-    for (final c in candidates) {
-      if (ratedBy(c) == null) {
-        target = c;
-        break;
-      }
-    }
-    if (target == null) {
-      final done = candidates.isEmpty ? null : candidates.first;
+    final candidates = <PlanEntry>[if (tonightReady) t, ?l];
+    final ratedAt = [for (final c in candidates) ratedBy(c)?.updatedAt];
+    final targetIdx = firstUnratedIndex(ratedAt);
+    if (targetIdx == null) {
+      // Everything is rated: confirm the dish rated most recently (the one the user just rated),
+      // never simply the first candidate (that was tonight's, which made the card name the wrong dish).
+      final doneIdx = latestRatedIndex(ratedAt);
+      final done = doneIdx == null ? null : candidates[doneIdx];
+      final doneDish = done == null ? null : dishes[done.dishId];
+      final verdict = done == null ? '' : verdictLabelOf(context, ratedBy(done)?.verdict ?? '');
+      final doneTonight = done != null && dateOnly(done.day) == today();
       return SectionCard(
-        title: context.tr('Rate last night', 'قيّم عشاء إمبارح'),
+        title: doneTonight ? context.tr('Rate tonight\'s dinner', 'قيّم عشاء النهارده') : context.tr('Rate last night', 'قيّم عشاء إمبارح'),
         icon: Icons.thumbs_up_down_outlined,
         child: Text(done == null
             ? context.tr('No dinner was planned last night.', 'مكانش فيه عشاء متخطط إمبارح.')
             : context.tr(
-                'Rated: ${dishes[done.dishId]?.name ?? 'dinner'} (${verdictLabelOf(context, ratedBy(done)?.verdict ?? '')}). Thank you.',
-                'تم التقييم: ${dishes[done.dishId] == null ? 'العشاء' : dishTitle(context, dishes[done.dishId]!)} (${verdictLabelOf(context, ratedBy(done)?.verdict ?? '')}). شكرًا.')),
+                'Rated: ${doneDish == null ? 'dinner' : doneDish.name} ($verdict). Thank you.',
+                'تم التقييم: ${doneDish == null ? 'العشاء' : dishTitle(context, doneDish)} ($verdict). شكرًا.')),
       );
     }
+    final target = candidates[targetIdx];
     final entry = target;
     final dish = dishes[entry.dishId];
     final isTonight = dateOnly(entry.day) == today();
@@ -368,6 +372,10 @@ class _WeighInCard extends ConsumerWidget {
       messenger.hideCurrentSnackBar();
       messenger.showSnackBar(SnackBar(
         content: Text(context.tr('Weigh-in saved: ${fmtNum(r.kg)} kg', 'تم حفظ الوزن: ${fmtNum(r.kg)} كجم')),
+        // An action SnackBar persists until dismissed by default (web especially): give it a normal life.
+        persist: false,
+        duration: const Duration(seconds: 5),
+        showCloseIcon: true,
         action: SnackBarAction(
           label: context.tr('Undo', 'تراجع'),
           onPressed: () async {
@@ -412,7 +420,7 @@ class _WeighInCard extends ConsumerWidget {
           width: double.infinity,
           height: 56,
           child: FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: color),
+            style: FilledButton.styleFrom(backgroundColor: color, foregroundColor: AppColors.onColor(color)),
             icon: const Icon(Icons.scale),
             label: Text(context.tr('Log weight', 'سجّل الوزن'), style: const TextStyle(fontSize: 17)),
             onPressed: () => log(last),

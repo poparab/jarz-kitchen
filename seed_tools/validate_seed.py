@@ -175,6 +175,8 @@ def main():
             for t in d['prepTasks']:
                 if not t.get('titleAr'):
                     err('%s: prepTask %s has no titleAr' % (o, t['id']))
+    import validate_service
+    validate_service.run(data['dishes.json'], {c['id']: c for c in data['components.json']}, err)
     import validate_mise
     validate_mise.run(data, ings, err, check_lines, violates)
     for p in data['people.json']:

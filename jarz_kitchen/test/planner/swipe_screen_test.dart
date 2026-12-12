@@ -8,11 +8,13 @@ import 'package:jarz_kitchen/features/planner/swipe/swipe_screen.dart';
 import 'package:jarz_kitchen/features/planner/swipe/swipe_state.dart';
 
 import 'helpers.dart';
+import 'package:jarz_kitchen/features/planner/rules/auto_plan.dart';
 
 void main() {
   late AppDatabase db;
   setUp(() async {
     db = memDb();
+    planClock = () => DateTime(2026, 12, 4); // the week under test has not started yet
     await addPeople(db);
     await seedPool(db);
     // every dinner was cooked long ago, so none counts as "new"
@@ -21,7 +23,10 @@ void main() {
       await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(id: 'old${i++}', day: DateTime(2026, 9, 20), slot: 'dinner', dishId: Value(d.id), status: const Value('cooked')));
     }
   });
-  tearDown(() => db.close());
+  tearDown(() {
+    planClock = today;
+    return db.close();
+  });
 
   Future<ProviderContainer> pump(WidgetTester tester) async {
     tester.view.physicalSize = const Size(800, 1400);

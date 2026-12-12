@@ -90,6 +90,8 @@ class SprintReview {
   /// Prep weeks with at least one dinner in the sprint.
   final int weeks;
   final int dinnersPlanned, dinnersCooked, dinnersSkipped, dinnersEatenOut;
+  /// Dinners in range not cooked, skipped or eaten out yet (planned + cooked + skipped + eaten out = all).
+  int get dinnersStillPlanned => dinnersPlanned - dinnersCooked - dinnersSkipped - dinnersEatenOut;
   final Map<String, int> protein;
 
   /// Weeks that hit the 3 chicken / 2 red meat / 2 seafood rhythm.

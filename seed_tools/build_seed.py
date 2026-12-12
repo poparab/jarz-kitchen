@@ -646,6 +646,32 @@ def merge_library_details(dishes):
 
 
 # =============================================================== Arabic (translations_ar.json)
+_COOK_DAY = re.compile(r'^cook (?:day|next day|mon|tue|wed|thu|fri|sat|sun)\w*\s*(?:\((.*)\))?$', re.I)
+
+
+def clean_label_notes(dishes):
+    """freezer.labelNote is a plain note (thaw/storage hints). The app writes the real cook day and date
+    itself, so fixed 'cook Tue' / 'cook day' / 'date' fragments are removed here."""
+    for d in dishes:
+        fz = d.get('freezer') or {}
+        note = fz.get('labelNote')
+        if not note:
+            continue
+        keep = []
+        for seg in [x.strip() for x in note.split(' · ')]:
+            if seg.lower() == 'date':
+                continue
+            m = _COOK_DAY.match(seg)
+            if m:
+                if m.group(1):
+                    keep.append(m.group(1))
+                continue
+            seg = re.sub(r'^date;\s*', '', seg, flags=re.I)
+            seg = re.sub(r'\s*;?\s*cook day\s*·?\s*date$', '', seg, flags=re.I)
+            keep.append(seg)
+        fz['labelNote'] = ' · '.join(k for k in keep if k)
+
+
 def apply_arabic(dishes):
     """translations_ar.json: {dishId: {nameAr, steps: [str|null...], tasks: {taskId: str}}} -> textAr / titleAr / nameAr."""
     p = HERE / 'translations_ar.json'
@@ -712,6 +738,7 @@ def main():
         if 'assembly' in d['tags']:
             assembly_nutrition(d, COMPONENTS)
     egg_report = mise_breakfast.add_eggs(dishes, COMPONENTS)
+    clean_label_notes(dishes)
     print('assembly dishes:', n_asm, '| breakfasts:', n_bf)
     for k, v in egg_report.items():
         print('  BF', k, 'her P %.1f | him P %.1f | eggs %d' % v)

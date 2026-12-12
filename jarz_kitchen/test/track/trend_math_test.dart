@@ -110,4 +110,26 @@ void main() {
       expect(RemindersConfig.parse('not json').planWeek.hour, 19);
     });
   });
+  group('chart axes', () {
+    test('y interval is a whole number and gives few labels', () {
+      expect(niceYInterval(3), 1);
+      expect(niceYInterval(6), 2);
+      expect(niceYInterval(14), 5);
+      expect(niceYInterval(0), 1);
+      for (final r in [1.5, 4.0, 9.0, 23.0, 60.0]) {
+        final step = niceYInterval(r);
+        expect(step, step.roundToDouble());
+        expect(r / step, lessThanOrEqualTo(5.01));
+      }
+    });
+
+    test('x labels never crowd the last one', () {
+      expect(dayAxisInterval(90, maxLabels: 3), 45);
+      expect(dayAxisInterval(10), 4);
+      expect(showDayLabel(0, 10, 4), isTrue);
+      expect(showDayLabel(10, 10, 4), isTrue);
+      expect(showDayLabel(8, 10, 4), isFalse); // 2 days from the end, interval 4
+      expect(showDayLabel(4, 10, 4), isTrue);
+    });
+  });
 }

@@ -17,6 +17,7 @@ import 'plan_repository.dart';
 import 'rules/auto_plan.dart';
 import 'rules/household_rules.dart';
 import 'rules/plates.dart';
+import 'rules/protein_fix.dart';
 import 'swipe/swipe_repository.dart';
 import 'swipe/swipe_state.dart';
 
@@ -51,11 +52,11 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   Set<String> _lockedIds(List<PlanEntry> entries) => {for (final e in entries) if (e.status != 'planned') e.id};
 
   Future<void> _draft(DateTime week, List<PlanEntry> entries) async {
-    final planned = entries.where((e) => e.status == 'planned').length;
+    final planned = entries.where((e) => e.status == 'planned' && !e.day.isBefore(planClock())).length;
     if (planned > 0) {
       final ok = await _confirm(
         context.tr('Draft this week?', 'نخطط الأسبوع ده؟'),
-        context.tr('This replaces $planned planned slot(s). Cooked, skipped and eaten-out slots stay.', 'ده هيستبدل $planned خانة مخططة. الخانات اللي اتطبخت أو اتخطت أو أكل برة هتفضل زي ما هي.'),
+        context.tr('This replaces $planned planned slot(s). Cooked, skipped and eaten-out slots and past days stay.', 'ده هيستبدل $planned خانة مخططة. الخانات اللي اتطبخت أو اتخطت أو أكل برة هتفضل زي ما هي.'),
         context.tr('Draft', 'خطط'),
       );
       if (!ok) return;
@@ -67,6 +68,46 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       return;
     }
     await repo.applyDraft(draft, lockedIds: locked);
+  }
+
+  /// Past days of the week are greyed: planning never touches them.
+  Widget _past(DateTime d, Widget child) => d.isBefore(planClock())
+      ? Opacity(opacity: 0.55, child: Stack(children: [child, PositionedDirectional(top: 8, end: 10, child: Chip(visualDensity: VisualDensity.compact, label: Text(context.tr('Past', 'عدّى'))))]))
+      : child;
+
+  /// An issue tile; a protein shortfall gets a one-tap "Fix" (best protein snack, else a swap).
+  Widget _issueTile(RuleIssue i, List<PlanEntry> entries, List<Dish> dishes, List<Person> people) {
+    if (i.code != 'protein_short' || i.day == null || i.personId == null) return IssueTile(i);
+    final ing = ref.read(ingredientMapProvider);
+    final comps = ref.read(componentMapProvider);
+    final fix = planProteinFix(
+      day: i.day!,
+      personId: i.personId!,
+      weekEntries: entries,
+      dishes: dishes,
+      people: people,
+      allowed: (d) => !hasBlock(checkDish(d, people: people, ingredients: ing, components: comps)),
+    );
+    if (fix == null) return IssueTile(i);
+    final label = fix.isSnack
+        ? context.tr('Fix: add ${fix.snack!.name}', 'صلّح: ضيف ${fix.snack!.nameAr ?? fix.snack!.name}')
+        : context.tr('Fix: swap to ${fix.swapTo!.name}', 'صلّح: بدّل بـ ${fix.swapTo!.nameAr ?? fix.swapTo!.name}');
+    return IssueTile(i, fixLabel: label, onFix: () => _applyFix(fix));
+  }
+
+  Future<void> _applyFix(ProteinFix fix) async {
+    if (fix.isSnack) {
+      await repo.setSlot(fix.day, 'snack', fix.snack!.id);
+    } else {
+      await repo.setSlot(fix.day, 'dinner', fix.swapTo!.id);
+    }
+    if (!mounted) return;
+    final left = fix.remainingShortG.round();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(left <= 0
+          ? context.tr('Protein covered for that day.', 'البروتين كمل لليوم ده.')
+          : context.tr('Added. Still $left g short: tap Fix again for the next step.', 'اتضاف. لسه ناقص $left جم: دوس صلّح تاني.')),
+    ));
   }
 
   Future<bool> _confirm(String title, String body, String action) async {
@@ -96,7 +137,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     final people = ref.watch(peopleProvider).value ?? const <Person>[];
     final swim = ref.watch(swimDaysProvider).value ?? const <int>[];
     final dishById = {for (final d in dishes) d.id: d};
-    final issues = [...checkWeek(entries, dishes, swimDays: swim), ...proteinIssues(entries, dishById, people)]..sort(compareIssues);
+    final issues = [...checkWeek(entries, dishes, swimDays: swim), ...proteinIssues(entries, dishById, people, today: planClock())]..sort(compareIssues);
     final rhythm = weekRhythm(entries, dishes);
     final loc = Localizations.localeOf(context).toLanguageTag();
     final df = DateFormat('d MMM', loc);
@@ -116,7 +157,13 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
         ],
       ),
       body: Column(children: [
-        _Banner(rhythm: rhythm, issues: issues, expanded: _showIssues, onToggle: () => setState(() => _showIssues = !_showIssues)),
+        _Banner(
+          rhythm: rhythm,
+          issues: issues,
+          expanded: _showIssues,
+          onToggle: () => setState(() => _showIssues = !_showIssues),
+          tileFor: (i) => _issueTile(i, entries, dishes, people),
+        ),
         Padding(
           padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 4),
           child: Wrap(spacing: 8, runSpacing: 4, children: [
@@ -147,7 +194,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
         BreakfastFlagsRow(entries: entries, dishById: dishById),
         Expanded(
           child: LayoutBuilder(builder: (context, c) {
-            Widget card(DateTime d) => _DayCard(
+            Widget card(DateTime d) => _past(d, _DayCard(
                   day: d,
                   entries: entries.where((e) => e.day == d).toList(),
                   dishById: dishById,
@@ -158,7 +205,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                   weekDays: days,
                   allEntries: entries,
                   compact: c.maxWidth >= 600,
-                );
+                ));
             if (c.maxWidth >= 600) {
               final colW = ((c.maxWidth - 16) / 7).clamp(150.0, 400.0);
               return Scrollbar(
@@ -247,7 +294,8 @@ class _Banner extends StatelessWidget {
   final List<RuleIssue> issues;
   final bool expanded;
   final VoidCallback onToggle;
-  const _Banner({required this.rhythm, required this.issues, required this.expanded, required this.onToggle});
+  final Widget Function(RuleIssue) tileFor;
+  const _Banner({required this.rhythm, required this.issues, required this.expanded, required this.onToggle, required this.tileFor});
 
   @override
   Widget build(BuildContext context) {
@@ -278,7 +326,7 @@ class _Banner extends StatelessWidget {
         if (expanded)
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 8),
-            child: Column(children: [for (final i in issues) IssueTile(i)]),
+            child: Column(children: [for (final i in issues) tileFor(i)]),
           ),
       ]),
     );
@@ -371,6 +419,7 @@ class _DayCard extends StatelessWidget {
               onPick: () => onPick(slot),
               repo: repo,
               weekDays: weekDays,
+              carbCount: allEntries.where((x) => x.slot == 'dinner' && x.carbDay && x.status != 'skipped').length,
               hasReheat: slot == 'dinner' &&
                   allEntries.any((r) =>
                       r.slot == 'lunch' && isReheatEntry(r) && r.dishId == _entry('dinner')?.dishId && r.day == day.add(const Duration(days: 1))),
@@ -390,7 +439,10 @@ class _SlotTile extends StatelessWidget {
   final PlanRepository repo;
   final List<DateTime> weekDays;
   final bool hasReheat;
-  const _SlotTile({required this.day, required this.slot, required this.entry, required this.dish, required this.onPick, required this.repo, required this.weekDays, this.hasReheat = false});
+
+  /// Dinners of the week already flagged as carb days (the rule is 2-3 a week).
+  final int carbCount;
+  const _SlotTile({required this.day, required this.slot, required this.entry, required this.dish, required this.onPick, required this.repo, required this.weekDays, this.carbCount = 0, this.hasReheat = false});
 
   Future<void> _openMenu(BuildContext context, PlanEntry e) async {
     final loc = Localizations.localeOf(context).toLanguageTag();
@@ -467,6 +519,12 @@ class _SlotTile extends StatelessWidget {
     } else if (v == 'open' && dish != null) {
       if (context.mounted) context.push('/library/dish/${dish!.id}');
     } else if (v == 'carb') {
+      if (!e.carbDay && carbCount >= 3) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Already 3 carb days this week. Remove one first.', 'فيه 3 أيام نشويات الأسبوع ده. شيل واحد الأول.'))));
+        }
+        return;
+      }
       await repo.setCarbDay(e.id, !e.carbDay);
     } else if (v == 'reheat') {
       final ok = await repo.cookOnceEatTwice(e);

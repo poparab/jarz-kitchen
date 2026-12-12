@@ -112,10 +112,14 @@ String bagLabelText({
   return parts.join(' · ');
 }
 
-/// Text added when the bag thaws (acid etc.).
-String? atThawNote(FreezerInfo info) {
-  if (info.acidAtThaw) return info.labelNote ?? 'Add the lemon juice / vinegar when it thaws';
-  return info.labelNote;
+final _cookDayInNote = RegExp(r'\bcook\s+(?:day|mon|tue|wed|thu|fri|sat|sun)[a-z]*(?:\s+\d{1,2}\s+[A-Za-z]{3})?', caseSensitive: false);
+
+/// Text added when the bag thaws (acid etc.). A "cook Tue" / "cook day" in the dish's stored note is
+/// replaced by the bag's real cook day, so the label and the at-thaw note always name the same day.
+String? atThawNote(FreezerInfo info, {DateTime? cookDay}) {
+  final note = info.acidAtThaw ? (info.labelNote ?? 'Add the lemon juice / vinegar when it thaws') : info.labelNote;
+  if (note == null || cookDay == null) return note;
+  return note.replaceAll(_cookDayInNote, 'cook ${_dayFmt.format(cookDay)}');
 }
 
 /// Everything needed to insert the bag for a packed dinner.
@@ -163,7 +167,7 @@ NewBag buildBag({
     protein: protein.isEmpty ? null : protein,
     treatment: dishName,
     split: splitNote,
-    atThaw: atThawNote(freezer),
+    atThaw: atThawNote(freezer, cookDay: cookDay),
     cookDay: _d(cookDay),
     packedOn: _d(packedOn),
     useBy: plan.useBy,

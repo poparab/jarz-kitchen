@@ -271,10 +271,8 @@ WeeklyReview buildWeeklyReview({
   );
 }
 
-/// Which prep week to review "now": Fri-Sun look back at the week just finished, Mon-Thu the running one.
+/// The prep week (Friday..Thursday) that contains [now]: the Coach opens on the current week.
 DateTime defaultReviewWeek(DateTime now) {
   final day = DateTime(now.year, now.month, now.day);
-  final start = day.subtract(Duration(days: (day.weekday - DateTime.friday) % 7));
-  final backToPrev = day.weekday == DateTime.friday || day.weekday == DateTime.saturday || day.weekday == DateTime.sunday;
-  return backToPrev ? start.subtract(const Duration(days: 7)) : start;
+  return day.subtract(Duration(days: (day.weekday - DateTime.friday) % 7));
 }

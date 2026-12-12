@@ -67,8 +67,15 @@ class CookRepository {
             ..where((t) => t.deleted.equals(false) & t.status.equals('active') & t.qtyLeft.isBiggerThanValue(0))
             ..orderBy([(t) => OrderingTerm.asc(t.useBy)]))
           .get();
-      for (final b in stock) {
-        batches.putIfAbsent(b.componentId, () => b);
+      // Same lookup as Today's "From the fridge": pull ids and the dish's component refs.
+      final day = dateOnly(DateTime.now());
+      final ids = {
+        for (final p in card.pull) if (p.componentId != null) p.componentId!,
+        for (final r in decodeList(dish.componentsJson, DishComponentRef.fromJson)) r.componentId,
+      };
+      for (final id in ids) {
+        final b = stockForPull(stock, id, day);
+        if (b != null) batches[id] = b;
       }
       for (final ref in decodeList(dish.componentsJson, DishComponentRef.fromJson)) {
         final c = byId[ref.componentId];

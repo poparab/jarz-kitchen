@@ -2,6 +2,9 @@
 // and by the Today screen so there is exactly one rendering.
 import 'package:flutter/material.dart';
 
+import 'package:intl/intl.dart';
+
+import '../../core/db/database.dart' show PrepBatch;
 import '../../core/l10n/l10n.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/app_theme.dart';
@@ -32,6 +35,22 @@ IconData serviceApplianceIcon(String? a) => switch (a) {
       'stove' => Icons.local_fire_department_outlined,
       _ => Icons.back_hand_outlined,
     };
+
+/// Second line of a pull item: the prepped batch it comes from (made, use-by, left), or a warning
+/// that none is in stock. Null for lines that are not a component. Shared by Today and Cook mode.
+({String text, bool missing})? pullStockLine(BuildContext c, PullItem item, PrepBatch? batch) {
+  if (item.componentId == null) return null;
+  if (batch == null) {
+    return (text: c.tr('No prepped batch in stock (tick it in Prep when it is made)', 'مفيش دفعة جاهزة في المخزون (علّمها في التحضير لما تخلص)'), missing: true);
+  }
+  final df = DateFormat('EEE d MMM', Localizations.localeOf(c).toLanguageTag());
+  return (
+    text: c.tr(
+        'Made ${df.format(batch.madeOn)}, use by ${df.format(batch.useBy)} (${batch.qtyLeft.round()} ${batch.unit} left)',
+        'اتعملت ${df.format(batch.madeOn)}، تُستخدم قبل ${df.format(batch.useBy)} (فاضل ${batch.qtyLeft.round()} ${batch.unit})'),
+    missing: false,
+  );
+}
 
 /// A section heading with an icon (Cook mode style).
 class ServiceHeading extends StatelessWidget {

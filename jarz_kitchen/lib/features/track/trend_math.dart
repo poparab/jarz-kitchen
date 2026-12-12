@@ -150,3 +150,23 @@ Adherence adherence(Iterable<String> statuses) {
   }
   return Adherence(planned, cooked);
 }
+
+/// Whole-number gridline interval (1, 2, 5, 10, 20, 50 ...) giving at most [maxTicks] labels over [range].
+double niceYInterval(double range, {int maxTicks = 5}) {
+  if (range <= 0) return 1;
+  final raw = range / maxTicks;
+  var step = 1.0;
+  while (true) {
+    for (final m in const [1.0, 2.0, 5.0]) {
+      if (step * m >= raw) return step * m;
+    }
+    step *= 10;
+  }
+}
+
+/// X-axis tick interval (days) so that at most [maxLabels] labels fit.
+double dayAxisInterval(double maxX, {int maxLabels = 4}) => math.max(1, (maxX / (maxLabels - 1)).ceilToDouble());
+
+/// Whether the x label at [v] fits: the first and the last always show; a label that sits closer than
+/// 60% of [interval] to the end label is dropped so dates never overlap.
+bool showDayLabel(double v, double maxX, double interval) => v == 0 || v >= maxX || (maxX - v) >= interval * 0.6;

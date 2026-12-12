@@ -17,6 +17,8 @@ import '../plan_repository.dart';
 import '../rules/auto_plan.dart';
 import '../rules/household_rules.dart';
 import '../rules/plates.dart';
+import '../rules/protein_fix.dart';
+import '../../library/library_repository.dart' show ingredientMapProvider, componentMapProvider;
 import 'swipe_deck.dart';
 import 'swipe_state.dart';
 
@@ -217,6 +219,9 @@ class _Cards extends ConsumerWidget {
               messenger.showSnackBar(SnackBar(
                 content: Text(context.tr('Never again: ${dishTitle(context, card)}', 'مش هيظهر تاني: ${dishTitle(context, card)}')),
                 action: SnackBarAction(label: context.tr('Undo', 'تراجع'), onPressed: ctl.undo),
+                persist: false,
+                duration: const Duration(seconds: 5),
+                showCloseIcon: true,
               ));
           }
         },
@@ -537,7 +542,7 @@ class _BigButton extends StatelessWidget {
     return SizedBox(
       height: 68,
       child: filled
-          ? FilledButton(style: FilledButton.styleFrom(backgroundColor: color, minimumSize: size, padding: const EdgeInsets.symmetric(horizontal: 4)), onPressed: onTap, child: child)
+          ? FilledButton(style: FilledButton.styleFrom(backgroundColor: color, foregroundColor: AppColors.onColor(color), minimumSize: size, padding: const EdgeInsets.symmetric(horizontal: 4)), onPressed: onTap, child: child)
           : OutlinedButton(
               style: OutlinedButton.styleFrom(foregroundColor: color, side: BorderSide(color: color), minimumSize: size, padding: const EdgeInsets.symmetric(horizontal: 4)),
               onPressed: onTap,
@@ -635,9 +640,10 @@ class _Review extends ConsumerWidget {
       ...s.locked,
       for (final e in s.dinners.entries) _virtual(e.key, 'dinner', e.value, s.carbDays.contains(e.key), now),
       for (final e in s.breakfasts.entries) _virtual(e.key, 'breakfast', e.value, false, now),
+      for (final e in s.snacks.entries) _virtual(e.key, 'snack', e.value, false, now),
     ];
     final swim = ctx.input.swimDays;
-    final issues = [...checkWeek(entries, ctx.dishes, swimDays: swim), ...proteinIssues(entries, dishById, ctx.people)]..sort(compareIssues);
+    final issues = [...checkWeek(entries, ctx.dishes, swimDays: swim), ...proteinIssues(entries, dishById, ctx.people, today: planClock())]..sort(compareIssues);
     final rhythm = weekRhythm(entries, ctx.dishes);
     final worst = issues.isEmpty ? null : issues.first.severity;
     final color = worst == null ? AppColors.herb : severityColor(worst);
@@ -654,7 +660,7 @@ class _Review extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  context.isArabic ? '${rhythm.summaryAr} · ${s.carbDays.length} يوم نشويات' : '${rhythm.summary} · ${s.carbDays.length} carb day${s.carbDays.length == 1 ? '' : 's'}',
+                  context.isArabic ? '${rhythm.summaryAr} · ${rhythm.carbDays} يوم نشويات' : '${rhythm.summary} · ${rhythm.carbDays} carb day${rhythm.carbDays == 1 ? '' : 's'}',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -665,7 +671,11 @@ class _Review extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             children: [
-              for (final i in issues.where((i) => i.severity != Severity.info)) IssueTile(i),
+              for (final i in issues.where((i) => i.severity != Severity.info)) _issueTile(context, ref, i, entries, s),
+              _BreakfastNote(deck: s.deck!, count: s.breakfasts.values.toSet().length, onAdd: () {
+                ctl.addBreakfastSlot();
+                ctl.backToCards();
+              }),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Text(context.tr('Long-press a dinner and drag it onto another day to swap, or use the swap button.', 'اضغط مطولا على العشا واسحبه على يوم تاني للتبديل، أو استخدم زر التبديل.'),
@@ -679,7 +689,11 @@ class _Review extends ConsumerWidget {
                   entries: entries.where((e) => e.day == d).toList(),
                   onSwap: (other) => ctl.swapDinners(d, other),
                   onReplace: (id) => ctl.replaceDinner(d, id),
-                  onCarb: () => ctl.toggleCarb(d),
+                  onCarb: () {
+                    if (!ctl.toggleCarb(d)) {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Already 3 carb days this week. Remove one first.', 'فيه 3 أيام نشويات الأسبوع ده. شيل واحد الأول.'))));
+                    }
+                  },
                 ),
             ],
           ),
@@ -713,6 +727,34 @@ class _Review extends ConsumerWidget {
     );
   }
 
+  /// A protein shortfall tile with a one-tap fix: add the best protein snack, else swap the dinner.
+  Widget _issueTile(BuildContext context, WidgetRef ref, RuleIssue i, List<PlanEntry> entries, SwipeState s) {
+    if (i.code != 'protein_short' || i.day == null || i.personId == null) return IssueTile(i);
+    final ctx = s.ctx!;
+    final ing = ref.read(ingredientMapProvider);
+    final comps = ref.read(componentMapProvider);
+    final fix = planProteinFix(
+      day: i.day!,
+      personId: i.personId!,
+      weekEntries: entries,
+      dishes: ctx.dishes,
+      people: ctx.people,
+      allowed: (d) => !hasBlock(checkDish(d, people: ctx.people, ingredients: ing, components: comps)),
+    );
+    if (fix == null) return IssueTile(i);
+    final label = fix.isSnack
+        ? context.tr('Fix: add ${fix.snack!.name}', 'صلّح: ضيف ${fix.snack!.nameAr ?? fix.snack!.name}')
+        : context.tr('Fix: swap to ${fix.swapTo!.name}', 'صلّح: بدّل بـ ${fix.swapTo!.nameAr ?? fix.swapTo!.name}');
+    final ctl = ref.read(swipeControllerProvider.notifier);
+    return IssueTile(i, fixLabel: label, onFix: () {
+      if (fix.isSnack) {
+        ctl.setSnack(fix.day, fix.snack!.id);
+      } else {
+        ctl.replaceDinner(fix.day, fix.swapTo!.id);
+      }
+    });
+  }
+
   static PlanEntry _virtual(DateTime day, String slot, String dishId, bool carb, DateTime now) =>
       PlanEntry(id: 'v-$slot-$day', updatedAt: now, deleted: false, day: day, slot: slot, dishId: dishId, carbDay: carb, status: 'planned');
 }
@@ -735,7 +777,8 @@ class _ReviewDay extends StatelessWidget {
     final bfE = _e('breakfast');
     final dinner = dinnerE?.dishId == null ? null : dishById[dinnerE!.dishId];
     final bf = bfE?.dishId == null ? null : dishById[bfE!.dishId];
-    final isLocked = dinnerE != null && dinnerE.status != 'planned';
+    final isPast = day.isBefore(planClock());
+    final isLocked = isPast || (dinnerE != null && dinnerE.status != 'planned');
     final carb = state.carbDays.contains(day) || (dinnerE?.carbDay ?? false);
     double himK = 0, himP = 0, herK = 0, herP = 0;
     for (final e in entries) {
@@ -802,12 +845,13 @@ class _ReviewDay extends StatelessWidget {
             ),
           );
 
-    return Card(
+    final card = Card(
       child: Padding(
         padding: const EdgeInsets.all(10),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(child: Text(label, style: Theme.of(context).textTheme.titleMedium)),
+            if (isPast) Chip(visualDensity: VisualDensity.compact, label: Text(context.tr('Past', 'عدّى'))),
             if (!isLocked && dinner != null)
               FilterChip(
                 label: Text(context.tr('Carb day', 'يوم نشويات')),
@@ -821,6 +865,11 @@ class _ReviewDay extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
               child: Text(context.tr('Breakfast: ${dishTitle(context, bf)}', 'الفطار: ${dishTitle(context, bf)}'), style: Theme.of(context).textTheme.bodySmall),
+            ),
+          if (_e('snack')?.dishId != null && dishById[_e('snack')!.dishId] != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Text(context.tr('Snack: ${dishTitle(context, dishById[_e('snack')!.dishId]!)}', 'سناك: ${dishTitle(context, dishById[_e('snack')!.dishId]!)}'), style: Theme.of(context).textTheme.bodySmall),
             ),
           const SizedBox(height: 4),
           tile,
@@ -837,6 +886,7 @@ class _ReviewDay extends StatelessWidget {
         ]),
       ),
     );
+    return isPast ? Opacity(opacity: 0.5, child: card) : card;
   }
 
   Future<void> _pickSwap(BuildContext context) async {
@@ -885,5 +935,37 @@ class _ReviewDay extends StatelessWidget {
       ),
     );
     if (picked != null) onReplace(picked);
+  }
+}
+
+/// "2 breakfasts, alternating": tells the user the repeat is on purpose and offers a third one.
+class _BreakfastNote extends StatelessWidget {
+  final SwipeDeck deck;
+  final int count;
+  final VoidCallback onAdd;
+  const _BreakfastNote({required this.deck, required this.count, required this.onAdd});
+
+  @override
+  Widget build(BuildContext context) {
+    if (count == 0) return const SizedBox.shrink();
+    final text = count == 1
+        ? context.tr('1 breakfast all week. Simple on purpose: prep one batch.', 'فطار واحد طول الأسبوع. بسيط بقصد: تحضير دفعة واحدة.')
+        : context.tr('$count breakfasts, alternating. Simple on purpose: fewer batches to prep.', '$count فطارات بالتبادل. بسيط بقصد: دفعات أقل في التحضير.');
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Row(children: [
+          const Icon(Icons.free_breakfast_outlined),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
+          if (deck.canAddBreakfastSlot)
+            TextButton(
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: onAdd,
+              child: Text(context.tr('Add a 3rd', 'ضيف تالت')),
+            ),
+        ]),
+      ),
+    );
   }
 }

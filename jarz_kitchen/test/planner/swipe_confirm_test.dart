@@ -5,6 +5,8 @@ import 'package:jarz_kitchen/core/db/database.dart';
 import 'package:jarz_kitchen/features/planner/swipe/swipe_repository.dart';
 
 import 'helpers.dart';
+import 'package:jarz_kitchen/core/providers.dart';
+import 'package:jarz_kitchen/features/planner/rules/auto_plan.dart';
 
 void main() {
   late AppDatabase db;
@@ -13,10 +15,14 @@ void main() {
 
   setUp(() async {
     db = memDb();
+    planClock = () => DateTime(2026, 12, 4); // the week under test has not started yet
     await addPeople(db);
     await seedPool(db);
   });
-  tearDown(() => db.close());
+  tearDown(() {
+    planClock = today;
+    return db.close();
+  });
 
   Future<void> entry(String id, DateTime d, String slot, String dish, {String status = 'planned'}) =>
       db.into(db.planEntries).insert(PlanEntriesCompanion.insert(id: id, day: d, slot: slot, dishId: Value(dish), status: Value(status)));

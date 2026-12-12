@@ -226,7 +226,7 @@ def existing():
     fix('cmp-cucumber-quick-kimchi', name='Cucumber quick-kimchi dressing + cucumber', ings='rice-vinegar 60; garlic 15 grated; red-pepper-flakes 6; sesame-oil 9; sesame-seeds 6', keeps=7, heat=2, yld=96,
         steps=[('Stir vinegar, grated garlic, chili flakes, sesame oil and seeds. Jar; keeps 7 days.', 'قلّب الخل والثوم المبشور والشطة المجروشة وزيت السمسم والسمسم. برطمان؛ بيعيش 7 أيام.')],
         fin='cucumber 400 salted and drained',
-        fsteps=[('Cut the cucumber, salt 10 min, drain, toss with 35 g of the dressing.', 'قطّع الخيار وملّحه 10 دقايق وصفّيه وقلّبه بـ 35 جم من الصوص.')])
+        fsteps=[('Drain the salted cucumber (cut and salted 10 min earlier) and toss with 35 g of the dressing.', 'صفّي الخيار المملّح (اللي اتقطّع واتملّح من 10 دقايق) وقلّبه بـ 35 جم من الصوص.')])
     fix('cmp-bulgogi-wrap-sauce', keeps=5, yld=41, cont='squeeze', heat=2)
     fix('cmp-tandoori-marinade', keeps=3, frz=60, yld=220, cont='bag')
     fix('cmp-kachumber', ings='lemon-juice 80; cumin 2; salt 4; green-chili 10 finely chopped', keeps=7, yld=96,
@@ -237,7 +237,7 @@ def existing():
     fix('cmp-sunomono', name='Sunomono dressing + cucumber', ings='rice-vinegar 100; stevia 1; sesame-seeds 15; salt 3', keeps=14, yld=119,
         steps=[('Stir vinegar, stevia, sesame and salt. Jar; keeps 14 days.', 'قلّب الخل والستيفيا والسمسم والملح. برطمان؛ بيعيش 14 يوم.')],
         fin='cucumber 400 paper-thin salted and drained',
-        fsteps=[('Slice the cucumber paper-thin, salt 10 min, drain and dress with 30 g.', 'قطّع الخيار شرايح رفيعة جداً وملّحه 10 دقايق وصفّيه وتبّله بـ 30 جم.')])
+        fsteps=[('Drain the salted cucumber (sliced and salted 10 min earlier) and dress with 30 g.', 'صفّي الخيار المملّح (اللي اتقطّع واتملّح من 10 دقايق) وتبّله بـ 30 جم.')])
     fix('cmp-sesame-spinach', name='Sesame dressing for spinach', role='dressing', ings='tahini 45; soy-sauce 18; rice-vinegar 15', keeps=5, yld=78, cont='squeeze',
         steps=[('Whisk tahini, soy sauce and rice vinegar with a spoon of water. Jar; keeps 5 days.', 'اخفق الطحينة والصويا صوص وخل الأرز مع معلقة مية. برطمان؛ بيعيش 5 أيام.')],
         fin='spinach 300 wilted', fsteps=[('Wilt the spinach 1 min in a dry pan, squeeze, toss with 26 g of the dressing.', 'ذبّل السبانخ دقيقة في مقلاة ناشفة واعصرها وقلّبها بـ 26 جم من الصوص.')])
@@ -350,7 +350,7 @@ def boosters():
         [('Blend everything to a green paste. Chicken thighs 4-24 h. Base keeps 3 days (fresh cilantro).', 'اضرب كل حاجة معجون أخضر. فخاد الفراخ من 4 لـ 24 ساعة. القاعدة بتعيش 3 أيام (كزبرة طازة).')],
         heat=1, frz=60, cont='bag', yld=190)
     new('cmp-crying-tiger-marinade', 'Soy-pepper steak marinade', 'تتبيلة صويا وفلفل للستيك', 'marinade', 7,
-        'black-pepper 4; garlic 15; soy-sauce 25; soy-sauce-dark 10; avocado-oil 15', [('Mix; coat the steak 30 min to 2 h. Garlic in oil/soy: 7 days fridge or freeze.', 'اخلط؛ دهن الستيك من نص ساعة لساعتين. ثوم في زيت وصويا: 7 أيام تلاجة أو فريزر.')],
+        'black-pepper 4; garlic 15; soy-sauce 25; soy-sauce-dark 10; avocado-oil 15', [('Mix. Garlic in oil/soy: 7 days fridge or freeze.', 'اخلط. ثوم في زيت وصويا: 7 أيام تلاجة أو فريزر.')],
         frz=60, cont='bag', yld=69)
     new('cmp-pomegranate-marinade', 'Pomegranate-onion marinade', 'تتبيلة رمان وبصل', 'marinade', 3,
         'pomegranate-juice 100; onion 100 grated; garlic 15; sweet-paprika 6; sumac 4; olive-oil 25; black-pepper 2; salt 8', [('Mix everything; chicken marinates 6-24 h. Base keeps 3 days.', 'اخلط كل حاجة؛ الفراخ بتتتبّل من 6 لـ 24 ساعة. القاعدة بتعيش 3 أيام.')],

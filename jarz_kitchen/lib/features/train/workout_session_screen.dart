@@ -145,8 +145,8 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
       exercises = await (db.select(db.exercises)..where((t) => t.deleted.equals(false))).get();
       byId = {for (final e in exercises) e.id: e};
       final programs = await (db.select(db.programs)..where((t) => t.deleted.equals(false))).get();
-      final first = await repo.firstSessionDate(person);
-      week = trainingWeek(first, DateTime.now());
+      // the programme calendar (Settings train.programStart, default 15 Sep 2026), not the first session
+      week = programClock(parseProgramStart(await repo.getSetting(kSettingProgramStart)), DateTime.now()).week;
 
       List<WorkoutSet> existing = [];
       int? dayIndex;
@@ -579,7 +579,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
                 ),
                 const SizedBox(height: AppSpace.m),
                 FilledButton.icon(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(64), backgroundColor: color),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(64), backgroundColor: color, foregroundColor: AppColors.onColor(color)),
                   onPressed: _finish,
                   icon: const Icon(Icons.flag),
                   label: Text(context.tr('Finish workout', 'إنهاء التمرين')),
@@ -778,7 +778,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
     }
     out.add(const SizedBox(height: AppSpace.m));
     out.add(FilledButton(
-      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(72), backgroundColor: color, textStyle: t.titleMedium),
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(72), backgroundColor: color, foregroundColor: AppColors.onColor(color), textStyle: t.titleMedium),
       onPressed: () => _logSet(b),
       child: Text(remaining > 0 ? context.tr('Log set ${b.logged.length + 1} of ${b.item.sets}', 'سجّل المجموعة ${b.logged.length + 1} من ${b.item.sets}') : context.tr('Log extra set', 'سجّل مجموعة زيادة')),
     ));

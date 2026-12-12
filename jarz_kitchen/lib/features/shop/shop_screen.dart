@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
+import 'shop_aisles.dart';
 import 'shop_format.dart';
 import 'shop_repository.dart';
 import 'shopping_generator.dart';
@@ -29,6 +30,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       }
     });
   }
+
+  CategoryLookup _lookup = CategoryLookup(const []);
 
   void _snack(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
 
@@ -104,6 +107,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     final itemsAsync = ref.watch(shopItemsProvider(week));
     final lastAsync = ref.watch(shopItemsProvider(week.subtract(const Duration(days: 7))));
     final namesAr = _namesAr();
+    _lookup = CategoryLookup(ref.watch(shopIngredientsProvider).value ?? const <Ingredient>[]);
 
     return Scaffold(
       appBar: AppBar(
@@ -170,6 +174,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
         shown: shown,
         arabic: ui.arabic || context.isArabic,
         namesAr: namesAr,
+        lookup: _lookup,
         onToggle: (i, v) => ref.read(shopRepositoryProvider).setChecked(i.id, v ?? false),
         onEdit: _edit,
         onHave: (i) async {
@@ -306,6 +311,7 @@ class _ShopSection extends StatelessWidget {
   final List<ShoppingItem> shown;
   final bool arabic;
   final Map<String, String> namesAr;
+  final CategoryLookup lookup;
   final void Function(ShoppingItem, bool?) onToggle;
   final void Function(ShoppingItem) onEdit;
   final void Function(ShoppingItem) onHave;
@@ -319,6 +325,7 @@ class _ShopSection extends StatelessWidget {
     required this.shown,
     required this.arabic,
     required this.namesAr,
+    required this.lookup,
     required this.onToggle,
     required this.onEdit,
     required this.onHave,
@@ -332,6 +339,12 @@ class _ShopSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final left = all.where((i) => !i.checked).length;
     final theme = Theme.of(context);
+    // The grocery shop is long (50+ items): group it by aisle with a header per group.
+    final List<Object> rows = shop == 'grocery'
+        ? [
+            for (final g in groupByAisle(shown, lookup)) ...[g.$1, ...g.$2],
+          ]
+        : [...shown];
     return Column(children: [
       Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.m, AppSpace.s, AppSpace.s, 0),
@@ -364,24 +377,24 @@ class _ShopSection extends StatelessWidget {
               )
             : ListView.builder(
                 padding: const EdgeInsets.only(bottom: 96),
-                itemCount: shown.length,
+                itemCount: rows.length,
                 itemBuilder: (_, k) {
-                  final i = shown[k];
+                  final row = rows[k];
+                  if (row is Aisle) {
+                    return Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.m, AppSpace.m, AppSpace.m, AppSpace.xs),
+                      child: Text(context.tr(aisleTitleEn[row]!, aisleTitleAr[row]!).toUpperCase(),
+                          style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary, letterSpacing: 0.6, fontWeight: FontWeight.w800)),
+                    );
+                  }
+                  final i = row as ShoppingItem;
                   final ar = arabicNameFor(i, namesAr);
                   final title = arabic && ar != null ? ar : i.name;
                   final sub = arabic ? i.name : ar;
                   final q = formatQty(i.qty, i.unit, arabic: arabic);
-                  return Dismissible(
-                    key: ValueKey(i.id),
-                    direction: DismissDirection.endToStart,
-                    background: Container(
-                      color: AppColors.chili,
-                      alignment: AlignmentDirectional.centerEnd,
-                      padding: const EdgeInsetsDirectional.only(end: AppSpace.m),
-                      child: const Icon(Icons.delete_outline, color: Colors.white),
-                    ),
-                    onDismissed: (_) => onDelete(i),
-                    child: InkWell(
+                  // No swipe-to-delete: a horizontal drag here fights the tab swipe and shifted
+                  // the whole list sideways. Remove is in the item menu.
+                  return InkWell(
                       onTap: () => onToggle(i, !i.checked),
                       onLongPress: () => onEdit(i),
                       child: ConstrainedBox(
@@ -425,8 +438,7 @@ class _ShopSection extends StatelessWidget {
                           ),
                         ]),
                       ),
-                    ),
-                  );
+                    );
                 },
               ),
       ),

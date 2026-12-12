@@ -112,9 +112,9 @@ class DevicePersonCard extends ConsumerWidget {
           for (final p in const [him, her]) ...[
             Expanded(
               child: FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: personColor(p), minimumSize: const Size.fromHeight(56)),
+                style: FilledButton.styleFrom(backgroundColor: personColor(p), foregroundColor: AppColors.onColor(personColor(p)), minimumSize: const Size.fromHeight(56)),
                 onPressed: () => setDevicePerson(db, p),
-                child: Text(personLabelOf(context, p)),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(personLabelOf(context, p), maxLines: 1, softWrap: false)),
               ),
             ),
             if (p == him) const SizedBox(width: AppSpace.s),
@@ -280,7 +280,7 @@ class _KeypadSheetState extends State<_KeypadSheet> {
             width: double.infinity,
             height: 60,
             child: FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: color),
+              style: FilledButton.styleFrom(backgroundColor: color, foregroundColor: AppColors.onColor(color)),
               onPressed: _valid ? () => Navigator.pop(context, [for (var i = 0; i < widget.fields.length; i++) _value(i)]) : null,
               child: Text(widget.saveLabel ?? context.tr('Save', 'حفظ'), style: const TextStyle(fontSize: 18)),
             ),

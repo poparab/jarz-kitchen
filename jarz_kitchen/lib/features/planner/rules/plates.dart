@@ -52,7 +52,9 @@ const _weekdayEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _weekdayAr = ['الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت', 'الحد'];
 
 /// One warning per person per planned day whose protein is short of their minimum.
-List<RuleIssue> proteinIssues(List<PlanEntry> entries, Map<String, Dish> dishById, List<Person> people) {
+///
+/// Days before [today] (when given) are already over, so they are not judged.
+List<RuleIssue> proteinIssues(List<PlanEntry> entries, Map<String, Dish> dishById, List<Person> people, {DateTime? today}) {
   final byDay = <DateTime, List<PlanEntry>>{};
   for (final e in entries) {
     byDay.putIfAbsent(dateOnly(e.day), () => []).add(e);
@@ -60,6 +62,7 @@ List<RuleIssue> proteinIssues(List<PlanEntry> entries, Map<String, Dish> dishByI
   final days = byDay.keys.toList()..sort();
   final out = <RuleIssue>[];
   for (final day in days) {
+    if (today != null && day.isBefore(dateOnly(today))) continue;
     for (final p in people) {
       final short = proteinShortfall(byDay[day]!, dishById, p);
       if (short == null) continue;

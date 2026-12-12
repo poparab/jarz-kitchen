@@ -32,6 +32,25 @@ FreezerBag bag({
     );
 
 void main() {
+  test('the label and the at-thaw note name the same cook day', () {
+    const info = FreezerInfo(freezable: true, labelNote: 'Bulgogi beef · 750 g sliced · him 2/3, her 1/3 · cook Tue');
+    final sat = DateTime(2026, 12, 12);
+    final nb = buildBag(
+      dishId: 'd',
+      dishName: 'Bulgogi',
+      proteinType: 'beef',
+      splitNote: 'him 2/3',
+      freezer: info,
+      cookDay: sat,
+      packedOn: DateTime(2026, 12, 11),
+    );
+    expect(nb.label, contains('cook Sat 12 Dec'));
+    expect(nb.atThaw, contains('cook Sat 12 Dec'));
+    expect(nb.atThaw, isNot(contains('Tue')));
+    expect(atThawNote(const FreezerInfo(labelNote: 'Hawawshi · cook day · date'), cookDay: sat), 'Hawawshi · cook Sat 12 Dec · date');
+    expect(atThawNote(const FreezerInfo(labelNote: 'keep flat')), 'keep flat');
+  });
+
   final fri = DateTime(2026, 12, 11);
 
   group('shelf life and storage', () {
@@ -198,7 +217,8 @@ void main() {
       expect(built.row.startAt, DateTime(2026, 12, 11, 17));
 
       final session = built.row;
-      await prep.setDone(session, 'dish-1:pack-20261214', true);
+      final printed = await prep.setDone(session, 'dish-1:pack-20261214', true);
+      expect(printed, allOf(contains('cook Mon 14 Dec'), contains('packed')));
       await prep.setDone(session, 'dish-1:pack-20261214', true); // idempotent
       await prep.setDone(session, 'dish-1:pack-20261212', true);
       final bags = await FreezerRepository(db).all();

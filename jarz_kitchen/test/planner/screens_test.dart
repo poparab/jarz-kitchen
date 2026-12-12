@@ -6,6 +6,7 @@ import 'package:jarz_kitchen/core/providers.dart';
 import 'package:jarz_kitchen/features/library/dish_detail_screen.dart';
 import 'package:jarz_kitchen/features/library/library_screen.dart';
 import 'package:jarz_kitchen/features/planner/planner_screen.dart';
+import 'package:jarz_kitchen/features/planner/rules/auto_plan.dart';
 
 import 'helpers.dart';
 
@@ -17,6 +18,7 @@ void main() {
     await seedPool(db);
   });
   tearDown(() async {
+    planClock = today;
     await db.close();
   });
 
@@ -26,6 +28,7 @@ void main() {
     tester.view.physicalSize = const Size(900, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    planClock = () => planningWeekStart(today()); // no day of the viewed week is past: all 7 get drafted
     await tester.pumpWidget(app(const PlannerScreen()));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Draft week'), findsOneWidget);

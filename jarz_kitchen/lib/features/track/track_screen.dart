@@ -174,7 +174,7 @@ class _WeightCardState extends ConsumerState<_WeightCard> {
           width: double.infinity,
           height: 56,
           child: FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: color),
+            style: FilledButton.styleFrom(backgroundColor: color, foregroundColor: AppColors.onColor(color)),
             onPressed: log,
             icon: const Icon(Icons.add),
             label: Text(context.tr('Log weigh-in', 'سجّل الوزن'), style: const TextStyle(fontSize: 17)),
@@ -238,8 +238,10 @@ class _WeightChart extends StatelessWidget {
     final showGoal = goal != null && minY - goal! <= 10 && goal! < minY;
     if (showGoal) minY = goal!;
     final pad = math.max(0.5, (maxY - minY) * 0.1);
-    minY = (minY - pad).floorToDouble();
-    maxY = (maxY + pad).ceilToDouble();
+    final yStep = niceYInterval(maxY - minY + 2 * pad);
+    minY = ((minY - pad) / yStep).floorToDouble() * yStep;
+    maxY = ((maxY + pad) / yStep).ceilToDouble() * yStep;
+    final xStep = dayAxisInterval(math.max(1.0, x(data.last.day)));
     final maxX = math.max(1.0, x(data.last.day));
     final cs = Theme.of(context).colorScheme;
     return LineChart(LineChartData(
@@ -247,7 +249,7 @@ class _WeightChart extends StatelessWidget {
       maxX: maxX,
       minY: minY,
       maxY: maxY,
-      gridData: FlGridData(show: true, drawVerticalLine: false, getDrawingHorizontalLine: (v) => FlLine(color: cs.outlineVariant, strokeWidth: 0.5)),
+      gridData: FlGridData(show: true, horizontalInterval: yStep, drawVerticalLine: false, getDrawingHorizontalLine: (v) => FlLine(color: cs.outlineVariant, strokeWidth: 0.5)),
       borderData: FlBorderData(show: false),
       titlesData: FlTitlesData(
         topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
@@ -256,15 +258,18 @@ class _WeightChart extends StatelessWidget {
           sideTitles: SideTitles(
             showTitles: true,
             reservedSize: 40,
-            getTitlesWidget: (v, meta) => SideTitleWidget(meta: meta, child: Text(v.toStringAsFixed(0), style: const TextStyle(fontSize: 11))),
+            interval: yStep,
+            getTitlesWidget: (v, meta) => (v % yStep).abs() > 0.001 && (yStep - (v % yStep)).abs() > 0.001
+                ? const SizedBox.shrink()
+                : SideTitleWidget(meta: meta, child: Text(v.toStringAsFixed(0), style: const TextStyle(fontSize: 11))),
           ),
         ),
         bottomTitles: AxisTitles(
           sideTitles: SideTitles(
             showTitles: true,
             reservedSize: 26,
-            interval: math.max(1, (maxX / 4).roundToDouble()),
-            getTitlesWidget: (v, meta) => SideTitleWidget(
+            interval: xStep,
+            getTitlesWidget: (v, meta) => !showDayLabel(v, maxX, xStep) ? const SizedBox.shrink() : SideTitleWidget(
               meta: meta,
               child: Text(fmtDate(context, 'd MMM', origin.add(Duration(days: v.round()))), style: const TextStyle(fontSize: 10)),
             ),

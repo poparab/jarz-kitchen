@@ -118,6 +118,68 @@ void main() {
     });
   });
 
+  group('raw marinades and minced meat (contract section 5)', () {
+    final hawawshi = comp('cmp-hawawshi-raw', keeps: 1, freezable: true, freezerDays: 60, role: 'base', yieldQty: 790);
+    final marinade = comp('bulgogi', keeps: 3, freezable: true, role: 'marinade', yieldQty: 269);
+
+    test('raw minced meat needed after day 1 is made once on Friday and frozen, never again later', () {
+      final l = plan([need(hawawshi.id, 1, 280), need(hawawshi.id, 3, 280), need(hawawshi.id, 4, 280)], [hawawshi]);
+      expect(l.batches.length, 1);
+      final b = l.batches.single;
+      expect(b.session, 'friday');
+      expect(b.frozen, isTrue);
+      expect(b.needQty, closeTo(840, 1e-9));
+      expect(b.useBy, dayAt(60));
+    });
+
+    test('raw minced meat for Saturday only stays a one-day fridge batch on Friday', () {
+      final l = plan([need(hawawshi.id, 1, 280)], [hawawshi]);
+      expect(l.batches.single.session, 'friday');
+      expect(l.batches.single.frozen, isFalse);
+    });
+
+    test('a freezable marinade used Monday or later is made Friday and frozen (the beef freezes in it)', () {
+      final l = plan([need('bulgogi', 1, 269), need('bulgogi', 4, 269)], [marinade]);
+      expect(l.batches.length, 1);
+      expect(l.batches.single.frozen, isTrue);
+      expect(l.batches.single.location, 'freezer');
+      // Sat/Sun only: fridge
+      final l2 = plan([need('bulgogi', 1, 269), need('bulgogi', 2, 269)], [marinade]);
+      expect(l2.batches.single.frozen, isFalse);
+    });
+
+    test('the avoid set moves a flexible batch to the next session that can cover it', () {
+      final c = comp('herb', keeps: 3);
+      final l = buildPrepList(weekStart: fri, needs: [need('herb', 2, 50)], components: {'herb': c}, avoid: {'herb@friday'});
+      expect(l.batches.single.session, 'saturday');
+      // nothing else can cover day 0: the avoid is ignored rather than dropping the need
+      final l0 = buildPrepList(weekStart: fri, needs: [need('herb', 0, 50)], components: {'herb': c}, avoid: {'herb@friday'});
+      expect(l0.batches.single.session, 'friday');
+    });
+
+    test('component sheet steps keep the component and drop protein handling', () {
+      final steps = componentOnlySteps('marinade', const [BiText('Mix everything; coat the sliced beef; freeze flat.'), BiText('Add the lemon juice at thaw.')]);
+      expect(steps.length, 2);
+      expect(steps.first.text, 'Mix everything.');
+      expect(steps.last.text, 'Add the lemon juice at thaw.');
+      // other roles are untouched
+      final same = [const BiText('Coat the chicken')];
+      expect(componentOnlySteps('sauce', same), same);
+    });
+  });
+
+  group('use-by formula', () {
+    test('made on + shelf days everywhere (fridge keepsDays, freezer freezerDays)', () {
+      final l = plan([need('toum', 0, 100)], [comp('toum', keeps: 3)]);
+      final b = l.batches.single;
+      expect(b.shelfDays(fri), 3);
+      expect(b.useByWhenMadeOn(dayAt(0), fri), dayAt(3));
+      expect(b.useByWhenMadeOn(dayAt(1), fri), dayAt(4)); // ticked a day late: the jar is a day fresher
+      final fz = plan([need('base', 3, 100)], [comp('base', keeps: 1, freezable: true, freezerDays: 90)]).batches.single;
+      expect(fz.useByWhenMadeOn(dayAt(0), fri), dayAt(90));
+    });
+  });
+
   group('stock coverage', () {
     StockBatch st(double left, int useByDay, {String id = 's1'}) =>
         StockBatch(id: id, componentId: 'c', qtyLeft: left, useBy: dayAt(useByDay));

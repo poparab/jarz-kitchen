@@ -163,7 +163,7 @@ class _DeviceCard extends ConsumerWidget {
     final person = ref.watch(settingValueProvider('device.person')).value;
     return _Section(context.tr('This phone belongs to', 'التليفون ده بتاع'), icon: Icons.phone_android, [
       SegmentedButton<String>(
-        segments: [ButtonSegment(value: 'him', label: Text(context.tr('Abdelrahman', 'عبد الرحمن'))), ButtonSegment(value: 'her', label: Text(context.tr('Reem', 'ريم')))],
+        segments: [ButtonSegment(value: 'him', label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.tr('Abdelrahman', 'عبد الرحمن'), maxLines: 1, softWrap: false))), ButtonSegment(value: 'her', label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.tr('Reem', 'ريم'), maxLines: 1, softWrap: false)))],
         emptySelectionAllowed: true,
         selected: {if (person == 'him' || person == 'her') person!},
         onSelectionChanged: (s) {

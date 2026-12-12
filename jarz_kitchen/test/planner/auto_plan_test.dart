@@ -15,10 +15,14 @@ void main() {
   final fri = DateTime(2026, 12, 4);
   setUp(() async {
     db = memDb();
+    planClock = () => DateTime(2026, 12, 4); // the week under test has not started yet
     await addPeople(db);
     await seedPool(db);
   });
-  tearDown(() => db.close());
+  tearDown(() {
+    planClock = today;
+    return db.close();
+  });
 
   Future<Map<String, Dish>> dishMap() async => {for (final d in await db.select(db.dishes).get()) d.id: d};
 

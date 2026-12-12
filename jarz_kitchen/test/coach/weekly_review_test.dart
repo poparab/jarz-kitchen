@@ -88,7 +88,7 @@ void main() {
 
   test('default review week', () {
     expect(defaultReviewWeek(DateTime(2026, 12, 8)), DateTime(2026, 12, 4)); // Tue -> running week
-    expect(defaultReviewWeek(DateTime(2026, 12, 11)), DateTime(2026, 12, 4)); // Fri -> week just finished
-    expect(defaultReviewWeek(DateTime(2026, 12, 13)), DateTime(2026, 12, 4)); // Sun
+    expect(defaultReviewWeek(DateTime(2026, 12, 11)), DateTime(2026, 12, 11)); // Fri -> the new week
+    expect(defaultReviewWeek(DateTime(2026, 12, 13)), DateTime(2026, 12, 11)); // Sun
   });
 }

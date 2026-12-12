@@ -67,7 +67,13 @@ void main() {
     expect(d.goalHimKg, 129.4);
     expect(d.goalHerKg, 68.5);
     final none = nextSprintDefaults(s01, [s01]);
-    expect(none.goalHimKg, isNull);
+    expect(none.goalHimKg, 135); // no weigh-in, no profile: previous sprint's goal
+    expect(none.goalHerKg, 69);
+    final profile = nextSprintDefaults(s01, [s01], startHimKg: 148, startHerKg: 74);
+    expect(profile.goalHimKg, 135);
+    expect(profile.goalHerKg, 71);
+    final noGoalPrev = Sprint(id: 's09', name: 'Sprint 09', start: DateTime(2026, 1, 1), end: DateTime(2026, 4, 1));
+    expect(nextSprintDefaults(noGoalPrev, [noGoalPrev], latestHerKg: 70).goalHerKg, 67);
     expect(nextSprintDefaults(d, [s01, d]).name, 'Sprint 03');
   });
 

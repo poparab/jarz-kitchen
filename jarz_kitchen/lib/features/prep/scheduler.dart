@@ -7,7 +7,8 @@
 //   the title says it needs attention: sear, grill, stir, flip...). She never does
 //   oven/burner tasks.
 // - Passive tasks (marinate, rest, chill) need nobody.
-// - Everything starts after the shop walk (both people walk first).
+// - On Friday everything starts after the shop walk (both people walk first); the shop walk is
+//   Friday only (SchedulerConfig.shopWalkMin is 0 for Saturday and mid-week).
 // - Order: tasks with a maxWaitMin deadline first, then longest remaining path
 //   (critical path), then oven/burner tasks early, then key (stable).
 import '../../core/models/models.dart';
@@ -299,4 +300,15 @@ ScheduleResult scheduleSession(List<SessionTask> input, {SchedulerConfig config 
     maxWaitViolations: violations..sort(),
     unscheduled: pending,
   );
+}
+
+/// Runs the scheduler with the kitchen-order ranks and again by critical path only, and keeps
+/// the plan that places everything, breaks no deadline and ends first (ties: the ranked plan).
+ScheduleResult scheduleBest(List<SessionTask> input, {SchedulerConfig config = const SchedulerConfig()}) {
+  final a = scheduleSession(input, config: config);
+  final flat = [for (final s in input) SessionTask(s.dishId, s.task)];
+  final b = scheduleSession(flat, config: config);
+  int bad(ScheduleResult r) => r.unscheduled.length * 100000 + r.maxWaitViolations.length * 1000;
+  final ka = bad(a) + a.makespan, kb = bad(b) + b.makespan;
+  return kb < ka ? b : a;
 }

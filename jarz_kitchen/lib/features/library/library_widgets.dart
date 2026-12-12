@@ -102,7 +102,11 @@ class HeatIcons extends StatelessWidget {
 
 class IssueTile extends StatelessWidget {
   final RuleIssue issue;
-  const IssueTile(this.issue, {super.key});
+
+  /// Optional one-tap fix: a button at the end of the tile (e.g. "Add snack").
+  final String? fixLabel;
+  final VoidCallback? onFix;
+  const IssueTile(this.issue, {super.key, this.fixLabel, this.onFix});
   @override
   Widget build(BuildContext context) {
     final c = severityColor(issue.severity);
@@ -112,6 +116,17 @@ class IssueTile extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       leading: Icon(severityIcon(issue.severity), color: c),
       title: Text('${issueText(context, issue)}$who'),
+      subtitle: onFix == null || fixLabel == null
+          ? null
+          : Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48), padding: const EdgeInsetsDirectional.only(end: 12)),
+                onPressed: onFix,
+                icon: const Icon(Icons.auto_fix_high, size: 18),
+                label: Text(fixLabel!, textAlign: TextAlign.start),
+              ),
+            ),
     );
   }
 }

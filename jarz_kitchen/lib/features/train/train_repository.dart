@@ -189,6 +189,14 @@ final equipmentProvider = StreamProvider<EquipmentProfile>(
 final scheduleProvider = StreamProvider<TrainSchedule>(
     (ref) => ref.watch(trainRepositoryProvider).watchSetting(kSettingSchedule).map(TrainSchedule.fromJsonString));
 
+/// Day 1 of the programme (Settings `train.programStart`, default 2026-09-15).
+final programStartProvider = StreamProvider<DateTime>(
+    (ref) => ref.watch(trainRepositoryProvider).watchSetting(kSettingProgramStart).map(parseProgramStart));
+
+/// The phase the user dismissed the "month 2" prompt for (null = not dismissed).
+final phaseAckProvider =
+    StreamProvider<String?>((ref) => ref.watch(trainRepositoryProvider).watchSetting(kSettingPhaseAck));
+
 final swapsProvider =
     StreamProvider<Map<String, String>>((ref) => ref.watch(trainRepositoryProvider).watchSetting(kSettingSwaps).map(decodeSwaps));
 
@@ -222,10 +230,19 @@ Program? programFor(List<Program> all, String person, String mode) {
   return mine.firstWhere((p) => p.active, orElse: () => mine.first);
 }
 
-/// Mode to open by default: today's scheduled mode, else the active program's mode, else home.
-String defaultMode(List<Program> all, String person, TrainSchedule schedule, DateTime now) {
+/// Mode to open by default: today's scheduled mode, else (from month 2 on) swim or gym when the
+/// person has such a program, else the active program's mode, else home.
+String defaultMode(List<Program> all, String person, TrainSchedule schedule, DateTime now, {TrainPhase? phase}) {
   final planned = schedule.modeFor(now.weekday);
-  if (planned != null && programFor(all, person, planned) != null) return planned;
+  // From month 2 a schedule with no swim or gym day is the untouched month-1 default: do not let it
+  // keep the Train tab on "Home".
+  final staleHome = phase == TrainPhase.gymSwim && schedule.swimDays.isEmpty && schedule.gymDays.isEmpty;
+  if (!staleHome && planned != null && programFor(all, person, planned) != null) return planned;
+  if (phase == TrainPhase.gymSwim) {
+    for (final m in const ['swim', 'gym']) {
+      if (programFor(all, person, m) != null) return m;
+    }
+  }
   final active = all.where((p) => p.person == person && p.active).toList();
   if (active.isNotEmpty) return active.first.mode;
   return 'home';

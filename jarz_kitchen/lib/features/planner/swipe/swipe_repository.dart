@@ -14,6 +14,7 @@ import '../../library/library_repository.dart';
 import '../../prep/prep_list.dart' show isAssembly;
 import '../../prep/prep_repository.dart';
 import '../../shop/shop_repository.dart';
+import '../rules/auto_plan.dart' show pastDaysOf, planClock;
 import '../rules/house_sauces.dart';
 
 String _ymd(DateTime d) =>
@@ -91,17 +92,26 @@ class SwipeRepository {
     required Map<DateTime, String> dinners,
     required Map<DateTime, String> breakfasts,
     required Set<DateTime> carbDays,
+    Map<DateTime, String> snacks = const {},
+    DateTime? today,
   }) async {
     final fri = dateOnly(week);
     final now = DateTime.now();
+    final past = pastDaysOf(fri, today ?? planClock());
     await db.transaction(() async {
       final entries = await weekEntries(fri);
-      final stay = {for (final e in entries) if (e.status != 'planned') '${_ymd(e.day)}|${e.slot}'};
+      // past days of the week are never touched
+      final stay = {for (final e in entries) if (e.status != 'planned' || past.contains(dateOnly(e.day))) '${_ymd(e.day)}|${e.slot}'};
       // A planned "cook once, eat twice" lunch whose dinner is no longer chosen would be an orphan.
-      final keptDinners = {...dinners.values, for (final e in entries) if (e.slot == 'dinner' && e.status != 'planned') e.dishId};
+      final keptDinners = {
+        ...dinners.values,
+        for (final e in entries)
+          if (e.slot == 'dinner' && (e.status != 'planned' || past.contains(dateOnly(e.day)))) e.dishId
+      };
       final old = [
         for (final e in entries)
           if (e.status == 'planned' &&
+              !past.contains(dateOnly(e.day)) &&
               (e.slot == 'dinner' || e.slot == 'breakfast' || (e.slot == 'lunch' && !keptDinners.contains(e.dishId))))
             e.id
       ];
@@ -113,7 +123,7 @@ class SwipeRepository {
         for (final e in m.entries) {
           final day = dateOnly(e.key);
           if (day.isBefore(fri) || !day.isBefore(fri.add(const Duration(days: 7)))) continue;
-          if (stay.contains('${_ymd(day)}|$slot')) continue;
+          if (past.contains(day) || stay.contains('${_ymd(day)}|$slot')) continue;
           await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(
                 id: newId(),
                 day: day,
@@ -127,6 +137,18 @@ class SwipeRepository {
 
       await put('dinner', dinners);
       await put('breakfast', breakfasts);
+      if (snacks.isNotEmpty) {
+        // a snack chosen in the review replaces the planned snack of that day
+        final oldSnacks = [
+          for (final e in entries)
+            if (e.slot == 'snack' && e.status == 'planned' && snacks.containsKey(dateOnly(e.day)) && !past.contains(dateOnly(e.day))) e.id
+        ];
+        if (oldSnacks.isNotEmpty) {
+          await (db.update(db.planEntries)..where((t) => t.id.isIn(oldSnacks)))
+              .write(PlanEntriesCompanion(deleted: const Value(true), updatedAt: Value(now)));
+        }
+        await put('snack', snacks);
+      }
     });
   }
 
@@ -177,12 +199,13 @@ class SwipeRepository {
     required Map<DateTime, String> dinners,
     required Map<DateTime, String> breakfasts,
     required Set<DateTime> carbDays,
+    Map<DateTime, String> snacks = const {},
     Set<String> neverIds = const {},
     bool includeBuffer = false,
     bool reminders = true,
   }) async {
     final fri = dateOnly(week);
-    await writeWeek(fri, dinners: dinners, breakfasts: breakfasts, carbDays: carbDays);
+    await writeWeek(fri, dinners: dinners, breakfasts: breakfasts, carbDays: carbDays, snacks: snacks);
     await ensureHouseSet(fri);
     final lib = LibraryRepository(db);
     for (final id in neverIds) {

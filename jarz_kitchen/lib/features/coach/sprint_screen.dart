@@ -159,7 +159,7 @@ class _PersonCard extends ConsumerWidget {
               width: double.infinity,
               height: 56,
               child: FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: color),
+                style: FilledButton.styleFrom(backgroundColor: color, foregroundColor: AppColors.onColor(color)),
                 icon: const Icon(Icons.scale),
                 label: Text(context.tr("Log today's weight", 'سجّل وزن النهارده')),
                 onPressed: logWeight,
@@ -186,27 +186,29 @@ class _MiniChart extends StatelessWidget {
     var maxY = trend.map((t) => math.max(t.kg, t.trend)).reduce(math.max);
     final showGoal = goal != null && goal! < minY && minY - goal! <= 10;
     if (showGoal) minY = goal!;
-    minY = (minY - 1).floorToDouble();
-    maxY = (maxY + 1).ceilToDouble();
+    final yStep = niceYInterval(maxY - minY + 2);
+    minY = ((minY - 1) / yStep).floorToDouble() * yStep;
+    maxY = ((maxY + 1) / yStep).ceilToDouble() * yStep;
     final maxX = math.max(1.0, x(trend.last.day));
+    final xStep = dayAxisInterval(maxX, maxLabels: 3);
     final cs = Theme.of(context).colorScheme;
     return LineChart(LineChartData(
       minX: 0,
       maxX: maxX,
       minY: minY,
       maxY: maxY,
-      gridData: FlGridData(drawVerticalLine: false, getDrawingHorizontalLine: (v) => FlLine(color: cs.outlineVariant, strokeWidth: 0.5)),
+      gridData: FlGridData(drawVerticalLine: false, horizontalInterval: yStep, getDrawingHorizontalLine: (v) => FlLine(color: cs.outlineVariant, strokeWidth: 0.5)),
       borderData: FlBorderData(show: false),
       titlesData: FlTitlesData(
         topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
         rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 36, getTitlesWidget: (v, m) => SideTitleWidget(meta: m, child: Text(v.toStringAsFixed(0), style: const TextStyle(fontSize: 10))))),
+        leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 36, interval: yStep, getTitlesWidget: (v, m) => (v % yStep).abs() > 0.001 && (yStep - (v % yStep)).abs() > 0.001 ? const SizedBox.shrink() : SideTitleWidget(meta: m, child: Text(v.toStringAsFixed(0), style: const TextStyle(fontSize: 10))))),
         bottomTitles: AxisTitles(
           sideTitles: SideTitles(
             showTitles: true,
             reservedSize: 24,
-            interval: math.max(1, (maxX / 3).roundToDouble()),
-            getTitlesWidget: (v, m) => SideTitleWidget(meta: m, child: Text(fmtDate(context, 'd MMM', origin.add(Duration(days: v.round()))), style: const TextStyle(fontSize: 10))),
+            interval: xStep,
+            getTitlesWidget: (v, m) => !showDayLabel(v, maxX, xStep) ? const SizedBox.shrink() : SideTitleWidget(meta: m, child: Text(fmtDate(context, 'd MMM', origin.add(Duration(days: v.round()))), style: const TextStyle(fontSize: 10))),
           ),
         ),
       ),
@@ -233,8 +235,8 @@ class _MealsCard extends StatelessWidget {
           ? Text(context.tr('No dinners were planned in the app during this sprint.', 'مفيش عشا اتخطط في التطبيق خلال السبرنت ده.'))
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(context.tr(
-                'Cooked ${r.dinnersCooked} of ${r.dinnersPlanned} planned · skipped ${r.dinnersSkipped} · eaten out ${r.dinnersEatenOut}',
-                'اتطبخ ${r.dinnersCooked} من ${r.dinnersPlanned} مخطط · اتخطى ${r.dinnersSkipped} · أكل برة ${r.dinnersEatenOut}',
+                'Cooked ${r.dinnersCooked} of ${r.dinnersPlanned} dinners in these dates · skipped ${r.dinnersSkipped} · eaten out ${r.dinnersEatenOut} · still planned ${r.dinnersStillPlanned}',
+                'اتطبخ ${r.dinnersCooked} من ${r.dinnersPlanned} عشا في التواريخ دي · اتخطى ${r.dinnersSkipped} · أكل برة ${r.dinnersEatenOut} · لسه متخطط ${r.dinnersStillPlanned}',
               )),
               const SizedBox(height: 4),
               Text(context.tr(
@@ -326,7 +328,10 @@ class _SprintFormScreenState extends ConsumerState<SprintFormScreen> {
             .get())
         .firstOrNull
         ?.kg;
-    final d = nextSprintDefaults(prev, all, latestHimKg: await latest(him), latestHerKg: await latest(her));
+    final ppl = await (db.select(db.people)..where((t) => t.deleted.equals(false))).get();
+    double? startOf(String id) => ppl.where((p) => p.id == id).firstOrNull?.startKg;
+    final d = nextSprintDefaults(prev, all,
+        latestHimKg: await latest(him), latestHerKg: await latest(her), startHimKg: startOf(him), startHerKg: startOf(her));
     if (!mounted) return;
     setState(() {
       _name.text = d.name;

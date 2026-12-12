@@ -85,7 +85,30 @@ TrainToday? trainForWeekday(String? json, int weekday) {
   return null;
 }
 
-String greetingFor(int hour) => hour < 12 ? 'Good morning' : (hour < 18 ? 'Good afternoon' : 'Good evening');
+/// 'morning' (before 12), 'afternoon' (12-17), 'evening' (18+) by local hour.
+String dayPartFor(int hour) => hour < 12 ? 'morning' : (hour < 18 ? 'afternoon' : 'evening');
+
+String greetingFor(int hour) => switch (dayPartFor(hour)) { 'morning' => 'Good morning', 'afternoon' => 'Good afternoon', _ => 'Good evening' };
+
+/// Index of the first candidate (tonight first, then last night) that is not rated yet, or null when all are.
+int? firstUnratedIndex(List<DateTime?> ratedAt) {
+  for (var i = 0; i < ratedAt.length; i++) {
+    if (ratedAt[i] == null) return i;
+  }
+  return null;
+}
+
+/// Index of the candidate rated most recently: the dish the "Rated: ..." confirmation must name
+/// (the one just rated), not simply the first candidate. Null when none is rated.
+int? latestRatedIndex(List<DateTime?> ratedAt) {
+  int? best;
+  for (var i = 0; i < ratedAt.length; i++) {
+    final t = ratedAt[i];
+    if (t == null) continue;
+    if (best == null || t.isAfter(ratedAt[best]!)) best = i;
+  }
+  return best;
+}
 
 /// Whether the one-tap weigh-in card shows: Fridays, or when no weigh-in happened in the current
 /// prep week (Fri..Thu); never when today is already weighed.

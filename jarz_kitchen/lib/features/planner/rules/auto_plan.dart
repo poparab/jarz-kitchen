@@ -37,6 +37,19 @@ Future<List<int>> readSwimDays(AppDatabase db) async {
   return const [];
 }
 
+/// The planner's clock (today at 00:00). Days of the planning week before it are PAST: they are never
+/// drafted, replaced or counted as open slots. Tests set this to a fixed date.
+DateTime Function() planClock = today;
+
+/// Days of the Friday->Thursday week starting [friday] that are before [now].
+Set<DateTime> pastDaysOf(DateTime friday, DateTime now) {
+  final n = dateOnly(now);
+  return {
+    for (var i = 0; i < 7; i++)
+      if (DateTime(friday.year, friday.month, friday.day + i).isBefore(n)) DateTime(friday.year, friday.month, friday.day + i)
+  };
+}
+
 /// The protein slots of the weekly rhythm (3 chicken, 2 red, 1 fish, 1 shrimp/seafood).
 enum ProteinNeed { chicken, red, fish, shrimp, any }
 
@@ -47,6 +60,27 @@ const rhythmNeeds = [
   ProteinNeed.fish,
   ProteinNeed.shrimp,
 ];
+
+/// Shrinks the rhythm [need] to [openDays] open dinners. Chicken (the most flexible) goes first, then
+/// red meat; the single fish and seafood nights are kept longest.
+List<ProteinNeed> trimNeeds(List<ProteinNeed> need, int openDays) {
+  const dropOrder = [
+    ProteinNeed.chicken, ProteinNeed.red, ProteinNeed.chicken, ProteinNeed.red, ProteinNeed.chicken,
+    ProteinNeed.shrimp, ProteinNeed.fish, ProteinNeed.any,
+  ];
+  final out = [...need];
+  while (out.length > max(0, openDays)) {
+    var dropped = false;
+    for (final n in dropOrder) {
+      if (out.remove(n)) {
+        dropped = true;
+        break;
+      }
+    }
+    if (!dropped) out.removeLast();
+  }
+  return out;
+}
 
 /// Grouper / emperor: at most one per week.
 bool isLimitedFish(Dish d) => _limited.hasMatch(d.name);
@@ -221,6 +255,11 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     if (_limited.hasMatch(d.name)) limitedUsed++;
     if (d.status == 'want_to_try') wantUsed++;
   }
+  // fewer open dinners than rhythm slots (past days, locked days): shrink the rhythm to fit
+  final trimmed = trimNeeds(need, open.length);
+  need
+    ..clear()
+    ..addAll(trimmed);
 
   // ---- breakfasts: office Sun-Thu, home Fri/Sat, rotating -----------------------
   final breakfasts = <DateTime, String>{};
@@ -402,11 +441,13 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     dinners[day] = pick.id;
   }
 
-  // ---- carb days: 2-3 dinners; on/after swim days, else spread (Sat, Mon, Wed) ----
+  // ---- carb days: 2-3 dinners a week (locked/past ones count). With swim days: on/after them (up
+  // to 3, at least 2); with none: 2, spread (Sat, Mon, Wed). Never more than 3 in total.
   final carb = <DateTime>{};
   {
     final all = {...inp.lockedDinnerDish.keys, ...dinners.keys};
-    bool free(DateTime d) => dinners.containsKey(d) && !inp.lockedCarbDays.contains(d);
+    final lockedCarb = {for (final d in inp.lockedCarbDays) if (days.contains(d)) d};
+    bool free(DateTime d) => dinners.containsKey(d) && !lockedCarb.contains(d);
     String? dishOf(DateTime d) => dinners[d] ?? inp.lockedDinnerDish[d];
     bool hasSide(DateTime d) {
       final x = dishById[dishOf(d)];
@@ -426,7 +467,8 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
         return c != 0 ? c : (swimRank(a).compareTo(swimRank(b)) != 0 ? swimRank(a).compareTo(swimRank(b)) : a.compareTo(b));
       });
     }
-    var room = 3 - inp.lockedCarbDays.length;
+    final target = inp.swimDays.isEmpty ? 2 : 3;
+    var room = max(0, target - lockedCarb.length);
     for (final d in swimCand) {
       if (room <= 0) break;
       if (free(d)) {
@@ -435,7 +477,7 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
       }
     }
     // top up to at least 2 in total with spread days
-    var total = inp.lockedCarbDays.length + carb.length;
+    var total = lockedCarb.length + carb.length;
     if (total < 2) {
       final spread = [
         for (final wd in const [DateTime.saturday, DateTime.monday, DateTime.wednesday])
@@ -525,8 +567,10 @@ Future<DraftContext> loadDraftContext(
   DateTime friday, {
   Set<String> lockedIds = const {},
   bool persistHouseSet = true,
+  DateTime? today,
 }) async {
   final fri = dateOnly(friday);
+  final past = pastDaysOf(fri, today ?? planClock());
   final end = fri.add(const Duration(days: 7));
   final dishes = await (db.select(db.dishes)..where((t) => t.deleted.equals(false))).get();
   final ings = {for (final i in await (db.select(db.ingredients)..where((t) => t.deleted.equals(false))).get()) i.id: i};
@@ -566,8 +610,10 @@ Future<DraftContext> loadDraftContext(
   final lockedBreakfastDish = <DateTime, Dish>{};
   final lockedCarb = <DateTime>{};
   for (final e in entries) {
-    if (!lockedIds.contains(e.id) || e.day.isBefore(fri) || !e.day.isBefore(end)) continue;
+    if (e.day.isBefore(fri) || !e.day.isBefore(end)) continue;
     final d = dateOnly(e.day);
+    // entries of past days always stay as they are
+    if (!lockedIds.contains(e.id) && !past.contains(d)) continue;
     if (e.slot == 'dinner') {
       if (e.dishId != null) lockedDinner[d] = e.dishId!;
       if (e.carbDay) lockedCarb.add(d);
@@ -582,6 +628,11 @@ Future<DraftContext> loadDraftContext(
     if (lockedIds.contains(e.id) && e.slot == 'dinner' && e.dishId == null && !e.day.isBefore(fri) && e.day.isBefore(end)) {
       lockedDinner.putIfAbsent(dateOnly(e.day), () => '');
     }
+  }
+  // a past day is closed even when it holds nothing: no dinner or breakfast is drafted for it
+  for (final d in past) {
+    lockedDinner.putIfAbsent(d, () => '');
+    lockedBreakfast.add(d);
   }
   final swim = await readSwimDays(db);
 
@@ -643,8 +694,9 @@ Future<List<PlanEntriesCompanion>> draftWeek(
   DateTime friday, {
   Set<String> lockedIds = const {},
   int seed = 0,
+  DateTime? today,
 }) async {
-  final ctx = await loadDraftContext(db, friday, lockedIds: lockedIds);
+  final ctx = await loadDraftContext(db, friday, lockedIds: lockedIds, today: today);
   final res = chooseWeek(ctx.input, seed: seed);
 
   final out = <PlanEntriesCompanion>[];

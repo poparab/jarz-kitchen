@@ -396,7 +396,7 @@
   "freezer": {
    "freezable": false,
    "acidAtThaw": false,
-   "labelNote": "Tenderloin medallions · dry-brined · 750 g · him 2/3, her 1/3 · cook Sat",
+   "labelNote": "Tenderloin medallions · dry-brined · 750 g · him 2/3, her 1/3",
    "keepsDaysFridge": 2
   },
   "safety": {
@@ -621,7 +621,7 @@
   "freezer": {
    "freezable": false,
    "acidAtThaw": false,
-   "labelNote": "Tawook cubes in marinade · 750 g · him 2/3, her 1/3 · cook Sun (fridge, 48 h)",
+   "labelNote": "Tawook cubes in marinade · 750 g · him 2/3, her 1/3 · fridge, 48 h",
    "keepsDaysFridge": 2
   },
   "safety": {
@@ -885,7 +885,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Peeled shrimp · plain, frozen · 750 g · him 2/3, her 1/3 · cook Mon"
+   "labelNote": "Peeled shrimp · plain, frozen · 750 g · him 2/3, her 1/3"
   },
   "safety": {
    "note": "Shrimp fully opaque, no grey center."
@@ -1119,7 +1119,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Peri-peri thighs · 1.4 kg · him 2/3, her 1/3 · cook Tue · add 30 g lemon juice at thaw"
+   "labelNote": "Peri-peri thighs · 1.4 kg · him 2/3, her 1/3 · add 30 g lemon juice at thaw"
   },
   "safety": {
    "note": "Chicken to 74 °C at the bone (80 °C is more tender).",
@@ -1392,7 +1392,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Adana logs · 6 × 125 g · him 4, her 2 · cook Wed"
+   "labelNote": "Adana logs · 6 × 125 g · him 4, her 2"
   },
   "safety": {
    "note": "Mince to 71 °C.",
@@ -1650,7 +1650,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Brasa leg quarters · 1.4 kg · him 2, her 1 · cook Thu · add 30 g lime juice at thaw"
+   "labelNote": "Brasa leg quarters · 1.4 kg · him 2, her 1 · add 30 g lime juice at thaw"
   },
   "safety": {
    "note": "Chicken to 74 °C at the bone.",
@@ -1889,7 +1889,7 @@
   "freezer": {
    "freezable": false,
    "acidAtThaw": false,
-   "labelNote": "Lamb chops in marinade · 1.5 kg bone-in · him 2/3, her 1/3 · cook Sat (fridge overnight, up to 24 h)",
+   "labelNote": "Lamb chops in marinade · 1.5 kg bone-in · him 2/3, her 1/3 · fridge overnight, up to 24 h",
    "keepsDaysFridge": 1
   },
   "safety": {
@@ -2375,7 +2375,7 @@
   "freezer": {
    "freezable": false,
    "acidAtThaw": false,
-   "labelNote": "Joojeh in saffron marinade · 750 g · him 2/3, her 1/3 · cook Sun (fridge, 48 h)",
+   "labelNote": "Joojeh in saffron marinade · 750 g · him 2/3, her 1/3 · fridge, 48 h",
    "keepsDaysFridge": 2
   },
   "safety": {
@@ -2642,7 +2642,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Sea bass + chermoula (no lemon) · 750 g · him 2/3, her 1/3 · cook Mon · add 25 g lemon juice at thaw"
+   "labelNote": "Sea bass + chermoula (no lemon) · 750 g · him 2/3, her 1/3 · add 25 g lemon juice at thaw"
   },
   "safety": {
    "note": "Fish to 63 °C and flaking.",
@@ -2792,6 +2792,12 @@
   ],
   "steps": [
    {
+    "text": "Cut the cucumber and salt it now; it sits 10 min while the pan heats",
+    "textAr": "قطّع الخيار وملّحه دلوقتي؛ هيفضل 10 دقايق وإنت بتسخّن المقلاة",
+    "minutes": 10,
+    "timerLabel": "Salt the cucumber"
+   },
+   {
     "text": "Pan very hot with 8 g oil; cook the beef in two batches, 2-3 min each, until browned",
     "textAr": "مقلاة سخنة جداً بـ 8 جم زيت؛ اطبخ اللحمة على دفعتين من 2 لـ 3 دقايق لكل دفعة لحد التحمير",
     "minutes": 6,
@@ -2805,8 +2811,8 @@
     "tempC": 63
    },
    {
-    "text": "Cut the cucumber, salt 10 min, drain, toss with 35 g of the dressing.",
-    "textAr": "قطّع الخيار وملّحه 10 دقايق وصفّيه وقلّبه بـ 35 جم من الصوص."
+    "text": "Drain the salted cucumber (cut and salted 10 min earlier) and toss with 35 g of the dressing.",
+    "textAr": "صفّي الخيار المملّح (اللي اتقطّع واتملّح من 10 دقايق) وقلّبه بـ 35 جم من الصوص."
    },
    {
     "text": "Wrap beef, peppers and cucumber kimchi in romaine with a dab of sauce.",
@@ -2857,7 +2863,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Bulgogi beef · 750 g sliced · him 2/3, her 1/3 · cook Tue"
+   "labelNote": "Bulgogi beef · 750 g sliced · him 2/3, her 1/3"
   },
   "safety": {
    "note": "Thin strips cooked through, no pink left on her plate.",
@@ -2907,6 +2913,13 @@
    "fire": [
     {
      "atMin": 0,
+     "text": "Cut the cucumber and salt it now; it sits 10 min while the pan heats",
+     "textAr": "قطّع الخيار وملّحه دلوقتي؛ هيفضل 10 دقايق وإنت بتسخّن المقلاة",
+     "minutes": 10,
+     "timerLabel": "Salt the cucumber"
+    },
+    {
+     "atMin": 0,
      "text": "Pan very hot with 8 g oil; cook the beef in two batches, 2-3 min each, until browned",
      "textAr": "مقلاة سخنة جداً بـ 8 جم زيت؛ اطبخ اللحمة على دفعتين من 2 لـ 3 دقايق لكل دفعة لحد التحمير",
      "minutes": 6,
@@ -2924,8 +2937,8 @@
    "finish": [
     {
      "componentId": "cmp-cucumber-quick-kimchi",
-     "text": "Cut the cucumber, salt 10 min, drain, toss with 35 g of the dressing.",
-     "textAr": "قطّع الخيار وملّحه 10 دقايق وصفّيه وقلّبه بـ 35 جم من الصوص."
+     "text": "Drain the salted cucumber (cut and salted 10 min earlier) and toss with 35 g of the dressing.",
+     "textAr": "صفّي الخيار المملّح (اللي اتقطّع واتملّح من 10 دقايق) وقلّبه بـ 35 جم من الصوص."
     },
     {
      "text": "Wrap beef, peppers and cucumber kimchi in romaine with a dab of sauce.",
@@ -3086,7 +3099,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Tandoori thighs · 1.4 kg · him 2/3, her 1/3 · cook Wed · add 25 g lemon juice at thaw"
+   "labelNote": "Tandoori thighs · 1.4 kg · him 2/3, her 1/3 · add 25 g lemon juice at thaw"
   },
   "safety": {
    "note": "Chicken to 74 °C at the bone.",
@@ -3237,6 +3250,12 @@
   ],
   "steps": [
    {
+    "text": "Slice the cucumber paper-thin and salt it now; it sits 10 min while the grill heats",
+    "textAr": "قطّع الخيار شرايح رفيعة جداً وملّحه دلوقتي؛ هيفضل 10 دقايق وإنت بتسخّن الشواية",
+    "minutes": 10,
+    "timerLabel": "Salt the cucumber"
+   },
+   {
     "text": "Electric grill on max 5 min; skewers on",
     "textAr": "الشواية الكهربا على أعلى درجة 5 دقايق؛ حط الأسياخ",
     "minutes": 5,
@@ -3250,8 +3269,8 @@
     "tempC": 74
    },
    {
-    "text": "Slice the cucumber paper-thin, salt 10 min, drain and dress with 30 g.",
-    "textAr": "قطّع الخيار شرايح رفيعة جداً وملّحه 10 دقايق وصفّيه وتبّله بـ 30 جم."
+    "text": "Drain the salted cucumber (sliced and salted 10 min earlier) and dress with 30 g.",
+    "textAr": "صفّي الخيار المملّح (اللي اتقطّع واتملّح من 10 دقايق) وتبّله بـ 30 جم."
    },
    {
     "text": "Wilt the spinach 1 min in a dry pan, squeeze, toss with 26 g of the dressing.",
@@ -3306,7 +3325,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Yakitori pieces, salted · 750 g · him 2/3, her 1/3 · cook Thu"
+   "labelNote": "Yakitori pieces, salted · 750 g · him 2/3, her 1/3"
   },
   "safety": {
    "note": "Chicken to 74 °C.",
@@ -3356,6 +3375,13 @@
    "fire": [
     {
      "atMin": 0,
+     "text": "Slice the cucumber paper-thin and salt it now; it sits 10 min while the grill heats",
+     "textAr": "قطّع الخيار شرايح رفيعة جداً وملّحه دلوقتي؛ هيفضل 10 دقايق وإنت بتسخّن الشواية",
+     "minutes": 10,
+     "timerLabel": "Salt the cucumber"
+    },
+    {
+     "atMin": 0,
      "text": "Electric grill on max 5 min; skewers on",
      "textAr": "الشواية الكهربا على أعلى درجة 5 دقايق؛ حط الأسياخ",
      "minutes": 5,
@@ -3373,8 +3399,8 @@
    "finish": [
     {
      "componentId": "cmp-sunomono",
-     "text": "Slice the cucumber paper-thin, salt 10 min, drain and dress with 30 g.",
-     "textAr": "قطّع الخيار شرايح رفيعة جداً وملّحه 10 دقايق وصفّيه وتبّله بـ 30 جم."
+     "text": "Drain the salted cucumber (sliced and salted 10 min earlier) and dress with 30 g.",
+     "textAr": "صفّي الخيار المملّح (اللي اتقطّع واتملّح من 10 دقايق) وتبّله بـ 30 جم."
     },
     {
      "componentId": "cmp-sesame-spinach",
@@ -3615,7 +3641,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Pulled beef · 315 + 160 g · reheat steaming hot · date",
+   "labelNote": "Pulled beef · 315 + 160 g · reheat steaming hot",
    "keepsDaysFridge": 3
   },
   "safety": {
@@ -4204,7 +4230,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Egg muffins · 12 · date",
+   "labelNote": "Egg muffins · 12",
    "keepsDaysFridge": 4
   },
   "safety": {
@@ -29653,7 +29679,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Kofta logs on skewers · 750 g · him 2/3, her 1/3 · cook day · date"
+   "labelNote": "Kofta logs on skewers · 750 g · him 2/3, her 1/3"
   },
   "safety": {
    "note": "Mince to 71 °C for her; no bread, so keep the mix cold while shaping.",
@@ -29944,7 +29970,7 @@
   "freezer": {
    "freezable": false,
    "acidAtThaw": false,
-   "labelNote": "Butterflied sea bass · 1.7 kg · him 2/3, her 1/3 · cook day · date"
+   "labelNote": "Butterflied sea bass · 1.7 kg · him 2/3, her 1/3"
   },
   "safety": {
    "note": "Fish to 63 °C and fully opaque for her. Sea bass is low in mercury. Check for stray bones.",
@@ -30145,7 +30171,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Chicken in yogurt marinade · 750 g · him 2/3, her 1/3 · cook day · add lemon juice at thaw"
+   "labelNote": "Chicken in yogurt marinade · 750 g · him 2/3, her 1/3 · add lemon juice at thaw"
   },
   "safety": {
    "note": "Chicken to 74 °C for her; pasteurized yogurt only.",
@@ -30398,7 +30424,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Tavuk sis cubes · 750 g · him 2/3, her 1/3 · cook day · date"
+   "labelNote": "Tavuk sis cubes · 750 g · him 2/3, her 1/3"
   },
   "safety": {
    "note": "Chicken to 74 °C for her.",
@@ -30674,7 +30700,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Adana logs on skewers · 750 g · him 2/3, her 1/3 · cook day · date"
+   "labelNote": "Adana logs on skewers · 750 g · him 2/3, her 1/3"
   },
   "safety": {
    "note": "Mince to 71 °C for her.",
@@ -30902,7 +30928,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Joojeh in saffron yogurt · 750 g · him 2/3, her 1/3 · cook day · add lemon at thaw"
+   "labelNote": "Joojeh in saffron yogurt · 750 g · him 2/3, her 1/3 · add lemon at thaw"
   },
   "safety": {
    "note": "Chicken to 74 °C for her.",
@@ -31166,7 +31192,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Koobideh logs on skewers · 750 g · him 2/3, her 1/3 · cook day · date"
+   "labelNote": "Koobideh logs on skewers · 750 g · him 2/3, her 1/3"
   },
   "safety": {
    "note": "Mince to 71 °C for her.",
@@ -31415,7 +31441,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Tenderloin steaks, plain · 750 g · him 2/3, her 1/3 · cook day · date"
+   "labelNote": "Tenderloin steaks, plain · 750 g · him 2/3, her 1/3"
   },
   "safety": {
    "note": "Her steak to 63 °C then rest 3 min; his can be pulled rarer.",
@@ -32395,6 +32421,12 @@
   ],
   "steps": [
    {
+    "text": "Cut the cucumber and salt it now; it sits 10 min while the pan heats",
+    "textAr": "قطّع الخيار وملّحه دلوقتي؛ هيفضل 10 دقايق وإنت بتسخّن المقلاة",
+    "minutes": 10,
+    "timerLabel": "Salt the cucumber"
+   },
+   {
     "text": "Heavy pan on high 4 min",
     "textAr": "مقلاة تقيلة على أعلى نار 4 دقايق",
     "minutes": 4,
@@ -32414,8 +32446,8 @@
     "tempC": 63
    },
    {
-    "text": "Cut the cucumber, salt 10 min, drain, toss with 35 g of the dressing.",
-    "textAr": "قطّع الخيار وملّحه 10 دقايق وصفّيه وقلّبه بـ 35 جم من الصوص."
+    "text": "Drain the salted cucumber (cut and salted 10 min earlier) and toss with 35 g of the dressing.",
+    "textAr": "صفّي الخيار المملّح (اللي اتقطّع واتملّح من 10 دقايق) وقلّبه بـ 35 جم من الصوص."
    },
    {
     "text": "Sesame on top; serve in romaine leaves with the cucumber kimchi.",
@@ -32466,7 +32498,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Bulgogi beef slices · 750 g · him 2/3, her 1/3 · cook day · date"
+   "labelNote": "Bulgogi beef slices · 750 g · him 2/3, her 1/3"
   },
   "safety": {
    "note": "Thin slices cook through fast; her portion to 63 °C. Mirin and rice wine replaced with rice vinegar and a little sweetener, no alcohol.",
@@ -32524,6 +32556,13 @@
    "fire": [
     {
      "atMin": 0,
+     "text": "Cut the cucumber and salt it now; it sits 10 min while the pan heats",
+     "textAr": "قطّع الخيار وملّحه دلوقتي؛ هيفضل 10 دقايق وإنت بتسخّن المقلاة",
+     "minutes": 10,
+     "timerLabel": "Salt the cucumber"
+    },
+    {
+     "atMin": 0,
      "text": "Heavy pan on high 4 min",
      "textAr": "مقلاة تقيلة على أعلى نار 4 دقايق",
      "minutes": 4,
@@ -32548,8 +32587,8 @@
    "finish": [
     {
      "componentId": "cmp-cucumber-quick-kimchi",
-     "text": "Cut the cucumber, salt 10 min, drain, toss with 35 g of the dressing.",
-     "textAr": "قطّع الخيار وملّحه 10 دقايق وصفّيه وقلّبه بـ 35 جم من الصوص."
+     "text": "Drain the salted cucumber (cut and salted 10 min earlier) and toss with 35 g of the dressing.",
+     "textAr": "صفّي الخيار المملّح (اللي اتقطّع واتملّح من 10 دقايق) وقلّبه بـ 35 جم من الصوص."
     },
     {
      "text": "Sesame on top; serve in romaine leaves with the cucumber kimchi.",
@@ -32623,6 +32662,12 @@
   ],
   "steps": [
    {
+    "text": "Slice the cucumber paper-thin and salt it now; it sits 10 min while the grill heats",
+    "textAr": "قطّع الخيار شرايح رفيعة جداً وملّحه دلوقتي؛ هيفضل 10 دقايق وإنت بتسخّن الشواية",
+    "minutes": 10,
+    "timerLabel": "Salt the cucumber"
+   },
+   {
     "text": "Heat the air fryer or oven to 200 °C",
     "textAr": "سخّن القلاية الهوائية أو الفرن على 200 درجة",
     "minutes": 5,
@@ -32636,8 +32681,8 @@
     "tempC": 74
    },
    {
-    "text": "Slice the cucumber paper-thin, salt 10 min, drain and dress with 30 g.",
-    "textAr": "قطّع الخيار شرايح رفيعة جداً وملّحه 10 دقايق وصفّيه وتبّله بـ 30 جم."
+    "text": "Drain the salted cucumber (sliced and salted 10 min earlier) and dress with 30 g.",
+    "textAr": "صفّي الخيار المملّح (اللي اتقطّع واتملّح من 10 دقايق) وتبّله بـ 30 جم."
    },
    {
     "text": "Dust with the shichimi mix and serve with lemon wedges and the cucumber sunomono.",
@@ -32739,6 +32784,13 @@
    "fire": [
     {
      "atMin": 0,
+     "text": "Slice the cucumber paper-thin and salt it now; it sits 10 min while the grill heats",
+     "textAr": "قطّع الخيار شرايح رفيعة جداً وملّحه دلوقتي؛ هيفضل 10 دقايق وإنت بتسخّن الشواية",
+     "minutes": 10,
+     "timerLabel": "Salt the cucumber"
+    },
+    {
+     "atMin": 0,
      "text": "Heat the air fryer or oven to 200 °C",
      "textAr": "سخّن القلاية الهوائية أو الفرن على 200 درجة",
      "minutes": 5,
@@ -32756,8 +32808,8 @@
    "finish": [
     {
      "componentId": "cmp-sunomono",
-     "text": "Slice the cucumber paper-thin, salt 10 min, drain and dress with 30 g.",
-     "textAr": "قطّع الخيار شرايح رفيعة جداً وملّحه 10 دقايق وصفّيه وتبّله بـ 30 جم."
+     "text": "Drain the salted cucumber (sliced and salted 10 min earlier) and dress with 30 g.",
+     "textAr": "صفّي الخيار المملّح (اللي اتقطّع واتملّح من 10 دقايق) وتبّله بـ 30 جم."
     },
     {
      "text": "Dust with the shichimi mix and serve with lemon wedges and the cucumber sunomono.",
@@ -32802,6 +32854,12 @@
   ],
   "steps": [
    {
+    "text": "Slice the cucumber paper-thin and salt it now; it sits 10 min while the grill heats",
+    "textAr": "قطّع الخيار شرايح رفيعة جداً وملّحه دلوقتي؛ هيفضل 10 دقايق وإنت بتسخّن الشواية",
+    "minutes": 10,
+    "timerLabel": "Salt the cucumber"
+   },
+   {
     "text": "Electric grill on max 5 min; skewers on",
     "textAr": "الشواية الكهربا على أعلى درجة 5 دقايق؛ حط الأسياخ",
     "minutes": 5,
@@ -32815,8 +32873,8 @@
     "tempC": 74
    },
    {
-    "text": "Slice the cucumber paper-thin, salt 10 min, drain and dress with 30 g.",
-    "textAr": "قطّع الخيار شرايح رفيعة جداً وملّحه 10 دقايق وصفّيه وتبّله بـ 30 جم."
+    "text": "Drain the salted cucumber (sliced and salted 10 min earlier) and dress with 30 g.",
+    "textAr": "صفّي الخيار المملّح (اللي اتقطّع واتملّح من 10 دقايق) وتبّله بـ 30 جم."
    },
    {
     "text": "Dust with the shichimi mix; serve beside the sunomono.",
@@ -32867,7 +32925,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Thigh skewers · 750 g · him 2/3, her 1/3 · cook day · date"
+   "labelNote": "Thigh skewers · 750 g · him 2/3, her 1/3"
   },
   "safety": {
    "note": "Chicken to 74 °C for her. No alcohol in the tare; no scallion skewers.",
@@ -32939,6 +32997,13 @@
    "fire": [
     {
      "atMin": 0,
+     "text": "Slice the cucumber paper-thin and salt it now; it sits 10 min while the grill heats",
+     "textAr": "قطّع الخيار شرايح رفيعة جداً وملّحه دلوقتي؛ هيفضل 10 دقايق وإنت بتسخّن الشواية",
+     "minutes": 10,
+     "timerLabel": "Salt the cucumber"
+    },
+    {
+     "atMin": 0,
      "text": "Electric grill on max 5 min; skewers on",
      "textAr": "الشواية الكهربا على أعلى درجة 5 دقايق؛ حط الأسياخ",
      "minutes": 5,
@@ -32956,8 +33021,8 @@
    "finish": [
     {
      "componentId": "cmp-sunomono",
-     "text": "Slice the cucumber paper-thin, salt 10 min, drain and dress with 30 g.",
-     "textAr": "قطّع الخيار شرايح رفيعة جداً وملّحه 10 دقايق وصفّيه وتبّله بـ 30 جم."
+     "text": "Drain the salted cucumber (sliced and salted 10 min earlier) and dress with 30 g.",
+     "textAr": "صفّي الخيار المملّح (اللي اتقطّع واتملّح من 10 دقايق) وتبّله بـ 30 جم."
     },
     {
      "text": "Dust with the shichimi mix; serve beside the sunomono.",
@@ -33961,7 +34026,7 @@
   "freezer": {
    "freezable": false,
    "acidAtThaw": false,
-   "labelNote": "Mtsvadi cubes in pomegranate marinade · 750 g · him 2/3, her 1/3 · cook next day"
+   "labelNote": "Mtsvadi cubes in pomegranate marinade · 750 g · him 2/3, her 1/3"
   },
   "safety": {
    "note": "Chicken to 74 °C for her.",
@@ -34433,7 +34498,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Ras el hanout chops · 1.5 kg bone-in · him 2/3, her 1/3 · cook day · date"
+   "labelNote": "Ras el hanout chops · 1.5 kg bone-in · him 2/3, her 1/3"
   },
   "safety": {
    "note": "Her chops to 63 °C plus 3 min rest.",
@@ -34657,7 +34722,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Crying tiger steaks · 750 g · him 2/3, her 1/3 · cook day · date; add lime to the sauce on the day"
+   "labelNote": "Crying tiger steaks · 750 g · him 2/3, her 1/3 · add lime to the sauce on the day"
   },
   "safety": {
    "note": "Her steak to 63 °C plus 3 min rest. Oyster sauce replaced by dark soy; shallot only, no green onion.",
@@ -35130,7 +35195,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Churrasco steaks plain · 750 g · him 2/3, her 1/3 · cook day · date"
+   "labelNote": "Churrasco steaks plain · 750 g · him 2/3, her 1/3"
   },
   "safety": {
    "note": "Her steak to 63 °C plus 3 min rest. Picanha swapped for tenderloin; no farofa.",
@@ -35363,7 +35428,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Burritos · 2 · beef · date",
+   "labelNote": "Burritos · 2 · beef",
    "keepsDaysFridge": 1
   },
   "safety": {
@@ -35620,7 +35685,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Burritos · 2 · chicken · date",
+   "labelNote": "Burritos · 2 · chicken",
    "keepsDaysFridge": 1
   },
   "safety": {
@@ -36123,7 +36188,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Mini kofta · 16 · raw · date",
+   "labelNote": "Mini kofta · 16 · raw",
    "keepsDaysFridge": 1
   },
   "safety": {
@@ -36383,7 +36448,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Ta'meya patties · 24 · raw · date",
+   "labelNote": "Ta'meya patties · 24 · raw",
    "keepsDaysFridge": 1
   },
   "safety": {
@@ -36839,7 +36904,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Hawawshi · 2 · raw in bread · date",
+   "labelNote": "Hawawshi · 2 · raw in bread",
    "keepsDaysFridge": 1
   },
   "safety": {

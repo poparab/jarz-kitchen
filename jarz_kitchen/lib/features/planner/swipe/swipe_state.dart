@@ -24,6 +24,9 @@ class SwipeState {
   final Map<DateTime, String> breakfasts;
   final Set<DateTime> carbDays;
 
+  /// Snacks added in the review (protein "Fix"), per day.
+  final Map<DateTime, String> snacks;
+
   /// Bumped on every change so listeners rebuild (the deck object is mutable).
   final int version;
   const SwipeState({
@@ -36,6 +39,7 @@ class SwipeState {
     this.dinners = const {},
     this.breakfasts = const {},
     this.carbDays = const {},
+    this.snacks = const {},
     this.version = 0,
   });
 
@@ -53,6 +57,7 @@ class SwipeState {
     Map<DateTime, String>? dinners,
     Map<DateTime, String>? breakfasts,
     Set<DateTime>? carbDays,
+    Map<DateTime, String>? snacks,
   }) =>
       SwipeState(
         week: week,
@@ -64,8 +69,21 @@ class SwipeState {
         dinners: dinners ?? this.dinners,
         breakfasts: breakfasts ?? this.breakfasts,
         carbDays: carbDays ?? this.carbDays,
+        snacks: snacks ?? this.snacks,
         version: version + 1,
       );
+}
+
+const maxCarbDays = 3;
+
+int carbDayCountOf(SwipeState s) {
+  final days = <DateTime>{
+    for (final d in s.carbDays)
+      if (s.dinners.containsKey(d)) d,
+    for (final e in s.locked)
+      if (e.slot == 'dinner' && e.carbDay && e.status != 'skipped') dateOnly(e.day),
+  };
+  return days.length;
 }
 
 class SwipeController extends Notifier<SwipeState> {
@@ -80,7 +98,9 @@ class SwipeController extends Notifier<SwipeState> {
     final db = ref.read(dbProvider);
     final repo = SwipeRepository(db);
     final entries = await repo.weekEntries(w);
-    final locked = entries.where((e) => e.status != 'planned').toList();
+    // cooked/skipped/eaten-out entries and everything on a past day of the week stay as they are
+    final past = pastDaysOf(w, planClock());
+    final locked = entries.where((e) => e.status != 'planned' || past.contains(dateOnly(e.day))).toList();
     final ctx = await loadDraftContext(db, w, lockedIds: {for (final e in locked) e.id}, persistHouseSet: false);
     if (state.week != w) return; // discarded or switched while loading
     final deck = SwipeDeck(ctx.input, triedDishIds: ctx.triedDishIds, newDinnerBudget: ctx.newDinnerBudget, seed: seed ?? DateTime.now().millisecondsSinceEpoch & 0xffff);
@@ -138,7 +158,7 @@ class SwipeController extends Notifier<SwipeState> {
 
   void toReview() {
     final r = state.deck!.assignWeek();
-    state = state.copy(reviewing: true, dinners: r.dinners, breakfasts: r.breakfasts, carbDays: r.carbDays);
+    state = state.copy(reviewing: true, dinners: r.dinners, breakfasts: r.breakfasts, carbDays: r.carbDays, snacks: const {});
   }
 
   void backToCards() => state = state.copy(reviewing: false);
@@ -157,10 +177,24 @@ class SwipeController extends Notifier<SwipeState> {
     state = state.copy(dinners: {...state.dinners, day: dishId});
   }
 
-  void toggleCarb(DateTime day) {
+  /// Carb days of the review week: the chosen dinners flagged + locked/past dinners already flagged.
+  int get carbDayCount => carbDayCountOf(state);
+
+  /// Flips the carb flag of [day]. Returns false (and changes nothing) when it would make a 4th
+  /// carb day: the rule is 2-3 a week.
+  bool toggleCarb(DateTime day) {
     final c = {...state.carbDays};
-    if (!c.remove(day)) c.add(day);
+    if (!c.remove(day)) {
+      if (carbDayCount >= maxCarbDays) return false;
+      c.add(day);
+    }
     state = state.copy(carbDays: c);
+    return true;
+  }
+
+  /// Puts [snackId] into the snack slot of [day] (review "Fix" for a protein shortfall).
+  void setSnack(DateTime day, String snackId) {
+    state = state.copy(snacks: {...state.snacks, day: snackId});
   }
 
   Future<ConfirmResult> confirm() async {
@@ -170,6 +204,7 @@ class SwipeController extends Notifier<SwipeState> {
           dinners: s.dinners,
           breakfasts: s.breakfasts,
           carbDays: s.carbDays,
+          snacks: s.snacks,
           neverIds: s.deck!.neverIds,
           includeBuffer: ref.read(shopUiProvider).buffer,
         );

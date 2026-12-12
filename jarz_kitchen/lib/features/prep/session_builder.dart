@@ -66,12 +66,27 @@ bool _taskInSession(PrepTask t, PlannedDish dish, String kind, DateTime sessionD
       // Weekend dinners get their day-before work done in the big Friday session.
       return fri && dish.isDinner && (cook.weekday == DateTime.saturday || cook.weekday == DateTime.sunday);
     case 'cook_day':
-      // The dinner that cooks itself mid-prep (Friday) / chef's night (Saturday).
-      return dish.isDinner && cook == _d(sessionDay);
+      // Only the Friday dinner that cooks itself mid-prep is part of a session. Saturday's chef's
+      // night is cooked in the evening (Today / Cook mode), not in the morning prep window.
+      return fri && dish.isDinner && cook == _d(sessionDay);
     default: // at_thaw
       return false;
   }
 }
+
+const _packMin = 8;
+
+PrepTask _rewire(PrepTask t, String from, String to) => PrepTask(
+      id: t.id,
+      title: t.title,
+      titleAr: t.titleAr,
+      who: t.who,
+      when: t.when,
+      kind: t.kind,
+      minutes: t.minutes,
+      dependsOn: [for (final d in t.dependsOn) d == from ? to : d],
+      maxWaitMin: t.maxWaitMin,
+    );
 
 /// Builds the session's task list. [kind] is friday | saturday; [sessionDay] its date.
 /// Dishes appearing in several entries contribute their prep tasks once; each
@@ -110,6 +125,9 @@ List<SessionTask> buildSessionTasks({
       ));
     }
     final packedIds = <String>{};
+    // terminal task id -> merged pack task id, per dish (a dish planned twice packs the second
+    // dinner after the first one).
+    final merged = <String, String>{};
     for (final dish in dinners) {
       final cook = _d(dish.day);
       if (cook == _d(sessionDay)) continue; // cooked tonight, nothing to store
@@ -125,6 +143,36 @@ List<SessionTask> buildSessionTasks({
         used.addAll(t.dependsOn);
       }
       final terminals = prepIds.where((i) => !used.contains(i)).toList()..sort();
+      final dependsOn = [for (final t in terminals) merged['${dish.dishId}:$t'] ?? t];
+      // One tick for "do the last hands step + pack + label" when it is a single task of the same
+      // person (Reem). The tick keeps the pack key, so ticking it still creates the bag.
+      if (terminals.length == 1 && !merged.containsKey('${dish.dishId}:${terminals.first}')) {
+        final idx = out.indexWhere((e) => e.dishId == dish.dishId && e.task.id == terminals.first);
+        final t = idx < 0 ? null : out[idx].task;
+        if (t != null && t.kind == 'hands' && (t.who == 'her' || t.who == 'either')) {
+          out.removeAt(idx);
+          for (var k = 0; k < out.length; k++) {
+            final o = out[k];
+            if (o.dishId == dish.dishId && o.task.dependsOn.contains(t.id)) {
+              out[k] = SessionTask(o.dishId, _rewire(o.task, t.id, id), rank: o.rank);
+            }
+          }
+          merged['${dish.dishId}:${t.id}'] = id;
+          out.add(SessionTask(
+            dish.dishId,
+            PrepTask(
+              id: id,
+              title: '${t.title} + pack & label',
+              titleAr: '${t.titleAr ?? t.title} + تعبئة وتسمية',
+              who: t.who,
+              kind: 'hands',
+              minutes: t.minutes + _packMin,
+              dependsOn: t.dependsOn,
+            ),
+          ));
+          continue;
+        }
+      }
       out.add(SessionTask(
         dish.dishId,
         PrepTask(
@@ -133,8 +181,8 @@ List<SessionTask> buildSessionTasks({
           titleAr: 'تعبئة وتسمية: ${dish.nameAr ?? dish.name}',
           who: 'her',
           kind: 'hands',
-          minutes: 8,
-          dependsOn: terminals,
+          minutes: _packMin,
+          dependsOn: dependsOn,
         ),
       ));
     }

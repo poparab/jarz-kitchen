@@ -72,4 +72,30 @@ void dinnerActionTests() {
       expect(dinnerPrimaryAction(status: 'planned', now: DateTime(2026, 12, 9, 20, 30)), 'rate');
     });
   });
+  group('rate card choice', () {
+    final t0 = DateTime(2026, 12, 11, 21);
+    test('first unrated candidate wins; tonight first', () {
+      expect(firstUnratedIndex([null, null]), 0);
+      expect(firstUnratedIndex([t0, null]), 1);
+      expect(firstUnratedIndex([t0, t0]), isNull);
+      expect(firstUnratedIndex([]), isNull);
+    });
+
+    test('confirmation names the dish just rated, not the first candidate', () {
+      // [tonight rated earlier, last night rated just now] -> last night (index 1)
+      expect(latestRatedIndex([t0, t0.add(const Duration(minutes: 5))]), 1);
+      expect(latestRatedIndex([t0.add(const Duration(minutes: 5)), t0]), 0);
+      expect(latestRatedIndex([null, t0]), 1);
+      expect(latestRatedIndex([null, null]), isNull);
+    });
+  });
+
+  test('greeting follows the local hour', () {
+    expect(greetingFor(8), 'Good morning');
+    expect(greetingFor(12), 'Good afternoon');
+    expect(greetingFor(17), 'Good afternoon');
+    expect(greetingFor(18), 'Good evening');
+    expect(greetingFor(22), 'Good evening');
+    expect(dayPartFor(0), 'morning');
+  });
 }
