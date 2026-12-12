@@ -9,3 +9,7 @@ verify_jwt = true
 verify_jwt = true
 [functions.dish-scout]
 verify_jwt = true
+[functions.push-subscribe]
+verify_jwt = true
+[functions.send-reminders]
+verify_jwt = true

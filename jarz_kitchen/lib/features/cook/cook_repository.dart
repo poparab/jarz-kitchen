@@ -5,7 +5,9 @@ import '../../core/db/database.dart';
 import '../../core/providers.dart';
 import '../shop/shopping_generator.dart' show expandDishLines;
 import '../../core/models/models.dart';
+import '../freezer/freezer_repository.dart';
 import '../prep/prep_stock.dart';
+import '../track/track_repository.dart' show ratingId;
 import 'dish_status.dart';
 
 /// verdict: keep | tweak | drop
@@ -90,13 +92,14 @@ class CookRepository {
       final notes = <String>[];
       for (final e in verdicts.entries) {
         final note = (e.value.note ?? '').trim();
-        await db.into(db.ratings).insert(RatingsCompanion.insert(
-              id: newId(),
-              dishId: dishId,
-              person: e.key,
-              day: day,
-              verdict: e.value.verdict,
+        await db.into(db.ratings).insertOnConflictUpdate(RatingsCompanion(
+              id: Value(ratingId(dishId, e.key, day)),
+              dishId: Value(dishId),
+              person: Value(e.key),
+              day: Value(day),
+              verdict: Value(e.value.verdict),
               note: Value(note.isEmpty ? null : note),
+              deleted: const Value(false),
               updatedAt: Value(stamp),
             ));
         if (e.value.verdict == 'tweak' && note.isNotEmpty) notes.add('${ratingDate(day)} ${e.key}: $note');
@@ -128,7 +131,8 @@ class CookRepository {
           .write(PlanEntriesCompanion(status: const Value('cooked'), updatedAt: Value(stamp)));
       marked = n > 0;
       // The prepped components of this dinner are used up (FIFO by use-by).
-      await PrepStockRepository(db).consumeForCookedEntries(todo, now: stamp);
+      await PrepStockRepository(db).consumeForCookedEntries(todo, now: stamp); // also uses up the bag
+      if (todo.isEmpty) await FreezerRepository(db).markUsedForCooked(dishId, day);
       await syncDishStatus(db, dishId);
     });
     return marked;

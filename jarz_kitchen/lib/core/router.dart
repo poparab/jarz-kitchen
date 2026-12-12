@@ -18,6 +18,8 @@
 //   /track                 Track            (features/track)
 //   /discover              Discover/import  (features/discover)
 //   /coach                 Coach            (features/coach)
+//   /coach/sprint/:id      Sprint review    (features/coach)
+//   /coach/sprint-new[?after=id]  Start next sprint form (features/coach)
 //   /settings              Settings         (features/settings)
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -25,6 +27,7 @@ import 'package:go_router/go_router.dart';
 import 'l10n/l10n.dart';
 
 import '../features/coach/coach_screen.dart';
+import '../features/coach/sprint_screen.dart';
 import '../features/cook/cook_mode_screen.dart';
 import '../features/discover/discover_screen.dart';
 import '../features/freezer/freezer_screen.dart';
@@ -78,6 +81,8 @@ final appRouter = GoRouter(
     ),
     GoRoute(path: '/discover', builder: (c, s) => const DiscoverScreen()),
     GoRoute(path: '/coach', builder: (c, s) => const CoachScreen()),
+    GoRoute(path: '/coach/sprint/:id', builder: (c, s) => SprintReviewScreen(id: s.pathParameters['id']!)),
+    GoRoute(path: '/coach/sprint-new', builder: (c, s) => SprintFormScreen(afterId: s.uri.queryParameters['after'])),
     GoRoute(path: '/settings', builder: (c, s) => const SettingsScreen()),
   ],
 );

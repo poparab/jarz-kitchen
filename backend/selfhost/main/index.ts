@@ -8,14 +8,14 @@ import * as jose from "https://deno.land/x/jose@v4.14.4/index.ts";
 const JWT_SECRET = Deno.env.get("JWT_SECRET") ?? "";
 const VERIFY_JWT = Deno.env.get("VERIFY_JWT") !== "false";
 const FUNCTIONS_ROOT = "/home/deno/functions";
-const KNOWN = new Set(["import-recipe", "tag-prep-steps", "weekly-review", "dish-scout", "claim-account"]);
+const KNOWN = new Set(["import-recipe", "tag-prep-steps", "weekly-review", "dish-scout", "claim-account", "push-subscribe", "send-reminders"]);
 const WORKER_MEMORY_MB = 128;
 const WORKER_TIMEOUT_MS = 150_000;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
-  "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+  "Access-Control-Allow-Methods": "POST, GET, DELETE, OPTIONS",
 };
 
 function reply(status: number, body: unknown, extra: Record<string, string> = {}) {
@@ -38,7 +38,11 @@ async function validJwt(req: Request): Promise<boolean> {
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  if (req.method === "OPTIONS") {
+    // Echo what the browser asks to send (supabase-js adds headers over time); fall back to the fixed list.
+    const asked = req.headers.get("access-control-request-headers");
+    return new Response(null, { status: 204, headers: asked ? { ...CORS, "Access-Control-Allow-Headers": asked } : CORS });
+  }
 
   const { pathname } = new URL(req.url);
   const name = pathname.split("/")[1] ?? "";

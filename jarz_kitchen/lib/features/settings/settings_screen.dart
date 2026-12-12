@@ -14,6 +14,7 @@ import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/push/web_push_card.dart';
 import '../../core/sync/backend.dart';
 import '../../core/sync/settings_repo.dart';
 import '../../core/sync/sync_providers.dart';
@@ -42,17 +43,18 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('Settings', 'الإعدادات'))),
-      body: ListView(padding: const EdgeInsets.all(AppSpace.m), children: const [
-        _LanguageCard(),
-        _DeviceCard(),
-        _SecurityCard(),
-        _PeopleCard(),
-        _KitchenCard(),
-        _BackendCard(),
-        _RemindersCard(),
-        _AiCard(),
-        _DataCard(),
-        _AboutCard(),
+      body: ListView(padding: const EdgeInsets.all(AppSpace.m), children: [
+        const _LanguageCard(),
+        const _DeviceCard(),
+        const _SecurityCard(),
+        const _PeopleCard(),
+        const _KitchenCard(),
+        const _BackendCard(),
+        // Web: reminders arrive as web push (the on-device scheduler below only exists in the Android app).
+        if (kIsWeb) const WebPushCard() else const _RemindersCard(),
+        const _AiCard(),
+        const _DataCard(),
+        const _AboutCard(),
       ]),
     );
   }

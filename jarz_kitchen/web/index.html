@@ -18,18 +18,20 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="Jarz Kitchen: weekly plan, prep, freezer and training.">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="jarz_kitchen">
+  <meta name="apple-mobile-web-app-title" content="Jarz Kitchen">
+  <meta name="theme-color" content="#B83A1E">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>jarz_kitchen</title>
+  <title>Jarz Kitchen</title>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -41,6 +43,104 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+    // Web push bridge used by the Flutter Settings card (lib/core/push). All calls return JSON strings.
+    // subscribe() must run inside a user tap on iPhone: the Dart side calls it synchronously from the button.
+    (function () {
+      var SW_URL = new URL('push_sw.js', document.baseURI).href;
+      var SCOPE = new URL('./', document.baseURI).pathname;
+
+      function supported() {
+        return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+      }
+      function ios() {
+        return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      }
+      function standalone() {
+        return navigator.standalone === true ||
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      }
+      function permission() {
+        return 'Notification' in window ? Notification.permission : 'unsupported';
+      }
+      function keyBytes(b64) {
+        var p = (b64 + '='.repeat((4 - (b64.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/');
+        var raw = atob(p), out = new Uint8Array(raw.length);
+        for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+        return out;
+      }
+      function sameKey(buf, bytes) {
+        if (!buf) return false;
+        var a = new Uint8Array(buf);
+        if (a.length !== bytes.length) return false;
+        for (var i = 0; i < a.length; i++) if (a[i] !== bytes[i]) return false;
+        return true;
+      }
+      async function registration() {
+        await navigator.serviceWorker.register(SW_URL, { scope: SCOPE });
+        return navigator.serviceWorker.ready;
+      }
+      async function currentSub() {
+        if (!supported()) return null;
+        var reg = await navigator.serviceWorker.getRegistration(SCOPE);
+        return reg && reg.pushManager ? reg.pushManager.getSubscription() : null;
+      }
+
+      window.jkPush = {
+        supported: function () { return supported(); },
+        permission: permission,
+        // { supported, standalone, ios, permission, subscribed, endpoint } as JSON.
+        state: async function () {
+          var sub = null;
+          try { sub = await currentSub(); } catch (e) {}
+          return JSON.stringify({
+            supported: supported(), standalone: standalone(), ios: ios(), permission: permission(),
+            subscribed: !!sub, endpoint: sub ? sub.endpoint : ''
+          });
+        },
+        // Asks for permission first (still inside the tap), then subscribes. Returns PushSubscription.toJSON() as a string.
+        subscribe: async function (vapidKey) {
+          if (!supported()) throw new Error('unsupported');
+          var perm = Notification.permission;
+          if (perm === 'default') perm = await Notification.requestPermission();
+          if (perm !== 'granted') throw new Error('denied');
+          var reg = await registration();
+          var want = keyBytes(vapidKey);
+          var sub = await reg.pushManager.getSubscription();
+          if (sub && !sameKey(sub.options && sub.options.applicationServerKey, want)) {
+            await sub.unsubscribe();
+            sub = null;
+          }
+          if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want });
+          return JSON.stringify(sub.toJSON());
+        },
+        // Returns the endpoint that was removed ('' when there was none).
+        unsubscribe: async function () {
+          var sub = await currentSub();
+          if (!sub) return '';
+          var endpoint = sub.endpoint;
+          await sub.unsubscribe();
+          return endpoint;
+        }
+      };
+
+      // Keep the worker fresh for people who already allowed notifications.
+      if (supported() && Notification.permission === 'granted') {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(SW_URL, { scope: SCOPE }).catch(function () {});
+        });
+      }
+      // Tapping a notification while the app is open: the worker asks us to move to its route.
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', function (e) {
+          if (e.data && e.data.type === 'jk-nav' && typeof e.data.hash === 'string' && e.data.hash.charAt(0) === '#') {
+            if (location.hash !== e.data.hash) location.hash = e.data.hash;
+          }
+        });
+      }
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

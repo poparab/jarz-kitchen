@@ -29,7 +29,7 @@ rm -rf "$STAGE/pkg/main"
 # Windows line endings would break bash and sql on the server.
 find "$STAGE/pkg" -type f \( -name '*.sh' -o -name '*.sql' -o -name '*.yml' -o -name '*.conf' -o -name '*.ts' \) \
   -exec sed -i 's/\r$//' {} +
-chmod +x "$STAGE/pkg/"*.sh
+chmod +x "$STAGE/pkg/"*.sh "$STAGE/pkg/cron/"*.sh
 tar -C "$STAGE/pkg" -czf "$STAGE/jk.tgz" .
 
 echo "deploy: uploading to $HOST"
@@ -44,7 +44,7 @@ cd "$REMOTE_DIR"
 rm -rf functions migrations db gateway main
 tar xzf /tmp/jk-deploy.tgz
 rm -f /tmp/jk-deploy.tgz
-chmod +x ./*.sh
+chmod +x ./*.sh cron/*.sh
 
 ./bootstrap.sh </dev/null
 # Web root: keep the live build; seed a placeholder page on first deploy.

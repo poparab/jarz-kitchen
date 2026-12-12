@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
 import '../../core/sync/backend.dart';
+import '../planner/plan_repository.dart';
 import 'weekly_review.dart';
 
 class CoachRepository {
@@ -68,3 +69,6 @@ final coachRepositoryProvider = Provider<CoachRepository>((ref) {
 
 final weeklyReviewProvider = FutureProvider.family<WeeklyReview, DateTime>((ref, week) => ref.watch(coachRepositoryProvider).compute(week));
 final coachHistoryProvider = StreamProvider<List<CoachNote>>((ref) => ref.watch(coachRepositoryProvider).watchHistory());
+
+/// Swap suggestions already applied to the plan week starting at the given Friday (note ids).
+final appliedSwapsProvider = StreamProvider.family<Set<String>, DateTime>((ref, week) => ref.watch(planRepositoryProvider).watchAppliedSwaps(week));

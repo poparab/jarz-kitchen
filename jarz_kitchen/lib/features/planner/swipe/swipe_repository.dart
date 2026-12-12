@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/settings_repo.dart';
 import '../../../core/db/database.dart';
+import '../../../core/sync/done_merge.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 import '../../library/library_repository.dart';
@@ -154,12 +155,7 @@ class SwipeRepository {
 
   /// A session is "started" when any of its tasks is ticked.
   bool _started(PrepSession s) {
-    try {
-      final j = jsonDecode(s.doneJson);
-      return j is Map && j.values.any((v) => v == true);
-    } catch (_) {
-      return false;
-    }
+    return doneFlags(s.doneJson).values.any((v) => v);
   }
 
   Future<void> _stamp(DateTime week) async {

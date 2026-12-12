@@ -1,10 +1,10 @@
-import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/data/settings_repo.dart';
 import '../../core/db/database.dart';
+import '../../core/sync/done_merge.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../freezer/freezer_logic.dart';
@@ -168,12 +168,13 @@ class PrepRepository {
             day: day,
             kind: kind,
             timelineJson: Value(json),
+            doneJson: Value(freshDoneJson(DateTime.now())),
             startAt: Value(start),
           ));
     } else {
       await (db.update(db.prepSessions)..where((s) => s.id.equals(id))).write(PrepSessionsCompanion(
         timelineJson: Value(json),
-        doneJson: const Value('{}'),
+        doneJson: Value(freshDoneJson(DateTime.now())),
         startAt: Value(start),
         updatedAt: Value(DateTime.now()),
       ));
@@ -206,14 +207,12 @@ class PrepRepository {
   /// Sets one task's done flag; "Pack & label" tasks also create/remove the freezer bag.
   Future<void> setDone(PrepSession session, String key, bool done) async {
     final fresh = await (db.select(db.prepSessions)..where((s) => s.id.equals(session.id))).getSingleOrNull();
-    final map = decodeDone((fresh ?? session).doneJson);
-    if (done) {
-      map[key] = true;
-    } else {
-      map.remove(key);
-    }
+    final stamp = DateTime.now();
+    // Timestamped entries (an untick is kept as a tombstone) so two devices merge per task.
+    final map = parseDoneEntries((fresh ?? session).doneJson);
+    map[key] = DoneEntry(done, stamp.toUtc());
     await (db.update(db.prepSessions)..where((s) => s.id.equals(session.id)))
-        .write(PrepSessionsCompanion(doneJson: Value(jsonEncode(map)), updatedAt: Value(DateTime.now())));
+        .write(PrepSessionsCompanion(doneJson: Value(encodeDoneEntries(map)), updatedAt: Value(stamp)));
     final batchKey = batchKeyOfTask(key);
     if (batchKey != null) {
       await _syncComponentBatch(session, batchKey, done);
@@ -298,13 +297,8 @@ class PrepRepository {
   }
 }
 
-Map<String, bool> decodeDone(String json) {
-  try {
-    final raw = jsonDecode(json);
-    if (raw is Map) return {for (final e in raw.entries) e.key.toString(): e.value == true};
-  } catch (_) {}
-  return {};
-}
+/// Task key -> done flag. Reads both the timestamped and the old `{"key": true}` format.
+Map<String, bool> decodeDone(String json) => doneFlags(json);
 
 final prepRepoProvider = Provider<PrepRepository>((ref) => PrepRepository(ref.watch(dbProvider)));
 

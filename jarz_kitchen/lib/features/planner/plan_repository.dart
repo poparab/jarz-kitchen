@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
+import '../freezer/freezer_repository.dart';
 import '../prep/prep_list.dart' show reheatNote;
 import '../prep/prep_stock.dart';
 import 'rules/auto_plan.dart';
@@ -106,6 +107,9 @@ class PlanRepository {
     if (status == 'cooked' && before != null && before.status != 'cooked') {
       await PrepStockRepository(db).consumeForCookedEntries([before]);
     }
+    if (status == 'planned' && before != null && before.status == 'cooked' && before.slot == 'dinner' && before.dishId != null) {
+      await FreezerRepository(db).restoreForUncooked(before.dishId!, before.day);
+    }
   }
 
   Future<void> setCarbDay(String entryId, bool v) async {
@@ -186,6 +190,53 @@ class PlanRepository {
     });
     return n;
   }
+
+  /// Applies coach swap suggestions to the PLANNED dinners/breakfasts of [week] (a Friday).
+  /// Each swap replaces every planned entry that uses `dropDishId` with `replacementId`, through
+  /// [applyCoachDraft] (so cooked/skipped/eaten-out entries stay) and is stored as an accepted
+  /// `plan_draft` note with the stable id [coachSwapNoteId]. Swaps without a replacement, or
+  /// already applied, are skipped. Returns the number of plan slots changed.
+  Future<int> applyCoachSwaps(DateTime week, List<({String dropDishId, String? replacementId})> swaps) async {
+    final start = dateOnly(week);
+    final end = start.add(const Duration(days: 7));
+    var changed = 0;
+    for (final s in swaps) {
+      final rep = s.replacementId;
+      if (rep == null) continue;
+      final id = coachSwapNoteId(start, s.dropDishId, rep);
+      final done = await (db.select(db.coachNotes)..where((t) => t.id.equals(id) & t.deleted.equals(false))).getSingleOrNull();
+      if (done != null && done.accepted) continue;
+      final rows = await (db.select(db.planEntries)
+            ..where((t) => t.deleted.equals(false) & t.status.equals('planned') & t.dishId.equals(s.dropDishId) & t.day.isBiggerOrEqualValue(start) & t.day.isSmallerThanValue(end)))
+          .get();
+      if (rows.isEmpty) continue;
+      final entries = [for (final r in rows) {'day': _ymdOf(r.day), 'slot': r.slot, 'dishId': rep}];
+      await db.into(db.coachNotes).insertOnConflictUpdate(CoachNotesCompanion.insert(
+            id: id,
+            weekStart: start,
+            kind: 'plan_draft',
+            title: 'Coach swap',
+            body: '${s.dropDishId} -> $rep',
+            payloadJson: Value(jsonEncode({'source': 'coach_swap', 'entries': entries})),
+            updatedAt: Value(DateTime.now()),
+          ));
+      final note = await (db.select(db.coachNotes)..where((t) => t.id.equals(id))).getSingle();
+      changed += await applyCoachDraft(note);
+    }
+    return changed;
+  }
+
+  /// Ids of the swaps already applied to [week].
+  Stream<Set<String>> watchAppliedSwaps(DateTime week) => (db.select(db.coachNotes)
+        ..where((t) => t.deleted.equals(false) & t.kind.equals('plan_draft') & t.accepted.equals(true) & t.id.like('coach-swap-%') & t.weekStart.equals(dateOnly(week))))
+      .watch()
+      .map((rows) => {for (final r in rows) r.id});
 }
+
+String _ymdOf(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+/// Stable id of the note that records "swap [drop] for [rep] in the week starting [week]".
+String coachSwapNoteId(DateTime week, String drop, String rep) => 'coach-swap-${_ymdOf(dateOnly(week))}-$drop-$rep';
 
 final planRepositoryProvider = Provider<PlanRepository>((ref) => PlanRepository(ref.watch(dbProvider)));

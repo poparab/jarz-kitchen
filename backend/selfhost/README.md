@@ -75,6 +75,50 @@ SQL
 ```
 4. Close sign-up (below).
 
+## Web push reminders (Reem's iPhone, and anyone who opts in)
+What it is: the web app (Settings > "Reminders on this device (web)") subscribes the browser to Web Push; the
+`push-subscribe` function stores the subscription (`push_subscriptions`, migration `0005_push.sql`); a server cron
+calls `send-reminders` every 10 minutes, which sends the reminders that are due in Africa/Cairo time and records each
+in `push_sent` so nothing is sent twice. Kinds: `dinner_setout` 17:00, `thaw` 21:00, `breakfast` 21:00 (tomorrow's
+night-before steps), `prep_start` 30 min before a prep session, `plan_week` Thursday 19:00. A reminder is sent when the
+tick falls in the 15 minutes after its time. Texts are English or Egyptian Arabic per the device's stored language.
+
+Deploy, in this order (nothing here runs by itself; each step is yours to run):
+```bash
+# 1. Ship code: functions, migration 0005, compose env, router, nginx, cron scripts. Safe to repeat.
+cd "/e/Abdelrahman Mamdouh/Claude/Diet/app/backend/selfhost"
+HOST=ubuntu@13.36.132.13 KEY=/c/ERPNext/jarz_pos_mobile/ERPNext-stg.pem ./deploy.sh
+#    (migrate.sh applies 0005_push.sql once; until step 2 the push functions answer a "config" error.)
+
+# 2. On the server: generate the VAPID key pair + CRON_SECRET into .env (only the keys that are missing), restart functions.
+ssh -i /c/ERPNext/jarz_pos_mobile/ERPNext-stg.pem ubuntu@13.36.132.13
+cd /home/ubuntu/jarz-kitchen
+./gen_vapid.sh                                   # prints only the public key; .env stays chmod 600
+#    optional: edit VAPID_SUBJECT in .env to mailto:you@example.com (default is https://erp.orderjarz.com/kitchen/)
+docker compose -p jarz-kitchen up -d jk-functions
+
+# 3. Cron (one crontab line for the ubuntu user, idempotent):
+./install_cron.sh
+
+# 4. Web build: push to GitHub as usual so CI builds web, then publish it (ships push_sw.js, manifest, index.html):
+HOST=ubuntu@13.36.132.13 KEY=/c/ERPNext/jarz_pos_mobile/ERPNext-stg.pem ./deploy_web.sh
+```
+Check it (on the server): dry run shows what would be sent now without sending anything (override the clock with `now`):
+```bash
+cd /home/ubuntu/jarz-kitchen && set -a && . ./.env && set +a
+docker exec jk-gw wget -q -O - --post-data='' --header "Authorization: Bearer $ANON_KEY" --header "x-cron-secret: $CRON_SECRET" \
+  "http://jk-functions:9000/send-reminders?dry=1&now=2026-12-11T15:00:00Z"
+tail -n 5 cron/send_reminders.log                # one line per tick once cron runs
+```
+Reem's phone: iOS 16.4+, open https://erp.orderjarz.com/kitchen/ in Safari, Share > Add to Home Screen, open the app from
+the Home Screen icon (web push only works from there on iPhone), sign in, Settings > "Reminders on this device (web)" >
+Enable reminders > allow notifications > "Send a test".
+
+Rotating or losing the VAPID key: delete the two `VAPID_*` lines from `.env`, run `./gen_vapid.sh`, restart `jk-functions`;
+every device must tap Disable, then Enable again. Remove the cron: `crontab -l | grep -v jk-send-reminders | crontab -`.
+Dead subscriptions (HTTP 404/410 from the push service) are deleted automatically; other errors are counted in `failures`
+(deleted at 20 in a row).
+
 ## Close sign-up (DISABLE_SIGNUP)
 On the server edit `/home/ubuntu/jarz-kitchen/.env`: `DISABLE_SIGNUP=true`, then
 `cd /home/ubuntu/jarz-kitchen && docker compose -p jarz-kitchen up -d jk-auth`.

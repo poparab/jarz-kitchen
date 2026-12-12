@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/data/settings_repo.dart';
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
 import '../cook/dish_status.dart';
@@ -137,11 +138,49 @@ final dishesByIdProvider = StreamProvider<Map<String, Dish>>((ref) {
       .map((l) => {for (final d in l) d.id: d});
 });
 
+/// Deterministic id: one rating row per dish + person + day, wherever it is rated (Today, Cook mode).
+String ratingId(String dishId, String person, DateTime day) => 'rt-$dishId-$person-${dayKey(dateOnly(day))}';
+
+/// One-time cleanup of duplicates made before [ratingId] was shared: per dish + person + day keeps the
+/// newest non-deleted rating and soft-deletes the rest (deleted + updatedAt, so it syncs).
+/// Returns how many rows were removed.
+Future<int> dedupeRatings(AppDatabase db) async {
+  final rows = await (db.select(db.ratings)..where((t) => t.deleted.equals(false))).get();
+  final groups = <String, List<Rating>>{};
+  for (final r in rows) {
+    groups.putIfAbsent('${r.dishId}|${r.person}|${dayKey(dateOnly(r.day))}', () => []).add(r);
+  }
+  var removed = 0;
+  final stamp = DateTime.now();
+  for (final g in groups.values) {
+    if (g.length < 2) continue;
+    g.sort((a, b) {
+      final c = b.updatedAt.compareTo(a.updatedAt);
+      return c != 0 ? c : a.id.compareTo(b.id);
+    });
+    for (final r in g.skip(1)) {
+      await (db.update(db.ratings)..where((t) => t.id.equals(r.id)))
+          .write(RatingsCompanion(deleted: const Value(true), updatedAt: Value(stamp)));
+      removed++;
+    }
+  }
+  return removed;
+}
+
+const ratingsDedupeFlag = 'ratings.dedupe.v1';
+
+/// Runs [dedupeRatings] once per install (flag in Settings).
+Future<void> dedupeRatingsOnce(AppDatabase db) async {
+  if (await getSetting(db, ratingsDedupeFlag) != null) return;
+  await dedupeRatings(db);
+  await setSetting(db, ratingsDedupeFlag, 'true');
+}
+
 /// One rating per dish + person + day; tapping again changes the verdict.
 Future<void> saveRating(AppDatabase db, String dishId, String person, String verdict, {DateTime? day, String? note}) async {
   final d = dateOnly(day ?? DateTime.now());
   await db.into(db.ratings).insertOnConflictUpdate(RatingsCompanion(
-        id: Value('rt-$dishId-$person-${dayKey(d)}'),
+        id: Value(ratingId(dishId, person, d)),
         dishId: Value(dishId),
         person: Value(person),
         day: Value(d),

@@ -62,6 +62,21 @@ class FreezerRepository {
 
   Future<void> markUsed(String id) => _upd(id, const FreezerBagsCompanion(status: Value('used')));
 
+  /// A dinner of [dishId] was cooked on [day]: its freezer/fridge bag(s) are used up.
+  Future<int> markUsedForCooked(String dishId, DateTime day) async {
+    final ids = bagsUsedByCooking(await all(), dishId, day);
+    for (final id in ids) {
+      await markUsed(id);
+    }
+    return ids.length;
+  }
+
+  /// Cooked was undone: the latest used bag of that dish goes back to thawing/frozen.
+  Future<void> restoreForUncooked(String dishId, DateTime day) async {
+    final id = bagToRestoreOnUncook(await all(), dishId, day);
+    if (id != null) await restore(id);
+  }
+
   Future<void> discard(String id) => _upd(id, const FreezerBagsCompanion(status: Value('discarded')));
 
   Future<void> restore(String id) async {

@@ -81,3 +81,9 @@ Errors: `{error:{code,message}}` with status 400 (bad input), 401, 402 (cap reac
 
 ## Tests (optional)
 With Deno installed: `deno test supabase/functions/_shared/` (JSON-LD extraction, HTML text, cost estimate).
+
+## Web push reminders (self-hosted stack only)
+Migration `0005_push.sql`, functions `push-subscribe` and `send-reminders`, secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
+`VAPID_SUBJECT`, `CRON_SECRET`, and a 10-minute server cron. The steps are in `selfhost/README.md` ("Web push reminders").
+On the hosted Supabase project you would deploy the two functions with the CLI, set the four secrets, and call
+`send-reminders` from a scheduler (pg_cron or an external cron) with the `x-cron-secret` header.

@@ -3,6 +3,7 @@
 import 'package:drift/drift.dart';
 
 import '../db/database.dart';
+import 'done_merge.dart';
 
 TableInfo<Table, dynamic> tableByName(AppDatabase db, String name) =>
     db.allTables.firstWhere((t) => t.actualTableName == name);
@@ -83,8 +84,14 @@ Future<int> applyRemoteRows(AppDatabase db, String tableName, List<Map<String, d
       final id = r['id'].toString();
       final remoteAt = parseRemoteDate(r['updated_at']);
       final localAt = local[id];
-      if (localAt != null && remoteAt != null && !truncSec(remoteAt).isAfter(truncSec(localAt))) continue;
+      final isPrep = tableName == 'prep_sessions';
+      if (localAt != null && remoteAt != null && !truncSec(remoteAt).isAfter(truncSec(localAt))) {
+        // The local row stays, but ticks made on the other device are folded into it.
+        if (isPrep && await _mergeRemoteTicksIntoLocal(db, table, id, r, localAt, remoteAt)) written++;
+        continue;
+      }
       final vars = remoteToVariables(table, r);
+      if (isPrep && localAt != null) await _mergeLocalTicksIntoVars(db, id, r, vars, localAt, remoteAt);
       await db.customInsert(
         'INSERT OR REPLACE INTO $tableName (${vars.keys.join(',')}) VALUES (${List.filled(vars.length, '?').join(',')})',
         variables: vars.values.toList(),
@@ -111,4 +118,47 @@ Future<List<Map<String, dynamic>>> allRowsAsRemote(AppDatabase db, String tableN
     out.add(m);
   }
   return out;
+}
+
+/// Updated-at that is strictly newer than both versions, so the next push sends the merged row.
+DateTime _bumped(DateTime a, DateTime? b) {
+  var top = b != null && b.isAfter(a) ? b : a;
+  top = truncSec(top).add(const Duration(seconds: 1));
+  final now = DateTime.now();
+  return now.isAfter(top) ? now : top;
+}
+
+Future<String?> _localDoneJson(AppDatabase db, String id) async {
+  final res = await db.customSelect('SELECT done_json FROM prep_sessions WHERE id = ?', variables: [Variable<String>(id)]).get();
+  return res.isEmpty ? null : res.first.read<String>('done_json');
+}
+
+/// Remote row is older than the local one: keep the local row, but merge the remote ticks into
+/// its done_json. When that adds something, updated_at is bumped so the merge is pushed back.
+Future<bool> _mergeRemoteTicksIntoLocal(AppDatabase db, TableInfo<Table, dynamic> table, String id,
+    Map<String, dynamic> remote, DateTime localAt, DateTime? remoteAt) async {
+  final localJson = await _localDoneJson(db, id);
+  if (localJson == null) return false;
+  final local = parseDoneEntries(localJson);
+  final merged = mergeDoneEntries(local, parseDoneEntries(remote['done_json']?.toString()));
+  if (sameDoneEntries(merged, local)) return false;
+  await db.customUpdate(
+    'UPDATE prep_sessions SET done_json = ?, updated_at = ? WHERE id = ?',
+    variables: [Variable<String>(encodeDoneEntries(merged)), Variable<DateTime>(_bumped(localAt, remoteAt)), Variable<String>(id)],
+    updates: {table},
+  );
+  return true;
+}
+
+/// Remote row is newer and replaces the local one: its done_json becomes the merge of both sides.
+/// Only when the merge holds something the remote did not have is updated_at bumped (to be pushed).
+Future<void> _mergeLocalTicksIntoVars(AppDatabase db, String id, Map<String, dynamic> remote,
+    Map<String, Variable> vars, DateTime localAt, DateTime? remoteAt) async {
+  final localJson = await _localDoneJson(db, id);
+  if (localJson == null) return;
+  final theirs = parseDoneEntries(remote['done_json']?.toString());
+  final merged = mergeDoneEntries(theirs, parseDoneEntries(localJson));
+  if (sameDoneEntries(merged, theirs)) return;
+  vars['done_json'] = Variable<String>(encodeDoneEntries(merged));
+  vars['updated_at'] = Variable<DateTime>(_bumped(remoteAt ?? localAt, localAt));
 }

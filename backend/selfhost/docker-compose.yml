@@ -222,6 +222,11 @@ services:
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
       GEMINI_PRICE_IN_PER_MTOK: ${GEMINI_PRICE_IN_PER_MTOK:-}
       GEMINI_PRICE_OUT_PER_MTOK: ${GEMINI_PRICE_OUT_PER_MTOK:-}
+      # Web push reminders (gen_vapid.sh writes these into .env; empty = push functions answer "config" errors).
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      CRON_SECRET: ${CRON_SECRET:-}
     volumes:
       # ./functions = backend/supabase/functions, plus ./functions/main copied from selfhost/main by deploy.sh
       - ./functions:/home/deno/functions:ro

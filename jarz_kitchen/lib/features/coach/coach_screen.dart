@@ -6,10 +6,16 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/providers.dart';
 import '../../core/sync/backend.dart';
 import '../../core/theme/app_theme.dart';
 import '../discover/discover_i18n.dart';
+import '../planner/plan_repository.dart';
+import '../track/track_widgets.dart' show fmtDate;
 import 'coach_repository.dart';
+import 'sprint.dart';
+import 'sprint_repository.dart';
+import 'sprint_screen.dart' show sprintStatusLabel;
 import 'weekly_review.dart';
 
 class CoachScreen extends ConsumerStatefulWidget {
@@ -63,10 +69,13 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
               _snack(context.tr('Review saved.', 'المراجعة اتحفظت.'));
             },
             onAsk: () => _ask(r),
+            onSnack: _snack,
           ),
         ),
         const SizedBox(height: 12),
         SizedBox(height: 56, child: FilledButton.icon(onPressed: () => context.go('/plan'), icon: const Icon(Icons.edit_calendar_outlined), label: Text(context.tr('Draft next week', 'خطط الأسبوع الجاي')))),
+        const SizedBox(height: 20),
+        const _SprintsSection(),
         const SizedBox(height: 20),
         Text(context.tr('History', 'السجل'), style: Theme.of(context).textTheme.titleMedium),
         if (history.isEmpty)
@@ -94,8 +103,9 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
   }
 }
 
-class _ReviewCard extends StatelessWidget {
-  const _ReviewCard({required this.r, required this.ready, required this.asking, required this.onSave, required this.onAsk});
+class _ReviewCard extends ConsumerWidget {
+  const _ReviewCard({required this.r, required this.ready, required this.asking, required this.onSave, required this.onAsk, required this.onSnack});
+  final void Function(String) onSnack;
   final WeeklyReview r;
   final bool ready;
   final bool asking;
@@ -103,7 +113,7 @@ class _ReviewCard extends StatelessWidget {
   final VoidCallback onAsk;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     Widget chip(String t, [Color? c]) => Chip(label: Text(t), backgroundColor: c?.withValues(alpha: 0.15));
     String w(String p) {
       final x = r.weight[p]!;
@@ -123,6 +133,7 @@ class _ReviewCard extends StatelessWidget {
           ]),
           const SizedBox(height: 12),
           Text(context.isArabic ? (r.bodyAr ?? r.body) : r.body),
+          if (r.swaps.isNotEmpty) _SwapList(swaps: r.swaps, onSnack: onSnack),
           const SizedBox(height: 12),
           Row(children: [
             Expanded(child: OutlinedButton.icon(onPressed: onSave, icon: const Icon(Icons.save_outlined), label: Text(context.tr('Save review', 'احفظ المراجعة')))),
@@ -146,5 +157,75 @@ class _ReviewCard extends StatelessWidget {
         ]),
       ),
     );
+  }
+}
+
+/// Swap suggestions with Apply / Apply all, applied to the coming planning week.
+class _SwapList extends ConsumerWidget {
+  const _SwapList({required this.swaps, required this.onSnack});
+  final List<SwapSuggestion> swaps;
+  final void Function(String) onSnack;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final week = planningWeekStart(today());
+    final applied = ref.watch(appliedSwapsProvider(week)).value ?? const <String>{};
+    bool isDone(SwapSuggestion s) => s.replacementId != null && applied.contains(coachSwapNoteId(week, s.dropDishId, s.replacementId!));
+    final open = [for (final s in swaps) if (s.replacementId != null && !isDone(s)) s];
+    final weekLabel = fmtDate(context, 'd MMM', week);
+
+    Future<void> apply(List<SwapSuggestion> list) async {
+      final changed = await ref.read(planRepositoryProvider).applyCoachSwaps(week, [for (final s in list) (dropDishId: s.dropDishId, replacementId: s.replacementId)]);
+      if (!context.mounted) return;
+      onSnack(changed > 0
+          ? context.tr('Applied — update the shopping list from the Plan tab', 'اتطبّق — حدّث قائمة التسوق من تبويب الخطة')
+          : context.tr('Nothing to swap: no planned dish of that kind in the week of $weekLabel.', 'مفيش حاجة تتبدّل: مفيش طبق مخطط من النوع ده في أسبوع $weekLabel.'));
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(context.tr('Swap suggestions', 'اقتراحات التبديل'), style: Theme.of(context).textTheme.titleSmall),
+        Text(context.tr('Applies to planned dishes in the week of $weekLabel. Cooked ones stay.', 'بيتطبّق على الأطباق المخططة في أسبوع $weekLabel. اللي اتطبخ بيفضل زي ما هو.'), style: Theme.of(context).textTheme.bodySmall),
+        for (final s in swaps)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            minVerticalPadding: 8,
+            title: Text(s.replacementName == null ? s.dropName : '${s.dropName} → ${s.replacementName}'),
+            subtitle: Text(s.replacementName == null ? context.tr('No same-protein replacement yet', 'مفيش بديل بنفس البروتين لسه') : s.reason),
+            trailing: s.replacementId == null
+                ? null
+                : isDone(s)
+                    ? Chip(avatar: const Icon(Icons.check, size: 18), label: Text(context.tr('Applied', 'اتطبّق')))
+                    : FilledButton.tonal(style: FilledButton.styleFrom(minimumSize: const Size(72, 48)), onPressed: () => apply([s]), child: Text(context.tr('Apply', 'طبّق'))),
+          ),
+        if (open.length > 1)
+          SizedBox(height: 48, child: FilledButton.icon(onPressed: () => apply(open), icon: const Icon(Icons.done_all), label: Text(context.tr('Apply all', 'طبّق الكل')))),
+      ]),
+    );
+  }
+}
+
+class _SprintsSection extends ConsumerWidget {
+  const _SprintsSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sprints = ref.watch(sprintListProvider);
+    final now = DateTime.now();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(context.tr('Sprints', 'السبرنتات'), style: Theme.of(context).textTheme.titleMedium),
+      for (final s in sprints.reversed)
+        Card(
+          child: ListTile(
+            minVerticalPadding: 12,
+            leading: const Icon(Icons.flag_outlined),
+            title: Text(s.name),
+            subtitle: Text('${fmtDate(context, 'd MMM y', s.start)} - ${fmtDate(context, 'd MMM y', s.end)} · ${sprintStatusLabel(context, sprintStatus(s, now))}'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/coach/sprint/${s.id}'),
+          ),
+        ),
+    ]);
   }
 }

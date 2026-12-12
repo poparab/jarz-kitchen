@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
+import '../freezer/freezer_repository.dart';
 import '../prep/prep_stock.dart';
 
 DateTime _nextDay(DateTime d) => DateTime(d.year, d.month, d.day + 1);
@@ -43,6 +44,8 @@ Future<void> setPlanStatus(AppDatabase db, String entryId, String status) async 
     PlanEntriesCompanion(status: Value(status), updatedAt: Value(DateTime.now())),
   );
   if (status == 'cooked' && before != null && before.status != 'cooked') {
-    await PrepStockRepository(db).consumeForCookedEntries([before]);
+    await PrepStockRepository(db).consumeForCookedEntries([before]); // also uses up the freezer bag
+  } else if (status == 'planned' && before != null && before.status == 'cooked' && before.dishId != null) {
+    await FreezerRepository(db).restoreForUncooked(before.dishId!, before.day);
   }
 }

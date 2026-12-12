@@ -15,6 +15,7 @@ void main() {
       'breakfast.newPerWeek',
       'her.eggs',
       'train.schedule',
+      'sprint.list',
     ]) {
       expect(isSharedSettingKey(k), isTrue, reason: k);
     }

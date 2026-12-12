@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -10,6 +12,8 @@ import '../../core/l10n/l10n.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../cook/cook_timer.dart';
+import '../cook/cook_timers_provider.dart';
 import '../freezer/label_widgets.dart';
 import 'midweek_day_picker.dart';
 import 'prep_list.dart';
@@ -93,6 +97,18 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
   @override
   Widget build(BuildContext context) {
     ref.watch(midweekIndexProvider);
+    // Sound + snackbar when a timer finishes (the only cue on web).
+    ref.listen<List<CookTimer>>(cookTimersProvider, (prev, next) {
+      final before = {for (final t in prev ?? const <CookTimer>[]) t.id: t.alerted};
+      for (final t in next) {
+        if (t.alerted && before[t.id] == false && t.label.startsWith(_prepTimerPrefix)) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            duration: const Duration(seconds: 10),
+            content: Text(context.tr('Timer done: ${t.label.substring(_prepTimerPrefix.length)}', 'التايمر خلص: ${t.label.substring(_prepTimerPrefix.length)}')),
+          ));
+        }
+      }
+    });
     final async = ref.watch(prepSessionProvider((day: _day, kind: _kind)));
     final names = ref.watch(dishNamesProvider).value ?? const <String, String>{};
     return Scaffold(
@@ -107,22 +123,41 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
           ),
         ],
       ),
-      body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(context.tr('Could not load the session: $e', 'تعذر تحميل الجلسة: $e'))),
-        data: (session) => LayoutBuilder(builder: (context, c) {
-          final wide = c.maxWidth >= 840;
-          return ListView(
-            padding: const EdgeInsets.all(AppSpace.m),
-            children: [
-              _controls(context, session),
-              const SizedBox(height: AppSpace.m),
-              if (session == null) _empty(context) else ..._content(session, names, wide),
-            ],
-          );
-        }),
-      ),
+      body: Column(children: [
+        const _TimerStrip(),
+        Expanded(
+          child: async.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, _) => Center(child: Text(context.tr('Could not load the session: $e', 'تعذر تحميل الجلسة: $e'))),
+            data: (session) => LayoutBuilder(builder: (context, c) {
+              final wide = c.maxWidth >= 840;
+              return ListView(
+                padding: const EdgeInsets.all(AppSpace.m),
+                children: [
+                  _controls(context, session),
+                  const SizedBox(height: AppSpace.m),
+                  if (session == null) _empty(context) else ..._content(session, names, wide),
+                ],
+              );
+            }),
+          ),
+        ),
+      ]),
     );
+  }
+
+  /// Timers live in the app-wide cook timer provider, so they survive switching Fri/Sat/Mid.
+  Future<void> _startTimer(ScheduledTask t) async {
+    final label = prepTimerLabel(context.isArabic ? (t.titleAr ?? t.title) : t.title);
+    final minutes = await showDialog<int>(
+      context: context,
+      builder: (_) => _TimerDialog(title: _ttl(context, t), initial: (t.endMin - t.startMin).clamp(1, 999)),
+    );
+    if (minutes == null || minutes <= 0 || !mounted) return;
+    final ok = ref.read(cookTimersProvider.notifier).start(label, minutes * 60);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Too many timers running.', 'في تايمرات كتير شغالة.'))));
+    }
   }
 
   Widget _controls(BuildContext context, PrepSession? s) {
@@ -200,6 +235,8 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
     final repo = ref.read(prepRepoProvider);
     final mise = ref.watch(miseSnapshotProvider(s.id)).value ?? MiseSnapshot.empty;
     final batches = mise.byTaskKey;
+    final runningLabels = {for (final t in ref.watch(cookTimersProvider)) if (!t.alerted) t.label};
+    bool timerRunning(ScheduledTask t) => runningLabels.contains(prepTimerLabel(context.isArabic ? (t.titleAr ?? t.title) : t.title));
     void toggle(String key) => repo.setDone(s, key, !(done[key] ?? false));
     void info(ScheduledTask t) {
       final b = batches[t.key];
@@ -229,8 +266,8 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
       onTap: toggle,
       pxPerMin: wide ? 3.2 : 2.4,
     );
-    final nextUp = _NextUp(tasks: tasks, done: done, start: start, onTap: toggle, batches: batches, onInfo: info);
-    final byDish = _ByDish(tasks: tasks, done: done, start: start, names: names, onTap: toggle, batches: batches, onInfo: info);
+    final nextUp = _NextUp(tasks: tasks, done: done, start: start, onTap: toggle, batches: batches, onInfo: info, onTimer: _startTimer, timerRunning: timerRunning);
+    final byDish = _ByDish(tasks: tasks, done: done, start: start, names: names, onTap: toggle, batches: batches, onInfo: info, onTimer: _startTimer, timerRunning: timerRunning);
     final flags = _Flags(flags: mise.flags);
 
     if (wide) {
@@ -265,6 +302,14 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
     ];
   }
 }
+
+const _prepTimerPrefix = 'Prep: ';
+
+/// Label of a prep timer; also how a task finds its own running timer.
+String prepTimerLabel(String title) => '$_prepTimerPrefix$title';
+
+/// A task with a wait part (marinate, rest, roast, chill, simmer): not hands-on and longer than 0 min.
+bool hasWaitPart(ScheduledTask t) => t.kind != 'hands' && t.endMin - t.startMin > 0;
 
 String _clock(DateTime start, int min) => DateFormat.Hm().format(start.add(Duration(minutes: min)));
 
@@ -526,7 +571,9 @@ class _TaskTile extends StatelessWidget {
   final DateTime start;
   final VoidCallback onTap;
   final VoidCallback? onInfo;
-  const _TaskTile({required this.task, required this.done, required this.start, required this.onTap, this.onInfo});
+  final void Function(ScheduledTask t)? onTimer;
+  final bool timerRunning;
+  const _TaskTile({required this.task, required this.done, required this.start, required this.onTap, this.onInfo, this.onTimer, this.timerRunning = false});
 
   @override
   Widget build(BuildContext context) {
@@ -551,6 +598,16 @@ class _TaskTile extends StatelessWidget {
               ),
             ]),
           ),
+          if (onTimer != null && !done && hasWaitPart(task))
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: AppSpace.xs),
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48), padding: const EdgeInsets.symmetric(horizontal: 10)),
+                onPressed: timerRunning ? null : () => onTimer!(task),
+                icon: Icon(timerRunning ? Icons.timer : Icons.timer_outlined),
+                label: Text(timerRunning ? context.tr('Running', 'شغال') : context.tr('Start timer', 'ابدأ التايمر')),
+              ),
+            ),
           if (onInfo != null)
             IconButton(
               tooltip: context.tr('Recipe, container and use-by', 'الوصفة والوعاء وتاريخ الاستخدام'),
@@ -572,7 +629,9 @@ class _NextUp extends StatelessWidget {
   final void Function(String key) onTap;
   final Map<String, PlannedBatch> batches;
   final void Function(ScheduledTask t) onInfo;
-  const _NextUp({required this.tasks, required this.done, required this.start, required this.onTap, required this.batches, required this.onInfo});
+  final void Function(ScheduledTask t) onTimer;
+  final bool Function(ScheduledTask t) timerRunning;
+  const _NextUp({required this.tasks, required this.done, required this.start, required this.onTap, required this.batches, required this.onInfo, required this.onTimer, required this.timerRunning});
 
   @override
   Widget build(BuildContext context) {
@@ -588,7 +647,7 @@ class _NextUp extends StatelessWidget {
               child: Text(context.tr('$label next up', 'التالي: $label'), style: TextStyle(fontWeight: FontWeight.w700, color: _whoColor(who), fontSize: 16)),
             ),
             if (mine.isEmpty) Padding(padding: const EdgeInsets.all(AppSpace.s), child: Text(context.tr('Nothing left. Nice.', 'خلصنا. برافو.'))),
-            for (final t in mine.take(5)) _TaskTile(task: t, done: false, start: start, onTap: () => onTap(t.key), onInfo: batches.containsKey(t.key) ? () => onInfo(t) : null),
+            for (final t in mine.take(5)) _TaskTile(task: t, done: false, start: start, onTap: () => onTap(t.key), onInfo: batches.containsKey(t.key) ? () => onInfo(t) : null, onTimer: onTimer, timerRunning: timerRunning(t)),
           ]),
         ),
       );
@@ -606,7 +665,9 @@ class _ByDish extends StatelessWidget {
   final void Function(String key) onTap;
   final Map<String, PlannedBatch> batches;
   final void Function(ScheduledTask t) onInfo;
-  const _ByDish({required this.tasks, required this.done, required this.start, required this.names, required this.onTap, required this.batches, required this.onInfo});
+  final void Function(ScheduledTask t) onTimer;
+  final bool Function(ScheduledTask t) timerRunning;
+  const _ByDish({required this.tasks, required this.done, required this.start, required this.names, required this.onTap, required this.batches, required this.onInfo, required this.onTimer, required this.timerRunning});
 
   @override
   Widget build(BuildContext context) {
@@ -630,7 +691,7 @@ class _ByDish extends StatelessWidget {
             subtitle: Text(context.tr('${groups[id]!.where((t) => done[t.key] ?? false).length} of ${groups[id]!.length} done', 'تم ${groups[id]!.where((t) => done[t.key] ?? false).length} من ${groups[id]!.length}')),
             children: [
               for (final t in groups[id]!)
-                _TaskTile(task: t, done: done[t.key] ?? false, start: start, onTap: () => onTap(t.key), onInfo: batches.containsKey(t.key) ? () => onInfo(t) : null),
+                _TaskTile(task: t, done: done[t.key] ?? false, start: start, onTap: () => onTap(t.key), onInfo: batches.containsKey(t.key) ? () => onInfo(t) : null, onTimer: onTimer, timerRunning: timerRunning(t)),
             ],
           ),
         ),
@@ -759,4 +820,115 @@ void _showBatch(BuildContext context, PlannedBatch b, PrepSession s, bool done, 
       ]),
     ),
   );
+}
+
+
+/// Minutes (editable) before a prep timer starts.
+class _TimerDialog extends StatefulWidget {
+  final String title;
+  final int initial;
+  const _TimerDialog({required this.title, required this.initial});
+
+  @override
+  State<_TimerDialog> createState() => _TimerDialogState();
+}
+
+class _TimerDialogState extends State<_TimerDialog> {
+  late final TextEditingController _c = TextEditingController(text: '${widget.initial}');
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+      content: TextField(
+        controller: _c,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        decoration: InputDecoration(labelText: context.tr('Minutes', 'دقائق'), suffixText: context.tr('min', 'د')),
+        onSubmitted: (_) => Navigator.pop(context, int.tryParse(_c.text)),
+      ),
+      actions: [
+        TextButton(style: TextButton.styleFrom(minimumSize: const Size(48, 48)), onPressed: () => Navigator.pop(context), child: Text(context.tr('Cancel', 'إلغاء'))),
+        FilledButton(
+          style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+          onPressed: () => Navigator.pop(context, int.tryParse(_c.text)),
+          child: Text(context.tr('Start', 'ابدأ')),
+        ),
+      ],
+    );
+  }
+}
+
+/// Running timers pinned above the prep content: label, time left, cancel.
+class _TimerStrip extends ConsumerStatefulWidget {
+  const _TimerStrip();
+
+  @override
+  ConsumerState<_TimerStrip> createState() => _TimerStripState();
+}
+
+class _TimerStripState extends ConsumerState<_TimerStrip> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && ref.read(cookTimersProvider).isNotEmpty) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final timers = ref.watch(cookTimersProvider);
+    if (timers.isEmpty) return const SizedBox.shrink();
+    final now = DateTime.now();
+    final notifier = ref.read(cookTimersProvider.notifier);
+    return Material(
+      color: Theme.of(context).colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.m, AppSpace.xs, AppSpace.xs, AppSpace.xs),
+        child: Column(children: [
+          for (final t in timers)
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(children: [
+                Icon(t.isDone(now) ? Icons.notifications_active : Icons.timer_outlined, size: 22),
+                const SizedBox(width: AppSpace.s),
+                Expanded(
+                  child: Text(
+                    t.label.startsWith(_prepTimerPrefix) ? t.label.substring(_prepTimerPrefix.length) : t.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Text(
+                  t.isDone(now) ? context.tr('Done', 'خلص') : formatCountdown(t.remainingSec(now)),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()]),
+                ),
+                IconButton(
+                  tooltip: t.isDone(now) ? context.tr('Dismiss', 'إخفاء') : context.tr('Cancel timer', 'إلغاء التايمر'),
+                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                  onPressed: () => notifier.cancel(t.id),
+                  icon: const Icon(Icons.close),
+                ),
+              ]),
+            ),
+        ]),
+      ),
+    );
+  }
 }

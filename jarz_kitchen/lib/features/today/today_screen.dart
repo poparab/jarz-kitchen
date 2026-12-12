@@ -22,6 +22,7 @@ import '../cook/dish_status.dart';
 import '../planner/swipe/swipe_repository.dart';
 import '../planner/swipe/swipe_state.dart' show swipeRoute;
 import 'mise_cards.dart';
+import 'sprint_today_card.dart';
 import 'service_on_today.dart';
 import 'today_logic.dart';
 import 'today_repository.dart';
@@ -58,6 +59,7 @@ class TodayScreen extends ConsumerWidget {
       const MidweekPrepCard(),
       BreakfastFeedbackCard(person: person),
       _WeighInCard(person: person),
+      const SprintTodayCard(),
       if (isWeekend) _PrepDayCard(weekday: now.weekday),
       const _MealsCard(),
       const _TrainCard(),

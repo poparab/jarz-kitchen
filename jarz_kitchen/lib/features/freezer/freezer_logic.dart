@@ -275,3 +275,30 @@ String labelsAsText(Iterable<FreezerBag> bags, {bool arabic = false}) {
   }
   return b.toString().trimRight();
 }
+
+/// Ids of the bags that a cooked dinner of [dishId] on [day] uses up. Exact match first: every
+/// non-buffer bag of the dish with cookDay == [day] that is still frozen/thawing. With no exact match,
+/// the oldest thawing bag of the dish whose cook day is within one day of [day].
+List<String> bagsUsedByCooking(Iterable<FreezerBag> bags, String dishId, DateTime day) {
+  final d = _d(day);
+  final live = bags.where((b) => !b.deleted && b.dishId == dishId && bagIsActive(b)).toList();
+  final exact = live.where((b) => !b.emergencyBuffer && b.cookDay != null && _d(b.cookDay!) == d).toList();
+  if (exact.isNotEmpty) return [for (final b in exact) b.id];
+  final near = live
+      .where((b) => b.status == 'thawing' && b.cookDay != null && _d(b.cookDay!).difference(d).inDays.abs() <= 1)
+      .toList()
+    ..sort((a, b) => a.packedOn.compareTo(b.packedOn));
+  return near.isEmpty ? const [] : [near.first.id];
+}
+
+/// The bag to put back when a cooked dinner is set back to planned: the most recently changed
+/// `used` bag of the dish whose cook day is within one day of [day].
+String? bagToRestoreOnUncook(Iterable<FreezerBag> bags, String dishId, DateTime day) {
+  final d = _d(day);
+  final used = bags
+      .where((b) =>
+          !b.deleted && b.dishId == dishId && b.status == 'used' && b.cookDay != null && _d(b.cookDay!).difference(d).inDays.abs() <= 1)
+      .toList()
+    ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+  return used.isEmpty ? null : used.first.id;
+}

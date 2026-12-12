@@ -1,0 +1,133 @@
+// Sprints: the household's 90-day cycles. Pure Dart (no Flutter, no database): the list lives in the
+// shared setting `sprint.list`; this file parses it, decides each sprint's status and the Today card,
+// and builds the defaults of the next sprint. Unit-tested in test/coach/sprint_test.dart.
+import 'dart:convert';
+
+const sprintListKey = 'sprint.list';
+
+DateTime _d(DateTime x) => DateTime(x.year, x.month, x.day);
+
+String _ymd(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+class Sprint {
+  const Sprint({required this.id, required this.name, required this.start, required this.end, this.goalHimKg, this.goalHerKg, this.notes = ''});
+  final String id;
+  final String name;
+  final DateTime start;
+  final DateTime end;
+  final double? goalHimKg;
+  final double? goalHerKg;
+  final String notes;
+
+  double? goalKg(String person) => person == 'her' ? goalHerKg : goalHimKg;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'start': _ymd(start),
+        'end': _ymd(end),
+        'goals': {
+          'him': {if (goalHimKg != null) 'kg': goalHimKg},
+          'her': {if (goalHerKg != null) 'kg': goalHerKg},
+        },
+        'notes': notes,
+      };
+
+  static Sprint? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final start = DateTime.tryParse('${j['start']}');
+    final end = DateTime.tryParse('${j['end']}');
+    final id = j['id'];
+    if (start == null || end == null || id is! String || id.isEmpty) return null;
+    double? goal(String who) {
+      final g = j['goals'];
+      final m = g is Map ? g[who] : null;
+      final kg = m is Map ? m['kg'] : null;
+      return kg is num ? kg.toDouble() : null;
+    }
+
+    return Sprint(
+      id: id,
+      name: (j['name'] is String && (j['name'] as String).trim().isNotEmpty) ? j['name'] as String : id,
+      start: _d(start),
+      end: _d(end),
+      goalHimKg: goal('him'),
+      goalHerKg: goal('her'),
+      notes: j['notes'] is String ? j['notes'] as String : '',
+    );
+  }
+}
+
+/// Sprint 01: 2026-09-15 to 2026-12-15. Goals: him 135 kg (the realistic 130-137 range), her 69 kg (-5).
+final defaultSprintList = List<Sprint>.unmodifiable([
+  Sprint(id: 's01', name: 'Sprint 01', start: DateTime(2026, 9, 15), end: DateTime(2026, 12, 15), goalHimKg: 135, goalHerKg: 69),
+]);
+
+/// Parses the stored list; a missing, empty or invalid value gives [defaultSprintList]. Sorted by start.
+List<Sprint> parseSprintList(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return defaultSprintList;
+  try {
+    final j = jsonDecode(raw);
+    if (j is! List) return defaultSprintList;
+    final out = [for (final x in j) ?Sprint.fromJson(x)]..sort((a, b) => a.start.compareTo(b.start));
+    return out.isEmpty ? defaultSprintList : out;
+  } catch (_) {
+    return defaultSprintList;
+  }
+}
+
+String encodeSprintList(List<Sprint> list) => jsonEncode([for (final s in list) s.toJson()]);
+
+enum SprintStatus { current, ended, next }
+
+SprintStatus sprintStatus(Sprint s, DateTime today) {
+  final t = _d(today);
+  if (t.isBefore(s.start)) return SprintStatus.next;
+  if (t.isAfter(s.end)) return SprintStatus.ended;
+  return SprintStatus.current;
+}
+
+/// The sprint a Today "see your review" card is about, or null.
+Sprint? sprintForReviewCard(DateTime now, List<Sprint> sprints) {
+  final t = _d(now);
+  for (final s in sprints) {
+    final from = s.end.subtract(const Duration(days: 3));
+    final to = s.end.add(const Duration(days: 7));
+    if (t.isBefore(from) || t.isAfter(to)) continue;
+    final nextStarted = sprints.any((o) => o.id != s.id && o.start.isAfter(s.end));
+    if (!nextStarted) return s;
+  }
+  return null;
+}
+
+/// True when no sprint is running or planned, so the Today screen offers "Start your next sprint".
+bool needsNextSprint(DateTime now, List<Sprint> sprints) {
+  final t = _d(now);
+  return !sprints.any((s) => !t.isAfter(s.end));
+}
+
+enum SprintCardKind { none, ending, startNext }
+
+({SprintCardKind kind, Sprint? sprint}) sprintTodayCard(DateTime now, List<Sprint> sprints) {
+  final s = sprintForReviewCard(now, sprints);
+  if (s != null) return (kind: SprintCardKind.ending, sprint: s);
+  if (needsNextSprint(now, sprints)) return (kind: SprintCardKind.startNext, sprint: sprints.isEmpty ? null : sprints.last);
+  return (kind: SprintCardKind.none, sprint: null);
+}
+
+/// Defaults of the "start next sprint" form.
+Sprint nextSprintDefaults(Sprint prev, List<Sprint> all, {double? latestHimKg, double? latestHerKg}) {
+  final m = RegExp(r'(\d+)\s*$').firstMatch(prev.name);
+  final n = m != null ? int.parse(m.group(1)!) + 1 : all.length + 1;
+  final start = prev.end.add(const Duration(days: 1));
+  double? goal(double? latest, double delta) => latest == null ? null : double.parse((latest - delta).toStringAsFixed(1));
+  return Sprint(
+    id: 's${n.toString().padLeft(2, '0')}',
+    name: 'Sprint ${n.toString().padLeft(2, '0')}',
+    start: start,
+    end: start.add(const Duration(days: 90)),
+    goalHimKg: goal(latestHimKg, 13),
+    goalHerKg: goal(latestHerKg, 3),
+  );
+}

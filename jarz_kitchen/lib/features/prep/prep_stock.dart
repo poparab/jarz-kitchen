@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/db/database.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../freezer/freezer_repository.dart';
 import 'prep_list.dart';
 
 /// Amounts left under this are treated as empty.
@@ -87,6 +88,8 @@ class PrepStockRepository {
   Future<void> consumeForCookedEntries(Iterable<PlanEntry> entries, {DateTime? now}) async {
     for (final e in entries) {
       if (e.dishId == null || e.slot == 'lunch' && isReheatEntry(e)) continue;
+      // The dinner's freezer/fridge bag is used up too (covers Today, Cook mode and the planner).
+      if (e.slot == 'dinner') await FreezerRepository(db).markUsedForCooked(e.dishId!, e.day);
       var scale = 1.0;
       final next = dateOnly(e.day).add(const Duration(days: 1));
       final reheats = await (db.select(db.planEntries)

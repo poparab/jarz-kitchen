@@ -61,7 +61,7 @@ class TrainSettingsSheet extends ConsumerWidget {
           Text(context.tr('Training setup', 'إعداد التمرين'), style: t.titleLarge),
           const SizedBox(height: AppSpace.m),
           Text(context.tr('Schedule', 'الجدول'), style: t.titleMedium),
-          Text(context.tr('Pick the mode for each day. The planner uses swim and gym days for carb days.', 'اختار نوع التمرين لكل يوم. المخطط بيستخدم أيام السباحة والجيم لأيام النشويات.')),
+          Text(context.tr('Pick the mode for each day. The planner puts carb days on swim days only.', 'اختار نوع التمرين لكل يوم. المخطط بيحط أيام النشويات في أيام السباحة بس.')),
           const SizedBox(height: AppSpace.s),
           for (var d = 1; d <= 7; d++)
             Padding(

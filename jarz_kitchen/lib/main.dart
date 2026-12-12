@@ -19,6 +19,7 @@ import 'core/theme/app_theme.dart';
 import 'features/freezer/freezer_repository.dart';
 import 'features/security/app_lock.dart';
 import 'features/track/reminders.dart';
+import 'features/track/track_repository.dart' show dedupeRatingsOnce;
 import 'features/widget/home_widget_sync.dart';
 
 Future<void> main() async {
@@ -120,6 +121,7 @@ class _AppLifecycleState extends ConsumerState<_AppLifecycle> with WidgetsBindin
     final db = ref.read(dbProvider);
     for (final job in <Future<void> Function()>[
       () => backfillSharedSettings(db),
+      () => dedupeRatingsOnce(db),
       () => applyReminders(db),
       () => scheduleThawReminders(db),
       () => updateHomeWidget(db),
