@@ -12,6 +12,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../planner/plan_repository.dart';
 import '../planner/rules/breakfast_rules.dart';
+import '../prep/at_thaw_repo.dart';
 import '../prep/prep_list.dart';
 import '../prep/prep_repository.dart';
 import '../prep/prep_stock.dart';
@@ -58,25 +59,86 @@ final midweekTonightProvider = FutureProvider<List<PlannedBatch>>((ref) async {
   return (await repo.computePrepList(week, ignoreOwnWeekBatches: false)).forSession('midweek');
 });
 
+/// Marinades planned for the mid-week day that are mixed on the cook day (no prep task for them).
+final midweekAtThawProvider = FutureProvider<List<PlannedBatch>>((ref) async {
+  final db = ref.watch(dbProvider);
+  final week = prepWeekStart(today());
+  ref.watch(weekEntriesProvider(week));
+  final repo = PrepRepository(db);
+  final idx = await repo.midweekIndex();
+  if (dayIndexOfWeekday(today().weekday) != idx) return const [];
+  return (await repo.computePrepList(week, ignoreOwnWeekBatches: false)).atThawFor('midweek');
+});
+
 class MidweekPrepCard extends ConsumerWidget {
   const MidweekPrepCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final batches = ref.watch(midweekTonightProvider).value ?? const <PlannedBatch>[];
-    if (batches.isEmpty) return const SizedBox.shrink();
+    final atThaw = ref.watch(midweekAtThawProvider).value ?? const <PlannedBatch>[];
+    if (batches.isEmpty && atThaw.isEmpty) return const SizedBox.shrink();
     final mins = batches.fold<int>(0, (m, b) => m + b.activeMin);
+    String nm(PlannedBatch b) => context.isArabic && (b.nameAr ?? '').isNotEmpty ? b.nameAr! : b.name;
     return SectionCard(
       title: context.tr('Mid-week prep tonight', 'تحضير منتصف الأسبوع الليلة'),
       icon: Icons.soup_kitchen_outlined,
       accent: AppColors.ember,
       onTap: () => context.push('/prep'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(context.tr('${batches.length} to make, about $mins min active', '${batches.length} للتحضير، حوالي $mins دقيقة شغل')),
-        const SizedBox(height: 4),
-        Text(batches.map((b) => context.isArabic && (b.nameAr ?? '').isNotEmpty ? b.nameAr! : b.name).join(context.tr(', ', '، '))),
+        if (batches.isNotEmpty) ...[
+          Text(context.tr('${batches.length} to make, about $mins min active', '${batches.length} للتحضير، حوالي $mins دقيقة شغل')),
+          const SizedBox(height: 4),
+          Text(batches.map(nm).join(context.tr(', ', '، '))),
+        ],
+        if (atThaw.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(context.tr('Not a prep job, mixed on the cook day as the protein thaws: ${atThaw.map(nm).join(', ')}.',
+              'مش شغل تحضير، بتتخلط يوم الطبخ وقت فك البروتين: ${atThaw.map(nm).join('، ')}.')),
+        ],
         const SizedBox(height: AppSpace.s),
         FilledButton.tonal(onPressed: () => context.push('/prep'), child: Text(context.tr('Open the session', 'افتح الجلسة'))),
+      ]),
+    );
+  }
+}
+
+/// Dinners whose marinade is mixed on the cook day: shown the evening before and on the morning of.
+final atThawNotesProvider = FutureProvider<List<({String dish, String text})>>((ref) async {
+  final db = ref.watch(dbProvider);
+  final now = DateTime.now();
+  final day = now.hour >= 17 ? today().add(const Duration(days: 1)) : (now.hour < 15 ? today() : null);
+  if (day == null) return const [];
+  final entries = ref.watch(planDayProvider(day)).value ?? const <PlanEntry>[];
+  final out = <({String dish, String text})>[];
+  for (final e in entries) {
+    if (e.slot != 'dinner' || e.dishId == null || e.status == 'skipped' || e.status == 'eaten_out' || e.status == 'cooked') continue;
+    final d = await (db.select(db.dishes)..where((t) => t.id.equals(e.dishId!))).getSingleOrNull();
+    if (d == null) continue;
+    final text = await atThawNoteFor(db, d, e.day);
+    if (text != null) out.add((dish: d.name, text: text));
+  }
+  return out;
+});
+
+class AtThawCard extends ConsumerWidget {
+  const AtThawCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notes = ref.watch(atThawNotesProvider).value ?? const [];
+    if (notes.isEmpty) return const SizedBox.shrink();
+    final evening = DateTime.now().hour >= 17;
+    return SectionCard(
+      title: evening ? context.tr('Tonight, for tomorrow\'s marinade', 'الليلة، لتتبيلة بكره') : context.tr('Marinade for tonight', 'تتبيلة النهارده'),
+      icon: Icons.ac_unit,
+      accent: AppColors.him,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final n in notes)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text('${n.dish}: ${n.text}', style: const TextStyle(fontSize: 17)),
+          ),
       ]),
     );
   }

@@ -182,6 +182,10 @@ class PlannedBatch {
   /// life does not reach this batch's dinners. Null for the first batch.
   final String? why;
   final String? whyAr;
+
+  /// An acid marinade that is mixed on the cook day when the chicken is taken out (not a prep-session
+  /// job): it needs no task in any session, but its ingredients are still shopped for.
+  final bool atThaw;
   const PlannedBatch({
     required this.key,
     required this.componentId,
@@ -208,6 +212,7 @@ class PlannedBatch {
     this.forDishes = const [],
     this.why,
     this.whyAr,
+    this.atThaw = false,
   });
 
   int get totalMin => activeMin + passiveMin;
@@ -255,6 +260,7 @@ class PlannedBatch {
         'forDishes': forDishes,
         if (why != null) 'why': why,
         if (whyAr != null) 'whyAr': whyAr,
+        if (atThaw) 'atThaw': true,
       };
 
   factory PlannedBatch.fromJson(Map<String, dynamic> j) => PlannedBatch(
@@ -283,6 +289,7 @@ class PlannedBatch {
         forDishes: (j['forDishes'] as List?)?.map((e) => e.toString()).toList() ?? const [],
         why: j['why'] as String?,
         whyAr: j['whyAr'] as String?,
+        atThaw: j['atThaw'] == true,
       );
 }
 
@@ -340,7 +347,11 @@ class PrepList {
   final Map<String, List<FitNote>> hints;
   const PrepList(this.batches, this.flags, {this.moved = const [], this.hints = const {}});
 
-  List<PlannedBatch> forSession(String session) => [for (final b in batches) if (b.session == session) b];
+  /// The batches made in [session] (at-thaw marinades are not prep-session work, see [atThawFor]).
+  List<PlannedBatch> forSession(String session) => [for (final b in batches) if (b.session == session && !b.atThaw) b];
+
+  /// Marinades mixed on the cook day when the protein is taken out, planned against [session].
+  List<PlannedBatch> atThawFor(String session) => [for (final b in batches) if (b.session == session && b.atThaw) b];
   bool get isEmpty => batches.isEmpty;
 
   /// Sum of active + passive minutes of the session's batches (rough load, ignores parallel work).
@@ -381,6 +392,11 @@ class _Acc {
     if (n.dishName.isNotEmpty && !dishes.contains(n.dishName)) dishes.add(n.dishName);
   }
 }
+
+const _dayNames = ['Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
+const _dayNamesAr = ['الجمعة', 'السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+String _dayName(int i) => _dayNames[i.clamp(0, 6)];
+String _dayNameAr(int i) => _dayNamesAr[i.clamp(0, 6)];
 
 String _sessionLabel(String s) => switch (s) { 'friday' => 'Friday', 'saturday' => 'Saturday', _ => 'mid-week' };
 String _sessionLabelAr(String s) => switch (s) { 'friday' => 'الجمعة', 'saturday' => 'السبت', _ => 'منتصف الأسبوع' };
@@ -499,7 +515,17 @@ PrepList buildPrepList({
       // 2. fridge session (Friday, then mid-week, then Saturday: the short Saturday is the last
       // resort, the Tuesday session is where fresh second batches belong)
       String? chosen;
+      // A component is prepped once per week: a batch of it already planned in some session wins
+      // whenever it still keeps until this need (a second batch only when it would not).
+      for (final s in const ['friday', 'midweek', 'saturday']) {
+        final si = sessionIdx[s]!;
+        if (accs.containsKey(s) && si <= d && d - si <= c.fridgeDays) {
+          chosen = s;
+          break;
+        }
+      }
       for (final respectAvoid in avoid.isEmpty ? const [false] : const [true, false]) {
+        if (chosen != null) break;
         for (final s in const ['friday', 'midweek', 'saturday']) {
           final si = sessionIdx[s]!;
           if (respectAvoid && avoid.contains('$cid@$s')) continue;
@@ -508,7 +534,6 @@ PrepList buildPrepList({
             break;
           }
         }
-        if (chosen != null) break;
       }
       final pick = chosen;
       if (pick != null) {
@@ -564,10 +589,13 @@ PrepList buildPrepList({
         forDishes: a.dishes,
         why: first == null
             ? null
-            : 'Second batch: the ${_sessionLabel(first.session)} batch keeps ${c.fridgeDays} days and does not reach day ${a.first} of the week.',
+            : 'Fresh batch: the ${_sessionLabel(first.session)} batch keeps ${c.fridgeDays} days, so it does not reach ${_dayName(a.first)}.',
         whyAr: first == null
             ? null
-            : 'دفعة تانية: دفعة ${_sessionLabelAr(first.session)} بتعيش ${c.fridgeDays} أيام ومش بتوصل لباقي الأسبوع.',
+            : 'دفعة طازجة: دفعة ${_sessionLabelAr(first.session)} بتعيش ${c.fridgeDays} أيام فمش بتوصل ${_dayNameAr(a.first)}.',
+        // Acid marinades go on at thaw: a marinade that Friday's fridge batch cannot reach is mixed
+        // on the cook day, never made as a mid-week batch for that same evening's dinner.
+        atThaw: !a.frozen && c.role == 'marinade' && a.session != 'friday',
       ));
     }
   }
@@ -701,7 +729,10 @@ class MiseSnapshot {
 
   /// The biggest component jobs of this session (named in the overrun warning).
   final List<FitNote> hints;
-  const MiseSnapshot(this.batches, this.flags, {this.moved = const [], this.hints = const []});
+
+  /// Marinades mixed on the cook day (listed on the session they were planned against, no task).
+  final List<PlannedBatch> atThaw;
+  const MiseSnapshot(this.batches, this.flags, {this.moved = const [], this.hints = const [], this.atThaw = const []});
   static const empty = MiseSnapshot([], []);
 
   Map<String, PlannedBatch> get byTaskKey => {for (final b in batches) b.taskKey: b};
@@ -711,6 +742,7 @@ class MiseSnapshot {
         'flags': flags.map((e) => e.toJson()).toList(),
         if (moved.isNotEmpty) 'moved': moved.map((e) => e.toJson()).toList(),
         if (hints.isNotEmpty) 'hints': hints.map((e) => e.toJson()).toList(),
+        if (atThaw.isNotEmpty) 'atThaw': atThaw.map((e) => e.toJson()).toList(),
       });
 
   static List<T> _list<T>(Object? raw, T Function(Map<String, dynamic>) f) =>
@@ -726,6 +758,7 @@ class MiseSnapshot {
         _list(raw['flags'], PrepFlag.fromJson),
         moved: _list(raw['moved'], FitNote.fromJson),
         hints: _list(raw['hints'], FitNote.fromJson),
+        atThaw: _list(raw['atThaw'], PlannedBatch.fromJson),
       );
     } catch (_) {
       return empty;

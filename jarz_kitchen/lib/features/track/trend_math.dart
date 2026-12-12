@@ -170,3 +170,12 @@ double dayAxisInterval(double maxX, {int maxLabels = 4}) => math.max(1, (maxX / 
 /// Whether the x label at [v] fits: the first and the last always show; a label that sits closer than
 /// 60% of [interval] to the end label is dropped so dates never overlap.
 bool showDayLabel(double v, double maxX, double interval) => v == 0 || v >= maxX || (maxX - v) >= interval * 0.6;
+
+/// Calendar date of the x label at [v] on an axis that starts at [origin] (day 0), or null when the
+/// label would sit past the last data point ([lastOffset] days after [origin]). A one-point chart has
+/// [lastOffset] 0 but an axis of 1 day, so the label at day 1 must not show a date with no data.
+DateTime? dayAxisLabelDate(DateTime origin, double v, int lastOffset) {
+  final d = v.round();
+  if (d < 0 || d > lastOffset) return null;
+  return DateTime(origin.year, origin.month, origin.day + d); // calendar days: no DST drift
+}

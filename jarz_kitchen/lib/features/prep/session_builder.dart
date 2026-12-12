@@ -1,6 +1,7 @@
 // Turns the week's planned dishes into the task list of one prep session
 // (Friday or Saturday), adding the standard batch tasks. Pure Dart.
 import '../../core/models/models.dart';
+import 'at_thaw.dart';
 import 'scheduler.dart';
 
 /// A dish planned in the prep week (one plan entry).
@@ -109,7 +110,10 @@ List<SessionTask> buildSessionTasks({
         if (_taskInSession(t, dish, kind, sessionDay)) included.add(t);
       }
       for (final t in included) {
-        out.add(SessionTask(dish.dishId, t));
+        // A "marinate (fridge, up to 48 h)" step for a dinner further out than its window keeps only
+        // the hands work (portion, bag flat, freeze); the marinade goes on at thaw.
+        final split = fri && dish.isDinner && pastWindow(t, _d(dish.day), _d(sessionDay));
+        out.add(SessionTask(dish.dishId, split ? splitMarinateTask(t, dishName: dish.name, protein: dish.proteinType) : t));
       }
     }
   }
@@ -144,10 +148,10 @@ List<SessionTask> buildSessionTasks({
       }
       final terminals = prepIds.where((i) => !used.contains(i)).toList()..sort();
       final dependsOn = [for (final t in terminals) merged['${dish.dishId}:$t'] ?? t];
-      // One tick for "do the last hands step + pack + label" when one of the dish's last hands
-      // tasks (a task nothing else in the session waits for) is Reem's or "either". The tick keeps
-      // the pack key, so ticking it still creates the bag. When the dish has no Reem task at that
-      // point (his coat-and-bag step is the last one), Pack & label stays Reem's own task.
+      // One tick for "do the last hands step + pack + label": Pack & label joins whoever owns the
+      // dish's last hands task (a task nothing else in the session waits for), usually his coat-and-
+      // bag step. The tick keeps the pack key, so ticking it still creates the bag. A separate
+      // Reem task stays only when the dish has no hands task in this session.
       PrepTask? mergeInto;
       var mergeAt = -1;
       for (final tid in terminals) {
@@ -155,10 +159,9 @@ List<SessionTask> buildSessionTasks({
         final idx = out.indexWhere((e) => e.dishId == dish.dishId && e.task.id == tid);
         if (idx < 0) continue;
         final t = out[idx].task;
-        if (t.kind == 'hands' && (t.who == 'her' || t.who == 'either')) {
+        if (t.kind == 'hands' && idx > mergeAt) {
           mergeInto = t;
           mergeAt = idx;
-          break;
         }
       }
       if (mergeInto != null) {

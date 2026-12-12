@@ -60,6 +60,7 @@ class TodayScreen extends ConsumerWidget {
       _RateCard(person: person),
       const _MoveBagCard(),
       const NightBeforeCard(),
+      const AtThawCard(),
       const UseFirstCard(),
       const MidweekPrepCard(),
       BreakfastFeedbackCard(person: person),
@@ -531,7 +532,7 @@ class _TrainCard extends ConsumerWidget {
     final (String title, String? sub, String button) = switch (plan.kind) {
       TrainTodayKind.session => (modeLabelTr(context, plan.mode!), wk, context.tr('Open', 'افتح')),
       TrainTodayKind.rest => (context.tr('Rest day. A walk still counts.', 'يوم راحة. والمشي بيحتسب برضه.'), wk, context.tr('Train', 'التمرين')),
-      TrainTodayKind.setSwimDays => (context.tr('Month 2: set your swim days', 'الشهر التاني: حدد أيام السباحة'), wk, context.tr('Set swim days', 'حدد أيام السباحة')),
+      TrainTodayKind.setSwimDays => (context.tr('Swim time: set your swim days', 'وقت السباحة: حدد أيام السباحة'), wk, context.tr('Set swim days', 'حدد أيام السباحة')),
     };
     return SectionCard(
       title: context.tr('Training', 'التمرين'),

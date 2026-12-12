@@ -103,6 +103,19 @@ void main() {
       await addDish(db, 'c2', protein: 'chicken', safety: {'herTargetTempC': 65});
       expect(has(await check('c2'), 'ttc_temp_low', Severity.warn), isTrue);
     });
+    test('whole-cut lamb chops with ground spices at 63 C do not warn (not mince)', () async {
+      await addDish(db, 'lc', name: 'Lamb chops kababgy-style', protein: 'lamb',
+          safety: {'herTargetTempC': 63, 'wholeCut': true}, ingredients: [
+        {'name': 'ground cumin'},
+        {'name': 'kebab spice'}
+      ]);
+      final r = await check('lc');
+      expect(has(r, 'ttc_temp_low'), isFalse);
+      expect(r.firstWhere((i) => i.code == 'ttc_temp').message, contains('63'));
+      // mince still needs 71
+      await addDish(db, 'kf', name: 'Lamb kofta', protein: 'lamb', safety: {'herTargetTempC': 63});
+      expect(has(await check('kf'), 'ttc_temp_low', Severity.warn), isTrue);
+    });
     test('raw fish, high mercury, liver block', () async {
       await addDish(db, 'r1', name: 'Salmon-free ceviche', protein: 'fish');
       await addDish(db, 'r2', protein: 'fish', ingredients: [

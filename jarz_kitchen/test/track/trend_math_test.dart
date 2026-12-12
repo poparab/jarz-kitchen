@@ -131,5 +131,16 @@ void main() {
       expect(showDayLabel(8, 10, 4), isFalse); // 2 days from the end, interval 4
       expect(showDayLabel(4, 10, 4), isTrue);
     });
+
+    test('x label never names a day past the last data point', () {
+      final origin = DateTime(2026, 12, 12);
+      // one point: axis is 1 day long, but only day 0 has data
+      expect(dayAxisLabelDate(origin, 0, 0), DateTime(2026, 12, 12));
+      expect(dayAxisLabelDate(origin, 1, 0), isNull);
+      // several points: the last label is the last point's date, month rollover by calendar day
+      expect(dayAxisLabelDate(origin, 20, 20), DateTime(2027, 1, 1));
+      expect(dayAxisLabelDate(origin, 21, 20), isNull);
+      expect(dayAxisLabelDate(origin, 10, 20), DateTime(2026, 12, 22));
+    });
   });
 }

@@ -1,9 +1,11 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../prep/at_thaw_repo.dart';
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
 import '../shop/shopping_generator.dart' show expandDishLines;
+import 'cook_dedupe.dart';
 import '../../core/models/models.dart';
 import '../freezer/freezer_repository.dart';
 import '../prep/prep_stock.dart';
@@ -32,6 +34,9 @@ class CookDish {
   final Dish dish;
   final List<IngredientLine> lines;
 
+  /// The same lines before merging, one per recipe group; step cards pick by group from these.
+  final List<IngredientLine> stepLines;
+
   /// Service card (pull / fire / finish); empty for dishes without one.
   final ServiceCard card;
 
@@ -40,7 +45,11 @@ class CookDish {
 
   /// componentId -> the batch the dish pulls from (oldest use-by first), when one is in stock.
   final Map<String, PrepBatch> batches;
-  const CookDish(this.dish, this.lines, {this.card = const ServiceCard(), this.finishes = const [], this.batches = const {}});
+
+  /// "Mix the <marinade> and add it to the <protein> as it thaws" when the marinade is mixed on the
+  /// cook day (English / Arabic); null otherwise.
+  final String? atThaw, atThawAr;
+  const CookDish(this.dish, this.lines, {List<IngredientLine>? stepLines, this.card = const ServiceCard(), this.finishes = const [], this.batches = const {}, this.atThaw, this.atThawAr}) : stepLines = stepLines ?? lines;
 
   /// The recipe steps; a step that makes a component already in stock reads "from the fridge".
   List<CookStep> get steps => stepsWithStock(decodeList(dish.stepsJson, CookStep.fromJson), card, batches.containsKey);
@@ -92,7 +101,10 @@ class CookRepository {
         finishes.add(ComponentFinish(c.id, c.name, c.nameAr, lines, steps));
       }
     }
-    return CookDish(dish, expandDishLines(dish, byId), card: card, finishes: finishes, batches: batches);
+    final raw = expandDishLines(dish, byId);
+    final cookDay = dateOnly(DateTime.now());
+    return CookDish(dish, mergeIngredientLines(raw), stepLines: raw, card: card, finishes: finishes, batches: batches,
+        atThaw: await atThawNoteFor(db, dish, cookDay), atThawAr: await atThawNoteFor(db, dish, cookDay, arabic: true));
   }
 
   /// Writes one Rating per person, appends tweak notes to the dish, marks today's plan entry cooked.

@@ -703,8 +703,8 @@
      "textAr": "قلّب الخضار المقطعة والأعشاب بـ 50 جم من الصوص؛ وضيف لب القرع المحمّص في آخر لحظة للقرمشة."
     }
    ],
-   "herNote": "Her skewers to 74 °C; pasteurized toum is fine.",
-   "herNoteAr": "أسياخ هي لحد 74 درجة؛ الثومية مصنوعة بالليمون وآمنة."
+   "herNote": "Chicken to 74 °C, same for both; pasteurized toum is fine.",
+   "herNoteAr": "الفراخ لحد 74 درجة للاتنين؛ الثومية مصنوعة بالليمون وآمنة."
   }
  },
  {
@@ -1200,8 +1200,8 @@
      "textAr": "ضيف 30 جم عصير ليمون للكيس وهو بيتفك (الليلة اللي قبلها)."
     }
    ],
-   "herNote": "Her thigh to 74 °C minimum; peri-peri sauce for her on the side.",
-   "herNoteAr": "فخدة هي 74 درجة على الأقل؛ صوص البيري بيري جنب."
+   "herNote": "Thigh to 74 °C minimum, same for both; peri-peri sauce for her on the side.",
+   "herNoteAr": "الفخدة 74 درجة على الأقل للاتنين؛ صوص البيري بيري جنب."
   }
  },
  {
@@ -1733,8 +1733,8 @@
      "textAr": "ضيف 30 جم عصير ليمون أخضر للكيس وقت الفك."
     }
    ],
-   "herNote": "Her leg quarter to 74 °C at the bone.",
-   "herNoteAr": "ورك هي لحد 74 درجة عند العضم."
+   "herNote": "Leg quarter to 74 °C at the bone, same for both.",
+   "herNoteAr": "الورك لحد 74 درجة عند العضم للاتنين."
   }
  },
  {
@@ -2452,8 +2452,8 @@
      "textAr": "قدّم مع الطماطم المتفحّمة وطبق الأعشاب (نعناع وريحان وبقدونس وفجل) وماست وخيار."
     }
    ],
-   "herNote": "Her skewers to 74 °C.",
-   "herNoteAr": "أسياخ هي لحد 74 درجة."
+   "herNote": "Chicken to 74 °C, same for both.",
+   "herNoteAr": "الفراخ لحد 74 درجة للاتنين."
   }
  },
  {
@@ -3181,8 +3181,8 @@
      "textAr": "ادهن بالسمنة واعصر ليمون؛ وضيف 25 جم ليمون للكيس وقت الفك."
     }
    ],
-   "herNote": "Her thigh to 74 °C minimum.",
-   "herNoteAr": "فخدة هي 74 درجة على الأقل."
+   "herNote": "Thigh to 74 °C minimum, same for both.",
+   "herNoteAr": "الفخدة 74 درجة على الأقل للاتنين."
   }
  },
  {
@@ -3413,8 +3413,8 @@
      "textAr": "شطة مجروشة فوق؛ قدّم مع الصنومونو وسبانخ السمسم."
     }
    ],
-   "herNote": "Her skewers to 74 °C.",
-   "herNoteAr": "أسياخ هي لحد 74 درجة."
+   "herNote": "Chicken to 74 °C, same for both.",
+   "herNoteAr": "الفراخ لحد 74 درجة للاتنين."
   }
  },
  {
@@ -5349,8 +5349,8 @@
     "tempC": 74
    },
    {
-    "text": "Rest the skewers 3 minutes. Hers goes back on the heat if it has not hit 74 C.",
-    "textAr": "سيبي الأسياخ ٣ دقايق، وأي سيخ لها ما وصلش ٧٤ يرجع على النار.",
+    "text": "Rest the skewers 3 minutes. Any skewer that has not hit 74 C goes back on the heat.",
+    "textAr": "سيبي الأسياخ ٣ دقايق، وأي سيخ ما وصلش ٧٤ يرجع على النار.",
     "minutes": 3,
     "timerLabel": "Rest"
    },
@@ -5413,7 +5413,7 @@
   },
   "safety": {
    "herTargetTempC": 74,
-   "note": "Chicken to 74 C for her portion; pull his at the same temperature, chicken is never rare. Wash vegetables well."
+   "note": "Chicken to 74 C for both, never rare. Wash vegetables well."
   },
   "splitNote": "500 g him / 250 g her",
   "carbSide": "None needed; she can add her own bread or rice",
@@ -5640,8 +5640,8 @@
     "textAr": "قلّب اللبنة مع التوم والنعناع والليمون والزيت والملح."
    },
    {
-    "text": "Dice the salad and dress it right before serving. Serve kofta over the salad with the labneh alongside.",
-    "textAr": "قطّع السلطة وتبّلها قبل التقديم مباشرة، وقدّم الكفتة فوقها مع اللبنة على الجنب."
+    "text": "Dice the salad and dress it right before serving. Serve the kofta over the salad with the garlic-mint sauce alongside.",
+    "textAr": "قطّع السلطة وتبّلها قبل التقديم مباشرة، وقدّم الكفتة فوقها مع صوص التوم والنعناع على الجنب."
    }
   ],
   "prepTasks": [
@@ -21761,8 +21761,8 @@
     "tempC": 74
    },
    {
-    "text": "Rest 4 min, slice. Check hers reads 74 °C.",
-    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن شريحتها 74 درجة.",
+    "text": "Rest 4 min, slice. Check a slice reads 74 °C.",
+    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن الشريحة 74 درجة.",
     "minutes": 4,
     "timerLabel": "Rest",
     "tempC": 74
@@ -21967,8 +21967,8 @@
     "tempC": 74
    },
    {
-    "text": "Rest 4 min, slice. Check hers reads 74 °C.",
-    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن شريحتها 74 درجة.",
+    "text": "Rest 4 min, slice. Check a slice reads 74 °C.",
+    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن الشريحة 74 درجة.",
     "minutes": 4,
     "timerLabel": "Rest",
     "tempC": 74
@@ -22181,8 +22181,8 @@
     "tempC": 74
    },
    {
-    "text": "Rest 4 min, slice. Check hers reads 74 °C.",
-    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن شريحتها 74 درجة.",
+    "text": "Rest 4 min, slice. Check a slice reads 74 °C.",
+    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن الشريحة 74 درجة.",
     "minutes": 4,
     "timerLabel": "Rest",
     "tempC": 74
@@ -22394,8 +22394,8 @@
     "tempC": 74
    },
    {
-    "text": "Rest 4 min, slice. Check hers reads 74 °C.",
-    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن شريحتها 74 درجة.",
+    "text": "Rest 4 min, slice. Check a slice reads 74 °C.",
+    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن الشريحة 74 درجة.",
     "minutes": 4,
     "timerLabel": "Rest",
     "tempC": 74
@@ -22593,8 +22593,8 @@
     "tempC": 74
    },
    {
-    "text": "Rest 4 min, slice. Check hers reads 74 °C.",
-    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن شريحتها 74 درجة.",
+    "text": "Rest 4 min, slice. Check a slice reads 74 °C.",
+    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن الشريحة 74 درجة.",
     "minutes": 4,
     "timerLabel": "Rest",
     "tempC": 74
@@ -22799,8 +22799,8 @@
     "tempC": 74
    },
    {
-    "text": "Rest 4 min, slice. Check hers reads 74 °C.",
-    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن شريحتها 74 درجة.",
+    "text": "Rest 4 min, slice. Check a slice reads 74 °C.",
+    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن الشريحة 74 درجة.",
     "minutes": 4,
     "timerLabel": "Rest",
     "tempC": 74
@@ -23005,8 +23005,8 @@
     "tempC": 74
    },
    {
-    "text": "Rest 4 min, slice. Check hers reads 74 °C.",
-    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن شريحتها 74 درجة.",
+    "text": "Rest 4 min, slice. Check a slice reads 74 °C.",
+    "textAr": "اتركيها 4 دقايق وقطّعي وتأكدي إن الشريحة 74 درجة.",
     "minutes": 4,
     "timerLabel": "Rest",
     "tempC": 74
@@ -30097,8 +30097,8 @@
     "timerLabel": "Heat the grill"
    },
    {
-    "text": "Grill 6 min per side, 12 min in total, until charred in places; 74 °C for her, rest 3 min",
-    "textAr": "اشوي 6 دقايق على كل وش، 12 دقيقة إجمالي لحد التحمير؛ 74 درجة لهي وسيّب 3 دقايق",
+    "text": "Grill 6 min per side, 12 min in total, until charred in places; 74 °C for both, rest 3 min",
+    "textAr": "اشوي 6 دقايق على كل وش، 12 دقيقة إجمالي لحد التحمير؛ 74 درجة للاتنين وسيّب 3 دقايق",
     "minutes": 12,
     "timerLabel": "Grill the chicken",
     "tempC": 74
@@ -30165,7 +30165,7 @@
    "labelNote": "Chicken in yogurt marinade · 750 g · him 2/3, her 1/3 · add lemon juice at thaw"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her; pasteurized yogurt only.",
+   "note": "Chicken to 74 °C for both; pasteurized yogurt only.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -30251,8 +30251,8 @@
     },
     {
      "atMin": 5,
-     "text": "Grill 6 min per side, 12 min in total, until charred in places; 74 °C for her, rest 3 min",
-     "textAr": "اشوي 6 دقايق على كل وش، 12 دقيقة إجمالي لحد التحمير؛ 74 درجة لهي وسيّب 3 دقايق",
+     "text": "Grill 6 min per side, 12 min in total, until charred in places; 74 °C for both, rest 3 min",
+     "textAr": "اشوي 6 دقايق على كل وش، 12 دقيقة إجمالي لحد التحمير؛ 74 درجة للاتنين وسيّب 3 دقايق",
      "minutes": 12,
      "timerLabel": "Grill the chicken",
      "tempC": 74
@@ -30282,8 +30282,8 @@
      "textAr": "قلّب الخضار المقطعة والأعشاب بـ 50 جم من الصوص؛ وضيف لب القرع المحمّص في آخر لحظة للقرمشة."
     }
    ],
-   "herNote": "Her skewers to 74 °C.",
-   "herNoteAr": "أسياخ هي لحد 74 درجة."
+   "herNote": "Chicken to 74 °C, same for both.",
+   "herNoteAr": "الفراخ لحد 74 درجة للاتنين."
   }
  },
  {
@@ -30356,8 +30356,8 @@
     "timerLabel": "Heat the grill"
    },
    {
-    "text": "Grill 4 min per side, 12-14 min in total; 74 °C for her",
-    "textAr": "اشوي 4 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة لهي",
+    "text": "Grill 4 min per side, 12-14 min in total; 74 °C for both",
+    "textAr": "اشوي 4 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة للاتنين",
     "minutes": 13,
     "timerLabel": "Grill the sis",
     "tempC": 74
@@ -30418,7 +30418,7 @@
    "labelNote": "Tavuk sis cubes · 750 g · him 2/3, her 1/3"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her.",
+   "note": "Chicken to 74 °C for both.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -30494,8 +30494,8 @@
     },
     {
      "atMin": 5,
-     "text": "Grill 4 min per side, 12-14 min in total; 74 °C for her",
-     "textAr": "اشوي 4 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة لهي",
+     "text": "Grill 4 min per side, 12-14 min in total; 74 °C for both",
+     "textAr": "اشوي 4 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة للاتنين",
      "minutes": 13,
      "timerLabel": "Grill the sis",
      "tempC": 74
@@ -30513,8 +30513,8 @@
      "textAr": "اشرش 3 جم ثوم في الـ 50 جم صوص اللي هتستخدمهم وقلّب."
     }
    ],
-   "herNote": "Her skewers to 74 °C.",
-   "herNoteAr": "أسياخ هي لحد 74 درجة."
+   "herNote": "Chicken to 74 °C, same for both.",
+   "herNoteAr": "الفراخ لحد 74 درجة للاتنين."
   }
  },
  {
@@ -30923,7 +30923,7 @@
    "labelNote": "Joojeh in saffron yogurt · 750 g · him 2/3, her 1/3 · add lemon at thaw"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her.",
+   "note": "Chicken to 74 °C for both.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -31026,8 +31026,8 @@
      "textAr": "اشرش الخيار واعصره كويس وقلّبه مع الزبادي والنعناع؛ العين الجمل فوقه (فارسي) أو رشة كمون (رايتا)."
     }
    ],
-   "herNote": "Her skewers to 74 °C; rest 3 min.",
-   "herNoteAr": "أسياخ هي لحد 74 درجة؛ سيّب 3 دقايق."
+   "herNote": "Chicken to 74 °C, same for both; rest 3 min.",
+   "herNoteAr": "الفراخ لحد 74 درجة للاتنين؛ سيّب 3 دقايق."
   }
  },
  {
@@ -31602,8 +31602,8 @@
     "timerLabel": "Heat the grill"
    },
    {
-    "text": "Grill 6 min per side, 12-14 min in total; 74 °C for her, rest 3 min",
-    "textAr": "اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة لهي وسيّب 3 دقايق",
+    "text": "Grill 6 min per side, 12-14 min in total; 74 °C for both, rest 3 min",
+    "textAr": "اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة للاتنين وسيّب 3 دقايق",
     "minutes": 13,
     "timerLabel": "Grill the thighs",
     "tempC": 74
@@ -31660,7 +31660,7 @@
    "labelNote": "Thighs in brasa marinade · 750 g · him 2/3, her 1/3 · add lime and vinegar at thaw"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her.",
+   "note": "Chicken to 74 °C for both.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -31733,8 +31733,8 @@
     },
     {
      "atMin": 5,
-     "text": "Grill 6 min per side, 12-14 min in total; 74 °C for her, rest 3 min",
-     "textAr": "اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة لهي وسيّب 3 دقايق",
+     "text": "Grill 6 min per side, 12-14 min in total; 74 °C for both, rest 3 min",
+     "textAr": "اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة للاتنين وسيّب 3 دقايق",
      "minutes": 13,
      "timerLabel": "Grill the thighs",
      "tempC": 74
@@ -31747,8 +31747,8 @@
      "textAr": "اضرب أو قطّع 25 جم كزبرة في القاعدة 20 ثانية لحد ما تخضّر."
     }
    ],
-   "herNote": "Her thigh to 74 °C.",
-   "herNoteAr": "فخدة هي لحد 74 درجة."
+   "herNote": "Thigh to 74 °C, same for both.",
+   "herNoteAr": "الفخدة لحد 74 درجة للاتنين."
   }
  },
  {
@@ -32037,8 +32037,8 @@
     "timerLabel": "Heat the grill"
    },
    {
-    "text": "Grill 6 min per side, 12-14 min in total; 74 °C for her, rest 3 min",
-    "textAr": "اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة لهي وسيّب 3 دقايق",
+    "text": "Grill 6 min per side, 12-14 min in total; 74 °C for both, rest 3 min",
+    "textAr": "اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة للاتنين وسيّب 3 دقايق",
     "minutes": 13,
     "timerLabel": "Grill the thighs",
     "tempC": 74
@@ -32095,7 +32095,7 @@
    "labelNote": "Piri-piri thighs · 750 g · him 2/3, her 1/3 · add lemon at thaw"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her.",
+   "note": "Chicken to 74 °C for both.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -32170,8 +32170,8 @@
     },
     {
      "atMin": 5,
-     "text": "Grill 6 min per side, 12-14 min in total; 74 °C for her, rest 3 min",
-     "textAr": "اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة لهي وسيّب 3 دقايق",
+     "text": "Grill 6 min per side, 12-14 min in total; 74 °C for both, rest 3 min",
+     "textAr": "اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة للاتنين وسيّب 3 دقايق",
      "minutes": 13,
      "timerLabel": "Grill the thighs",
      "tempC": 74
@@ -32184,8 +32184,8 @@
      "textAr": "اشرش 3 جم ثوم في الـ 50 جم صوص اللي هتستخدمهم وقلّب."
     }
    ],
-   "herNote": "Her thigh to 74 °C.",
-   "herNoteAr": "فخدة هي لحد 74 درجة."
+   "herNote": "Thigh to 74 °C, same for both.",
+   "herNoteAr": "الفخدة لحد 74 درجة للاتنين."
   }
  },
  {
@@ -32727,7 +32727,7 @@
    "labelNote": "Dry-brined wings · 1.4 kg · him 2/3, her 1/3 · cook within 2 days"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her; sake soak dropped (alcohol).",
+   "note": "Chicken to 74 °C for both; sake soak dropped (alcohol).",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the wings and a double salad. Her: one-third.",
@@ -32816,8 +32816,8 @@
      "textAr": "رشّ بخلطة الشيتشيمي وقدّم مع حتت ليمون وصنومونو الخيار."
     }
    ],
-   "herNote": "Her wings to 74 °C at the thickest joint.",
-   "herNoteAr": "أجنحة هي لحد 74 درجة عند أسمك مفصل."
+   "herNote": "Wings to 74 °C at the thickest joint, same for both.",
+   "herNoteAr": "الأجنحة لحد 74 درجة عند أسمك مفصل للاتنين."
   }
  },
  {
@@ -32928,7 +32928,7 @@
    "labelNote": "Thigh skewers · 750 g · him 2/3, her 1/3"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her. No alcohol in the tare; no scallion skewers.",
+   "note": "Chicken to 74 °C for both. No alcohol in the tare; no scallion skewers.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -33029,8 +33029,8 @@
      "textAr": "رشّ بالشيتشيمي وقدّم جنب الصنومونو."
     }
    ],
-   "herNote": "Her skewers to 74 °C.",
-   "herNoteAr": "أسياخ هي لحد 74 درجة."
+   "herNote": "Chicken to 74 °C, same for both.",
+   "herNoteAr": "الفراخ لحد 74 درجة للاتنين."
   }
  },
  {
@@ -33386,7 +33386,7 @@
    "labelNote": "Tandoori thighs · 750 g · him 2/3, her 1/3 · add lemon at thaw"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her; pasteurized yogurt only.",
+   "note": "Chicken to 74 °C for both; pasteurized yogurt only.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -33496,8 +33496,8 @@
      "textAr": "قطّع كل حاجة مكعبات صغيرة وقلّبها بـ 30 جم من الصوص."
     }
    ],
-   "herNote": "Her thigh to 74 °C; rest 3 min.",
-   "herNoteAr": "فخدة هي لحد 74 درجة؛ سيّب 3 دقايق."
+   "herNote": "Thigh to 74 °C, same for both; rest 3 min.",
+   "herNoteAr": "الفخدة لحد 74 درجة للاتنين؛ سيّب 3 دقايق."
   }
  },
  {
@@ -33555,8 +33555,8 @@
     "timerLabel": "Heat the grill"
    },
    {
-    "text": "Grill 6 min per side, 12-14 min in total; 74 °C for her, rest 3 min",
-    "textAr": "اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة لهي وسيّب 3 دقايق",
+    "text": "Grill 6 min per side, 12-14 min in total; 74 °C for both, rest 3 min",
+    "textAr": "اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة للاتنين وسيّب 3 دقايق",
     "minutes": 13,
     "timerLabel": "Grill the thighs",
     "tempC": 74
@@ -33617,7 +33617,7 @@
    "labelNote": "Pollo asado thighs · 750 g · him 2/3, her 1/3 · add orange, lime and vinegar at thaw"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her.",
+   "note": "Chicken to 74 °C for both.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -33679,8 +33679,8 @@
     },
     {
      "atMin": 5,
-     "text": "Grill 6 min per side, 12-14 min in total; 74 °C for her, rest 3 min",
-     "textAr": "اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة لهي وسيّب 3 دقايق",
+     "text": "Grill 6 min per side, 12-14 min in total; 74 °C for both, rest 3 min",
+     "textAr": "اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة للاتنين وسيّب 3 دقايق",
      "minutes": 13,
      "timerLabel": "Grill the thighs",
      "tempC": 74
@@ -33697,8 +33697,8 @@
      "textAr": "قطّع وقدّم مع بيكو دي جايو وأفوكادو وزبادي وخس."
     }
    ],
-   "herNote": "Her thigh to 74 °C.",
-   "herNoteAr": "فخدة هي لحد 74 درجة."
+   "herNote": "Thigh to 74 °C, same for both.",
+   "herNoteAr": "الفخدة لحد 74 درجة للاتنين."
   }
  },
  {
@@ -33981,8 +33981,8 @@
     "timerLabel": "Heat the grill"
    },
    {
-    "text": "Grill 5 min per side, 10-12 min in total; 74 °C for her",
-    "textAr": "اشوي 5 دقايق على كل وش، 10 لـ 12 دقيقة إجمالي؛ 74 درجة لهي",
+    "text": "Grill 5 min per side, 10-12 min in total; 74 °C for both",
+    "textAr": "اشوي 5 دقايق على كل وش، 10 لـ 12 دقيقة إجمالي؛ 74 درجة للاتنين",
     "minutes": 11,
     "timerLabel": "Grill the skewers",
     "tempC": 74
@@ -34030,7 +34030,7 @@
    "labelNote": "Mtsvadi cubes in pomegranate marinade · 750 g · him 2/3, her 1/3"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her.",
+   "note": "Chicken to 74 °C for both.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -34108,8 +34108,8 @@
     },
     {
      "atMin": 5,
-     "text": "Grill 5 min per side, 10-12 min in total; 74 °C for her",
-     "textAr": "اشوي 5 دقايق على كل وش، 10 لـ 12 دقيقة إجمالي؛ 74 درجة لهي",
+     "text": "Grill 5 min per side, 10-12 min in total; 74 °C for both",
+     "textAr": "اشوي 5 دقايق على كل وش، 10 لـ 12 دقيقة إجمالي؛ 74 درجة للاتنين",
      "minutes": 11,
      "timerLabel": "Grill the skewers",
      "tempC": 74
@@ -34121,8 +34121,8 @@
      "textAr": "فوقها بصل أحمر وحب رمان وبقدونس؛ ورشّ صوص دبس الرمان."
     }
    ],
-   "herNote": "Her skewers to 74 °C.",
-   "herNoteAr": "أسياخ هي لحد 74 درجة."
+   "herNote": "Chicken to 74 °C, same for both.",
+   "herNoteAr": "الفراخ لحد 74 درجة للاتنين."
   }
  },
  {
@@ -34880,8 +34880,8 @@
     "timerLabel": "Heat the grill"
    },
    {
-    "text": "Grill 6 min per side, 12-14 min in total, until sticky and charred; 74 °C for her",
-    "textAr": "اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي لحد ما تلزّق وتتحمّر؛ 74 درجة لهي",
+    "text": "Grill 6 min per side, 12-14 min in total, until sticky and charred; 74 °C for both",
+    "textAr": "اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي لحد ما تلزّق وتتحمّر؛ 74 درجة للاتنين",
     "minutes": 13,
     "timerLabel": "Grill the thighs",
     "tempC": 74
@@ -34942,7 +34942,7 @@
    "labelNote": "Gai yang thighs · 750 g · him 2/3, her 1/3 · add lime at thaw"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her. Lemongrass is not in the pantry, so lime and ginger carry the brightness.",
+   "note": "Chicken to 74 °C for both. Lemongrass is not in the pantry, so lime and ginger carry the brightness.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -35015,8 +35015,8 @@
     },
     {
      "atMin": 5,
-     "text": "Grill 6 min per side, 12-14 min in total, until sticky and charred; 74 °C for her",
-     "textAr": "اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي لحد ما تلزّق وتتحمّر؛ 74 درجة لهي",
+     "text": "Grill 6 min per side, 12-14 min in total, until sticky and charred; 74 °C for both",
+     "textAr": "اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي لحد ما تلزّق وتتحمّر؛ 74 درجة للاتنين",
      "minutes": 13,
      "timerLabel": "Grill the thighs",
      "tempC": 74
@@ -35033,8 +35033,8 @@
      "textAr": "قطّع وقدّم مع النام جيم جاو والخيار والطماطم."
     }
    ],
-   "herNote": "Her thigh to 74 °C; rest 3 min.",
-   "herNoteAr": "فخدة هي لحد 74 درجة؛ سيّب 3 دقايق."
+   "herNote": "Thigh to 74 °C, same for both; rest 3 min.",
+   "herNoteAr": "الفخدة لحد 74 درجة للاتنين؛ سيّب 3 دقايق."
   }
  },
  {

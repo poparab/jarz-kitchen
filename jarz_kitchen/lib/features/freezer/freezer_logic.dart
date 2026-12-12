@@ -153,6 +153,10 @@ NewBag buildBag({
   required FreezerInfo freezer,
   required DateTime cookDay,
   required DateTime packedOn,
+
+  /// Replaces the dish's stored at-thaw note (e.g. "mix the marinade and add it as it thaws" when the
+  /// marinating moved to the cook day).
+  String? atThawOverride,
 }) {
   final plan = planStorage(
     proteinType: proteinType,
@@ -167,7 +171,7 @@ NewBag buildBag({
     protein: protein.isEmpty ? null : protein,
     treatment: dishName,
     split: splitNote,
-    atThaw: atThawNote(freezer, cookDay: cookDay),
+    atThaw: atThawOverride ?? atThawNote(freezer, cookDay: cookDay),
     cookDay: _d(cookDay),
     packedOn: _d(packedOn),
     useBy: plan.useBy,

@@ -251,9 +251,9 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
     bool timerRunning(ScheduledTask t) => runningLabels.contains(prepTimerLabel(context.isArabic ? (t.titleAr ?? t.title) : t.title));
     final stockById = {for (final b in ref.watch(prepBatchesProvider).value ?? const <PrepBatch>[]) b.id: b};
     Future<void> toggleAsync(String key) async {
-      final nowDone = !(done[key] ?? false);
-      final label = await repo.setDone(s, key, nowDone);
-      if (label != null && nowDone && mounted) {
+      final r = await repo.toggleDone(s, key);
+      final label = r.label;
+      if (label != null && r.done && mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(
@@ -418,6 +418,21 @@ class _Summary extends StatelessWidget {
     ].join(' ');
   }
 
+  /// Why this session holds a second batch of something already made earlier in the week, and which
+  /// marinades are mixed on the cook day instead of in a prep session.
+  List<String> _reasonLines(BuildContext context) {
+    final ar = context.isArabic;
+    String name(PlannedBatch b) => ar && (b.nameAr ?? '').isNotEmpty ? b.nameAr! : b.name;
+    return [
+      for (final b in mise.batches)
+        if (b.why != null) '${name(b)}: ${ar && b.whyAr != null ? b.whyAr! : b.why!}',
+      for (final b in mise.atThaw)
+        context.tr(
+            '${b.name}: mix it on the cook day when you take the protein out (${b.forDishes.join(', ')}). It is not a prep-session job.',
+            '${name(b)}: اعملها يوم الطبخ وقت ما تطلّع البروتين (${b.forDishes.join('، ')}). مش شغل جلسة تحضير.'),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final doneCount = tasks.where((t) => done[t.key] ?? false).length;
@@ -451,6 +466,10 @@ class _Summary extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: AppSpace.xs),
               child: Text(_movedText(context), style: theme.textTheme.bodyMedium),
+            ),          for (final line in _reasonLines(context))
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.xs),
+              child: Text(line, style: theme.textTheme.bodyMedium),
             ),
           const SizedBox(height: AppSpace.s),
           LinearProgressIndicator(value: tasks.isEmpty ? 0 : doneCount / tasks.length, minHeight: 8),

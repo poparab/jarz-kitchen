@@ -197,8 +197,8 @@
     "tempC": 74
    },
    {
-    "text": "Rest the skewers 3 minutes. Hers goes back on the heat if it has not hit 74 C.",
-    "textAr": "سيبي الأسياخ ٣ دقايق، وأي سيخ لها ما وصلش ٧٤ يرجع على النار.",
+    "text": "Rest the skewers 3 minutes. Any skewer that has not hit 74 C goes back on the heat.",
+    "textAr": "سيبي الأسياخ ٣ دقايق، وأي سيخ ما وصلش ٧٤ يرجع على النار.",
     "minutes": 3,
     "timerLabel": "Rest"
    },
@@ -261,7 +261,7 @@
   },
   "safety": {
    "herTargetTempC": 74,
-   "note": "Chicken to 74 C for her portion; pull his at the same temperature, chicken is never rare. Wash vegetables well."
+   "note": "Chicken to 74 C for both, never rare. Wash vegetables well."
   },
   "splitNote": "500 g him / 250 g her",
   "carbSide": "None needed; she can add her own bread or rice",
@@ -472,8 +472,8 @@
     "textAr": "قلّب اللبنة مع التوم والنعناع والليمون والزيت والملح."
    },
    {
-    "text": "Dice the salad and dress it right before serving. Serve kofta over the salad with the labneh alongside.",
-    "textAr": "قطّع السلطة وتبّلها قبل التقديم مباشرة، وقدّم الكفتة فوقها مع اللبنة على الجنب."
+    "text": "Dice the salad and dress it right before serving. Serve the kofta over the salad with the garlic-mint sauce alongside.",
+    "textAr": "قطّع السلطة وتبّلها قبل التقديم مباشرة، وقدّم الكفتة فوقها مع صوص التوم والنعناع على الجنب."
    }
   ],
   "prepTasks": [

@@ -208,7 +208,11 @@ class _MiniChart extends StatelessWidget {
             showTitles: true,
             reservedSize: 24,
             interval: xStep,
-            getTitlesWidget: (v, m) => !showDayLabel(v, maxX, xStep) ? const SizedBox.shrink() : SideTitleWidget(meta: m, child: Text(fmtDate(context, 'd MMM', DateTime(origin.year, origin.month, origin.day + v.round())), style: const TextStyle(fontSize: 10))),
+            getTitlesWidget: (v, m) {
+              final day = dayAxisLabelDate(origin, v, x(trend.last.day).round());
+              if (day == null || !showDayLabel(v, maxX, xStep)) return const SizedBox.shrink();
+              return SideTitleWidget(meta: m, child: Text(fmtDate(context, 'd MMM', day), style: const TextStyle(fontSize: 10)));
+            },
           ),
         ),
       ),

@@ -80,7 +80,7 @@ D('a3', prot=('Chicken breast, cubed, in the shish tawook marinade', 'صدور �
   fire=[f(0, 'Electric grill on max 5 min; thread the chicken onto skewers', 'الشواية الكهربا على أعلى درجة 5 دقايق؛ رصّ الفراخ على أسياخ', 5, 'Heat the grill'),
         f(5, 'Grill 10-12 min, turning every 3 min, with the tomatoes and peppers alongside', 'اشوي من 10 لـ 12 دقيقة مع التقليب كل 3 دقايق ومعاها الطماطم والفلفل', 12, 'Grill the chicken'),
         f(17, 'Check the chicken: 74 °C at the centre of a thick cube', 'افحص الفراخ: 74 درجة في نص مكعب سميك', None, None, 74)],
-  her=('Her skewers to 74 °C; pasteurized toum is fine.', 'أسياخ هي لحد 74 درجة؛ الثومية مصنوعة بالليمون وآمنة.'), active=15)
+  her=('Chicken to 74 °C, same for both; pasteurized toum is fine.', 'الفراخ لحد 74 درجة للاتنين؛ الثومية مصنوعة بالليمون وآمنة.'), active=15)
 
 D('a4', prot=('Shrimp, peeled, 750 g, patted very dry', 'جمبري مقشر 750 جم، متنشف كويس'),
   own=[('Shrimp', 'shrimp 750; smoked-paprika 3; salt 5; olive-oil 15; red-pepper-flakes 3'), ('Same-pan veg', 'spinach 400; tomato 300'), ('Salad', 'arugula 120; cucumber 200')],
@@ -101,7 +101,7 @@ D('a5', prot=('Chicken thighs, bone-in skinless, 1.4 kg, in peri-peri paste (tha
   fire=[f(0, 'Air fryer 200 °C; thighs in one layer (two batches if needed), 22-25 min', 'قلاية هوائية 200 درجة؛ الفخاد طبقة واحدة (دفعتين لو لازم) من 22 لـ 25 دقيقة', 25, 'Air-fry the thighs', 74),
         f(14, 'Zucchini in with the thighs for the last 10 min', 'الكوسة تدخل مع الفخاد في آخر 10 دقايق', 10, 'Zucchini'),
         f(25, 'Thighs 74 °C minimum (80 °C is more tender)', 'الفخاد 74 درجة على الأقل (80 درجة أطرى)', None, None, 74)],
-  her=('Her thigh to 74 °C minimum; peri-peri sauce for her on the side.', 'فخدة هي 74 درجة على الأقل؛ صوص البيري بيري جنب.'),
+  her=('Thigh to 74 °C minimum, same for both; peri-peri sauce for her on the side.', 'الفخدة 74 درجة على الأقل للاتنين؛ صوص البيري بيري جنب.'),
   finish=[('Add 30 g lemon juice to the bag when it thaws (the night before).', 'ضيف 30 جم عصير ليمون للكيس وهو بيتفك (الليلة اللي قبلها).')], active=12)
 
 D('a6', prot=('Kebab mince (lamb + beef) shaped on skewers, thawed', 'كفتة مفرومة (ضاني + بقري) على أسياخ، متفلّجة'),
@@ -120,7 +120,7 @@ D('a7', prot=('Chicken leg quarters, skinless, 1.4 kg, in brasa marinade (thawed
   fire=[f(0, 'Air fryer 200 °C; leg quarters 24-28 min, flipping at 12', 'قلاية هوائية 200 درجة؛ الأوراك من 24 لـ 28 دقيقة مع القلب عند 12', 26, 'Air-fry the legs', 74),
         f(26, 'Green beans in 8 min after the chicken comes out (or alongside)', 'الفاصوليا 8 دقايق بعد خروج الفراخ (أو جنبها)', 8, 'Green beans'),
         f(26, 'Check 74 °C at the bone (80 °C is juicier); rest 3 min', 'افحص 74 درجة عند العضم (80 أطرى)؛ سيّب 3 دقايق', 3, 'Rest', 74)],
-  her=('Her leg quarter to 74 °C at the bone.', 'ورك هي لحد 74 درجة عند العضم.'),
+  her=('Leg quarter to 74 °C at the bone, same for both.', 'الورك لحد 74 درجة عند العضم للاتنين.'),
   finish=[('Add 30 g lime juice to the bag at thaw.', 'ضيف 30 جم عصير ليمون أخضر للكيس وقت الفك.')], active=12)
 
 D('b2', prot=('Lamb chops (ريش), bone-in, 1.5 kg, in kababgy marinade', 'ريش ضاني بالعضم 1.5 كجم في تتبيلة كبابجي'),
@@ -153,7 +153,7 @@ D('b3', prot=('Chicken thighs or breast, cubed, in joojeh marinade', 'فخاد �
   tasks=[T('marinate', 'Cube the chicken and marinate (fridge, up to 48 h)', 'قطّع الفراخ مكعبات وتتّبلها (تلاجة، لحد 48 ساعة)', 'him', 'friday', 'hands', 10)],
   fire=[f(0, 'Electric grill on max; thread the chicken, tomatoes cut-side down alongside', 'الشواية الكهربا على أعلى درجة؛ رصّ الفراخ والطماطم على وشها المقطوع جنبها', 5, 'Heat the grill'),
         f(5, 'Grill 10-12 min, turning; baste with the melted saffron butter in the last 2 min', 'اشوي من 10 لـ 12 دقيقة مع القلب؛ ادهن بزبدة الزعفران المدوّبة في آخر دقيقتين', 12, 'Grill the joojeh', 74)],
-  her=('Her skewers to 74 °C.', 'أسياخ هي لحد 74 درجة.'),
+  her=('Chicken to 74 °C, same for both.', 'الفراخ لحد 74 درجة للاتنين.'),
   finish=[('Serve with the charred tomatoes, the herb plate (mint, basil, parsley, radish) and the cucumber yogurt.', 'قدّم مع الطماطم المتفحّمة وطبق الأعشاب (نعناع وريحان وبقدونس وفجل) وماست وخيار.')], active=15)
 
 D('b4', prot=('Sea bass fillets, skin-on (فيليه قاروص), 750 g, in chermoula base (thawed)', 'فيليه قاروص بالجلد 750 جم في قاعدة شرمولة (متفلّج)'),
@@ -182,7 +182,7 @@ D('b6', prot=('Chicken thighs, bone-in skinless, 1.4 kg, in tandoori marinade (t
   tasks=[T('marinate', 'Coat the thighs in the tandoori marinade, bag, freeze flat', 'غطّي الفخاد بتتبيلة التندوري وكيّس وجمّد مسطّح', 'him', 'friday', 'hands', 10)],
   fire=[f(0, 'Air fryer 200 °C: cauliflower first, 15 min; keep warm', 'قلاية هوائية 200 درجة: القرنبيط الأول 15 دقيقة؛ خليه دافي', 15, 'Cauliflower'),
         f(15, 'Thighs 22-25 min, flipping at 12, until 74-80 °C and charred at the edges', 'الفخاد من 22 لـ 25 دقيقة مع القلب عند 12 لحد 74-80 درجة وأطرافها محمّرة', 24, 'Air-fry the thighs', 74)],
-  her=('Her thigh to 74 °C minimum.', 'فخدة هي 74 درجة على الأقل.'),
+  her=('Thigh to 74 °C minimum, same for both.', 'الفخدة 74 درجة على الأقل للاتنين.'),
   finish=[('Brush with ghee, squeeze lemon; add 25 g lemon juice to the bag at thaw.', 'ادهن بالسمنة واعصر ليمون؛ وضيف 25 جم ليمون للكيس وقت الفك.')], active=12)
 
 D('b7', prot=('Chicken thighs, boneless skinless, 750 g, on skewers (thawed)', 'فخاد فراخ بدون عضم وجلد 750 جم على أسياخ (متفلّجة)'),
@@ -192,7 +192,7 @@ D('b7', prot=('Chicken thighs, boneless skinless, 750 g, on skewers (thawed)', '
   fire=[f(0, 'Slice the cucumber paper-thin and salt it now; it sits 10 min while the grill heats', 'قطّع الخيار شرايح رفيعة جداً وملّحه دلوقتي؛ هيفضل 10 دقايق وإنت بتسخّن الشواية', 10, 'Salt the cucumber'),
         f(0, 'Electric grill on max 5 min; skewers on', 'الشواية الكهربا على أعلى درجة 5 دقايق؛ حط الأسياخ', 5, 'Heat the grill'),
         f(5, 'Grill 10-12 min, turning; brush with tare 3 times in the last 4 min; peppers and onion alongside', 'اشوي من 10 لـ 12 دقيقة مع القلب؛ ادهن بالتاري 3 مرات في آخر 4 دقايق ومعاها الفلفل والبصل', 12, 'Grill the yakitori', 74)],
-  her=('Her skewers to 74 °C.', 'أسياخ هي لحد 74 درجة.'),
+  her=('Chicken to 74 °C, same for both.', 'الفراخ لحد 74 درجة للاتنين.'),
   finish=[('Chili flakes on top; serve with sunomono and sesame spinach.', 'شطة مجروشة فوق؛ قدّم مع الصنومونو وسبانخ السمسم.')], active=18)
 
 D('x1', prot=('Beef shoulder 750 g raw (half of the 1.5 kg batch for this dinner)', 'كتف بقري 750 جم نيء (نص دفعة 1.5 كجم لعشاء النهاردة)'),
@@ -239,17 +239,17 @@ S('lebanese-lemon-garlic-chicken', prot=('Chicken thighs 400 g + breast 350 g in
   refs=[('marinade', 'cmp-lemon-garlic-marinade', 200, None, None), ('sauce', 'cmp-garlic-yogurt', 100, 'Warm gently 2 min with the tahini', 'سخّنه بهدوء دقيقتين مع الطحينة'), ('sauce', 'cmp-tahini-lemon', 50, None, None), ('salad', 'cmp-fattoush', 50, None, None)],
   tasks=[T('marinate', 'Coat the chicken in the lemon-garlic marinade (fridge 12-48 h, or freeze flat and add the lemon at thaw)', 'غطّي الفراخ بتتبيلة الليمون والثوم (تلاجة من 12 لـ 48 ساعة أو جمّد مسطّح)', 'him', 'friday', 'hands', 10)],
   fire=[f(0, 'Electric grill on max 5 min; thread the chicken on skewers', 'الشواية الكهربا على أعلى درجة 5 دقايق؛ رصّ الفراخ على أسياخ', 5, 'Heat the grill'),
-        f(5, 'Grill 6 min per side, 12 min in total, until charred in places; 74 °C for her, rest 3 min', 'اشوي 6 دقايق على كل وش، 12 دقيقة إجمالي لحد التحمير؛ 74 درجة لهي وسيّب 3 دقايق', 12, 'Grill the chicken', 74),
+        f(5, 'Grill 6 min per side, 12 min in total, until charred in places; 74 °C for both, rest 3 min', 'اشوي 6 دقايق على كل وش، 12 دقيقة إجمالي لحد التحمير؛ 74 درجة للاتنين وسيّب 3 دقايق', 12, 'Grill the chicken', 74),
         f(14, 'Warm the garlic yogurt with the tahini sauce 2 min on low in a small pan', 'سخّن زبادي الثوم مع صوص الطحينة دقيقتين على نار هادية في حلة صغيرة', 2, 'Warm the sauce')],
-  her=('Her skewers to 74 °C.', 'أسياخ هي لحد 74 درجة.'), active=15)
+  her=('Chicken to 74 °C, same for both.', 'الفراخ لحد 74 درجة للاتنين.'), active=15)
 
 S('tavuk-sis', prot=('Chicken thighs, boneless skinless, 750 g, in red-pepper marinade (thawed)', 'فخاد فراخ بدون عضم وجلد 750 جم في تتبيلة فلفل أحمر (متفلّجة)'),
   drop=['Marinade', 'Cacik', 'Salad'], add=[(SAL, 'romaine 150; tomato 200')],
   refs=[('marinade', 'cmp-red-pepper-marinade', 135, None, None), ('sauce', 'cmp-mast-o-khiar', 205, 'As cacik: add a little olive oil', 'كجاجيك: ضيف شوية زيت زيتون'), ('dressing', 'cmp-lemon-vinaigrette', 30, None, None)],
   tasks=[T('marinate', 'Coat the thighs in the red-pepper marinade, thread on skewers, freeze flat', 'غطّي الفخاد بتتبيلة الفلفل الأحمر ورصّها على أسياخ وجمّدها مسطّحة', 'him', 'friday', 'hands', 15)],
   fire=[f(0, 'Electric grill on max 5 min; skewers on, peppers and onion alongside', 'الشواية الكهربا على أعلى درجة 5 دقايق؛ حط الأسياخ والفلفل والبصل جنبها', 5, 'Heat the grill'),
-        f(5, 'Grill 4 min per side, 12-14 min in total; 74 °C for her', 'اشوي 4 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة لهي', 13, 'Grill the sis', 74)],
-  her=('Her skewers to 74 °C.', 'أسياخ هي لحد 74 درجة.'), active=15)
+        f(5, 'Grill 4 min per side, 12-14 min in total; 74 °C for both', 'اشوي 4 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة للاتنين', 13, 'Grill the sis', 74)],
+  her=('Chicken to 74 °C, same for both.', 'الفراخ لحد 74 درجة للاتنين.'), active=15)
 
 S('adana-kebab', prot=('Adana mince (lamb + beef) shaped on skewers, thawed', 'خلطة أضنة (ضاني + بقري) على أسياخ، متفلّجة'),
   drop=['Sumac onions'], dropi=['Kebab:ing-sumac', 'Kebab:ing-cumin', 'Kebab:ing-smoked-paprika', 'Side:ing-greek-yogurt'],
@@ -265,7 +265,7 @@ S('joojeh-kabab', prot=('Chicken breast 400 g + thigh 350 g in joojeh marinade, 
   tasks=[T('marinate', 'Coat the chicken in the joojeh marinade and thread on skewers; freeze flat', 'غطّي الفراخ بتتبيلة الجوجة ورصّها على أسياخ وجمّدها مسطّحة', 'him', 'friday', 'hands', 15)],
   fire=[f(0, 'Electric grill on max 5 min; skewers on', 'الشواية الكهربا على أعلى درجة 5 دقايق؛ حط الأسياخ', 5, 'Heat the grill'),
         f(5, 'Grill 5 min per side, 10-12 min in total, basting with the melted saffron butter', 'اشوي 5 دقايق على كل وش، 10 لـ 12 دقيقة إجمالي مع الدهان بزبدة الزعفران', 11, 'Grill the joojeh', 74)],
-  her=('Her skewers to 74 °C; rest 3 min.', 'أسياخ هي لحد 74 درجة؛ سيّب 3 دقايق.'), active=15)
+  her=('Chicken to 74 °C, same for both; rest 3 min.', 'الفراخ لحد 74 درجة للاتنين؛ سيّب 3 دقايق.'), active=15)
 
 S('kabab-koobideh', prot=('Koobideh mince (beef + lamb) pressed on skewers, thawed', 'خلطة كوبيده (بقري + ضاني) على أسياخ، متفلّجة'),
   drop=['Baste', 'Mast-o-khiar'], dropi=['Kebab:ing-sweet-paprika', 'Kebab:ing-sumac', 'Kebab:ing-turmeric', 'Kebab:ing-black-pepper'],
@@ -289,8 +289,8 @@ S('pollo-a-la-brasa', prot=('Chicken thighs, boneless skinless, 750 g, in brasa 
   refs=[('marinade', 'cmp-brasa-marinade', 76, None, None), ('sauce', 'cmp-aji-verde', 100, None, None), ('dressing', 'cmp-lime-chili-dressing', 35, None, None)],
   tasks=[T('marinate', 'Coat the thighs in the brasa marinade, bag, freeze flat', 'غطّي الفخاد بتتبيلة البراسا وكيّس وجمّد مسطّح', 'him', 'friday', 'hands', 10)],
   fire=[f(0, 'Electric grill on max 5 min; thighs flat', 'الشواية الكهربا على أعلى درجة 5 دقايق؛ الفخاد مفرودة', 5, 'Heat the grill'),
-        f(5, 'Grill 6 min per side, 12-14 min in total; 74 °C for her, rest 3 min', 'اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة لهي وسيّب 3 دقايق', 13, 'Grill the thighs', 74)],
-  her=('Her thigh to 74 °C.', 'فخدة هي لحد 74 درجة.'), active=15)
+        f(5, 'Grill 6 min per side, 12-14 min in total; 74 °C for both, rest 3 min', 'اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة للاتنين وسيّب 3 دقايق', 13, 'Grill the thighs', 74)],
+  her=('Thigh to 74 °C, same for both.', 'الفخدة لحد 74 درجة للاتنين.'), active=15)
 
 S('anticuchos-de-lomo', prot=('Beef tenderloin cubes, 750 g, in red-pepper marinade, on skewers (thawed)', 'مكعبات تندرلوين 750 جم في تتبيلة فلفل أحمر على أسياخ (متفلّجة)'),
   drop=['Marinade', 'Sauce', 'Salad'], add=[(SAL, 'romaine 150; tomato 250; cucumber 200; red-onion 50'), ('Finish', 'cilantro 15 chopped')],
@@ -305,8 +305,8 @@ S('frango-piri-piri', prot=('Chicken thighs, boneless skinless, 750 g, in peri-p
   refs=[('marinade', 'cmp-peri-peri-paste', 90, None, None), ('sauce', 'cmp-peri-peri-sauce', 60, 'Spoon over at the end', 'اسكب فوقها في الآخر'), ('dressing', 'cmp-lemon-vinaigrette', 35, None, None)],
   tasks=[T('marinate', 'Coat the thighs in the peri-peri paste, bag, freeze flat', 'غطّي الفخاد بمعجون البيري بيري وكيّس وجمّد مسطّح', 'him', 'friday', 'hands', 10)],
   fire=[f(0, 'Electric grill on max 5 min; thighs flat', 'الشواية الكهربا على أعلى درجة 5 دقايق؛ الفخاد مفرودة', 5, 'Heat the grill'),
-        f(5, 'Grill 6 min per side, 12-14 min in total; 74 °C for her, rest 3 min', 'اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة لهي وسيّب 3 دقايق', 13, 'Grill the thighs', 74)],
-  her=('Her thigh to 74 °C.', 'فخدة هي لحد 74 درجة.'), active=15)
+        f(5, 'Grill 6 min per side, 12-14 min in total; 74 °C for both, rest 3 min', 'اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة للاتنين وسيّب 3 دقايق', 13, 'Grill the thighs', 74)],
+  her=('Thigh to 74 °C, same for both.', 'الفخدة لحد 74 درجة للاتنين.'), active=15)
 
 S('ojingeo-gui', prot=('Calamari, cleaned, 750 g', 'كاليماري منضّف 750 جم'),
   drop=['Paste'], refs=[('marinade', 'cmp-korean-chili-paste', 145, 'Toss the calamari 30 min before cooking', 'قلّب الكاليماري فيها قبل الطبخ بنص ساعة')],
@@ -334,7 +334,7 @@ S('teba-shio', prot=('Chicken wings, 1.4 kg, dry-brined overnight', 'أجنحة 
   fire=[f(0, 'Slice the cucumber paper-thin and salt it now; it sits 10 min while the grill heats', 'قطّع الخيار شرايح رفيعة جداً وملّحه دلوقتي؛ هيفضل 10 دقايق وإنت بتسخّن الشواية', 10, 'Salt the cucumber'),
         f(0, 'Heat the air fryer or oven to 200 °C', 'سخّن القلاية الهوائية أو الفرن على 200 درجة', 5, 'Heat the fryer'),
         f(5, 'Cook the wings 20 min, turn, then 10-12 min more until deep gold and crisp', 'اطبخ الأجنحة 20 دقيقة وقلّبها وبعدين 10 لـ 12 دقيقة زيادة لحد ما تبقى دهبي غامق ومقرمشة', 31, 'Crisp the wings', 74)],
-  her=('Her wings to 74 °C at the thickest joint.', 'أجنحة هي لحد 74 درجة عند أسمك مفصل.'),
+  her=('Wings to 74 °C at the thickest joint, same for both.', 'الأجنحة لحد 74 درجة عند أسمك مفصل للاتنين.'),
   finish=[('Dust with the shichimi mix and serve with lemon wedges and the cucumber sunomono.', 'رشّ بخلطة الشيتشيمي وقدّم مع حتت ليمون وصنومونو الخيار.')], active=20)
 
 S('momo-yakitori', prot=('Chicken thighs, boneless skinless, 750 g, on skewers (thawed)', 'فخاد فراخ بدون عضم وجلد 750 جم على أسياخ (متفلّجة)'),
@@ -344,7 +344,7 @@ S('momo-yakitori', prot=('Chicken thighs, boneless skinless, 750 g, on skewers (
   fire=[f(0, 'Slice the cucumber paper-thin and salt it now; it sits 10 min while the grill heats', 'قطّع الخيار شرايح رفيعة جداً وملّحه دلوقتي؛ هيفضل 10 دقايق وإنت بتسخّن الشواية', 10, 'Salt the cucumber'),
         f(0, 'Electric grill on max 5 min; skewers on', 'الشواية الكهربا على أعلى درجة 5 دقايق؛ حط الأسياخ', 5, 'Heat the grill'),
         f(5, 'Grill 4 min per side, 10-12 min in total, brushing with tare at each turn', 'اشوي 4 دقايق على كل وش، 10 لـ 12 دقيقة إجمالي مع الدهان بالتاري كل قلبة', 11, 'Grill the yakitori', 74)],
-  her=('Her skewers to 74 °C.', 'أسياخ هي لحد 74 درجة.'),
+  her=('Chicken to 74 °C, same for both.', 'الفراخ لحد 74 درجة للاتنين.'),
   finish=[('Dust with the shichimi mix; serve beside the sunomono.', 'رشّ بالشيتشيمي وقدّم جنب الصنومونو.')], active=15)
 
 S('tandoori-prawns', prot=('Shrimp, peeled, 750 g (coated 30 min before cooking)', 'جمبري مقشر 750 جم (متتبّل قبل الطبخ بنص ساعة)'),
@@ -362,15 +362,15 @@ S('tandoori-chicken', prot=('Chicken thighs, boneless skinless, 750 g, in tandoo
   tasks=[T('marinate', 'Coat the thighs in the tandoori marinade, bag, freeze flat', 'غطّي الفخاد بتتبيلة التندوري وكيّس وجمّد مسطّح', 'him', 'friday', 'hands', 10)],
   fire=[f(0, 'Oven or air fryer to 230 °C', 'فرن أو قلاية هوائية على 230 درجة', 5, 'Heat the oven'),
         f(5, 'Thighs on a rack 14 min, turn, brush with oil, 8-10 min more until charred; 74 °C', 'الفخاد على رف 14 دقيقة وقلّبها وادهنها بالزيت و8 لـ 10 دقايق زيادة لحد التحمير؛ 74 درجة', 24, 'Cook the thighs', 74)],
-  her=('Her thigh to 74 °C; rest 3 min.', 'فخدة هي لحد 74 درجة؛ سيّب 3 دقايق.'), active=18)
+  her=('Thigh to 74 °C, same for both; rest 3 min.', 'الفخدة لحد 74 درجة للاتنين؛ سيّب 3 دقايق.'), active=18)
 
 S('pollo-asado', prot=('Chicken thighs, boneless skinless, 750 g, in citrus asada marinade (thawed)', 'فخاد فراخ بدون عضم وجلد 750 جم في تتبيلة أسادا بالحمضيات (متفلّجة)'),
   drop=['Marinade', 'Pico de gallo'],
   refs=[('marinade', 'cmp-citrus-asada-marinade', 164, None, None), ('salad', 'cmp-pico-de-gallo', 35, None, None)],
   tasks=[T('marinate', 'Coat the thighs in the asada marinade, bag, freeze flat', 'غطّي الفخاد بتتبيلة الأسادا وكيّس وجمّد مسطّح', 'him', 'friday', 'hands', 10)],
   fire=[f(0, 'Electric grill on max 5 min; thighs flat', 'الشواية الكهربا على أعلى درجة 5 دقايق؛ الفخاد مفرودة', 5, 'Heat the grill'),
-        f(5, 'Grill 6 min per side, 12-14 min in total; 74 °C for her, rest 3 min', 'اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة لهي وسيّب 3 دقايق', 13, 'Grill the thighs', 74)],
-  her=('Her thigh to 74 °C.', 'فخدة هي لحد 74 درجة.'),
+        f(5, 'Grill 6 min per side, 12-14 min in total; 74 °C for both, rest 3 min', 'اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة للاتنين وسيّب 3 دقايق', 13, 'Grill the thighs', 74)],
+  her=('Thigh to 74 °C, same for both.', 'الفخدة لحد 74 درجة للاتنين.'),
   finish=[('Slice and serve with pico de gallo, avocado, yogurt and romaine.', 'قطّع وقدّم مع بيكو دي جايو وأفوكادو وزبادي وخس.')], active=15)
 
 S('carne-asada', prot=('Beef tenderloin steaks, 750 g (marinated 2-4 h only)', 'ستيك تندرلوين 750 جم (متتبّل من ساعتين لـ 4 بس)'),
@@ -387,8 +387,8 @@ S('katmis-mtsvadi', prot=('Chicken thighs, boneless skinless, 750 g, in pomegran
   refs=[('marinade', 'cmp-pomegranate-marinade', 260, None, None), ('dressing', 'cmp-pomegranate-dressing', 25, 'Drizzle over the skewers', 'رشّها فوق الأسياخ'), ('dressing', 'cmp-sumac-lemon-dressing', 40, 'On the salad', 'على السلطة')],
   tasks=[T('marinate', 'Coat the chicken in the pomegranate marinade, thread on skewers (fridge, up to 24 h)', 'غطّي الفراخ بتتبيلة الرمان ورصّها على أسياخ (تلاجة، لحد 24 ساعة)', 'him', 'friday', 'hands', 15)],
   fire=[f(0, 'Electric grill on max 5 min; skewers on', 'الشواية الكهربا على أعلى درجة 5 دقايق؛ حط الأسياخ', 5, 'Heat the grill'),
-        f(5, 'Grill 5 min per side, 10-12 min in total; 74 °C for her', 'اشوي 5 دقايق على كل وش، 10 لـ 12 دقيقة إجمالي؛ 74 درجة لهي', 11, 'Grill the skewers', 74)],
-  her=('Her skewers to 74 °C.', 'أسياخ هي لحد 74 درجة.'),
+        f(5, 'Grill 5 min per side, 10-12 min in total; 74 °C for both', 'اشوي 5 دقايق على كل وش، 10 لـ 12 دقيقة إجمالي؛ 74 درجة للاتنين', 11, 'Grill the skewers', 74)],
+  her=('Chicken to 74 °C, same for both.', 'الفراخ لحد 74 درجة للاتنين.'),
   finish=[('Top with red onion, pomegranate seeds and parsley; drizzle the pomegranate dressing.', 'فوقها بصل أحمر وحب رمان وبقدونس؛ ورشّ صوص دبس الرمان.')], active=15)
 
 S('chermoula-lamb-chops', prot=('Lamb chops (ريش), bone-in, 1.5 kg, in chermoula base (thawed)', 'ريش ضاني بالعضم 1.5 كجم في قاعدة شرمولة (متفلّجة)'),
@@ -424,8 +424,8 @@ S('gai-yang', prot=('Chicken thighs, boneless skinless, 750 g, in gai yang marin
   refs=[('marinade', 'cmp-gai-yang-marinade', 190, None, None), ('dressing', 'cmp-nam-jim-jaew', 86, None, None), ('dressing', 'cmp-lime-chili-dressing', 30, None, None)],
   tasks=[T('marinate', 'Coat the thighs in the gai yang marinade, bag, freeze flat', 'غطّي الفخاد بتتبيلة جاي يانج وكيّس وجمّد مسطّح', 'him', 'friday', 'hands', 10)],
   fire=[f(0, 'Electric grill on max 5 min; thighs flat', 'الشواية الكهربا على أعلى درجة 5 دقايق؛ الفخاد مفرودة', 5, 'Heat the grill'),
-        f(5, 'Grill 6 min per side, 12-14 min in total, until sticky and charred; 74 °C for her', 'اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي لحد ما تلزّق وتتحمّر؛ 74 درجة لهي', 13, 'Grill the thighs', 74)],
-  her=('Her thigh to 74 °C; rest 3 min.', 'فخدة هي لحد 74 درجة؛ سيّب 3 دقايق.'),
+        f(5, 'Grill 6 min per side, 12-14 min in total, until sticky and charred; 74 °C for both', 'اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي لحد ما تلزّق وتتحمّر؛ 74 درجة للاتنين', 13, 'Grill the thighs', 74)],
+  her=('Thigh to 74 °C, same for both; rest 3 min.', 'الفخدة لحد 74 درجة للاتنين؛ سيّب 3 دقايق.'),
   finish=[('Slice and serve with the nam jim jaew, cucumber and tomato.', 'قطّع وقدّم مع النام جيم جاو والخيار والطماطم.')], active=15)
 
 S('churrasco-na-brasa', prot=('Beef tenderloin steaks, 750 g, crusted with coarse salt and pepper', 'ستيك تندرلوين 750 جم متغطّي بملح خشن وفلفل'),

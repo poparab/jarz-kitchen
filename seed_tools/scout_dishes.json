@@ -565,7 +565,7 @@
   "steps": [
    "Heat the grill on max for 5 min; thread the chicken onto skewers or lay it flat.",
    "Grill 6 min per side, 12 min in total, until charred in spots.",
-   "Chicken must reach 74 °C for her; rest 3 min.",
+   "Chicken must reach 74 °C for both; rest 3 min.",
    "Warm the tahini yogurt in a small pan for 2 min on low, do not boil.",
    "Toss the fattoush with sumac, lemon and oil and serve beside the chicken."
   ],
@@ -601,7 +601,7 @@
    "labelNote": "Chicken in yogurt marinade · 750 g · him 2/3, her 1/3 · cook day · add lemon juice at thaw"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her; pasteurized yogurt only.",
+   "note": "Chicken to 74 °C for both; pasteurized yogurt only.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -767,7 +767,7 @@
   "steps": [
    "Heat the grill on max for 5 min and thread the cubes onto skewers.",
    "Grill the skewers 4 min per side, 12 to 14 min in total, with the peppers and onion alongside.",
-   "Chicken to 74 °C for her.",
+   "Chicken to 74 °C for both.",
    "Serve with the cacik and a lemony romaine and tomato salad."
   ],
   "prepTasks": [
@@ -802,7 +802,7 @@
    "labelNote": "Tavuk sis cubes · 750 g · him 2/3, her 1/3 · cook day · date"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her.",
+   "note": "Chicken to 74 °C for both.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -1164,7 +1164,7 @@
   "steps": [
    "Heat the grill on max for 5 min and thread the chicken onto skewers.",
    "Grill 5 min per side, 10 to 12 min in total, brushing with saffron butter once.",
-   "Chicken to 74 °C for her, rest 3 min.",
+   "Chicken to 74 °C for both, rest 3 min.",
    "Serve with the mast-o-khiar and the Shirazi salad."
   ],
   "prepTasks": [
@@ -1210,7 +1210,7 @@
    "labelNote": "Joojeh in saffron yogurt · 750 g · him 2/3, her 1/3 · cook day · add lemon at thaw"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her.",
+   "note": "Chicken to 74 °C for both.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -1730,7 +1730,7 @@
   "steps": [
    "Heat the grill on max for 5 min; lay the thighs flat.",
    "Grill 6 min per side, 12 to 14 min in total.",
-   "Thighs to 74 °C for her; rest 3 min.",
+   "Thighs to 74 °C for both; rest 3 min.",
    "Serve sliced with the aji verde and a lime-dressed salad."
   ],
   "prepTasks": [
@@ -1765,7 +1765,7 @@
    "labelNote": "Thighs in brasa marinade · 750 g · him 2/3, her 1/3 · add lime and vinegar at thaw"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her.",
+   "note": "Chicken to 74 °C for both.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -2123,7 +2123,7 @@
   "steps": [
    "Heat the grill on max for 5 min; lay the thighs flat.",
    "Grill 6 min per side, 12 to 14 min in total.",
-   "Thighs to 74 °C for her; rest 3 min.",
+   "Thighs to 74 °C for both; rest 3 min.",
    "Spoon the piri-piri sauce over and serve with the salad and lemon wedges."
   ],
   "prepTasks": [
@@ -2158,7 +2158,7 @@
    "labelNote": "Piri-piri thighs · 750 g · him 2/3, her 1/3 · add lemon at thaw"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her.",
+   "note": "Chicken to 74 °C for both.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -2610,7 +2610,7 @@
    "labelNote": "Dry-brined wings · 1.4 kg · him 2/3, her 1/3 · cook within 2 days"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her; sake soak dropped (alcohol).",
+   "note": "Chicken to 74 °C for both; sake soak dropped (alcohol).",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the wings and a double salad. Her: one-third.",
@@ -2736,7 +2736,7 @@
   "steps": [
    "Heat the grill on max for 5 min and thread the cubes onto skewers.",
    "Grill 4 min per side, brushing with tare each turn, 10 to 12 min in total.",
-   "Chicken to 74 °C for her.",
+   "Chicken to 74 °C for both.",
    "Dust with the shichimi mix and serve beside the sunomono."
   ],
   "prepTasks": [
@@ -2771,7 +2771,7 @@
    "labelNote": "Thigh skewers · 750 g · him 2/3, her 1/3 · cook day · date"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her. No alcohol in the tare; no scallion skewers.",
+   "note": "Chicken to 74 °C for both. No alcohol in the tare; no scallion skewers.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -3155,7 +3155,7 @@
   "steps": [
    "Heat the oven or air fryer to 230 °C.",
    "Lay the thighs on a rack and cook 14 min, turn, brush with the chili oil and cook 6 to 8 min more.",
-   "Thighs to 74 °C for her; rest 3 min.",
+   "Thighs to 74 °C for both; rest 3 min.",
    "Serve with the raita, onion rings and the tomato-cucumber salad."
   ],
   "prepTasks": [
@@ -3190,7 +3190,7 @@
    "labelNote": "Tandoori thighs · 750 g · him 2/3, her 1/3 · add lemon at thaw"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her; pasteurized yogurt only.",
+   "note": "Chicken to 74 °C for both; pasteurized yogurt only.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -3348,7 +3348,7 @@
   "steps": [
    "Heat the grill on max for 5 min; lay the thighs flat.",
    "Grill 6 min per side, 12 to 14 min in total.",
-   "Thighs to 74 °C for her; rest 3 min.",
+   "Thighs to 74 °C for both; rest 3 min.",
    "Slice and serve with pico de gallo, avocado, yogurt and romaine."
   ],
   "prepTasks": [
@@ -3383,7 +3383,7 @@
    "labelNote": "Pollo asado thighs · 750 g · him 2/3, her 1/3 · add orange, lime and vinegar at thaw"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her.",
+   "note": "Chicken to 74 °C for both.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -3702,7 +3702,7 @@
   "steps": [
    "Heat the grill on max for 5 min and thread the cubes onto skewers.",
    "Grill 5 min per side, 10 to 12 min in total.",
-   "Chicken to 74 °C for her.",
+   "Chicken to 74 °C for both.",
    "Top with red onion, pomegranate seeds and parsley, drizzle the molasses and serve with the salad."
   ],
   "prepTasks": [
@@ -3721,7 +3721,7 @@
    "labelNote": "Mtsvadi cubes in pomegranate marinade · 750 g · him 2/3, her 1/3 · cook next day"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her.",
+   "note": "Chicken to 74 °C for both.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
@@ -4426,7 +4426,7 @@
   "steps": [
    "Heat the grill on max for 5 min; lay the thighs flat.",
    "Grill 6 min per side, 12 to 14 min in total, until sticky and charred.",
-   "Thighs to 74 °C for her; rest 3 min.",
+   "Thighs to 74 °C for both; rest 3 min.",
    "Slice and serve with the nam jim jaew, cucumber and tomato."
   ],
   "prepTasks": [
@@ -4461,7 +4461,7 @@
    "labelNote": "Gai yang thighs · 750 g · him 2/3, her 1/3 · add lime at thaw"
   },
   "safety": {
-   "note": "Chicken to 74 °C for her. Lemongrass is not in the pantry, so lime and ginger carry the brightness.",
+   "note": "Chicken to 74 °C for both. Lemongrass is not in the pantry, so lime and ginger carry the brightness.",
    "herTargetTempC": 74
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",

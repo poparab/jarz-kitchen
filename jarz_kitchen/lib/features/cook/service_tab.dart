@@ -12,6 +12,7 @@ import '../../core/theme/app_theme.dart';
 import '../shop/shop_format.dart';
 import '../today/service_on_today.dart' show decodeTicks, pullTicksKey;
 import '../track/track_repository.dart' show settingProvider;
+import 'cook_dedupe.dart';
 import 'cook_repository.dart';
 import 'cook_timers_provider.dart';
 import 'service_widgets.dart';
@@ -52,6 +53,7 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
     final card = widget.cd.card;
     final ar = context.isArabic;
     final pulled = decodeTicks(ref.watch(settingProvider(_ticksKey)).value);
+    final shown = <String>[]; // ingredient names already listed under Finish
     return ListView(padding: const EdgeInsets.all(AppSpace.m), children: [
       Wrap(spacing: 8, runSpacing: 4, children: [
         if (card.activeMin != null) Chip(avatar: const Icon(Icons.timer_outlined, size: 18), label: Text(context.tr('${card.activeMin} min active', '${card.activeMin} د شغل فعلي'))),
@@ -59,6 +61,10 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
         if ((card.appliance ?? '').isNotEmpty && card.appliance != 'none') Chip(avatar: const Icon(Icons.microwave_outlined, size: 18), label: Text(serviceApplianceLabel(context, card.appliance!))),
         if (card.waitMin != null) Chip(avatar: const Icon(Icons.hourglass_bottom, size: 18), label: Text(context.tr('${card.waitMin} min hands-off', '${card.waitMin} د من غير تدخل'))),
       ]),
+      if ((widget.cd.atThaw ?? '').isNotEmpty) ...[
+        _head(context, context.tr('At thaw', 'وقت الفك'), Icons.ac_unit),
+        ServiceBullet(_t(context, widget.cd.atThaw!, widget.cd.atThawAr)),
+      ],
       if (card.pull.isNotEmpty) ...[
         _head(context, context.tr('Pull', 'اسحب'), Icons.kitchen_outlined),
         for (var i = 0; i < card.pull.length; i++) _pullTile(context, i, card.pull[i], pulled),
@@ -74,10 +80,10 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
         // show a component's step or ingredient when the dish's own finish lines don't cover it.
         for (final cf in widget.cd.finishes) ...[
           for (final l in cf.lines)
-            if (!_mentioned(card.finish, l.name))
+            if (_firstTime(shown, l.name, card.finish))
               ServiceBullet('${_t(context, cf.name, cf.nameAr)}: ${l.name} ${formatQty(l.qty, l.unit, arabic: ar)}'.trim()),
           for (final s in cf.steps)
-            if (!_mentioned(card.finish, s.text)) ServiceBullet(s.of(ar)),
+            if (!stepMentioned([...card.finish.map((f) => f.text), ...shown], s.text)) ServiceBullet(s.of(ar)),
         ],
       ],
       if ((card.herNote ?? '').isNotEmpty) HerPlateNote(lines: [_t(context, card.herNote!, card.herNoteAr)]),
@@ -97,12 +103,12 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
     );
   }
 
-  /// Whether [text] (a component finish step or ingredient name) is already in the dish's finish lines.
-  static bool _mentioned(List<BiText> finish, String text) {
-    String norm(String s) => s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9؀-ۿ]+'), ' ').trim();
-    final t = norm(text);
-    if (t.isEmpty) return true;
-    return finish.any((f) => norm(f.text).contains(t) || (norm(f.text).isNotEmpty && t.contains(norm(f.text))));
+  /// True the first time an ingredient [name] would be listed: not covered by the dish's own finish
+  /// lines and not already listed by an earlier component. Records it in [shown].
+  static bool _firstTime(List<String> shown, String name, List<BiText> finish) {
+    if (ingredientMentioned([...finish.map((f) => f.text), ...shown], name)) return false;
+    shown.add(name);
+    return true;
   }
 
   Widget _fireTile(BuildContext context, FireStep f) {

@@ -73,7 +73,7 @@ void main() {
       expect(l.forSession('friday').single.lastNeedDay, 0);
       expect(l.forSession('friday').single.why, isNull);
       expect(l.forSession('midweek').single.firstNeedDay, 4);
-      expect(l.forSession('midweek').single.why, contains('Second batch'));
+      expect(l.forSession('midweek').single.why, contains('Fresh batch'));
       // Saturday stays the fallback when the mid-week session cannot reach the need (Monday, 1-day sauce)
       final sat = plan([need('herb', 0, 50), need('herb', 3, 50)], [comp('herb', keeps: 2)]);
       expect(sat.batches.map((b) => b.session).toList(), ['friday', 'saturday']);

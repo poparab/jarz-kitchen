@@ -26,8 +26,8 @@ class Doneness {
     if (!wholeCut) return 'اطهِ لحد $herTempC °م من جوه، نفس الشيء للاتنين.';
     final his = hisRange;
     return his == null
-        ? 'اسحب طبقها عند $herTempC °م مع 3 دقايق راحة؛ طبقه ممكن يطلع قبل كده.'
-        : 'طبقه: $his °م. اسحب طبقها لاحقاً عند $herTempC °م مع 3 دقايق راحة.';
+        ? 'اسحب طبقها عند $herTempC °م وسيبه يرتاح 3 دقايق على الأقل؛ طبقه ممكن يطلع قبل كده.'
+        : 'طبقه: $his °م. اسحب طبقها لاحقاً عند $herTempC °م وسيبه يرتاح 3 دقايق على الأقل.';
   }
 }
 
@@ -59,8 +59,8 @@ Doneness? donenessFor(Dish d) {
   final probe = Doneness(t, '', true, hisMinC: s.hisMinC, hisMaxC: s.hisMaxC);
   final his = probe.hisRange;
   final text = his == null
-      ? 'Pull hers at $t °C plus a 3 min rest; his can come off earlier.'
-      : 'His: $his °C. Pull hers later, at $t °C plus a 3 min rest.';
+      ? 'Pull hers at $t °C, then rest at least 3 min; his can come off earlier.'
+      : 'His: $his °C. Pull hers later, at $t °C, then rest at least 3 min.';
   return Doneness(t, text, true, hisMinC: s.hisMinC, hisMaxC: s.hisMaxC);
 }
 

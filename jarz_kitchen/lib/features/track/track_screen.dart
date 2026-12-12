@@ -269,10 +269,11 @@ class _WeightChart extends StatelessWidget {
             showTitles: true,
             reservedSize: 26,
             interval: xStep,
-            getTitlesWidget: (v, meta) => !showDayLabel(v, maxX, xStep) ? const SizedBox.shrink() : SideTitleWidget(
-              meta: meta,
-              child: Text(fmtDate(context, 'd MMM', DateTime(origin.year, origin.month, origin.day + v.round())), style: const TextStyle(fontSize: 10)),
-            ),
+            getTitlesWidget: (v, meta) {
+              final day = dayAxisLabelDate(origin, v, x(data.last.day).round());
+              if (day == null || !showDayLabel(v, maxX, xStep)) return const SizedBox.shrink();
+              return SideTitleWidget(meta: meta, child: Text(fmtDate(context, 'd MMM', day), style: const TextStyle(fontSize: 10)));
+            },
           ),
         ),
       ),

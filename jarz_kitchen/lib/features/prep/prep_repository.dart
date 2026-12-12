@@ -9,6 +9,7 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../freezer/freezer_logic.dart';
 import '../freezer/freezer_repository.dart';
+import 'at_thaw.dart';
 import 'prep_list.dart';
 import 'prep_reminders.dart';
 import 'scheduler.dart';
@@ -188,6 +189,7 @@ class PrepRepository {
         mise.flags,
         moved: [for (final m in mise.moved) if (m.from == kind || m.to == kind) m],
         hints: mise.hints[kind] ?? const [],
+        atThaw: mise.atThawFor(kind),
       ).encode(),
     );
     return BuiltSession(row, result);
@@ -210,10 +212,30 @@ class PrepRepository {
       (db.update(db.prepSessions)..where((s) => s.id.equals(sessionId)))
           .write(PrepSessionsCompanion(startAt: Value(startAt), updatedAt: Value(DateTime.now())));
 
+  /// Ticks and unticks run one at a time: each is a read-modify-write of the session's done_json, and
+  /// two overlapping ones (a double tap, two quick ticks) used to overwrite each other, leaving a
+  /// stock row without its tick or the other way round.
+  static Future<void> _doneQueue = Future.value();
+  static Future<T> _serial<T>(Future<T> Function() job) {
+    final run = _doneQueue.then((_) => job());
+    _doneQueue = run.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    return run;
+  }
+
+  /// Flips one task from its stored state (not from what the screen last drew, which can be a tick
+  /// behind) and returns the new state and the bag label of a pack task.
+  Future<({bool done, String? label})> toggleDone(PrepSession session, String key) => _serial(() async {
+        final fresh = await (db.select(db.prepSessions)..where((s) => s.id.equals(session.id))).getSingleOrNull();
+        final now = !(doneFlags((fresh ?? session).doneJson)[key] ?? false);
+        return (done: now, label: await _setDoneNow(session, key, now));
+      });
+
   /// Sets one task's done flag; "Pack & label" tasks also create/remove the freezer bag.
   /// Returns the label text the bag prints (protein · treatment · split · cook day · packed date,
   /// where it goes) when ticking a pack task, so the screen can show it; null otherwise.
-  Future<String?> setDone(PrepSession session, String key, bool done) async {
+  Future<String?> setDone(PrepSession session, String key, bool done) => _serial(() => _setDoneNow(session, key, done));
+
+  Future<String?> _setDoneNow(PrepSession session, String key, bool done) async {
     final fresh = await (db.select(db.prepSessions)..where((s) => s.id.equals(session.id))).getSingleOrNull();
     final stamp = DateTime.now();
     // Timestamped entries (an untick is kept as a tombstone) so two devices merge per task.
@@ -221,10 +243,8 @@ class PrepRepository {
     map[key] = DoneEntry(done, stamp.toUtc());
     await (db.update(db.prepSessions)..where((s) => s.id.equals(session.id)))
         .write(PrepSessionsCompanion(doneJson: Value(encodeDoneEntries(map)), updatedAt: Value(stamp)));
-    final batchKey = batchKeyOfTask(key);
-    if (batchKey != null) {
-      await _syncComponentBatch(session, batchKey, done);
-    }
+    // Only the batch whose own task this is (exact task key), never one found by parsing the key.
+    await _syncComponentBatch(session, key, done);
     final pack = parsePackKey(key);
     if (pack != null) {
       if (done) {
@@ -241,10 +261,12 @@ class PrepRepository {
   /// Ticking a component task puts the jar in the fridge (or freezer) stock; un-ticking takes it
   /// out again unless some of it was already used. The batch id is derived from the session and
   /// the batch key, so ticking twice never duplicates it.
-  Future<void> _syncComponentBatch(PrepSession session, String batchKey, bool done, {DateTime? now}) async {
+  Future<void> _syncComponentBatch(PrepSession session, String taskKey, bool done, {DateTime? now}) async {
+    if (batchKeyOfTask(taskKey) == null) return;
     final snap = MiseSnapshot.decode(await getSetting(db, miseSettingKey(session.id)));
-    final b = snap.batches.where((x) => x.key == batchKey).firstOrNull;
+    final b = snap.byTaskKey[taskKey];
     if (b == null) return;
+    final batchKey = b.key;
     final id = 'pb-${session.id}-$batchKey';
     final existing = await (db.select(db.prepBatches)..where((t) => t.id.equals(id))).getSingleOrNull();
     final stamp = Value(DateTime.now());
@@ -283,7 +305,18 @@ class PrepRepository {
     if (existing != null) return existing.id;
     final dish = await (db.select(db.dishes)..where((d) => d.id.equals(dishId))).getSingleOrNull();
     if (dish == null) return null;
+    final comps = {
+      for (final c in await (db.select(db.components)..where((t) => t.deleted.equals(false))).get()) c.id: MiseComponent.fromRow(c),
+    };
+    final marinades = atThawMarinades(
+      tasks: decodeList(dish.prepTasksJson, PrepTask.fromJson),
+      refs: decodeList(dish.componentsJson, DishComponentRef.fromJson),
+      components: comps,
+      cookDay: cookDay,
+      sessionDay: packedOn,
+    );
     final nb = buildBag(
+      atThawOverride: atThawText(marinades, dish.proteinType),
       dishId: dish.id,
       dishName: dish.name,
       proteinType: dish.proteinType,

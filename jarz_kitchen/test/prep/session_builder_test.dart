@@ -52,8 +52,8 @@ void main() {
     expect(tasks.firstWhere((e) => e.key == 'mon:rest').task.dependsOn, [pack.id]);
   });
 
-  test('pack merges into one of Reem\'s last hands tasks; his last task or a lone pack stays separate', () {
-    // two final tasks of hers: the pack rides on one of them and still waits for the other
+  test('pack merges into the dish\'s last hands task, whoever owns it', () {
+    // two final tasks of hers: the pack rides on the last one and still waits for the other
     final two = [
       const PrepTask(id: 'a', title: 'A', who: 'her', minutes: 5),
       const PrepTask(id: 'b', title: 'B', who: 'her', minutes: 5),
@@ -62,30 +62,44 @@ void main() {
     final keys = tasks.map((e) => e.key).toList();
     expect(keys.where((k) => k.startsWith('mon:')).length, 2);
     final pack = tasks.firstWhere((e) => e.key == 'mon:pack-20261214').task;
-    expect(pack.title, 'A + pack & label');
-    expect(pack.dependsOn, ['b']);
+    expect(pack.title, 'B + pack & label');
+    expect(pack.dependsOn, ['a']);
     expect(pack.minutes, 5 + 8);
-    // "either" counts as Reem's
+    // "either" is merged too
     final either = [const PrepTask(id: 'e', title: 'Portion', who: 'either', minutes: 6)];
     final te = buildSessionTasks(kind: 'friday', sessionDay: fri, planned: [pd('mon', mon, either)]);
     expect(te.map((e) => e.key), isNot(contains('mon:e')));
     expect(te.firstWhere((e) => e.key == 'mon:pack-20261214').task.title, 'Portion + pack & label');
-    // Reem's task first, then his coat-and-bag step as the last one: no Reem task is last, so the pack
-    // is Reem's own task after his step
+    // Reem's task first, then his coat-and-bag step last: the pack is merged into HIS step (no separate
+    // Reem "Pack & label" task), keeps the pack key, and takes his name and the extra minutes
     final chain = [
       const PrepTask(id: 'mix', title: 'Mix', who: 'her', minutes: 5),
       const PrepTask(id: 'bag', title: 'Coat and bag', who: 'him', minutes: 8, dependsOn: ['mix']),
     ];
     final tc = buildSessionTasks(kind: 'friday', sessionDay: fri, planned: [pd('mon', mon, chain)]);
-    expect(tc.map((e) => e.key), containsAll(['mon:mix', 'mon:bag', 'mon:pack-20261214']));
-    final lone = tc.firstWhere((e) => e.key == 'mon:pack-20261214').task;
-    expect(lone.title, startsWith('Pack & label'));
-    expect(lone.dependsOn, ['bag']);
-    // his only task: the pack is the only Reem task, kept separate
+    expect(tc.map((e) => e.key), containsAll(['mon:mix', 'mon:pack-20261214']));
+    expect(tc.map((e) => e.key), isNot(contains('mon:bag')));
+    expect(tc.where((e) => e.task.title.startsWith('Pack & label')), isEmpty);
+    final merged = tc.firstWhere((e) => e.key == 'mon:pack-20261214').task;
+    expect(merged.title, 'Coat and bag + pack & label');
+    expect(merged.who, 'him');
+    expect(merged.kind, 'hands');
+    expect(merged.minutes, 8 + 8);
+    expect(merged.dependsOn, ['mix']);
+    // his only task: merged as well
     final him = [const PrepTask(id: 'slice', title: 'Slice', who: 'him', minutes: 15)];
     final t2 = buildSessionTasks(kind: 'friday', sessionDay: fri, planned: [pd('mon', mon, him)]);
-    expect(t2.map((e) => e.key), containsAll(['mon:slice', 'mon:pack-20261214']));
-    expect(t2.firstWhere((e) => e.key == 'mon:pack-20261214').task.title, startsWith('Pack & label'));
+    expect(t2.map((e) => e.key).toSet(), {'mon:pack-20261214', 'session:greens'});
+    final slice = t2.firstWhere((e) => e.key == 'mon:pack-20261214').task;
+    expect(slice.title, 'Slice + pack & label');
+    expect(slice.who, 'him');
+    // a dish with no hands task in this session keeps a separate Pack & label for Reem
+    final none = [const PrepTask(id: 'cook', title: 'Grill', when: 'cook_day', who: 'him', kind: 'burner', minutes: 15)];
+    final t3 = buildSessionTasks(kind: 'friday', sessionDay: fri, planned: [pd('mon', mon, none)]);
+    final lone = t3.firstWhere((e) => e.key == 'mon:pack-20261214').task;
+    expect(lone.title, startsWith('Pack & label'));
+    expect(lone.who, 'her');
+    expect(lone.dependsOn, isEmpty);
   });
 
   test('a dinner cooked on the session day cooks itself and is not packed', () {

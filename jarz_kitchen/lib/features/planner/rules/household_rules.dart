@@ -5,6 +5,7 @@
 //   weekRhythm(entries, dishes)                          -> WeekRhythm (counts for banners)
 import '../../../core/db/database.dart';
 import '../../../core/models/models.dart';
+import '../../cook/doneness.dart';
 
 enum Severity { block, warn, info }
 
@@ -206,7 +207,8 @@ List<RuleIssue> checkDish(
   if (ttc) {
     final type = dish.proteinType ?? '';
     final safety = SafetyInfo.parse(dish.safetyJson);
-    final isMince = _mince.hasMatch(dish.name) || _mince.hasMatch(t.ingredientTexts.join(' '));
+    // A whole cut (chops, steak, tenderloin) is never mince: "ground cumin" in its marinade must not trigger 71 C.
+    final isMince = !isWholeRedMeatCut(dish) && (_mince.hasMatch(dish.name) || _mince.hasMatch(t.ingredientTexts.join(' ')));
     int? needed;
     String? why;
     String? whyAr;

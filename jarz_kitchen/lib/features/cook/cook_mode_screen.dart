@@ -259,7 +259,7 @@ class _CookBodyState extends ConsumerState<_CookBody> with SingleTickerProviderS
                   ? _StepPage(
                       index: i,
                       step: _steps[i],
-                      lines: widget.cd.lines,
+                      lines: widget.cd.stepLines,
                       dish: dish,
                       namesAr: namesAr,
                       onTimer: () => _startStepTimer(i),
@@ -335,7 +335,7 @@ class _StepPageState extends State<_StepPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final step = widget.step;
-    final matched = matchStepIngredients(step.text, widget.lines);
+    final matched = stepQuantityLines(step.text, widget.lines);
     final done = step.tempC != null ? donenessFor(widget.dish) : null;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpace.m),

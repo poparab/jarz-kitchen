@@ -1,5 +1,7 @@
 // Pure logic: which of a dish's ingredient lines does a step's text mention?
 import '../../core/models/models.dart';
+import '../shop/shopping_generator.dart' show lineKey;
+import 'cook_dedupe.dart';
 
 const _generic = {'fresh', 'dried', 'ground', 'whole', 'large', 'small', 'boneless', 'skinless', 'extra', 'virgin', 'sweet'};
 
@@ -60,3 +62,40 @@ List<IngredientLine> matchStepIngredients(String stepText, List<IngredientLine> 
 /// Step text in the app language; Arabic falls back to the English text when no translation exists.
 String stepTextFor(CookStep step, {required bool arabic}) =>
     arabic && (step.textAr ?? '').trim().isNotEmpty ? step.textAr! : step.text;
+
+/// The quantity cards for one step, from the dish's unmerged lines (one per recipe group). The
+/// same ingredient in two groups (parsley for the kofta and for the salad) shows only the group the
+/// step names; when the step names neither, each card says its group, so nobody adds the salad's
+/// share to the kofta. Repeats within one group are merged.
+List<IngredientLine> stepQuantityLines(String stepText, List<IngredientLine> rawLines) {
+  final matched = matchStepIngredients(stepText, rawLines);
+  final hay = ' ${_normText(stepText)} ';
+  final byKey = <String, List<IngredientLine>>{};
+  for (final l in matched) {
+    byKey.putIfAbsent(lineKey(l), () => []).add(l);
+  }
+  final out = <IngredientLine>[];
+  for (final group in byKey.values) {
+    final groups = {for (final l in group) (l.group ?? '').trim()};
+    if (groups.length <= 1) {
+      out.addAll(mergeIngredientLines(group));
+      continue;
+    }
+    final named = group.where((l) {
+      final g = _normText(l.group ?? '');
+      return g.isNotEmpty && hay.contains(' $g ');
+    }).toList();
+    if (named.isNotEmpty) {
+      out.addAll(mergeIngredientLines(named));
+      continue;
+    }
+    for (final g in groups) {
+      for (final l in mergeIngredientLines([for (final x in group) if ((x.group ?? '').trim() == g) x])) {
+        out.add(g.isEmpty
+            ? l
+            : IngredientLine(ingredientId: l.ingredientId, name: '${l.name} (${g.toLowerCase()})', qty: l.qty, unit: l.unit, note: l.note, group: l.group, finisher: l.finisher));
+      }
+    }
+  }
+  return out;
+}

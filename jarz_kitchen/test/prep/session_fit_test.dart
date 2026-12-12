@@ -92,7 +92,8 @@ void main() {
     // no duplicate shop walk across sessions
     final walks = [for (final k in ['saturday', 'midweek']) ...fit.results[k]!.tasks.where((t) => t.title == 'Shop walk')];
     expect(walks, isEmpty);
-    final keys = fit.results.values.expand((r) => r.tasks).map((t) => t.key).toList();
+    // every session has its own jar-labelling task; everything else must be unique across sessions
+    final keys = fit.results.values.expand((r) => r.tasks).map((t) => t.key).where((k) => k != 'component:cmp-labels').toList();
     expect(keys.toSet().length, keys.length);
   });
 
