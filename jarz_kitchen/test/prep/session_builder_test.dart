@@ -114,7 +114,10 @@ void main() {
   test('Saturday session: saturday tasks only; chef\'s-night cooking is not a morning task', () {
     final tasks = buildSessionTasks(kind: 'saturday', sessionDay: sat, planned: [pd('sat', sat, marinade), pd('mon', mon, marinade)]);
     final keys = tasks.map((e) => e.key).toSet();
-    expect(keys, containsAll(['sat:sauce', 'mon:sauce']));
+    // the same "Make toum" job of two dishes is done once and names both
+    expect(keys, contains('sat:sauce'));
+    expect(keys, isNot(contains('mon:sauce')));
+    expect(tasks.firstWhere((e) => e.key == 'sat:sauce').task.title, 'Make toum (for Dish sat, Dish mon)');
     expect(keys, isNot(contains('sat:cook')));
     expect(keys, isNot(contains('mon:mix')));
     expect(keys.where((k) => k.contains(':pack-') || k.startsWith('session:')), isEmpty);

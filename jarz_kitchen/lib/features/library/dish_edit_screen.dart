@@ -9,6 +9,7 @@ import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/widgets/tap_guard.dart';
 import '../planner/rules/household_rules.dart';
 import 'library_repository.dart';
 import 'library_widgets.dart';
@@ -114,6 +115,9 @@ class _DishEditScreenState extends ConsumerState<DishEditScreen> {
   final _form = GlobalKey<FormState>();
   bool _loaded = false;
   Dish? _orig;
+  /// One id for a new dish for the whole life of this screen, so Save and the page it opens agree.
+  late final String _newId = newId();
+  final _saveGuard = OnceGuard();
   final name = TextEditingController(), nameAr = TextEditingController(), tradition = TextEditingController();
   final summary = TextEditingController(), equipment = TextEditingController(), splitNote = TextEditingController();
   final carbSide = TextEditingController(), tweakNotes = TextEditingController(), tags = TextEditingController();
@@ -210,7 +214,7 @@ class _DishEditScreenState extends ConsumerState<DishEditScreen> {
     String? nn(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
     double? dd(TextEditingController c) => double.tryParse(c.text.trim());
     return DishesCompanion(
-      id: Value(_orig?.id ?? newId()),
+      id: Value(_orig?.id ?? _newId),
       name: Value(name.text.trim()),
       nameAr: Value(nn(nameAr)),
       mealType: Value(mealType),
@@ -277,7 +281,16 @@ class _DishEditScreenState extends ConsumerState<DishEditScreen> {
     if (mounted) setState(() => issues = r);
   }
 
-  Future<void> _save() async {
+  Future<void> _onSavePressed() async {
+    final f = _save();
+    setState(() {}); // grey the button while the save runs
+    await f;
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _save() => _saveGuard.run(_saveNow);
+
+  Future<void> _saveNow() async {
     if (!_form.currentState!.validate()) return;
     _recheck();
     final blocks = issues.where((i) => i.isBlock).toList();
@@ -288,16 +301,17 @@ class _DishEditScreenState extends ConsumerState<DishEditScreen> {
           title: Text(context.tr('This dish breaks a household rule', 'الطبق ده بيخالف قاعدة من قواعد البيت')),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [for (final b in blocks) Text('- ${issueText(context, b)}')]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.tr('Fix it', 'هصلحه'))),
-            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(context.tr('Save anyway', 'احفظ برضه'))),
+            TextButton(onPressed: () => popOnce(c, false), child: Text(context.tr('Fix it', 'هصلحه'))),
+            TextButton(onPressed: () => popOnce(c, true), child: Text(context.tr('Save anyway', 'احفظ برضه'))),
           ],
         ),
       );
-      if (go != true) return;
+      if (go != true || !mounted) return;
     }
-    await ref.read(libraryRepositoryProvider).saveDish(_companion());
+    final companion = _companion();
+    await ref.read(libraryRepositoryProvider).saveDish(companion);
     if (mounted) {
-      final id = _companion().id.value;
+      final id = companion.id.value;
       if (isNew) {
         context.pushReplacement('/library/dish/$id');
       } else {
@@ -355,7 +369,7 @@ class _DishEditScreenState extends ConsumerState<DishEditScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(isNew ? context.tr('New dish', 'طبق جديد') : context.tr('Edit dish', 'تعديل الطبق')),
-        actions: [TextButton.icon(onPressed: _save, icon: const Icon(Icons.check), label: Text(context.tr('Save', 'حفظ')))],
+        actions: [TextButton.icon(onPressed: _saveGuard.running ? null : _onSavePressed, icon: const Icon(Icons.check), label: Text(context.tr('Save', 'حفظ')))],
       ),
       body: Form(
         key: _form,

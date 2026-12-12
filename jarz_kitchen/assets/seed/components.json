@@ -44,9 +44,18 @@
    }
   ],
   "steps": [
-   "Whisk the tahini with the lemon juice and garlic; it will seize.",
-   "Whisk in ice water until pale and pourable.",
-   "Season with cumin and salt."
+   {
+    "text": "Whisk the tahini with the lemon juice and garlic; it will seize.",
+    "textAr": "اخفق الطحينة مع عصير الليمون والثوم؛ هتتجمّد وتتقل."
+   },
+   {
+    "text": "Whisk in ice water until pale and pourable.",
+    "textAr": "اخفق معاها مية متلجة لحد ما تفتح في اللون وتبقى سايلة."
+   },
+   {
+    "text": "Season with cumin and salt.",
+    "textAr": "تبّلها بالكمون والملح."
+   }
   ],
   "keepsDays": 5,
   "freezable": false,
@@ -225,7 +234,7 @@
   "keepsDays": 14,
   "freezable": false,
   "heat": 1,
-  "notes": "Very calorie-dense: stretch his portion with 2 parts Greek yogurt. Serving: 10 g.",
+  "notes": "Very calorie-dense: stretch his portion with 2 parts Greek yogurt. Serving: 10 g. Keeps 14 days only because the lemon acidifies it (plain garlic in oil is a 4 day food).",
   "prep": {
    "activeMin": 12,
    "passiveMin": 0,
@@ -363,7 +372,7 @@
    },
    {
     "ingredientId": "ing-parmesan",
-    "name": "Parmesan (aged)",
+    "name": "Parmesan (aged) (pasteurized)",
     "qty": 10,
     "unit": "g",
     "finisher": true
@@ -504,6 +513,13 @@
     "unit": "g",
     "note": "chopped",
     "finisher": true
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 1,
+    "unit": "g",
+    "note": "raita only"
    }
   ]
  },
@@ -551,12 +567,6 @@
     "finisher": true
    },
    {
-    "ingredientId": "ing-lemon-juice",
-    "name": "Lemon juice",
-    "qty": 25,
-    "unit": "g"
-   },
-   {
     "ingredientId": "ing-salt",
     "name": "Salt",
     "qty": 5,
@@ -565,8 +575,8 @@
   ],
   "steps": [
    {
-    "text": "Blend the garlic with the oil, spices, lemon and salt to a paste. Garlic in oil: fridge 4 days, or freeze flat.",
-    "textAr": "اضرب الثوم مع الزيت والتوابل والليمون والملح لحد ما يبقى معجون. ثوم في زيت: التلاجة 4 أيام أو فريزر مسطّح."
+    "text": "Blend the garlic with the oil, spices and salt to a paste; the lemon juice is not in it (it goes in at thaw). Garlic in oil: fridge 4 days, or freeze flat.",
+    "textAr": "اضرب الثوم مع الزيت والتوابل والملح لحد ما يبقى معجون؛ عصير الليمون مش فيه (بيتضاف وقت الفك). ثوم في زيت: التلاجة 4 أيام أو فريزر مسطّح."
    },
    {
     "text": "Use it as the marinade; the herbs are added fresh at service.",
@@ -584,8 +594,12 @@
    "who": "either",
    "finishSteps": [
     {
-     "text": "Chop 30 g cilantro and 30 g parsley fine and stir into 40 g of the base for the spoon-over sauce.",
-     "textAr": "قطّع 30 جم كزبرة و30 جم بقدونس ناعم وقلّبهم في 40 جم من القاعدة لصوص الفوق."
+     "text": "At thaw: add 25 g lemon juice per 74 g of base to the bag, never before it is frozen.",
+     "textAr": "وقت الفك: ضيف 25 جم عصير ليمون لكل 74 جم قاعدة في الكيس، ومش قبل ما يتجمّد."
+    },
+    {
+     "text": "Chop the cilantro and parsley fine and stir them into the part of the base you are using, for the spoon-over sauce.",
+     "textAr": "قطّع الكزبرة والبقدونس ناعم وقلّبهم في الكمية اللي هتستخدمها من القاعدة لصوص الفوق."
     }
    ],
    "container": "Glass jar with lid",
@@ -593,8 +607,14 @@
   },
   "freezerDays": 90,
   "yieldUnit": "g",
-  "yieldQty": 99,
+  "yieldQty": 74,
   "finish": [
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 25,
+    "unit": "g"
+   },
    {
     "ingredientId": "ing-cilantro",
     "name": "Cilantro (kosbara)",
@@ -619,7 +639,7 @@
   "ingredients": [
    {
     "ingredientId": "ing-labneh",
-    "name": "Labneh",
+    "name": "Labneh (pasteurized)",
     "qty": 40,
     "unit": "g"
    },
@@ -673,8 +693,14 @@
    }
   ],
   "steps": [
-   "Fold everything together; do not whisk.",
-   "Chill 20 min; salt last."
+   {
+    "text": "Fold everything together; do not whisk.",
+    "textAr": "قلّب كل حاجة مع بعض بالراحة؛ من غير ما تخفق."
+   },
+   {
+    "text": "Chill 20 min; salt last.",
+    "textAr": "برّده 20 دقيقة؛ والملح في الآخر."
+   }
   ],
   "keepsDays": 4,
   "freezable": false,
@@ -760,8 +786,8 @@
    "who": "either",
    "finishSteps": [
     {
-     "text": "Blend or chop 14 g mint and 18 g cilantro into 70 g of the base until bright green.",
-     "textAr": "اضرب أو قطّع 14 جم نعناع و18 جم كزبرة في 70 جم من القاعدة لحد ما يخضّر."
+     "text": "Blend or chop the mint and cilantro into the part of the base you are using until bright green.",
+     "textAr": "اضرب أو قطّع النعناع والكزبرة في الكمية اللي هتستخدمها من القاعدة لحد ما يخضّر."
     }
    ],
    "container": "Glass jar with lid",
@@ -884,8 +910,14 @@
    }
   ],
   "steps": [
-   "Mix soft butter with garlic, parsley, zest and salt.",
-   "Roll into a log, freeze, slice 10 g coins. One coin per steak."
+   {
+    "text": "Mix soft butter with garlic, parsley, zest and salt.",
+    "textAr": "اخلط الزبدة اللينة مع الثوم والبقدونس والقشر والملح."
+   },
+   {
+    "text": "Roll into a log, freeze, slice 10 g coins. One coin per steak.",
+    "textAr": "لفّها على شكل أسطوانة وجمّدها وقطّعها قطع 10 جم. قطعة لكل ستيك."
+   }
   ],
   "keepsDays": 4,
   "freezable": true,
@@ -950,8 +982,14 @@
    }
   ],
   "steps": [
-   "Chop everything very fine (or pulse).",
-   "Jar and refrigerate."
+   {
+    "text": "Chop everything very fine (or pulse).",
+    "textAr": "قطّع كل حاجة ناعم جداً (أو اضرب بالنبض)."
+   },
+   {
+    "text": "Jar and refrigerate.",
+    "textAr": "احفظها في برطمان في التلاجة."
+   }
   ],
   "keepsDays": 14,
   "freezable": false,
@@ -1010,10 +1048,22 @@
    }
   ],
   "steps": [
-   "Dry the chickpeas very well.",
-   "Toss with oil and spices.",
-   "Air fryer 190 °C, 15–18 min, shaking once.",
-   "Bag in 40 g portions."
+   {
+    "text": "Dry the chickpeas very well.",
+    "textAr": "نشّف الحمص كويس جداً."
+   },
+   {
+    "text": "Toss with oil and spices.",
+    "textAr": "قلّبه بالزيت والتوابل."
+   },
+   {
+    "text": "Air fryer or oven 190 °C, 15–18 min, shaking once.",
+    "textAr": "قلاية هوائية أو فرن 190 درجة، من 15 لـ 18 دقيقة مع رجّة مرة."
+   },
+   {
+    "text": "Bag in 40 g portions.",
+    "textAr": "عبّيه في أكياس 40 جم."
+   }
   ],
   "keepsDays": 7,
   "freezable": false,
@@ -1026,7 +1076,8 @@
    "who": "either",
    "finishSteps": [],
    "container": "Airtight jar, kept dry",
-   "containerAr": "برطمان محكم الغلق وناشف"
+   "containerAr": "برطمان محكم الغلق وناشف",
+   "session": "saturday"
   },
   "freezerDays": null,
   "yieldUnit": "g",
@@ -1068,12 +1119,15 @@
    }
   ],
   "steps": [
-   "Mix and store airtight."
+   {
+    "text": "Mix and store airtight.",
+    "textAr": "اخلط واحفظه في علبة محكمة."
+   }
   ],
   "keepsDays": 60,
   "freezable": false,
   "heat": 0,
-  "notes": "Keeps 6 months.",
+  "notes": "Keeps 2 months airtight.",
   "prep": {
    "activeMin": 3,
    "passiveMin": 0,
@@ -1138,13 +1192,19 @@
    }
   ],
   "steps": [
-   "Grind everything together.",
-   "Store airtight."
+   {
+    "text": "Grind everything together.",
+    "textAr": "اطحن كل حاجة مع بعض."
+   },
+   {
+    "text": "Store airtight.",
+    "textAr": "احفظه في علبة محكمة."
+   }
   ],
   "keepsDays": 60,
   "freezable": false,
   "heat": 1,
-  "notes": "Keeps 3 months.",
+  "notes": "Keeps 2 months airtight.",
   "prep": {
    "activeMin": 3,
    "passiveMin": 0,
@@ -1209,12 +1269,15 @@
    }
   ],
   "steps": [
-   "Mix and store airtight."
+   {
+    "text": "Mix and store airtight.",
+    "textAr": "اخلط واحفظه في علبة محكمة."
+   }
   ],
   "keepsDays": 60,
   "freezable": false,
   "heat": 1,
-  "notes": "Keeps 3 months.",
+  "notes": "Keeps 2 months airtight.",
   "prep": {
    "activeMin": 3,
    "passiveMin": 0,
@@ -1268,12 +1331,15 @@
    }
   ],
   "steps": [
-   "Grind equal parts."
+   {
+    "text": "Grind equal parts.",
+    "textAr": "اطحن أجزاء متساوية."
+   }
   ],
   "keepsDays": 60,
   "freezable": false,
   "heat": 1,
-  "notes": "Keeps 3 months.",
+  "notes": "Keeps 2 months airtight.",
   "prep": {
    "activeMin": 3,
    "passiveMin": 0,
@@ -1321,12 +1387,15 @@
    }
   ],
   "steps": [
-   "Keep it to three spices plus heat; no 10-spice walls."
+   {
+    "text": "Grind the cumin, coriander, turmeric and cayenne together; three spices plus heat, no 10-spice walls.",
+    "textAr": "اطحن الكمون والكزبرة والكركم والشطة مع بعض؛ تلات بهارات والشطة بس."
+   }
   ],
   "keepsDays": 60,
   "freezable": false,
   "heat": 1,
-  "notes": "Keeps 3 months.",
+  "notes": "Keeps 2 months airtight.",
   "prep": {
    "activeMin": 3,
    "passiveMin": 0,
@@ -1362,9 +1431,18 @@
    }
   ],
   "steps": [
-   "Mix yogurt and salt.",
-   "Line a strainer with cheesecloth, add yogurt, refrigerate 24 h.",
-   "Optional: roll into balls and cover with olive oil (2 months in a jar)."
+   {
+    "text": "Mix yogurt and salt.",
+    "textAr": "اخلط الزبادي والملح."
+   },
+   {
+    "text": "Line a strainer with cheesecloth, add yogurt, refrigerate 24 h.",
+    "textAr": "بطّن مصفاة بشاش وحط الزبادي وسيبه في التلاجة 24 ساعة."
+   },
+   {
+    "text": "Optional: roll into balls and cover with olive oil.",
+    "textAr": "اختياري: شكّلها كور وغطّيها بزيت الزيتون."
+   }
   ],
   "keepsDays": 7,
   "freezable": false,
@@ -1377,7 +1455,8 @@
    "who": "her",
    "finishSteps": [],
    "container": "Lidded tub",
-   "containerAr": "علبة بغطا"
+   "containerAr": "علبة بغطا",
+   "session": "saturday"
   },
   "freezerDays": null,
   "yieldUnit": "g",
@@ -1406,10 +1485,22 @@
    }
   ],
   "steps": [
-   "Heat the milk to 82 °C, cool to 45 °C.",
-   "Whisk in the live yogurt.",
-   "Hold warm 6–8 h (slow cooker off with lid on, or oven with the light on).",
-   "Strain through cheesecloth 2 h for Greek style."
+   {
+    "text": "Heat the milk to 82 °C, cool to 45 °C.",
+    "textAr": "سخّن اللبن لحد 82 درجة وبرّده لحد 45 درجة."
+   },
+   {
+    "text": "Whisk in the live yogurt.",
+    "textAr": "اخفق معاه الزبادي الحي."
+   },
+   {
+    "text": "Hold warm 6–8 h (slow cooker off with lid on, or oven with the light on).",
+    "textAr": "سيبه دافي من 6 لـ 8 ساعات (القدر البطيء مطفي وبغطاه، أو الفرن بنوّره بس)."
+   },
+   {
+    "text": "Strain through cheesecloth 2 h for Greek style.",
+    "textAr": "صفّيه في شاش ساعتين عشان يبقى يوناني."
+   }
   ],
   "keepsDays": 7,
   "freezable": false,
@@ -1450,8 +1541,14 @@
    }
   ],
   "steps": [
-   "Heat milk with lemon juice to 85 °C.",
-   "Stir once, rest 10 min, strain."
+   {
+    "text": "Heat milk with lemon juice to 85 °C.",
+    "textAr": "سخّن اللبن مع عصير الليمون لحد 85 درجة."
+   },
+   {
+    "text": "Stir once, rest 10 min, strain.",
+    "textAr": "قلّب مرة واحدة وسيبه 10 دقايق وصفّيه."
+   }
   ],
   "keepsDays": 5,
   "freezable": false,
@@ -1499,14 +1596,23 @@
    }
   ],
   "steps": [
-   "Roast the tomatoes with garlic and oil at 200 °C for 45 min.",
-   "Blend.",
-   "Freeze in 300 ml portions (6 months)."
+   {
+    "text": "Roast the tomatoes with garlic and oil at 200 °C for 45 min.",
+    "textAr": "اشوي الطماطم مع الثوم والزيت على 200 درجة 45 دقيقة."
+   },
+   {
+    "text": "Blend.",
+    "textAr": "اضرب في الخلاط."
+   },
+   {
+    "text": "Freeze in 300 ml portions (6 months).",
+    "textAr": "جمّدها في أكياس 300 مل (6 شهور)."
+   }
   ],
   "keepsDays": 5,
   "freezable": true,
   "heat": 0,
-  "notes": "Fridge 1 week.",
+  "notes": "Fridge 5 days; freeze in portions for longer.",
   "prep": {
    "activeMin": 10,
    "passiveMin": 45,
@@ -1567,14 +1673,23 @@
    }
   ],
   "steps": [
-   "Soak the chilies 20 min.",
-   "Blend with garlic, spices, oil and salt.",
-   "Store under a layer of oil."
+   {
+    "text": "Soak the chilies 20 min.",
+    "textAr": "انقع الشطة 20 دقيقة."
+   },
+   {
+    "text": "Blend with garlic, spices, oil and salt.",
+    "textAr": "اضربها مع الثوم والتوابل والزيت والملح."
+   },
+   {
+    "text": "Store under a layer of oil.",
+    "textAr": "احفظها تحت طبقة زيت."
+   }
   ],
   "keepsDays": 14,
   "freezable": false,
   "heat": 3,
-  "notes": "Monthly batch; 5–10 g on the side.",
+  "notes": "Fridge 14 days under a layer of oil; 5–10 g on the side.",
   "prep": {
    "activeMin": 10,
    "passiveMin": 20,
@@ -1615,12 +1730,15 @@
    }
   ],
   "steps": [
-   "Simmer everything about 1 hour until reduced to about 250 ml."
+   {
+    "text": "Simmer everything about 1 hour until reduced to about 250 ml.",
+    "textAr": "سيّح كل حاجة حوالي ساعة لحد ما تتقلّص لحوالي 250 مل."
+   }
   ],
   "keepsDays": 30,
   "freezable": false,
   "heat": 0,
-  "notes": "Keeps 3 months.",
+  "notes": "Keeps 1 month in the fridge.",
   "prep": {
    "activeMin": 5,
    "passiveMin": 60,
@@ -1668,7 +1786,7 @@
   "keepsDays": 4,
   "freezable": true,
   "heat": 0,
-  "notes": "Fridge 1 month.",
+  "notes": "Fridge 4 days only; freeze in cubes for longer.",
   "prep": {
    "activeMin": 5,
    "passiveMin": 90,
@@ -1739,14 +1857,23 @@
    }
   ],
   "steps": [
-   "Jar the cut vegetables.",
-   "Cover with 1:1 water and vinegar, salt, garlic and bay.",
-   "Fridge 5 days, then eat."
+   {
+    "text": "Jar the cut vegetables.",
+    "textAr": "حط الخضار المقطعة في برطمان."
+   },
+   {
+    "text": "Cover with 1:1 water and vinegar, salt, garlic and bay.",
+    "textAr": "غطّيها بمية وخل بنسبة 1:1 وملح وثوم وورق غار."
+   },
+   {
+    "text": "Ready after 2 days in the fridge; eat within 3 weeks.",
+    "textAr": "تبقى جاهزة بعد يومين في التلاجة؛ كُلها خلال 3 أسابيع."
+   }
   ],
   "keepsDays": 21,
   "freezable": false,
   "heat": 0,
-  "notes": "Keeps 2 months.",
+  "notes": "Keeps 3 weeks in the fridge.",
   "prep": {
    "activeMin": 15,
    "passiveMin": 0,
@@ -1787,9 +1914,18 @@
    }
   ],
   "steps": [
-   "Cut the lemons into quarters (not all the way).",
-   "Pack with salt in a jar, add lemon juice to cover.",
-   "Shake daily for 3 weeks."
+   {
+    "text": "Cut the lemons into quarters (not all the way).",
+    "textAr": "قطّع الليمون أرباع من غير ما توصل للآخر."
+   },
+   {
+    "text": "Pack with salt in a jar, add lemon juice to cover.",
+    "textAr": "رصّه مع الملح في برطمان وغطّيه بعصير ليمون."
+   },
+   {
+    "text": "Shake daily for 3 weeks.",
+    "textAr": "رجّه كل يوم لمدة 3 أسابيع."
+   }
   ],
   "keepsDays": 180,
   "freezable": false,
@@ -1848,7 +1984,7 @@
   "keepsDays": 7,
   "freezable": true,
   "heat": 0,
-  "notes": "Keeps 2 months.",
+  "notes": "Oil-packed: fridge 7 days, or freeze.",
   "prep": {
    "activeMin": 10,
    "passiveMin": 420,
@@ -1893,14 +2029,23 @@
    }
   ],
   "steps": [
-   "Soak the beans overnight.",
-   "Pressure cook 30 min with water, garlic, cumin and salt.",
-   "Portion into 150 g tubs; freezer 3 months."
+   {
+    "text": "Soak the beans overnight.",
+    "textAr": "انقع الفول بالليل."
+   },
+   {
+    "text": "Pressure cook 30 min with water, garlic, cumin and salt.",
+    "textAr": "استوي الفول في حلة الضغط 30 دقيقة مع المية والثوم والكمون والملح."
+   },
+   {
+    "text": "Portion into 150 g tubs; fridge 4 days, freezer 3 months.",
+    "textAr": "قسّمه علب 150 جم؛ التلاجة 4 أيام والفريزر 3 شهور."
+   }
   ],
   "keepsDays": 4,
   "freezable": true,
   "heat": 0,
-  "notes": "Fridge 5 days.",
+  "notes": "Fridge 4 days.",
   "prep": {
    "activeMin": 10,
    "passiveMin": 120,
@@ -1973,13 +2118,19 @@
    }
   ],
   "steps": [
-   "Soak overnight.",
-   "Pressure cook 25 min with bay leaf and salt."
+   {
+    "text": "Soak overnight.",
+    "textAr": "انقعه بالليل."
+   },
+   {
+    "text": "Pressure cook 25 min with bay leaf and salt.",
+    "textAr": "استوّيه في حلة الضغط 25 دقيقة مع ورق الغار والملح."
+   }
   ],
   "keepsDays": 4,
   "freezable": true,
   "heat": 0,
-  "notes": "Fridge 5 days, freezer 3 months.",
+  "notes": "Fridge 4 days, freezer 3 months.",
   "prep": {
    "activeMin": 5,
    "passiveMin": 90,
@@ -2018,9 +2169,18 @@
    }
   ],
   "steps": [
-   "Season well.",
-   "Oven 200 °C for 1 h; check 74 °C at the thigh.",
-   "Shred for several dishes."
+   {
+    "text": "Season well.",
+    "textAr": "تبّلها كويس."
+   },
+   {
+    "text": "Oven 200 °C for 1 h; check 74 °C at the thigh.",
+    "textAr": "فرن 200 درجة ساعة؛ افحص 74 درجة عند الفخدة."
+   },
+   {
+    "text": "Shred for several dishes.",
+    "textAr": "فتّتها لأكتر من طبق."
+   }
   ],
   "keepsDays": 3,
   "freezable": true,
@@ -2065,8 +2225,14 @@
    }
   ],
   "steps": [
-   "Simmer the breasts in water with bay and salt for 12 min; check 74 °C.",
-   "Rest, then slice."
+   {
+    "text": "Simmer the breasts in water with bay and salt for 12 min; check 74 °C.",
+    "textAr": "سيّح الصدور في مية مع ورق الغار والملح 12 دقيقة؛ افحص 74 درجة."
+   },
+   {
+    "text": "Rest, then slice.",
+    "textAr": "سيبها ترتاح وبعدين قطّعها."
+   }
   ],
   "keepsDays": 3,
   "freezable": true,
@@ -2122,8 +2288,14 @@
    }
   ],
   "steps": [
-   "Slow cooker 12 h or pressure cooker 2 h.",
-   "Strain; freeze in portions (6 months)."
+   {
+    "text": "Slow cooker 12 h or pressure cooker 2 h.",
+    "textAr": "القدر البطيء 12 ساعة أو حلة الضغط ساعتين."
+   },
+   {
+    "text": "Strain; freeze in portions (6 months).",
+    "textAr": "صفّيه وجمّده في أكياس (6 شهور)."
+   }
   ],
   "keepsDays": 4,
   "freezable": true,
@@ -2189,7 +2361,10 @@
    }
   ],
   "steps": [
-   "Blend everything with an ice cube until very smooth."
+   {
+    "text": "Blend everything with an ice cube until very smooth.",
+    "textAr": "اضرب كل حاجة مع مكعب تلج لحد ما تبقى ناعمة جداً."
+   }
   ],
   "keepsDays": 4,
   "freezable": false,
@@ -2307,8 +2482,14 @@
    }
   ],
   "steps": [
-   "Mix everything into a paste; no bran (ردة).",
-   "Rub into the cavity and slashes; rest 10 min."
+   {
+    "text": "Mix everything into a paste; no bran (ردة).",
+    "textAr": "اخلط كل حاجة معجون؛ من غير ردة."
+   },
+   {
+    "text": "Rub into the cavity and slashes; rest 10 min.",
+    "textAr": "افرك جوه البطن والشقوق وسيبه 10 دقايق."
+   }
   ],
   "keepsDays": 3,
   "freezable": false,
@@ -2330,7 +2511,7 @@
  },
  {
   "id": "cmp-salata-baladi",
-  "name": "Salata baladi dressing + veg",
+  "name": "Salata baladi dressing",
   "nameAr": "سلطة بلدي",
   "role": "salad",
   "ingredients": [
@@ -2376,7 +2557,7 @@
   "keepsDays": 7,
   "freezable": false,
   "heat": 1,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 5,
    "passiveMin": 0,
@@ -2384,8 +2565,8 @@
    "who": "either",
    "finishSteps": [
     {
-     "text": "Dice the tomato, cucumber and onion small, add the parsley, and dress with 40 g of the dressing just before serving.",
-     "textAr": "قطّع الطماطم والخيار والبصل مكعبات صغيرة وضيف البقدونس وتبّلهم بـ 40 جم من الصوص قبل التقديم على طول."
+     "text": "Dice the tomato, cucumber and onion small, add the parsley, and dress with the dressing amount in your pull list just before serving.",
+     "textAr": "قطّع الطماطم والخيار والبصل مكعبات صغيرة وضيف البقدونس وتبّلهم بكمية الصوص اللي في قايمة السحب قبل التقديم على طول."
     }
    ],
    "container": "Glass jar with lid",
@@ -2466,7 +2647,7 @@
   "keepsDays": 7,
   "freezable": false,
   "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 5,
    "passiveMin": 0,
@@ -2584,12 +2765,15 @@
    }
   ],
   "steps": [
-   "Whisk everything; add the cubed chicken; fridge up to 48 h."
+   {
+    "text": "Whisk everything; add the cubed chicken; fridge up to 40 h.",
+    "textAr": "اخفق كل حاجة وحط مكعبات الفراخ؛ في التلاجة لحد 40 ساعة."
+   }
   ],
   "keepsDays": 3,
   "freezable": false,
   "heat": 1,
-  "notes": "Marinate the chicken in it up to 48 h in the fridge, never longer.",
+  "notes": "Marinate the chicken in it up to 40 h in the fridge, never longer.",
   "prep": {
    "activeMin": 8,
    "passiveMin": 0,
@@ -2606,7 +2790,7 @@
  },
  {
   "id": "cmp-fattoush",
-  "name": "Fattoush dressing + veg (no bread)",
+  "name": "Fattoush dressing (no bread)",
   "nameAr": "فتوش",
   "role": "salad",
   "ingredients": [
@@ -2651,7 +2835,7 @@
   "keepsDays": 7,
   "freezable": false,
   "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 5,
    "passiveMin": 0,
@@ -2659,8 +2843,8 @@
    "who": "either",
    "finishSteps": [
     {
-     "text": "Toss the cut veg and herbs with 50 g of the dressing; add the toasted pumpkin seeds at the last second for crunch.",
-     "textAr": "قلّب الخضار المقطعة والأعشاب بـ 50 جم من الصوص؛ وضيف لب القرع المحمّص في آخر لحظة للقرمشة."
+     "text": "Toss the cut veg and herbs with the dressing amount in your pull list; add the toasted pumpkin seeds at the last second for crunch.",
+     "textAr": "قلّب الخضار المقطعة والأعشاب بكمية الصوص اللي في قايمة السحب؛ وضيف لب القرع المحمّص في آخر لحظة للقرمشة."
     }
    ],
    "container": "Glass jar with lid",
@@ -2847,7 +3031,7 @@
   "keepsDays": 7,
   "freezable": false,
   "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 5,
    "passiveMin": 0,
@@ -2855,8 +3039,8 @@
    "who": "either",
    "finishSteps": [
     {
-     "text": "Chop the veg and dress with 20 g of the dressing at the table.",
-     "textAr": "قطّع الخضار وتبّلها بـ 20 جم من الصوص على السفرة."
+     "text": "Chop the veg and dress with the dressing amount in your pull list at the table.",
+     "textAr": "قطّع الخضار وتبّلها بكمية الصوص اللي في قايمة السحب على السفرة."
     }
    ],
    "container": "Glass jar with lid",
@@ -2911,7 +3095,7 @@
  },
  {
   "id": "cmp-ezme",
-  "name": "Ezme dressing + veg",
+  "name": "Ezme dressing",
   "nameAr": "إزمه",
   "role": "salad",
   "ingredients": [
@@ -2969,7 +3153,7 @@
   "keepsDays": 7,
   "freezable": false,
   "heat": 2,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 5,
    "passiveMin": 0,
@@ -3065,7 +3249,7 @@
   "keepsDays": 10,
   "freezable": false,
   "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 6,
    "passiveMin": 20,
@@ -3118,12 +3302,15 @@
    }
   ],
   "steps": [
-   "Stir the grated garlic and salt into the yogurt."
+   {
+    "text": "Stir the grated garlic and salt into the yogurt.",
+    "textAr": "قلّب الثوم المبشور والملح في الزبادي."
+   }
   ],
   "keepsDays": 4,
   "freezable": false,
   "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 8,
    "passiveMin": 0,
@@ -3213,8 +3400,14 @@
    }
   ],
   "steps": [
-   "Mix everything (no acid); it freezes flat.",
-   "Add 30 g lime juice at thaw."
+   {
+    "text": "Mix everything (no acid); it freezes flat.",
+    "textAr": "اخلط كل حاجة (من غير حمض)؛ بتتجمّد مسطّحة."
+   },
+   {
+    "text": "Add 30 g lime juice at thaw.",
+    "textAr": "ضيف 30 جم عصير ليمون أخضر وقت الفك."
+   }
   ],
   "keepsDays": 4,
   "freezable": true,
@@ -3306,13 +3499,19 @@
    }
   ],
   "steps": [
-   "Mix everything; the marinade keeps overnight in the fridge (up to 24 h).",
-   "Salt at the grill."
+   {
+    "text": "Mix everything; the marinade keeps overnight in the fridge (up to 24 h).",
+    "textAr": "اخلط كل حاجة؛ التتبيلة بتفضل ليلة في التلاجة (لحد 24 ساعة)."
+   },
+   {
+    "text": "Salt at the grill.",
+    "textAr": "الملح عند الشوي."
+   }
   ],
   "keepsDays": 2,
   "freezable": false,
   "heat": 1,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 8,
    "passiveMin": 0,
@@ -3371,8 +3570,14 @@
    }
   ],
   "steps": [
-   "Air-fry the whole eggplant 200 °C for 25 min.",
-   "Scoop and mash with tahini, garlic, lemon and salt; top with parsley."
+   {
+    "text": "Air-fry the whole eggplant 200 °C for 25 min.",
+    "textAr": "اشوي الباذنجان كله في القلاية الهوائية 200 درجة 25 دقيقة."
+   },
+   {
+    "text": "Scoop and mash with tahini, garlic, lemon and salt; top with parsley.",
+    "textAr": "افرغه واهرسه مع الطحينة والثوم والليمون والملح؛ وفوقه بقدونس."
+   }
   ],
   "keepsDays": 2,
   "freezable": false,
@@ -3487,14 +3692,23 @@
    }
   ],
   "steps": [
-   "Sauté the aromatics in oil.",
-   "Add paste and spices, then tomatoes and stock.",
-   "Simmer 20 min."
+   {
+    "text": "Sauté the aromatics in oil.",
+    "textAr": "حمّر الخضار العطرية في الزيت."
+   },
+   {
+    "text": "Add paste and spices, then tomatoes and stock.",
+    "textAr": "ضيف المعجون والتوابل وبعدين الطماطم والمرق."
+   },
+   {
+    "text": "Simmer 20 min.",
+    "textAr": "سيّحها 20 دقيقة."
+   }
   ],
   "keepsDays": 4,
   "freezable": true,
   "heat": 2,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 20,
    "passiveMin": 25,
@@ -3567,13 +3781,19 @@
    }
   ],
   "steps": [
-   "Bloom the saffron in hot water.",
-   "Mix with the rest; marinate the chicken; fridge up to 48 h."
+   {
+    "text": "Bloom the saffron in hot water.",
+    "textAr": "فتّح الزعفران في مية سخنة."
+   },
+   {
+    "text": "Mix with the rest; marinate the chicken; fridge up to 40 h.",
+    "textAr": "اخلطه مع الباقي وتبّل الفراخ؛ في التلاجة لحد 40 ساعة."
+   }
   ],
   "keepsDays": 3,
   "freezable": false,
   "heat": 1,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 8,
    "passiveMin": 0,
@@ -3654,12 +3874,15 @@
    }
   ],
   "steps": [
-   "Mix everything."
+   {
+    "text": "Mix everything.",
+    "textAr": "اخلط كل حاجة."
+   }
   ],
   "keepsDays": 3,
   "freezable": true,
   "heat": 1,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 8,
    "passiveMin": 0,
@@ -3676,7 +3899,7 @@
  },
  {
   "id": "cmp-cucumber-quick-kimchi",
-  "name": "Cucumber quick-kimchi dressing + cucumber",
+  "name": "Cucumber quick-kimchi dressing",
   "nameAr": "كيمتشي خيار سريع",
   "role": "salad",
   "ingredients": [
@@ -3723,7 +3946,7 @@
   "keepsDays": 7,
   "freezable": false,
   "heat": 2,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 5,
    "passiveMin": 0,
@@ -3731,8 +3954,8 @@
    "who": "either",
    "finishSteps": [
     {
-     "text": "Drain the salted cucumber (cut and salted 10 min earlier) and toss with 35 g of the dressing.",
-     "textAr": "صفّي الخيار المملّح (اللي اتقطّع واتملّح من 10 دقايق) وقلّبه بـ 35 جم من الصوص."
+     "text": "Drain the salted cucumber (cut and salted 10 min earlier) and toss with the dressing amount in your pull list.",
+     "textAr": "صفّي الخيار المملّح (اللي اتقطّع واتملّح من 10 دقايق) وقلّبه بكمية الصوص اللي في قايمة السحب."
     }
    ],
    "container": "Glass jar with lid",
@@ -3785,12 +4008,15 @@
    }
   ],
   "steps": [
-   "Whisk everything."
+   {
+    "text": "Whisk everything.",
+    "textAr": "اخفق كل حاجة."
+   }
   ],
   "keepsDays": 5,
   "freezable": false,
   "heat": 2,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 8,
    "passiveMin": 0,
@@ -3899,13 +4125,19 @@
    }
   ],
   "steps": [
-   "Mix everything (no lemon).",
-   "Add lemon juice at thaw."
+   {
+    "text": "Mix everything (no lemon).",
+    "textAr": "اخلط كل حاجة (من غير ليمون)."
+   },
+   {
+    "text": "Add lemon juice at thaw.",
+    "textAr": "ضيف عصير الليمون وقت الفك."
+   }
   ],
   "keepsDays": 3,
   "freezable": true,
   "heat": 2,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 8,
    "passiveMin": 0,
@@ -3961,7 +4193,7 @@
   "keepsDays": 7,
   "freezable": false,
   "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 5,
    "passiveMin": 0,
@@ -3969,8 +4201,8 @@
    "who": "either",
    "finishSteps": [
     {
-     "text": "Dice everything small and toss with 30 g of the dressing.",
-     "textAr": "قطّع كل حاجة مكعبات صغيرة وقلّبها بـ 30 جم من الصوص."
+     "text": "Dice everything small and toss with the dressing amount in your pull list.",
+     "textAr": "قطّع كل حاجة مكعبات صغيرة وقلّبها بكمية الصوص اللي في قايمة السحب."
     }
    ],
    "container": "Glass jar with lid",
@@ -4055,13 +4287,19 @@
    }
   ],
   "steps": [
-   "Simmer 6 min until syrupy (reduces to about 80 g).",
-   "Use 50 g on the table; also glazes wings or sea bass."
+   {
+    "text": "Simmer 6 min until syrupy (reduces to about 80 g).",
+    "textAr": "سيّحه 6 دقايق لحد ما يبقى زي الشربات (بيقل لحوالي 80 جم)."
+   },
+   {
+    "text": "Use 50 g on the table; also glazes wings or sea bass.",
+    "textAr": "استخدم 50 جم على السفرة؛ وبيتدهن بيه الأجنحة أو القاروص كمان."
+   }
   ],
   "keepsDays": 14,
   "freezable": false,
   "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 10,
    "passiveMin": 5,
@@ -4078,7 +4316,7 @@
  },
  {
   "id": "cmp-sunomono",
-  "name": "Sunomono dressing + cucumber",
+  "name": "Sunomono dressing",
   "nameAr": "سلطة خيار ياباني",
   "role": "salad",
   "ingredients": [
@@ -4117,7 +4355,7 @@
   "keepsDays": 14,
   "freezable": false,
   "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 5,
    "passiveMin": 0,
@@ -4180,7 +4418,7 @@
   "keepsDays": 5,
   "freezable": false,
   "heat": 0,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 5,
    "passiveMin": 0,
@@ -4188,8 +4426,8 @@
    "who": "either",
    "finishSteps": [
     {
-     "text": "Wilt the spinach 1 min in a dry pan, squeeze, toss with 26 g of the dressing.",
-     "textAr": "ذبّل السبانخ دقيقة في مقلاة ناشفة واعصرها وقلّبها بـ 26 جم من الصوص."
+     "text": "Wilt the spinach 1 min in a dry pan, squeeze, toss with the dressing amount in your pull list.",
+     "textAr": "ذبّل السبانخ دقيقة في مقلاة ناشفة واعصرها وقلّبها بكمية الصوص اللي في قايمة السحب."
     }
    ],
    "container": "Squeeze bottle",
@@ -4266,7 +4504,7 @@
   "keepsDays": 60,
   "freezable": false,
   "heat": 3,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 3,
    "passiveMin": 0,
@@ -4283,7 +4521,7 @@
  },
  {
   "id": "cmp-pico-de-gallo",
-  "name": "Pico de gallo (lime-chili base + veg)",
+  "name": "Pico de gallo (lime-chili base)",
   "nameAr": "بيكو دي جايو",
   "role": "salad",
   "ingredients": [
@@ -4316,7 +4554,7 @@
   "keepsDays": 7,
   "freezable": false,
   "heat": 2,
-  "notes": "Quantities as in the dish it came from (full table).",
+  "notes": null,
   "prep": {
    "activeMin": 5,
    "passiveMin": 0,
@@ -4423,8 +4661,8 @@
    "who": "either",
    "finishSteps": [
     {
-     "text": "Grate 3 g garlic into the 50 g of dressing you use and stir.",
-     "textAr": "اشرش 3 جم ثوم في الـ 50 جم صوص اللي هتستخدمهم وقلّب."
+     "text": "Grate a small clove of garlic per 20 g of dressing (about 1 g per 10 g) into the dressing amount in your pull list and stir.",
+     "textAr": "اشرش فص ثوم صغير لكل 20 جم صوص (حوالي 1 جم لكل 10 جم) في كمية الصوص اللي في قايمة السحب وقلّب."
     }
    ],
    "container": "Glass jar with lid",
@@ -4822,12 +5060,6 @@
     "unit": "g"
    },
    {
-    "ingredientId": "ing-lemon-juice",
-    "name": "Lemon juice",
-    "qty": 40,
-    "unit": "g"
-   },
-   {
     "ingredientId": "ing-olive-oil",
     "name": "Olive oil (extra virgin / light)",
     "qty": 80,
@@ -4843,8 +5075,8 @@
   ],
   "steps": [
    {
-    "text": "Blend the chilies, garlic, spices, lemon, oil and salt to a coarse paste. Garlic in oil: fridge 4 days or freeze.",
-    "textAr": "اضرب الشطة والثوم والتوابل والليمون والزيت والملح معجون خشن. ثوم في زيت: التلاجة 4 أيام أو فريزر."
+    "text": "Blend the chilies, garlic, spices, oil and salt to a coarse paste; the lemon juice goes in at thaw. Garlic in oil: fridge 4 days or freeze.",
+    "textAr": "اضرب الشطة والثوم والتوابل والزيت والملح معجون خشن؛ عصير الليمون بيتضاف وقت الفك. ثوم في زيت: التلاجة 4 أيام أو فريزر."
    }
   ],
   "keepsDays": 4,
@@ -4858,8 +5090,12 @@
    "who": "either",
    "finishSteps": [
     {
-     "text": "Blitz 40 g cilantro and 20 g parsley into 50 g of the base for 20 seconds.",
-     "textAr": "اضرب 40 جم كزبرة و20 جم بقدونس في 50 جم من القاعدة 20 ثانية."
+     "text": "At thaw: add 40 g lemon juice per 171 g of base, never before it is frozen.",
+     "textAr": "وقت الفك: ضيف 40 جم عصير ليمون لكل 171 جم قاعدة، ومش قبل ما يتجمّد."
+    },
+    {
+     "text": "Blitz the cilantro and parsley into the part of the base you are using for 20 seconds.",
+     "textAr": "اضرب الكزبرة والبقدونس في الكمية اللي هتستخدمها من القاعدة 20 ثانية."
     }
    ],
    "container": "Glass jar with lid",
@@ -4867,8 +5103,14 @@
   },
   "freezerDays": 60,
   "yieldUnit": "g",
-  "yieldQty": 211,
+  "yieldQty": 171,
   "finish": [
+   {
+    "ingredientId": "ing-lemon-juice",
+    "name": "Lemon juice",
+    "qty": 40,
+    "unit": "g"
+   },
    {
     "ingredientId": "ing-cilantro",
     "name": "Cilantro (kosbara)",
@@ -4938,8 +5180,8 @@
    "who": "either",
    "finishSteps": [
     {
-     "text": "Stick-blend 25 g parsley and 15 g cilantro into 80 g of the tahini sauce for 20 seconds.",
-     "textAr": "اضرب 25 جم بقدونس و15 جم كزبرة في 80 جم من الطحينة 20 ثانية."
+     "text": "Stick-blend the parsley and cilantro into the part of the tahini sauce you are using for 20 seconds.",
+     "textAr": "اضرب البقدونس والكزبرة في الكمية اللي هتستخدمها من الطحينة 20 ثانية."
     }
    ],
    "container": "Glass jar with lid",
@@ -5119,8 +5361,8 @@
     "textAr": "قطّع البصل رفيع جداً وقلّبه بالزيت والملح."
    },
    {
-    "text": "Air fryer 170 °C, 14-16 min, shaking every 4 min until deep gold. Cool on paper, store dry.",
-    "textAr": "قلاية هوائية 170 درجة من 14 لـ 16 دقيقة مع رج كل 4 دقايق لحد ما يبقى دهبي غامق. بردّه على ورق وخزّنه ناشف."
+    "text": "Oven or air fryer 170 °C, 14-16 min, shaking every 4 min until deep gold. Cool on paper, store dry.",
+    "textAr": "فرن أو قلاية هوائية 170 درجة من 14 لـ 16 دقيقة مع رج كل 4 دقايق لحد ما يبقى دهبي غامق. بردّه على ورق وخزّنه ناشف."
    }
   ],
   "keepsDays": 7,
@@ -6016,12 +6258,6 @@
     "finisher": true
    },
    {
-    "ingredientId": "ing-apple-cider-vinegar",
-    "name": "Apple cider vinegar",
-    "qty": 15,
-    "unit": "g"
-   },
-   {
     "ingredientId": "ing-salt",
     "name": "Salt",
     "qty": 8,
@@ -6030,8 +6266,8 @@
   ],
   "steps": [
    {
-    "text": "Mix everything to a thick paste; coats chicken thighs or beef cubes (Turkish tavuk sis, Peruvian anticuchos). Keeps 7 days; frozen on the meat the lemon/vinegar stays in.",
-    "textAr": "اخلط كل حاجة معجون تقيل؛ بيتحط على الفراخ أو مكعبات اللحمة (تافوك شيش تركي، أنتيكوتشو بيرو). بيعيش 7 أيام."
+    "text": "Mix everything except the vinegar to a thick paste; it coats chicken thighs or beef cubes (Turkish tavuk sis, Peruvian anticuchos). Keeps 7 days. Freeze it on the meat and add the vinegar at thaw.",
+    "textAr": "اخلط كل حاجة ما عدا الخل معجون تقيل؛ بيتحط على الفراخ أو مكعبات اللحمة (تافوك شيش تركي، أنتيكوتشو بيرو). بيعيش 7 أيام. جمّده على اللحمة وضيف الخل وقت الفك."
    }
   ],
   "keepsDays": 7,
@@ -6043,14 +6279,26 @@
    "passiveMin": 0,
    "resource": "hands",
    "who": "either",
-   "finishSteps": [],
+   "finishSteps": [
+    {
+     "text": "At thaw: add 15 g cider vinegar per 120 g of paste to the bag, never before it is frozen.",
+     "textAr": "وقت الفك: ضيف 15 جم خل تفاح لكل 120 جم معجون في الكيس، ومش قبل ما يتجمّد."
+    }
+   ],
    "container": "Freezer bag, laid flat",
    "containerAr": "كيس فريزر متفرد مسطّح"
   },
   "freezerDays": 60,
   "yieldUnit": "g",
-  "yieldQty": 135,
-  "finish": []
+  "yieldQty": 120,
+  "finish": [
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 15,
+    "unit": "g"
+   }
+  ]
  },
  {
   "id": "cmp-citrus-asada-marinade",
@@ -6058,24 +6306,6 @@
   "nameAr": "تتبيلة أسادا بالحمضيات",
   "role": "marinade",
   "ingredients": [
-   {
-    "ingredientId": "ing-orange-juice",
-    "name": "Orange juice (fresh)",
-    "qty": 50,
-    "unit": "ml"
-   },
-   {
-    "ingredientId": "ing-lime-juice",
-    "name": "Lime juice",
-    "qty": 30,
-    "unit": "g"
-   },
-   {
-    "ingredientId": "ing-apple-cider-vinegar",
-    "name": "Apple cider vinegar",
-    "qty": 15,
-    "unit": "g"
-   },
    {
     "ingredientId": "ing-garlic",
     "name": "Garlic",
@@ -6128,8 +6358,8 @@
   ],
   "steps": [
    {
-    "text": "Whisk everything. Chicken thighs 4-12 h; steak 2-4 h only (acid turns beef mushy). Base keeps 3 days.",
-    "textAr": "اخفق كل حاجة. الفراخ من 4 لـ 12 ساعة؛ الستيك من ساعتين لـ 4 بس (الحمض بيفرّم اللحمة). القاعدة بتعيش 3 أيام."
+    "text": "Whisk the spices, garlic, oil and salt to a paste; the orange, lime and vinegar go in at thaw. Chicken thighs 4-12 h in the full marinade; steak 2-4 h only (acid turns beef mushy). Base keeps 3 days.",
+    "textAr": "اخفق التوابل والثوم والزيت والملح معجون؛ البرتقال والليمون الأخضر والخل بيتضافوا وقت الفك. الفراخ من 4 لـ 12 ساعة في التتبيلة الكاملة؛ الستيك من ساعتين لـ 4 بس (الحمض بيفرّم اللحمة). القاعدة بتعيش 3 أيام."
    }
   ],
   "keepsDays": 3,
@@ -6141,14 +6371,38 @@
    "passiveMin": 0,
    "resource": "hands",
    "who": "either",
-   "finishSteps": [],
+   "finishSteps": [
+    {
+     "text": "At thaw: add 50 ml orange juice, 30 g lime juice and 15 g cider vinegar per 69 g of base to the bag, never before it is frozen.",
+     "textAr": "وقت الفك: ضيف 50 مل عصير برتقال و30 جم عصير ليمون أخضر و15 جم خل تفاح لكل 69 جم قاعدة في الكيس، ومش قبل ما يتجمّد."
+    }
+   ],
    "container": "Freezer bag, laid flat",
    "containerAr": "كيس فريزر متفرد مسطّح"
   },
   "freezerDays": 60,
   "yieldUnit": "g",
-  "yieldQty": 164,
-  "finish": []
+  "yieldQty": 69,
+  "finish": [
+   {
+    "ingredientId": "ing-orange-juice",
+    "name": "Orange juice (fresh)",
+    "qty": 50,
+    "unit": "ml"
+   },
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 30,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-apple-cider-vinegar",
+    "name": "Apple cider vinegar",
+    "qty": 15,
+    "unit": "g"
+   }
+  ]
  },
  {
   "id": "cmp-gai-yang-marinade",
@@ -6210,18 +6464,12 @@
     "name": "Erythritol",
     "qty": 3,
     "unit": "g"
-   },
-   {
-    "ingredientId": "ing-lime-juice",
-    "name": "Lime juice",
-    "qty": 30,
-    "unit": "g"
    }
   ],
   "steps": [
    {
-    "text": "Blend everything to a green paste. Chicken thighs 4-24 h. Base keeps 3 days (fresh cilantro).",
-    "textAr": "اضرب كل حاجة معجون أخضر. فخاد الفراخ من 4 لـ 24 ساعة. القاعدة بتعيش 3 أيام (كزبرة طازة)."
+    "text": "Blend everything except the lime juice to a green paste; the lime goes in at thaw. Chicken thighs 4-24 h. Base keeps 3 days (fresh cilantro).",
+    "textAr": "اضرب كل حاجة ما عدا الليمون الأخضر معجون أخضر؛ الليمون بيتضاف وقت الفك. فخاد الفراخ من 4 لـ 24 ساعة. القاعدة بتعيش 3 أيام (كزبرة طازة)."
    }
   ],
   "keepsDays": 3,
@@ -6233,14 +6481,26 @@
    "passiveMin": 0,
    "resource": "hands",
    "who": "either",
-   "finishSteps": [],
+   "finishSteps": [
+    {
+     "text": "At thaw: add 30 g lime juice per 134 g of paste to the bag, never before it is frozen.",
+     "textAr": "وقت الفك: ضيف 30 جم عصير ليمون أخضر لكل 134 جم معجون في الكيس، ومش قبل ما يتجمّد."
+    }
+   ],
    "container": "Freezer bag, laid flat",
    "containerAr": "كيس فريزر متفرد مسطّح"
   },
   "freezerDays": 60,
   "yieldUnit": "g",
-  "yieldQty": 190,
-  "finish": []
+  "yieldQty": 134,
+  "finish": [
+   {
+    "ingredientId": "ing-lime-juice",
+    "name": "Lime juice",
+    "qty": 30,
+    "unit": "g"
+   }
+  ]
  },
  {
   "id": "cmp-crying-tiger-marinade",
@@ -6311,12 +6571,6 @@
   "role": "marinade",
   "ingredients": [
    {
-    "ingredientId": "ing-pomegranate-juice",
-    "name": "Pomegranate juice (unsweetened)",
-    "qty": 100,
-    "unit": "ml"
-   },
-   {
     "ingredientId": "ing-onion",
     "name": "White / yellow onion",
     "qty": 100,
@@ -6363,8 +6617,8 @@
   ],
   "steps": [
    {
-    "text": "Mix everything; chicken marinates 6-24 h. Base keeps 3 days.",
-    "textAr": "اخلط كل حاجة؛ الفراخ بتتتبّل من 6 لـ 24 ساعة. القاعدة بتعيش 3 أيام."
+    "text": "Mix the grated onion, spices, oil and salt; the pomegranate juice goes in at thaw. Chicken marinates 6-24 h. Base keeps 3 days.",
+    "textAr": "اخلط البصل المبشور والتوابل والزيت والملح؛ عصير الرمان بيتضاف وقت الفك. الفراخ بتتتبّل من 6 لـ 24 ساعة. القاعدة بتعيش 3 أيام."
    }
   ],
   "keepsDays": 3,
@@ -6376,14 +6630,26 @@
    "passiveMin": 0,
    "resource": "hands",
    "who": "either",
-   "finishSteps": [],
+   "finishSteps": [
+    {
+     "text": "At thaw: add 100 ml pomegranate juice per 160 g of base to the bag, never before it is frozen.",
+     "textAr": "وقت الفك: ضيف 100 مل عصير رمان لكل 160 جم قاعدة في الكيس، ومش قبل ما يتجمّد."
+    }
+   ],
    "container": "Freezer bag, laid flat",
    "containerAr": "كيس فريزر متفرد مسطّح"
   },
   "freezerDays": 60,
   "yieldUnit": "g",
-  "yieldQty": 260,
-  "finish": []
+  "yieldQty": 160,
+  "finish": [
+   {
+    "ingredientId": "ing-pomegranate-juice",
+    "name": "Pomegranate juice (unsweetened)",
+    "qty": 100,
+    "unit": "ml"
+   }
+  ]
  },
  {
   "id": "cmp-korean-chili-paste",
@@ -6633,7 +6899,7 @@
   "keepsDays": 7,
   "freezable": false,
   "heat": 0,
-  "notes": "Him only, optional: the extra protein on the side. Never on her plate (Reem dislikes eggs).",
+  "notes": "Him only, optional: the extra protein on the side. The breakfast plates themselves are egg-free.",
   "prep": {
    "activeMin": 2,
    "passiveMin": 12,
@@ -7368,8 +7634,8 @@
     "textAr": "تتّبل الفخاد بالبهارات والثوم والليمون والزبادي والزيت والملح ساعتين أو ليلة."
    },
    {
-    "text": "Air fryer 200 °C, 14-16 min to 74 °C, rest, slice thin. Fridge 3 days, freezer 60.",
-    "textAr": "قلاية هوائية 200 درجة من 14 لـ 16 دقيقة لحد 74 درجة، سيّبها ترتاح وقطّعها رفيع. التلاجة 3 أيام، الفريزر 60."
+    "text": "Oven or air fryer 200 °C, 14-16 min to 74 °C, rest, slice thin. Fridge 3 days, freezer 60.",
+    "textAr": "فرن أو قلاية هوائية 200 درجة من 14 لـ 16 دقيقة لحد 74 درجة، سيّبها ترتاح وقطّعها رفيع. التلاجة 3 أيام، الفريزر 60."
    }
   ],
   "keepsDays": 3,
@@ -7378,7 +7644,7 @@
   "notes": "Cooked during Friday prep (same marinade idea as the dinner shawarma/shish dishes).",
   "prep": {
    "activeMin": 12,
-   "passiveMin": 20,
+   "passiveMin": 120,
    "resource": "oven",
    "who": "him",
    "finishSteps": [],

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/fmt.dart';
 import '../l10n/l10n.dart';
 import '../sync/backend.dart';
 import '../theme/app_theme.dart';
@@ -178,13 +179,17 @@ class _WebPushCardState extends ConsumerState<WebPushCard> {
     await _load();
   }
 
-  String _kindLabel(String k) => switch (k) {
-        'dinner_setout' => context.tr("Tonight's dinner set-out (17:00)", 'تجهيز عشا النهاردة (5 مساءً)'),
-        'thaw' => context.tr('Move frozen bags to the fridge (21:00)', 'نقل الأكياس المجمّدة للتلاجة (9 مساءً)'),
-        'breakfast' => context.tr("Tomorrow's breakfast steps (21:00)", 'خطوات فطار بكرة (9 مساءً)'),
-        'prep_start' => context.tr('Prep starts in 30 min', 'التحضير يبدأ بعد 30 دقيقة'),
-        _ => context.tr('Plan next week (Thursday 19:00)', 'تخطيط الأسبوع الجاي (الخميس 7 مساءً)'),
-      };
+  String _kindLabel(String k) {
+    final t = pushTimeText(k);
+    final lead = fmtInt(context, pushPrepLeadMin);
+    return switch (k) {
+      'dinner_setout' => context.tr("Tonight's dinner set-out ($t)", 'تجهيز عشا النهاردة ($t)'),
+      'thaw' => context.tr('Move frozen bags to the fridge ($t)', 'نقل الأكياس المجمّدة للتلاجة ($t)'),
+      'breakfast' => context.tr("Tomorrow's breakfast steps ($t)", 'خطوات فطار بكرة ($t)'),
+      'prep_start' => context.tr('Prep starts in $lead min', 'التحضير يبدأ بعد $lead دقيقة'),
+      _ => context.tr('Plan next week (Thursday $t)', 'تخطيط الأسبوع الجاي (الخميس $t)'),
+    };
+  }
 
   @override
   Widget build(BuildContext context) {

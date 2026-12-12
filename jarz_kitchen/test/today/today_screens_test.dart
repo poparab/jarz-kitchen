@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:jarz_kitchen/core/db/database.dart';
 import 'package:jarz_kitchen/core/providers.dart';
 import 'package:jarz_kitchen/core/theme/app_theme.dart';
@@ -26,13 +27,15 @@ Future<void> unmount(WidgetTester t) async {
 }
 
 void main() {
+  setUpAll(() => initializeDateFormatting('ar'));
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   testWidgets('Today shows empty states on an empty database', (t) async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     await pump(t, db, const TodayScreen());
     expect(find.text('Whose phone is this?'), findsOneWidget);
     expect(find.text('No dinner planned for tonight.'), findsOneWidget);
-    expect(find.textContaining('Nothing to move'), findsOneWidget);
+    // no dinner tomorrow, so no bag card either (W3-15)
+    expect(find.textContaining('freezer'), findsNothing);
     await unmount(t);
     await db.close();
   });
@@ -43,7 +46,7 @@ void main() {
     await db.into(db.dishes).insert(DishesCompanion.insert(id: 'dish-b1', name: 'Peri-peri chicken', mealType: 'dinner'));
     final d = today();
     await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(id: 'p1', day: d, slot: 'dinner', dishId: const Value('dish-a1'), status: const Value('eaten_out')));
-    await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(id: 'p0', day: d.subtract(const Duration(days: 1)), slot: 'dinner', dishId: const Value('dish-b1')));
+    await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(id: 'p0', day: d.subtract(const Duration(days: 1)), slot: 'dinner', dishId: const Value('dish-b1'), status: const Value('cooked')));
     await pump(t, db, const TodayScreen());
     expect(find.text('Kofta tray'), findsOneWidget);
     expect(find.text('Cook'), findsOneWidget);
@@ -70,7 +73,7 @@ void main() {
 
   testWidgets('Track renders the weight card and logs through the keypad', (t) async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
-    await db.into(db.people).insert(PeopleCompanion.insert(id: 'him', name: 'Abdo', startKg: const Value(148), goalKg: const Value(100), heightCm: const Value(182)));
+    await db.into(db.people).insert(PeopleCompanion.insert(id: 'him', name: 'Abdo', startKg: const Value(142), goalKg: const Value(100), heightCm: const Value(182)));
     await pump(t, db, const TrackScreen());
     expect(find.text('Log weigh-in'), findsOneWidget);
     await t.tap(find.text('Log weigh-in'));

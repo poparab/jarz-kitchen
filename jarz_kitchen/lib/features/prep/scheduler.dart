@@ -87,6 +87,12 @@ int attentionMinutes(String kind, String title, int minutes, {int base = 5}) {
 /// Attention minutes for an already scheduled task.
 int attentionOf(ScheduledTask t) => attentionMinutes(t.kind, t.title, t.endMin - t.startMin);
 
+String _depKey(String dishId, String d) => d.contains(':') ? d : '$dishId:$d';
+
+/// Test hook: told about every dependency the scheduler drops because the task it names is not in the
+/// session (it runs in another session, earlier by `when`).
+void Function(String taskKey, String missingDep)? onDroppedDependency;
+
 ScheduleResult scheduleSession(List<SessionTask> input, {SchedulerConfig config = const SchedulerConfig()}) {
   // Unique keys, stable order.
   final byKey = <String, SessionTask>{};
@@ -100,7 +106,11 @@ ScheduleResult scheduleSession(List<SessionTask> input, {SchedulerConfig config 
     final s = byKey[k]!;
     deps[k] = [
       for (final d in s.task.dependsOn)
-        if ('${s.dishId}:$d' != k && byKey.containsKey('${s.dishId}:$d')) '${s.dishId}:$d',
+        if (_depKey(s.dishId, d) != k)
+          if (byKey.containsKey(_depKey(s.dishId, d))) _depKey(s.dishId, d) else ...(() {
+            onDroppedDependency?.call(k, d);
+            return const <String>[];
+          })(),
     ];
   }
   final dependents = <String, List<String>>{for (final k in keys) k: []};

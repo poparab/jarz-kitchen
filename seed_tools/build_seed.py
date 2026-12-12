@@ -12,7 +12,7 @@ import catalog
 from catalog import CATALOG, BY_KEY, resolve
 from lines import mk, parse_segment, parse_group, cap
 import content as C
-import mise_components, mise_dishes, mise_breakfast
+import mise_components, mise_dishes, mise_breakfast, mise_extra
 
 DIET = HERE.parent.parent
 OUT = HERE.parent / 'jarz_kitchen' / 'assets' / 'seed'
@@ -91,12 +91,23 @@ def build_ingredients(pantry):
     return out
 
 
+# Approved_Pantry_v2.xlsx is not edited (audit round 1, E18): rows whose Substitute offers an excluded or unavailable
+# item are overridden here, keyed by the slug of the Original column. validate_audit.rule_substitutions guards the result.
+SUB_OVERRIDE = {
+    'shirataki-noodles': 'Cauliflower rice or zucchini noodles',
+    'leeks': 'Yellow onion + celery (or leave the leek out)',
+}
+
+
 def build_substitutions(subs):
     out = []
     for i, s in enumerate(subs):
         slug = re.sub(r'[^a-z0-9]+', '-', s['Original'].lower()).strip('-')
         note = '; '.join(x for x in [('Status: ' + s['Status']) if s['Status'] else '', s['Why']] if x) or None
-        out.append(dict(id='sub-' + slug, fromName=s['Original'], toName=s['Substitute'], note=note))
+        out.append(dict(id='sub-' + slug, fromName=s['Original'], toName=SUB_OVERRIDE.get(slug, s['Substitute']), note=note))
+    missing = [k for k in SUB_OVERRIDE if 'sub-' + k not in {o['id'] for o in out}]
+    if missing:
+        raise SystemExit('SUB_OVERRIDE keys not in the Substitutions sheet: %s' % missing)
     return out
 
 
@@ -248,9 +259,11 @@ def make_step(text, override=None):
             cl = re.split(r'[.;:,]', text[:ms.start()])[-1]
             w = [x for x in re.findall(r"[A-Za-z'-]+", cl) if x.lower() not in STOP][-3:] or re.findall(r"[A-Za-z'-]+", text)[:2]
             st['timerLabel'] = cap(' '.join(w))
-    mt = re.search(r'(\d+)(?:\s*[–-]\s*\d+)?\s*°C', text)
-    if mt:
-        st['tempC'] = int(mt.group(1))
+    for mt in re.finditer(r'(\d+)(?:\s*[–-]\s*\d+)?\s*°C', text):
+        # first probe temperature; oven / air-fryer / pan set-points (> 90 C) are not doneness targets
+        if int(mt.group(1)) <= 90:
+            st['tempC'] = int(mt.group(1))
+            break
     if override:
         st.update(override)
     return st
@@ -299,7 +312,7 @@ def build_dinners(sprint):
             pc = C.PART_CMPS.get((did, group))
             if pc:
                 cid, cname, car, role, keeps, frz, heat, steps = pc
-                add_component(cid, cname, car, role, parsed, steps, keeps, frz, heat, 'Quantities as in the dish it came from (full table).')
+                add_component(cid, cname, car, role, parsed, steps, keeps, frz, heat, None)
                 refs.append((role if role in ('marinade', 'rub', 'sauce', 'salad', 'side', 'base', 'garnish') else 'side', cid))
         for cid, grams in C.STEP_SAUCES.get(did, []):
             lines += scaled_component_lines(cid, grams)
@@ -345,7 +358,7 @@ def build_dinners(sprint):
         tags = ['sprint01', 'week-' + d['week'].lower(), d['day'].lower(), re.sub(r'[^a-z]+', '-', d['slot'].lower()).strip('-'), d['cat'].lower(), trad.lower()]
         dish = dict(id=lid, name=d['name'], nameAr=None, mealType='dinner', proteinType=C.PTYPE[did], tradition=trad, heat=d['heat'],
                     difficulty=difficulty(d['active']), activeMin=d['active'], totalMin=d['total'], status='active', source='sprint01', sourceUrl=None,
-                    equipment=d['tool'], summary='%s dinner, %s (week %s). Buy: %s' % (d['slot'], d['day'], d['week'], d['buy']),
+                    equipment=d['tool'], summary='%s, %s. Buy: %s' % (d['slot'] if re.search('dinner', d['slot'], re.I) else d['slot'] + ' dinner', 'any day' if d['day'] == 'Any' else '%s (week %s)' % (d['day'], d['week']), d['buy']),
                     components=[{'role': r, 'componentId': c} for r, c in d['_refs']], ingredients=d['_lines'], steps=steps, prepTasks=tasks,
                     freezer=freezer, safety=safety, splitNote=d['split'], carbSide=d['carb'], costNote=d['cost'], photoUrl=None, tags=tags, tweakNotes=None)
         dish.update(per_portion(d['_lines']))
@@ -360,6 +373,21 @@ def r_qty(q, unit):
     if q < 10:
         return round(q, 1)
     return int(round(q / 5.0) * 5) if q >= 25 else int(round(q))
+
+
+def breakfast_safety_note(b):
+    """Only the safety sentences that apply to this breakfast's own lines (no cold-chicken sentence on a dish without chicken)."""
+    names = ' '.join(t[0] for t in b['lines']).lower()
+    parts = []
+    if re.search(r'\begg', names):
+        parts.append('Eggs fully set for her')
+    if 'chicken' in names:
+        parts.append('cooked cold chicken within 3 days')
+    if re.search(r'feta|labneh|cheese|domiati|halloumi|yogurt', names):
+        parts.append('pasteurized dairy only')
+    if 'kofta' in names or 'mince' in names:
+        parts.append('mince to 71 C')
+    return '; '.join(parts).capitalize() + '.' if parts else 'No special safety note.'
 
 
 def build_breakfasts():
@@ -389,8 +417,8 @@ def build_breakfasts():
         dish = dict(id='dish-' + b['id'].lower(), name=b['name'], nameAr=b['ar'], mealType='breakfast', proteinType=b['ptype'], tradition=b['tradition'], heat=b['heat'],
                     difficulty='easy', activeMin=b['mins'], totalMin=b['mins'], status='active', source='sprint01', sourceUrl=None,
                     equipment=None, summary=b['note'], components=[], ingredients=lines, steps=steps, prepTasks=tasks, freezer=freezer,
-                    safety={'note': 'Eggs fully set for her; cooked cold chicken within 3 days; pasteurized cheese only.', **({'herTargetTempC': 71} if b['id'] == 'BR7' else {})},
-                    splitNote='Him: %s. Her: %s.' % ('full portion', b['her']), carbSide=('Ful counts as one of his measured carb days.' if b['id'] == 'BR6' else None),
+                    safety={'note': breakfast_safety_note(b), **({'herTargetTempC': 71} if b['id'] == 'BR7' else {})},
+                    splitNote=('Him: 5 muffins and 150 g yogurt. Her: 3 muffins and 100 g yogurt. 4 muffins spare.' if b['id'] == 'BR4' else 'Him: %s. Her: %s.' % ('full portion', b['her'])), carbSide=('Ful counts as one of his measured carb days.' if b['id'] == 'BR6' else None),
                     costNote=None, photoUrl=None, tags=['sprint01', 'breakfast', b['where']], tweakNotes=None)
         dish.update(per_portion(lines))
         out.append(dish)
@@ -433,16 +461,25 @@ def violates(text):
     return [n for n, r in EXCL_RE if r.search(text)]
 
 
-def lib_ptype(text):
-    t = text.lower()
-    for ptype, pat in [('shrimp', r'shrimp|prawn'), ('seafood', r'calamari|squid|octopus|crab|mussel|clam|seafood|scallop|lobster'),
-                       ('fish', r'\bfish\b|sea bass|sea bream|denis|bolti|tilapia|cod\b|hamour|grouper|halibut|sole\b|snapper|trout|barramundi|branzino|pandora|red mullet'),
-                       ('lamb', r'\blamb\b|mutton'), ('beef', r'\bbeef\b|steak|tenderloin|brisket|short rib|veal|kofta|meatball|burger|pastrami|sirloin|ribeye'),
-                       ('chicken', r'chicken|tawook|shawarma|turkey'), ('eggs', r'\begg|omelette|frittata|shakshuka|menemen'),
-                       ('legumes', r'lentil|chickpea|hummus|ful\b|fava|bean|falafel|dal\b'), ('dairy', r'yogurt|labneh|cheese|halloumi|feta|cottage')]:
+_PTYPES = [('shrimp', r'shrimp|prawn'), ('seafood', r'calamari|squid|octopus|crab|mussel|clam|seafood|scallop|lobster'),
+           ('fish', r'\bfish\b|sea bass|sea bream|denis|bolti|tilapia|cod\b|hamour|grouper|halibut|sole\b|snapper|trout|barramundi|branzino|pandora|red mullet'),
+           ('lamb', r'\blamb\b|mutton'), ('beef', r'\bbeef\b|steak|tenderloin|brisket|short rib|veal|kofta|kafta|kefta|meatball|burger|pastrami|sirloin|ribeye|\bmince\b'),
+           ('chicken', r'chicken|tawook|shawarma|turkey|\bwings?\b|\bduck\b'), ('eggs', r'\beggs?\b|omelette|frittata|shakshuka|menemen'),
+           ('legumes', r'lentil|chickpea|hummus|ful\b|fava|bean|falafel|dal\b'), ('dairy', r'yogurt|labneh|cheese|halloumi|feta|cottage')]
+
+
+def _ptype_of(t):
+    t = re.sub(r'fish[- ]sauce', '', t.lower())
+    for ptype, pat in _PTYPES:
         if re.search(pat, t):
             return ptype
-    return 'veg'
+    return None
+
+
+def lib_ptype(name, comps=''):
+    """The protein named in the dish name wins; the component list is only the fallback (so 'Eggplant parmigiana' with a
+    little roast chicken stays veg, and 'Beef pho' with fish sauce stays beef)."""
+    return _ptype_of(name) or _ptype_of(comps) or 'veg'
 
 
 def parse_minutes(s):
@@ -452,6 +489,10 @@ def parse_minutes(s):
         return None
     v = int(m.group(2) or m.group(1))
     return v * 60 if m.group(3) != 'min' else v
+
+
+# audit round 1 (S20): 6-15 min egg plates and bowls that are breakfasts, not snacks
+LIGHT_BREAKFAST = {8, 12, 13, 16, 18, 20, 21, 24, 30}
 
 
 def lib_dish(r, cat):
@@ -471,7 +512,7 @@ def lib_dish(r, cat):
     mt = {'main': 'dinner', 'soup': 'soup', 'snack': 'snack'}.get(cat)
     if cat == 'light':
         bu = str(r.get('Breakfast Use', ''))
-        mt = 'breakfast' if re.match(r'[🟢🟡]', bu) else 'snack'
+        mt = 'breakfast' if re.match(r'[🟢🟡]', bu) or int(num) in LIGHT_BREAKFAST else 'snack'
     items, seen = [], set()
     for part in re.split(r'\s*·\s*', comps):
         part = part.strip().rstrip('.')
@@ -510,12 +551,15 @@ def lib_dish(r, cat):
     tags = ['library-v5', cat, 'anti-inflam-' + str(r.get('Anti-Inflam', '')).lower().replace(' ', '-')]
     if r.get('Protein'):
         tags.append('protein-' + str(r['Protein']).lower())
-    dish = dict(id='dish-lib-%s-%s' % (cat, str(num).zfill(3)), name=name, nameAr=None, mealType=mt, proteinType=lib_ptype(name + ' ' + comps),
+    dish = dict(id='dish-lib-%s-%s' % (cat, str(num).zfill(3)), name=name, nameAr=None, mealType=mt, proteinType=lib_ptype(name, comps),
                 tradition=(r.get('Cuisine') or None), heat=heat, difficulty=diff, activeMin=time, totalMin=time, status='want_to_try', source='library_v5',
                 sourceUrl=None, equipment=r.get('Appliance') or None, summary=summ, components=[], ingredients=items, steps=steps, prepTasks=[],
                 freezer={'freezable': False, 'acidAtThaw': False}, safety={'note': 'Library idea, not yet cooked: apply the household food-safety temperatures (her: chicken 74, mince 71, whole beef/lamb 63, fish 63).'},
                 splitNote=None, carbSide=None, kcalPerPortion=None, proteinPerPortion=None, carbsPerPortion=None, fiberPerPortion=None, costNote=r.get('Cost') or None, photoUrl=None,
                 tags=tags, tweakNotes=None)
+    if re.search(r'hot chocolate', name, re.I):  # a drink: no protein type, so it never shows in the dinner-protein lists
+        dish['proteinType'] = None
+        dish['tags'] = dish['tags'] + ['drink']
     return dish
 
 
@@ -642,7 +686,21 @@ def merge_library_details(dishes):
             if d.get('status') == 'want_to_try' and 'steps' in part:
                 pass
             n += 1
+    for did, extra in EXTRA_TAGS.items():
+        byid[did]['tags'] = list(dict.fromkeys(byid[did]['tags'] + extra))
     return n
+
+
+# Tags added after the detail parts replaced the tag list (audit round 1): near-duplicate variant groups (the planner never
+# puts two dishes of one variant group in the same week; the library lists both) and Friday-only long roasts.
+EXTRA_TAGS = {
+    'dish-lib-main-114': ['variant:beef-pho'], 'dish-lib-soup-153': ['variant:beef-pho'],
+    'dish-lib-main-035': ['variant:avgolemono'], 'dish-lib-soup-149': ['variant:avgolemono'],
+    'dish-lib-main-038': ['variant:adana-kebab'],
+    'dish-lib-main-093': ['variant:chimichurri-steak'], 'dish-lib-main-094': ['variant:chimichurri-steak'],
+    'dish-lib-main-084': ['variant:fajita-bowl'], 'dish-lib-main-085': ['variant:fajita-bowl'],
+    'dish-lib-main-043': ['friday_only'], 'dish-lib-main-052': ['friday_only'],
+}
 
 
 # =============================================================== Arabic (translations_ar.json)
@@ -738,6 +796,7 @@ def main():
         if 'assembly' in d['tags']:
             assembly_nutrition(d, COMPONENTS)
     egg_report = mise_breakfast.add_eggs(dishes, COMPONENTS)
+    mise_extra.apply(dishes, COMPONENTS, per_portion)
     clean_label_notes(dishes)
     print('assembly dishes:', n_asm, '| breakfasts:', n_bf)
     for k, v in egg_report.items():

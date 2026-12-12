@@ -29,6 +29,10 @@ class ProteinFix {
   const ProteinFix({required this.day, required this.personId, this.snack, this.swapTo, this.swapFrom, required this.remainingShortG});
 
   bool get isSnack => snack != null;
+
+  /// True when the dinner swap changes the protein type (fish for chicken), which moves the
+  /// week's rhythm counts. The screens say so in the button label.
+  bool get changesType => swapTo != null && swapFrom != null && swapTo!.proteinType != swapFrom!.proteinType;
 }
 
 /// Library snacks ranked by protein per kcal (then by protein), best first.
@@ -64,6 +68,7 @@ ProteinFix? planProteinFix({
   required List<Dish> dishes,
   required List<Person> people,
   bool Function(Dish)? allowed,
+  bool sameTypeOnly = false,
 }) {
   final d0 = dateOnly(day);
   final person = people.where((p) => p.id == personId).firstOrNull;
@@ -94,20 +99,37 @@ ProteinFix? planProteinFix({
       // no single snack closes it: a higher-protein dinner swap if that does better, else the strongest snack as a first step
       final strongest = ([...ranked]..sort((a, b) => snackP(b).compareTo(snackP(a)))).first;
       final after = (gap - snackP(strongest)).clamp(0, double.infinity).toDouble();
-      final swap = _bestSwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer);
+      final swap = _anySwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer, sameTypeOnly);
       if (swap != null && swap.remainingShortG < after - 0.5) return swap;
       return ProteinFix(day: d0, personId: personId, snack: strongest, remainingShortG: after);
     }
   }
 
-  // 2. a higher-protein dinner of the same protein type
-  return _bestSwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer);
+  // 2. a higher-protein dinner: the same protein type first, then (unless [sameTypeOnly]) any type
+  final swap = _anySwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer, sameTypeOnly);
+  if (swap != null) return swap;
+
+  // 3. nothing else helps: a stronger snack than the one already planned
+  if (gap != null && ranked.isNotEmpty) {
+    final strongest = ([...ranked]..sort((a, b) => snackP(b).compareTo(snackP(a)))).first;
+    if (snackP(strongest) > currentSnackP + 0.5) {
+      return ProteinFix(day: d0, personId: personId, snack: strongest, remainingShortG: (gap - snackP(strongest)).clamp(0, double.infinity).toDouble());
+    }
+  }
+  return null; // "No fix left": the screens say to add a snack by hand
+}
+
+ProteinFix? _anySwap(DateTime d0, String personId, Person person, List<PlanEntry> dayEntries, List<PlanEntry> weekEntries,
+    Map<String, Dish> byId, List<Dish> dishes, bool Function(Dish)? allowed, bool forHer, bool sameTypeOnly) {
+  final same = _bestSwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer);
+  if (same != null || sameTypeOnly) return same;
+  return _bestSwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer, anyType: true);
 }
 
 /// The dinner swap that leaves this person least short. With [snackAssumed] the comparison counts
 /// that snack on top (the "swap, then snack" plan), otherwise the day as planned.
 ProteinFix? _bestSwap(DateTime d0, String personId, Person person, List<PlanEntry> dayEntries, List<PlanEntry> weekEntries,
-    Map<String, Dish> byId, List<Dish> dishes, bool Function(Dish)? allowed, bool forHer, {Dish? snackAssumed}) {
+    Map<String, Dish> byId, List<Dish> dishes, bool Function(Dish)? allowed, bool forHer, {Dish? snackAssumed, bool anyType = false}) {
   final base = snackAssumed == null ? dayEntries : [...dayEntries, _fake(d0, 'snack', snackAssumed.id)];
   final before = proteinShortfall(base, byId, person);
   if (before == null) return null;
@@ -120,7 +142,7 @@ ProteinFix? _bestSwap(DateTime d0, String personId, Person person, List<PlanEntr
   ProteinFix? bestFix;
   var bestAfter = before;
   for (final d in dishes) {
-    if (d.mealType != 'dinner' || d.proteinType != curDish.proteinType || used.contains(d.id)) continue;
+    if (d.mealType != 'dinner' || (!anyType && d.proteinType != curDish.proteinType) || used.contains(d.id)) continue;
     if (!_okStatus.contains(d.status) || !(allowed?.call(d) ?? true)) continue;
     if (weeknight && !(d.difficulty == 'easy' && (d.activeMin ?? 0) <= 20)) continue;
     if (plateP(d) < plateP(curDish) + 3) continue;

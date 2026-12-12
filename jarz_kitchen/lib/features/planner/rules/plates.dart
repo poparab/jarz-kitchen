@@ -1,6 +1,7 @@
 import '../../../core/db/database.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart' show dateOnly;
+import '../../../core/rules/portions.dart';
 import 'breakfast_rules.dart' show isHimOnly;
 import 'household_rules.dart' show RuleIssue, Severity;
 
@@ -23,6 +24,49 @@ PlateNumbers himPlate(Dish d) {
   );
 }
 
+/// One person's planned day: kcal and protein, the single sum every screen uses (planner card,
+/// swipe review, [proteinShortfall], the dish page). Skipped and eaten-out entries do not count;
+/// him-only dishes do not count for her; her measured carb side counts on a carb-day dinner.
+PlateNumbers dayTotals(Iterable<PlanEntry> entries, Map<String, Dish> dishes, Person person) {
+  final isHim = person.id == 'him';
+  var k = 0.0, p = 0.0;
+  for (final e in entries) {
+    if (e.status == 'skipped' || e.status == 'eaten_out') continue;
+    final d = e.dishId == null ? null : dishes[e.dishId];
+    if (d == null) continue;
+    if (!isHim && isHimOnly(d)) continue;
+    final plate = isHim ? himPlate(d) : herPlate(d);
+    k += plate.kcal;
+    p += plate.proteinG;
+    if (!isHim && e.slot == 'dinner' && e.carbDay) {
+      k += carbSideKcal;
+      p += carbSideProteinG;
+    }
+  }
+  return PlateNumbers(k, p);
+}
+
+/// Kcal a complete day (breakfast and dinner planned) falls under the person's minimum, or null.
+double? kcalUnder(Iterable<PlanEntry> entries, Map<String, Dish> dishes, Person person) {
+  final min = person.kcalMin ?? (person.id == 'her' ? defaultHerKcalMin : null);
+  if (min == null || !_complete(entries, dishes)) return null;
+  final gap = min - dayTotals(entries, dishes, person).kcal;
+  return gap > 25 ? gap : null;
+}
+
+/// Kcal a complete day goes over the person's maximum, or null.
+double? kcalOver(Iterable<PlanEntry> entries, Map<String, Dish> dishes, Person person) {
+  final max = person.kcalMax ?? (person.id == 'him' ? defaultHimKcalMax : null);
+  if (max == null || !_complete(entries, dishes)) return null;
+  final over = dayTotals(entries, dishes, person).kcal - max;
+  return over > 0 ? over : null;
+}
+
+bool _complete(Iterable<PlanEntry> entries, Map<String, Dish> dishes) {
+  final live = [for (final e in entries) if (e.status != 'skipped' && e.dishId != null && dishes[e.dishId] != null) e];
+  return live.any((e) => e.slot == 'breakfast') && live.any((e) => e.slot == 'dinner');
+}
+
 /// Protein a planned snack is assumed to add when none is planned yet (one pre-portioned
 /// protein-first snack a day), per person.
 const snackReserveProteinG = {'him': 25.0, 'her': 15.0};
@@ -36,13 +80,7 @@ double? proteinShortfall(Iterable<PlanEntry> dayEntries, Map<String, Dish> dishB
   if (min == null) return null;
   final live = [for (final e in dayEntries) if (e.status != 'skipped' && e.dishId != null && dishById[e.dishId] != null) e];
   if (!live.any((e) => e.slot == 'breakfast') || !live.any((e) => e.slot == 'dinner')) return null;
-  final isHim = person.id == 'him';
-  var total = 0.0;
-  for (final e in live) {
-    final d = dishById[e.dishId]!;
-    if (!isHim && isHimOnly(d)) continue;
-    total += isHim ? himPlate(d).proteinG : herPlate(d).proteinG;
-  }
+  var total = dayTotals(live, dishById, person).proteinG;
   if (assumeSnack && !live.any((e) => e.slot == 'snack')) total += snackReserveProteinG[person.id] ?? 15;
   final short = min - total;
   return short > 0.5 ? short : null;
@@ -67,7 +105,7 @@ List<RuleIssue> proteinIssues(List<PlanEntry> entries, Map<String, Dish> dishByI
       final short = proteinShortfall(byDay[day]!, dishById, p);
       if (short == null) continue;
       final g = short.round();
-      final name = p.id == 'him' ? 'Abdelrahman' : p.name;
+      final name = p.id == 'him' ? 'Abdelrahman' : (p.id == 'her' ? 'Reem' : p.name);
       final nameAr = p.id == 'him' ? 'عبد الرحمن' : (p.id == 'her' ? 'ريم' : p.name);
       out.add(RuleIssue(
         Severity.warn,

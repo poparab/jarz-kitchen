@@ -4,6 +4,14 @@ import 'dart:convert';
 /// Reminder kinds the server (send-reminders) knows, in display order.
 const pushKinds = ['dinner_setout', 'thaw', 'breakfast', 'prep_start', 'plan_week'];
 
+/// The hour the server sends each reminder (send-reminders). The labels are built from these, so
+/// a time is never typed twice. `prep_start` is minutes before a session, `plan_week` is Thursday.
+const pushReminderHour = {'dinner_setout': 17, 'thaw': 21, 'breakfast': 21, 'plan_week': 19};
+const pushPrepLeadMin = 30;
+
+/// "17:00" for a reminder kind with a fixed hour.
+String pushTimeText(String kind) => '${(pushReminderHour[kind] ?? 0).toString().padLeft(2, '0')}:00';
+
 /// Reem's defaults leave out the weekly planning nudge; his include everything.
 List<String> defaultPushKinds(String? person) =>
     person == 'her' ? const ['dinner_setout', 'thaw', 'breakfast', 'prep_start'] : List.of(pushKinds);

@@ -6,6 +6,7 @@ import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/media/media.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/tap_guard.dart';
 import '../library/library_repository.dart';
 import '../library/library_widgets.dart';
 import 'rules/household_rules.dart';
@@ -28,6 +29,7 @@ Future<String?> showDishPicker(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
+    useSafeArea: true,
     builder: (_) => DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.85,
@@ -121,7 +123,7 @@ class _PickerState extends ConsumerState<_Picker> {
             ),
           ),
           const SizedBox(width: 8),
-          TextButton(onPressed: () => Navigator.pop(context, ''), child: Text(context.tr('Clear slot', 'امسح الخانة'))),
+          TextButton(onPressed: () => popOnce(context, ''), child: Text(context.tr('Clear slot', 'امسح الخانة'))),
         ]),
       ),
       if (widget.slot == 'dinner')
@@ -134,9 +136,23 @@ class _PickerState extends ConsumerState<_Picker> {
         ),
       Expanded(
         child: shown.isEmpty
-            ? Center(child: Text(context.tr('No dishes for this slot yet. Add one in the library.', 'مفيش أطباق للخانة دي لسه. ضيف واحد في المكتبة.')))
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    s.isNotEmpty
+                        ? context.tr("No dishes match '${q.trim()}'", "مفيش أطباق بتطابق '${q.trim()}'")
+                        : (protein != null
+                            ? context.tr('No ${tlabel(context, protein!)} dishes for this slot.', 'مفيش أطباق ${tlabel(context, protein!)} للخانة دي.')
+                            : context.tr('No dishes for this slot yet. Add one in the library.', 'مفيش أطباق للخانة دي لسه. ضيف واحد في المكتبة.')),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              )
             : ListView.builder(
                 controller: widget.scroll,
+                // room for the bottom navigation bar, so the last row is never hidden under it
+                padding: EdgeInsets.only(bottom: Theme.of(context).navigationBarTheme.height ?? 80),
                 itemCount: shown.length,
                 itemBuilder: (_, i) {
                   final d = shown[i];
@@ -156,7 +172,7 @@ class _PickerState extends ConsumerState<_Picker> {
                       const SizedBox(width: 6),
                       if (worst != null) Icon(severityIcon(worst.severity), color: severityColor(worst.severity)),
                     ]),
-                    onTap: () => Navigator.pop(context, d.id),
+                    onTap: () => popOnce(context, d.id),
                   );
                 },
               ),
@@ -166,3 +182,94 @@ class _PickerState extends ConsumerState<_Picker> {
 }
 
 String _ord(int n) => switch (n) { 1 => '1st', 2 => '2nd', 3 => '3rd', _ => '${n}th' };
+
+
+/// "Replace this dinner": title, search box and protein filter chips, any dish by default
+/// ([suggested] first, e.g. the same protein). Returns the picked dish id or null.
+Future<String?> showReplaceDinnerSheet(
+  BuildContext context, {
+  required List<Dish> candidates,
+  Set<String> suggested = const {},
+  String? currentName,
+}) {
+  return showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    useSafeArea: true,
+    builder: (c) => _ReplaceSheet(candidates: candidates, suggested: suggested, currentName: currentName),
+  );
+}
+
+class _ReplaceSheet extends StatefulWidget {
+  final List<Dish> candidates;
+  final Set<String> suggested;
+  final String? currentName;
+  const _ReplaceSheet({required this.candidates, required this.suggested, this.currentName});
+  @override
+  State<_ReplaceSheet> createState() => _ReplaceSheetState();
+}
+
+class _ReplaceSheetState extends State<_ReplaceSheet> {
+  String q = '';
+  String? protein;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = q.trim().toLowerCase();
+    final shown = [
+      for (final d in widget.candidates)
+        if ((protein == null || d.proteinType == protein) && (s.isEmpty || '${d.name} ${d.nameAr ?? ''} ${d.tradition ?? ''}'.toLowerCase().contains(s))) d
+    ]..sort((a, b) {
+        final sa = widget.suggested.contains(a.id) ? 0 : 1, sb = widget.suggested.contains(b.id) ? 0 : 1;
+        return sa != sb ? sa.compareTo(sb) : a.name.compareTo(b.name);
+      });
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              widget.currentName == null ? context.tr('Replace this dinner', 'غيّر العشا ده') : context.tr('Replace ${widget.currentName}', 'غيّر ${widget.currentName}'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 8),
+          child: TextField(
+            decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: context.tr('Search dinners', 'ابحث في العشا'), border: const OutlineInputBorder()),
+            onChanged: (v) => setState(() => q = v),
+          ),
+        ),
+        SizedBox(
+          height: 44,
+          child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsetsDirectional.symmetric(horizontal: 12), children: [
+            Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: ChoiceChip(label: Text(context.tr('Any dish', 'أي طبق')), selected: protein == null, onSelected: (_) => setState(() => protein = null))),
+            for (final p in const ['chicken', 'beef', 'lamb', 'fish', 'shrimp', 'seafood'])
+              Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: FilterChip(label: Text(tlabel(context, p)), selected: protein == p, onSelected: (v) => setState(() => protein = v ? p : null))),
+          ]),
+        ),
+        Flexible(
+          child: shown.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(s.isNotEmpty ? context.tr("No dishes match '${q.trim()}'", "مفيش أطباق بتطابق '${q.trim()}'") : context.tr('No other dishes to offer.', 'مفيش أطباق تانية نعرضها.'), textAlign: TextAlign.center),
+                )
+              : ListView(shrinkWrap: true, padding: EdgeInsets.only(bottom: Theme.of(context).navigationBarTheme.height ?? 80), children: [
+                  for (final d in shown.take(60))
+                    ListTile(
+                      minTileHeight: 64,
+                      leading: DishPhoto(dishId: d.id, proteinType: d.proteinType, size: 48),
+                      title: Text(dishTitle(context, d), maxLines: 2, overflow: TextOverflow.ellipsis),
+                      subtitle: Text(d.activeMin == null ? '' : context.tr('${d.activeMin} min active', '${d.activeMin} دقيقة شغل فعلي')),
+                      onTap: () => popOnce(context, d.id),
+                    ),
+                ]),
+        ),
+      ]),
+    );
+  }
+}

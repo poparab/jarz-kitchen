@@ -1,20 +1,17 @@
 // Service card of an assembly dish in Cook mode: Pull -> Fire -> Finish (+ her note).
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/data/settings_repo.dart' show setSetting;
 import '../../core/l10n/l10n.dart';
 import '../../core/models/models.dart';
+import '../../core/clock.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../shop/shop_format.dart';
-import '../today/service_on_today.dart' show decodeTicks, pullTicksKey;
+import '../today/service_on_today.dart' show decodeTicks, pullTicksKey, setPullTick;
 import '../track/track_repository.dart' show settingProvider;
 import 'cook_dedupe.dart';
 import 'cook_repository.dart';
-import 'cook_timers_provider.dart';
 import 'service_widgets.dart';
 
 class ServiceTab extends ConsumerStatefulWidget {
@@ -29,22 +26,11 @@ class ServiceTab extends ConsumerStatefulWidget {
 class _ServiceTabState extends ConsumerState<ServiceTab> {
   /// Pull ticks live in Settings under the same key Today's "From the fridge" list uses, so a tick
   /// on one screen shows on the other.
-  String get _ticksKey => pullTicksKey(today(), widget.cd.dish.id);
+  String get _ticksKey => pullTicksKey(ref.read(todayProvider), widget.cd.dish.id);
 
-  Future<void> _setPulled(Set<int> now, int i, bool on) {
-    final next = {...now};
-    on ? next.add(i) : next.remove(i);
-    return setSetting(ref.read(dbProvider), _ticksKey, jsonEncode(next.toList()..sort()));
-  }
+  Future<void> _setPulled(int i, bool on) => setPullTick(ref.read(dbProvider), _ticksKey, i, on);
 
   String _t(BuildContext c, String en, String? ar) => c.isArabic && (ar ?? '').isNotEmpty ? ar! : en;
-
-  void _timer(BuildContext context, String label, int minutes) {
-    final ok = ref.read(cookTimersProvider.notifier).start(label, minutes * 60);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(ok ? context.tr('Timer started: $label', 'بدأ المؤقت: $label') : context.tr('Too many timers running', 'مؤقتات كتير شغالة'))));
-  }
 
   Widget _head(BuildContext c, String text, IconData icon) => ServiceHeading(text: text, icon: icon);
 
@@ -52,6 +38,7 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
   Widget build(BuildContext context) {
     final card = widget.cd.card;
     final ar = context.isArabic;
+    ref.watch(todayProvider); // a new day starts a new tick set
     final pulled = decodeTicks(ref.watch(settingProvider(_ticksKey)).value);
     final shown = <String>[]; // ingredient names already listed under Finish
     return ListView(padding: const EdgeInsets.all(AppSpace.m), children: [
@@ -93,11 +80,11 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
 
   Widget _pullTile(BuildContext context, int i, PullItem item, Set<int> pulled) {
     final batch = item.componentId == null ? null : widget.cd.batches[item.componentId];
-    final line = pullStockLine(context, item, batch);
+    final line = pullStockLine(context, item, batch, need: widget.cd.needOf(i));
     return PullTile(
       text: _t(context, item.text, item.textAr),
       done: pulled.contains(i),
-      onChanged: (v) => _setPulled(pulled, i, v),
+      onChanged: (v) => _setPulled(i, v),
       subtitle: line?.text,
       subtitleColor: line != null && line.missing ? AppColors.chili : null,
     );
@@ -113,6 +100,6 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
 
   Widget _fireTile(BuildContext context, FireStep f) {
     final label = f.timerLabel ?? _t(context, f.text, f.textAr);
-    return FireStepTile(step: f, onTimer: f.minutes == null ? null : () => _timer(context, label, f.minutes!));
+    return FireStepTile(step: f, timerLabel: f.minutes == null ? null : label);
   }
 }

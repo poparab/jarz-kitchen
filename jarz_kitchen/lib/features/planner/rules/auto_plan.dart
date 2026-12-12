@@ -19,6 +19,7 @@ import '../../prep/prep_list.dart' show isAssembly;
 import '../../../core/data/settings_repo.dart';
 import 'breakfast_rules.dart';
 import 'plates.dart';
+import 'protein_fix.dart';
 import 'house_sauces.dart';
 import 'household_rules.dart';
 
@@ -83,6 +84,15 @@ List<ProteinNeed> trimNeeds(List<ProteinNeed> need, int openDays) {
 }
 
 /// Grouper / emperor: at most one per week.
+/// The `variant:<slug>` tag of a near-duplicate dish (two versions of one idea), or null. The
+/// planner never puts two dishes of one variant group in the same week; the library lists both.
+String? variantOf(Dish d) {
+  for (final t in decodeStrings(d.tagsJson)) {
+    if (t.startsWith('variant:')) return t;
+  }
+  return null;
+}
+
 bool isLimitedFish(Dish d) => _limited.hasMatch(d.name);
 
 /// Does [d] fill the rhythm slot [n]?
@@ -246,10 +256,13 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
   var limitedUsed = 0;
   var wantUsed = 0;
   final usedIds = <String>{};
+  final usedVariants = <String>{};
   for (final id in inp.lockedDinnerDish.values) {
     usedIds.add(id);
     final d = dishById[id];
     if (d == null) continue;
+    final lv = variantOf(d);
+    if (lv != null) usedVariants.add(lv);
     final n = needOfDish(d);
     need.remove(n);
     if (_limited.hasMatch(d.name)) limitedUsed++;
@@ -402,6 +415,8 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     final need = strictProtein ? proteinNeed(day) : null;
     for (final d in inp.dinners) {
       if (usedIds.contains(d.id)) continue;
+      final v = variantOf(d);
+      if (v != null && usedVariants.contains(v)) continue;
       if (room != null && (d.kcalPerPortion ?? 0) > room) continue;
       if (need != null && (d.proteinPerPortion ?? 0) < need) continue;
       if (!needMatches(d, n)) continue;
@@ -436,6 +451,8 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
         best(day, ProteinNeed.any, strictDay: false, strictRecent: false);
     if (pick == null) continue;
     usedIds.add(pick.id);
+    final pv = variantOf(pick);
+    if (pv != null) usedVariants.add(pv);
     if (pick.status == 'want_to_try') wantUsed++;
     if (_limited.hasMatch(pick.name)) limitedUsed++;
     dinners[day] = pick.id;
@@ -549,7 +566,11 @@ class DraftContext {
 
   /// How many never-cooked dinners the swipe deck may show per week.
   final int newDinnerBudget;
+
+  /// Ids of the library dishes the household may eat (status ok and no blocking rule).
+  final Set<String> allowedIds;
   const DraftContext({
+    this.allowedIds = const {},
     required this.friday,
     required this.input,
     required this.dishes,
@@ -662,6 +683,7 @@ Future<DraftContext> loadDraftContext(
 
   final cookedIds = {for (final e in entries) if (e.dishId != null && e.status == 'cooked') e.dishId!};
   return DraftContext(
+    allowedIds: {for (final d in dishes) if (allowed(d)) d.id},
     friday: fri,
     dishes: dishes,
     people: people,
@@ -698,6 +720,7 @@ Future<List<PlanEntriesCompanion>> draftWeek(
 }) async {
   final ctx = await loadDraftContext(db, friday, lockedIds: lockedIds, today: today);
   final res = chooseWeek(ctx.input, seed: seed);
+  final snacks = _fixProtein(ctx, res, today ?? planClock());
 
   final out = <PlanEntriesCompanion>[];
   res.dinners.forEach((day, dishId) {
@@ -713,6 +736,67 @@ Future<List<PlanEntriesCompanion>> draftWeek(
   res.breakfasts.forEach((day, dishId) {
     out.add(PlanEntriesCompanion.insert(id: newId(), day: day, slot: 'breakfast', dishId: Value(dishId)));
   });
+  snacks.forEach((day, dishId) {
+    out.add(PlanEntriesCompanion.insert(id: newId(), day: day, slot: 'snack', dishId: Value(dishId)));
+  });
   out.sort((a, b) => a.day.value.compareTo(b.day.value));
   return out;
+}
+
+/// How many Fix taps the draft tries per short day before it leaves the warning.
+const draftFixTaps = 3;
+
+/// After choosing dinners: run the Fix loop (max [draftFixTaps] per warning) on every open day
+/// that is short of a protein minimum. Dinner swaps keep the protein type (the week's rhythm
+/// stays), and a snack goes into an empty snack slot. Swaps edit [res]; the returned map holds the
+/// snacks to add (day -> dish id). What the loop cannot clear stays a warning.
+Map<DateTime, String> _fixProtein(DraftContext ctx, DraftResult res, DateTime now) {
+  final inp = ctx.input;
+  final byId = {for (final d in ctx.dishes) d.id: d};
+  final snacks = <DateTime, String>{};
+  final fri = inp.friday;
+  final days = [for (var i = 0; i < 7; i++) DateTime(fri.year, fri.month, fri.day + i)];
+  final past = pastDaysOf(fri, now);
+  bool allowedDish(Dish d) => ctx.allowedIds.contains(d.id);
+
+  List<PlanEntry> weekEntries() {
+    PlanEntry v(DateTime day, String slot, String dishId) =>
+        PlanEntry(id: 'v-$slot-$day', updatedAt: DateTime(2026), deleted: false, day: day, slot: slot, dishId: dishId, carbDay: false, status: 'planned');
+    return [
+      for (final day in days) ...[
+        if ((res.dinners[day] ?? inp.lockedDinnerDish[day]) case final id? when id.isNotEmpty) v(day, 'dinner', id),
+        if ((res.breakfasts[day] ?? inp.lockedBreakfasts[day]?.id) case final id?) v(day, 'breakfast', id),
+        if (snacks[day] case final id?) v(day, 'snack', id),
+      ],
+    ];
+  }
+
+  for (final day in days) {
+    if (past.contains(day)) continue;
+    final dinnerLocked = inp.lockedDinnerDish.containsKey(day);
+    for (final person in ctx.people) {
+      for (var tap = 0; tap < draftFixTaps; tap++) {
+        final entries = weekEntries();
+        if (proteinShortfall(entries.where((e) => e.day == day), byId, person) == null) break;
+        final fix = planProteinFix(
+          day: day,
+          personId: person.id,
+          weekEntries: entries,
+          dishes: ctx.dishes,
+          people: ctx.people,
+          allowed: allowedDish,
+          sameTypeOnly: true,
+        );
+        if (fix == null) break;
+        if (fix.isSnack) {
+          snacks[day] = fix.snack!.id;
+        } else if (!dinnerLocked) {
+          res.dinners[day] = fix.swapTo!.id;
+        } else {
+          break;
+        }
+      }
+    }
+  }
+  return snacks;
 }

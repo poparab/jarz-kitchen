@@ -289,6 +289,9 @@ class ComponentPrep implements JsonModel {
   final List<BiText> finishSteps;
   final String? container;
   final String? containerAr;
+  /// Which prep session this component belongs to: friday | saturday | midweek, or null (the
+  /// engine decides). Seed writes it, the prep engine reads it.
+  final String? session;
   const ComponentPrep({
     this.activeMin = 10,
     this.passiveMin = 0,
@@ -297,6 +300,7 @@ class ComponentPrep implements JsonModel {
     this.finishSteps = const [],
     this.container,
     this.containerAr,
+    this.session,
   });
   factory ComponentPrep.fromJson(Map<String, dynamic> j) => ComponentPrep(
         activeMin: _i(j['activeMin']) ?? 10,
@@ -306,6 +310,7 @@ class ComponentPrep implements JsonModel {
         finishSteps: _list(j['finishSteps'], BiText.fromJson),
         container: j['container'] as String?,
         containerAr: j['containerAr'] as String?,
+        session: j['session'] as String?,
       );
   static ComponentPrep parse(String? json) {
     if (json == null || json.isEmpty) return const ComponentPrep();
@@ -325,6 +330,7 @@ class ComponentPrep implements JsonModel {
         'finishSteps': finishSteps.map((e) => e.toJson()).toList(),
         if (container != null) 'container': container,
         if (containerAr != null) 'containerAr': containerAr,
+        if (session != null) 'session': session,
       };
 }
 

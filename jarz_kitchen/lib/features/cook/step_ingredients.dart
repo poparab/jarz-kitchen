@@ -47,16 +47,76 @@ String _normText(String t) => t
     .map(_stem)
     .join(' ');
 
+class _Hit {
+  final IngredientLine line;
+
+  /// The step names only the bare main word ("onion"), not the specific name ("red onion").
+  final bool bare;
+
+  /// The main word (stem) the line is known by, to spot two different lines hit by the same word.
+  final String word;
+  _Hit(this.line, this.bare, this.word);
+  String get group => _normText(line.group ?? '');
+}
+
 /// Lines whose name appears in [stepText]. Quantity-less lines (to taste) are included too.
+///
+/// When one bare word ("onion") hits two different ingredients (the kofta's yellow onion and the
+/// salad's red onion), only the one that belongs to what the step is about stays: the group most of
+/// the step's other ingredients belong to, else the group the step names, else the plainest name.
+/// A specific name ("red onion") is never reduced to its bare word.
 List<IngredientLine> matchStepIngredients(String stepText, List<IngredientLine> lines) {
   final hay = ' ${_normText(stepText)} ';
-  final out = <IngredientLine>[];
+  final hits = <_Hit>[];
   for (final l in lines) {
     if (l.name.trim().isEmpty) continue;
-    final hit = _phrases(l.name).any((p) => p.isNotEmpty && hay.contains(' $p '));
-    if (hit) out.add(l);
+    final phrases = _phrases(l.name);
+    final hit = phrases.where((p) => p.isNotEmpty && hay.contains(' $p ')).toList();
+    if (hit.isEmpty) continue;
+    final bare = hit.every((p) => !p.contains(' ')) && phrases.first.contains(' ');
+    final sig = _clean(l.name).split(' ').where((w) => w.isNotEmpty && !_generic.contains(w)).toList();
+    hits.add(_Hit(l, bare, sig.isEmpty ? hit.first : _stem(sig.last)));
   }
-  return out;
+  // "Slice the red onion": the red onion hit the specific name, so the bare word "onion" does not
+  // also pull in the yellow onion.
+  final specific = [for (final o in hits) if (!o.bare) o];
+  hits.removeWhere((h) => h.bare && specific.any((o) => o.word == h.word && lineKey(o.line) != lineKey(h.line)));
+  // Ambiguous bare words: more than one distinct ingredient line behind the same word.
+  final byWord = <String, List<_Hit>>{};
+  for (final h in hits) {
+    if (h.bare) byWord.putIfAbsent(h.word, () => []).add(h);
+  }
+  final drop = <_Hit>{};
+  for (final e in byWord.entries) {
+    final keys = {for (final h in e.value) lineKey(h.line)};
+    if (keys.length < 2) continue;
+    // Votes: the groups of every other ingredient the step names (not the ambiguous ones). A tie is
+    // broken by a group the step names outright (a step may also just say "the kofta").
+    final votes = <String, int>{};
+    for (final h in hits) {
+      if (e.value.contains(h)) continue;
+      if (h.group.isNotEmpty) votes[h.group] = (votes[h.group] ?? 0) + 1;
+    }
+    List<_Hit> keep = e.value;
+    if (votes.isNotEmpty) {
+      final best = votes.values.reduce((a, b) => a > b ? a : b);
+      final top = {for (final v in votes.entries) if (v.value == best) v.key};
+      final inTop = e.value.where((h) => top.contains(h.group)).toList();
+      if (inTop.isNotEmpty) keep = inTop;
+    }
+    if (keep.length > 1) {
+      final named = keep.where((h) => h.group.isNotEmpty && hay.contains(' ${h.group} ')).toList();
+      if (named.isNotEmpty) keep = named;
+    }
+    if ({for (final h in keep) lineKey(h.line)}.length > 1) {
+      // Still ambiguous: the plainest name (fewest words) is the one people mean by the bare word.
+      int words(_Hit h) => _clean(h.line.name).split(' ').length;
+      final fewest = keep.map(words).reduce((a, b) => a < b ? a : b);
+      keep = keep.where((h) => words(h) == fewest).toList();
+    }
+    drop.addAll(e.value.where((h) => !keep.contains(h)));
+  }
+  return [for (final h in hits) if (!drop.contains(h)) h.line];
 }
 
 /// Step text in the app language; Arabic falls back to the English text when no translation exists.

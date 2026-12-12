@@ -24,6 +24,7 @@ def _n(s):
 
 def run(dishes, comps_by_id, err):
     run_doneness(dishes, err)
+    run_doneness_plain(dishes, err)
     for d in dishes:
         sv = d.get('service') or {}
         if not sv:
@@ -65,6 +66,28 @@ def run(dishes, comps_by_id, err):
         for i, s in enumerate(steps):
             if i >= nfire and _SALT.search(s.get('text') or '') and not (s.get('text') or '').lower().startswith('drain') and nfire:
                 err('%s: step %d ("%s") needs a wait but comes after the cooking steps; move it to the start of fire' % (o, i, (s.get('text') or '')[:50]))
+
+
+def run_doneness_plain(dishes, err):
+    """Audit round 1 (S32): the same doneness checks for dishes WITHOUT a service card (library dinners and soups, bf-* breakfasts):
+    every probe temperature in their steps (tempC, <= 90 C) reaches her target, or is inside his range for a whole cut; a whole cut has
+    its range and 'her rest' fields; the plates she eats cooked-meat have a target at all."""
+    for d in dishes:
+        if (d.get('service') or {}).get('fire') or d.get('mealType') not in ('dinner', 'soup', 'breakfast'):
+            continue
+        o = 'dish ' + d['id']
+        sf = d.get('safety') or {}
+        her = sf.get('herTargetTempC')
+        lo, hi = sf.get('hisMinC'), sf.get('hisMaxC')
+        for i, s in enumerate(d.get('steps') or []):
+            t = s.get('tempC')
+            if t is None or t > 90 or her is None:
+                continue
+            ok = t >= her or (sf.get('wholeCut') and lo is not None and lo <= t <= (hi if hi is not None else lo))
+            if not ok:
+                err('%s: step %d probe %s C is below her target %s and outside his range %s-%s' % (o, i, t, her, lo, hi))
+        if sf.get('wholeCut') and (her != 63 or lo is None or hi is None):
+            err('%s: whole cut needs her 63 C and hisMinC/hisMaxC' % o)
 
 
 _HIS = re.compile(r'\b(his|hers|him|her)\b', re.I)

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/tap_guard.dart';
 import '../../core/theme/app_theme.dart';
 import 'progression.dart';
 import 'train_i18n.dart';
@@ -67,9 +68,12 @@ class TrainSettingsSheet extends ConsumerWidget {
           for (var d = 1; d <= 7; d++)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(children: [
-                SizedBox(width: 48, child: Text(weekdayShort(context, d), style: t.titleSmall)),
-                Expanded(
+              // The day name sits above the selector: the Arabic full names do not fit a fixed label.
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(weekdayShort(context, d), style: t.titleSmall),
+                const SizedBox(height: 4),
+                SizedBox(
+                  width: double.infinity,
                   child: SegmentedButton<String>(
                     showSelectedIcon: false,
                     style: SegmentedButton.styleFrom(minimumSize: const Size(0, 48)),
@@ -191,7 +195,7 @@ class _ExercisePickerState extends State<_ExercisePicker> {
                         minVerticalPadding: 12,
                         title: Text(exName(context, e)),
                         subtitle: Text([e.muscle, if (!context.isArabic && e.nameAr != null) e.nameAr!].join('  ·  ')),
-                        onTap: () => Navigator.pop(context, e),
+                        onTap: () => popOnce(context, e),
                       );
                     },
                   ),
@@ -229,7 +233,7 @@ class SwapsManagerSheet extends ConsumerWidget {
         ..sort((a, b) => a.name.compareTo(b.name));
       final to = await pickExercise(context, options, title: context.tr('Always do instead of ${from.name}', 'اعمل دايما بدل ${exName(context, from)}'));
       if (to == null) return;
-      await repo.setSetting(kSettingSwaps, encodeSwaps({...swaps, from.id: to.id}));
+      await repo.updateSwaps((m) => {...m, from.id: to.id});
     }
 
     return SafeArea(
@@ -248,7 +252,7 @@ class SwapsManagerSheet extends ConsumerWidget {
                 trailing: IconButton(
                   tooltip: context.tr('Remove swap', 'شيل التبديل'),
                   icon: const Icon(Icons.delete_outline),
-                  onPressed: () => repo.setSetting(kSettingSwaps, encodeSwaps({...swaps}..remove(e.key))),
+                  onPressed: () => repo.updateSwaps((m) => {...m}..remove(e.key)),
                 ),
               ),
           const SizedBox(height: AppSpace.s),

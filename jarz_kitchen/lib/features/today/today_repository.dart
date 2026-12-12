@@ -4,8 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
-import '../freezer/freezer_repository.dart';
-import '../prep/prep_stock.dart';
+import '../prep/dish_status_service.dart';
 
 DateTime _nextDay(DateTime d) => DateTime(d.year, d.month, d.day + 1);
 
@@ -37,15 +36,7 @@ Future<void> markBagMoved(AppDatabase db, String bagId) =>
       FreezerBagsCompanion(status: const Value('thawing'), location: const Value('fridge'), updatedAt: Value(DateTime.now())),
     );
 
-/// planned | cooked | skipped | eaten_out. Marking a dinner cooked uses up its prepped components.
-Future<void> setPlanStatus(AppDatabase db, String entryId, String status) async {
-  final before = await (db.select(db.planEntries)..where((t) => t.id.equals(entryId))).getSingleOrNull();
-  await (db.update(db.planEntries)..where((t) => t.id.equals(entryId))).write(
-    PlanEntriesCompanion(status: Value(status), updatedAt: Value(DateTime.now())),
-  );
-  if (status == 'cooked' && before != null && before.status != 'cooked') {
-    await PrepStockRepository(db).consumeForCookedEntries([before]); // also uses up the freezer bag
-  } else if (status == 'planned' && before != null && before.status == 'cooked' && before.dishId != null) {
-    await FreezerRepository(db).restoreForUncooked(before.dishId!, before.day);
-  }
-}
+/// planned | cooked | skipped | eaten_out. One implementation for every screen (prep/dish_status_service.dart):
+/// marking cooked uses up the prepped components and the bag in one transaction, and moving away from
+/// cooked gives back exactly what it took.
+Future<void> setPlanStatus(AppDatabase db, String entryId, String status) => DishStatusService(db).setStatus(entryId, status);

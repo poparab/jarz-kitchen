@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/tap_guard.dart';
 import 'discover_i18n.dart';
 import 'discover_repository.dart';
 import 'import_draft.dart';
@@ -86,8 +87,8 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.tr('Cancel', 'إلغاء'))),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(context.tr('Done', 'تم'))),
+          TextButton(onPressed: () => popOnce(c, false), child: Text(context.tr('Cancel', 'إلغاء'))),
+          FilledButton(onPressed: () => popOnce(c, true), child: Text(context.tr('Done', 'تم'))),
         ],
       ),
     );
@@ -100,12 +101,20 @@ class _ImportReviewScreenState extends ConsumerState<ImportReviewScreen> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     _sync();
     setState(() => _saving = true);
-    await ref.read(discoverRepositoryProvider).saveDraft(d, jobId: widget.jobId, source: widget.source);
+    final messenger = ScaffoldMessenger.of(context);
+    final text = context.tr('Saved "${d.name}" to Want to try', 'اتحفظ "${d.name}" في عايزين نجرب');
+    try {
+      await ref.read(discoverRepositoryProvider).saveDraft(d, jobId: widget.jobId, source: widget.source);
+    } catch (_) {
+      if (mounted) setState(() => _saving = false);
+      rethrow;
+    }
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Saved "${d.name}" to Want to try', 'اتحفظ "${d.name}" في عايزين نجرب'))));
-    Navigator.of(context).pop(true);
+    messenger.showSnackBar(SnackBar(content: Text(text)));
+    popOnce(context, true);
   }
 
   @override

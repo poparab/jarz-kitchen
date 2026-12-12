@@ -105,7 +105,35 @@ void main() {
 
   test('a dinner already used this week is not offered as the swap', () {
     final withSnack = [...base, entry(mon, 'snack', 'snRolls'), entry(DateTime(2026, 12, 15), 'dinner', 'd1')];
-    expect(planProteinFix(day: mon, personId: 'him', weekEntries: withSnack, dishes: dishes, people: people), isNull);
+    expect(planProteinFix(day: mon, personId: 'him', weekEntries: withSnack, dishes: dishes, people: people, sameTypeOnly: true), isNull);
+  });
+
+  test('same-type swaps exhausted: falls back to any protein and says it changes the type (W4-07)', () {
+    final withSnack = [...base, entry(mon, 'snack', 'snRolls'), entry(DateTime(2026, 12, 15), 'dinner', 'd1')];
+    final fix = planProteinFix(day: mon, personId: 'him', weekEntries: withSnack, dishes: dishes, people: people)!;
+    expect(fix.swapTo!.id, 'dFish');
+    expect(fix.changesType, isTrue);
+  });
+
+  test('nothing left to try gives null (the screens say "No fix left")', () {
+    final tiny = [dishes[0], dishes[1]]; // breakfast + the dinner already planned, no snack, no swap
+    expect(planProteinFix(day: mon, personId: 'him', weekEntries: base, dishes: tiny, people: people), isNull);
+  });
+
+  test('every tap changes the plan: the loop never repeats the same fix', () {
+    final byId = {for (final d in dishes) d.id: d};
+    var entries = [...base];
+    final seen = <String>{};
+    for (var tap = 0; tap < 5; tap++) {
+      final fix = planProteinFix(day: mon, personId: 'him', weekEntries: entries, dishes: dishes, people: people);
+      if (fix == null) break;
+      final key = fix.isSnack ? 'snack:${fix.snack!.id}' : 'swap:${fix.swapTo!.id}';
+      expect(seen.add(key), isTrue, reason: 'fix $key offered twice');
+      entries = fix.isSnack
+          ? [...entries.where((e) => e.slot != 'snack'), entry(mon, 'snack', fix.snack!.id)]
+          : [for (final e in entries) if (e.slot != 'dinner') e, entry(mon, 'dinner', fix.swapTo!.id)];
+    }
+    expect(proteinShortfall(entries, byId, people.first), isNull);
   });
 
   test('proteinIssues skips days before today', () {

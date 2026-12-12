@@ -50,6 +50,31 @@ String normName(String s) => s
   }
 }
 
+/// Grams per ml for an ingredient bought by weight but written in ml (default 1, like water or
+/// oil). Bones for broth: about 500 g of bones makes a litre.
+const _gramsPerMl = {'ing-bones-broth': 0.5};
+
+/// Grams in one teaspoon and one tablespoon, for a spice or an oil bought by weight.
+const gramsPerTsp = 5.0;
+const gramsPerTbsp = 15.0;
+
+/// A line quantity in the ingredient's own buying unit ([toUnit]: g or ml) when it can be
+/// converted without guessing wildly: spoons, and g <-> ml. Null when it cannot.
+double? toBuyingUnit(double q, String from, String toUnit, Ingredient ing) {
+  if (from == toUnit) return q;
+  final spoon = switch (from) { 'tsp' => gramsPerTsp, 'tbsp' => gramsPerTbsp, _ => null };
+  if (spoon != null && (toUnit == 'g' || toUnit == 'ml')) return q * spoon;
+  final d = _gramsPerMl[ing.id] ?? 1.0;
+  if (from == 'ml' && toUnit == 'g') return q * d;
+  if (from == 'g' && toUnit == 'ml') return q / d;
+  // A whole spice (cinnamon stick, cardamom pod, bay leaf, clove) with no weight on file: about 3 g.
+  if (from == 'pc' && toUnit == 'g' && ing.category == 'spices' && (ing.gramsPerPiece ?? 0) <= 0) return q * spicePieceGrams;
+  return null;
+}
+
+/// Weight assumed for one whole spice when the ingredient has no grams-per-piece.
+const spicePieceGrams = 3.0;
+
 /// Convert [q] between g and pc using the ingredient's grams per piece.
 double? convertQty(double q, String from, String to, Ingredient? ing) {
   if (from == to) return q;
@@ -246,8 +271,8 @@ GeneratedList generateNeeds(ShoppingInputs inp) {
       double? qty = l.qty == null ? null : l.qty! * f * scale;
       if (qty != null && ing != null) {
         final (iu, _) = normUnit(ing.unit);
-        if ((iu == 'g' || iu == 'pc') && unit != iu) {
-          final c = convertQty(qty, unit, iu, ing);
+        if ((iu == 'g' || iu == 'pc' || iu == 'ml') && unit != iu) {
+          final c = (iu == 'pc' ? null : toBuyingUnit(qty, unit, iu, ing)) ?? convertQty(qty, unit, iu, ing);
           if (c != null) {
             qty = c;
             unit = iu;

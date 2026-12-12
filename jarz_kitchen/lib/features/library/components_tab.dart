@@ -90,7 +90,7 @@ void _showComponent(BuildContext context, Component c) {
         ]),
         const SizedBox(height: 8),
         Text(ctx.tr('Ingredients (full table)', 'المكونات (للسفرة كلها)'), style: Theme.of(ctx).textTheme.titleMedium),
-        for (final l in lines) ListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(l.name), trailing: Text(fmtQty(l.qty, l.unit, ctx))),
+        for (final l in lines) ListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(l.name), trailing: Text(lineQty(ctx, l.qty, l.unit))),
         if (steps.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(ctx.tr('Steps', 'الخطوات'), style: Theme.of(ctx).textTheme.titleMedium),

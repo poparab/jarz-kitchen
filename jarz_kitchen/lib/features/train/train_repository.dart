@@ -6,12 +6,26 @@ import '../../core/data/settings_repo.dart' as core_settings;
 import '../../core/db/database.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/serial_queue.dart';
+import '../coach/sprint_repository.dart' show sprintListProvider;
+import '../track/track_repository.dart' show settingProvider;
 import 'progression.dart';
 import 'train_models.dart';
 
 class TrainRepository {
   final AppDatabase db;
   TrainRepository(this.db);
+
+  final _swapQueue = SerialQueue();
+
+  /// Changes the "always" swaps map one change at a time, starting from what is stored now (not from a
+  /// map a widget captured earlier), so two quick edits both persist.
+  Future<Map<String, String>> updateSwaps(Map<String, String> Function(Map<String, String> current) change) =>
+      _swapQueue.run(() async {
+        final next = change({...decodeSwaps(await getSetting(kSettingSwaps))});
+        await setSetting(kSettingSwaps, encodeSwaps(next));
+        return next;
+      });
 
   // ---- settings -------------------------------------------------------------------------------
   Future<String?> getSetting(String key) async =>
@@ -189,9 +203,18 @@ final equipmentProvider = StreamProvider<EquipmentProfile>(
 final scheduleProvider = StreamProvider<TrainSchedule>(
     (ref) => ref.watch(trainRepositoryProvider).watchSetting(kSettingSchedule).map(TrainSchedule.fromJsonString));
 
-/// Day 1 of the programme (Settings `train.programStart`, default 2026-09-15).
-final programStartProvider = StreamProvider<DateTime>(
-    (ref) => ref.watch(trainRepositoryProvider).watchSetting(kSettingProgramStart).map(parseProgramStart));
+/// Day 1 of the programme: a start date set by hand (Settings `train.programStart`), else the start of
+/// the first sprint (shared by both phones, so Sprint 02 never resets the training week), else
+/// 2026-09-15.
+final programStartProvider = Provider<AsyncValue<DateTime>>((ref) {
+  final raw = ref.watch(settingProvider(kSettingProgramStart));
+  final sprints = ref.watch(sprintListProvider);
+  return raw.whenData((v) {
+    final d = v == null ? null : DateTime.tryParse(v.trim());
+    if (d != null) return DateTime(d.year, d.month, d.day);
+    return sprints.isEmpty ? kDefaultProgramStart : sprints.first.start;
+  });
+});
 
 /// The phase the user dismissed the "month 2" prompt for (null = not dismissed).
 final phaseAckProvider =

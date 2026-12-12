@@ -2109,7 +2109,7 @@
   "category": "spices",
   "defaultShop": "grocery",
   "unit": "g",
-  "gramsPerPiece": null,
+  "gramsPerPiece": 3,
   "kcal100": 247,
   "protein100": 4,
   "carbs100": 81,

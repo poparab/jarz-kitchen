@@ -1,7 +1,11 @@
 // Turns the week's planned dishes into the task list of one prep session
 // (Friday or Saturday), adding the standard batch tasks. Pure Dart.
 import '../../core/models/models.dart';
+import 'dart:developer' as developer;
+
+import '../freezer/freezer_logic.dart' show planStorage;
 import 'at_thaw.dart';
+import 'prep_list.dart' show PlannedBatch;
 import 'scheduler.dart';
 
 /// A dish planned in the prep week (one plan entry).
@@ -19,6 +23,10 @@ class PlannedDish {
   final String? splitNote;
   final FreezerInfo freezer;
   final List<PrepTask> tasks;
+
+  /// Component ids the dish uses and its tags (the Saturday routine jobs read them).
+  final List<String> componentIds;
+  final List<String> tags;
   const PlannedDish({
     required this.dishId,
     required this.name,
@@ -29,6 +37,8 @@ class PlannedDish {
     this.splitNote,
     this.freezer = const FreezerInfo(),
     this.tasks = const [],
+    this.componentIds = const [],
+    this.tags = const [],
   });
   bool get isDinner => slot == 'dinner';
 }
@@ -89,36 +99,220 @@ PrepTask _rewire(PrepTask t, String from, String to) => PrepTask(
       maxWaitMin: t.maxWaitMin,
     );
 
+PrepTask _withDeps(PrepTask t, List<String> deps) => PrepTask(
+      id: t.id,
+      title: t.title,
+      titleAr: t.titleAr,
+      who: t.who,
+      when: t.when,
+      kind: t.kind,
+      minutes: t.minutes,
+      dependsOn: deps,
+      maxWaitMin: t.maxWaitMin,
+    );
+
+// ------------------------------------------------------------------ storage wording (fridge vs freezer)
+
+/// A dinner packed for [cookDay] goes in the fridge (not the freezer) when the cook day is within the raw
+/// shelf life: Friday to Sunday. Mon-Thu dinners are frozen.
+bool dinnerStaysInFridge(PlannedDish dish, DateTime sessionDay) =>
+    planStorage(
+      proteinType: dish.proteinType,
+      packedOn: sessionDay,
+      cookDay: dish.day,
+      keepsDaysFridge: dish.freezer.keepsDaysFridge,
+    ).location ==
+    'fridge';
+
+final _bagFreeze = RegExp(r'\b(?:bag(?: it)?)(?:,| and)\s+freezes?(?: flat)?(?: in a bag)?\b', caseSensitive: false);
+final _plainFreeze = RegExp(r'\s*[;,]?\s*(?:and\s+|then\s+)?\bfreezes?\b(?: wings)?(?: flat)?(?: in a bag)?(?!\w)', caseSensitive: false);
+final _arFreeze = RegExp(r'\s*[،,]?\s*(?:و)?جمّد(?:ه|ها)?(?: مسطّح)?', caseSensitive: false);
+
+/// "Coat the leg quarters in the marinade, bag, freeze flat" -> "..., bag it" for a dinner that stays in
+/// the fridge. Titles without a freeze fragment are returned unchanged.
+String fridgeWording(String title) {
+  if (!RegExp(r'\bfreezes?\b', caseSensitive: false).hasMatch(title)) return title;
+  var t = title.replaceAll(_bagFreeze, 'bag it');
+  t = t.replaceAll(_plainFreeze, '');
+  t = t.replaceAll(RegExp(r'\s{2,}'), ' ').replaceAll(RegExp(r'\s+([,;.])'), r'$1').trim();
+  return t.isEmpty ? title : t;
+}
+
+String fridgeWordingAr(String title) => title.contains('جمّد') ? title.replaceAll(_arFreeze, '').replaceAll(RegExp(r'\s{2,}'), ' ').trim() : title;
+
+final _fromFreezer = RegExp(r'from (?:the )?freezer|out of the freezer|thaw', caseSensitive: false);
+
+/// A task that only moves a bag from the freezer to the fridge: pointless in the Friday session, where the
+/// bag is packed that evening (the thaw reminder covers frozen dinners).
+bool isThawMoveTask(PrepTask t) => t.when == 'day_before' && (t.id == 'thaw' || _fromFreezer.hasMatch(t.title)) && !RegExp(r'marinat|rub|coat', caseSensitive: false).hasMatch(t.title);
+
+PrepTask _fridgeTask(PrepTask t) {
+  final title = fridgeWording(t.title);
+  final ar = t.titleAr == null ? null : fridgeWordingAr(t.titleAr!);
+  if (title == t.title && ar == t.titleAr) return t;
+  return PrepTask(
+      id: t.id, title: title, titleAr: ar, who: t.who, when: t.when, kind: t.kind, minutes: t.minutes, dependsOn: t.dependsOn, maxWaitMin: t.maxWaitMin);
+}
+
+String _normTitle(String s) => s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9\u0600-\u06ff ]'), '').replaceAll(RegExp(r'\s+'), ' ').trim();
+
+/// Receives every dependency the builder had to drop because the task it names is not in this session.
+void Function(String taskKey, String missingDep)? onDroppedSessionDependency;
+
+/// Jobs that are made once for the week and shared by several dishes ("Boil 12 eggs for the week",
+/// "Make tzatziki"): the same job on another dish is done once and names every dish it serves.
+final _sharedJob = RegExp(r'^(make|mix|whisk|blend|prepare|cook|roast|grind|boil|simmer|weigh)\b', caseSensitive: false);
+
+const _chickpeaId = 'cmp-roasted-spiced-chickpeas';
+const _labnehId = 'cmp-labneh';
+
+/// The routine Saturday jobs of the week's plan (E3): roasted-chickpea snack bags when a planned dish uses
+/// them, strain labneh when any planned dish uses it, Sunday's office breakfast box when Sunday's
+/// breakfast is an office dish. A week without those items has an empty Saturday session.
+List<SessionTask> saturdayRoutineTasks(List<PlannedDish> planned, DateTime sessionDay) {
+  final sunday = _d(sessionDay).add(const Duration(days: 1));
+  final out = <SessionTask>[];
+  if (planned.any((p) => p.componentIds.contains(_chickpeaId))) {
+    out.add(const SessionTask(
+        'session',
+        PrepTask(
+            id: 'sat-chickpeas',
+            title: 'Roast the spiced chickpeas and bag the snack portions',
+            titleAr: 'حمّص مشوي بالتوابل وقسّمه أكياس سناك',
+            who: 'him',
+            when: 'saturday',
+            kind: 'oven',
+            minutes: 25)));
+  }
+  if (planned.any((p) => p.componentIds.contains(_labnehId))) {
+    out.add(const SessionTask(
+        'session',
+        PrepTask(
+            id: 'sat-labneh',
+            title: 'Strain the yogurt for labneh (sets overnight)',
+            titleAr: 'صفّي الزبادي للبنة (بتتماسك بالليل)',
+            who: 'her',
+            when: 'saturday',
+            kind: 'hands',
+            minutes: 5)));
+  }
+  if (planned.any((p) => p.slot == 'breakfast' && _d(p.day) == sunday && p.tags.contains('office'))) {
+    out.add(const SessionTask(
+        'session',
+        PrepTask(
+            id: 'sat-office-box',
+            title: "Pack Sunday's office breakfast box",
+            titleAr: 'جهّز علبة فطار المكتب بتاعة الأحد',
+            who: 'her',
+            when: 'saturday',
+            kind: 'hands',
+            minutes: 10)));
+  }
+  return out;
+}
+
 /// Builds the session's task list. [kind] is friday | saturday; [sessionDay] its date.
-/// Dishes appearing in several entries contribute their prep tasks once; each
-/// dinner entry gets its own "Pack & label" task on Friday (unless it is cooked
-/// the same day).
+/// Dishes appearing in several entries contribute their prep tasks once; each dinner entry gets its own
+/// "Pack & label" task on Friday (unless it is cooked the same day). Identical jobs of several dishes
+/// ("Boil 12 eggs") appear once. [laterMarinades] are marinade batches the window fitter made in a later
+/// session: the dish's Friday marinate step names the day they are made.
 List<SessionTask> buildSessionTasks({
   required String kind,
   required DateTime sessionDay,
   required List<PlannedDish> planned,
   bool autoTasks = true,
+  List<PlannedBatch> laterMarinades = const [],
 }) {
   final out = <SessionTask>[];
   final seen = <String>{};
   final fri = kind == 'friday';
+  // '<dish>:<task id>' of the identical jobs left out of this session -> the key of the one that stays.
+  final dropped = <String, String>{};
+  final survivors = <String, int>{};
+  final survivorDishes = <int, List<String>>{};
 
   for (final dish in planned) {
+    if (!seen.add(dish.dishId)) continue;
+    final stays = fri && dish.isDinner && dinnerStaysInFridge(dish, sessionDay);
     final included = <PrepTask>[];
-    if (seen.add(dish.dishId)) {
-      for (final t in dish.tasks) {
-        if (_taskInSession(t, dish, kind, sessionDay)) included.add(t);
+    for (final t in dish.tasks) {
+      if (!_taskInSession(t, dish, kind, sessionDay)) continue;
+      if (fri && isThawMoveTask(t)) continue; // no "move the bag from the freezer" on packing day
+      included.add(t);
+    }
+    final ids = {for (final t in included) t.id};
+    for (var t in included) {
+      // A "marinate (fridge, up to 48 h)" step for a dinner further out than its window keeps only
+      // the hands work (portion, bag flat, freeze); the marinade goes on at thaw.
+      final split = fri && dish.isDinner && pastWindow(t, _d(dish.day), _d(sessionDay));
+      if (split) {
+        t = splitMarinateTask(t, dishName: dish.name, protein: dish.proteinType);
+      } else if (stays) {
+        t = _fridgeTask(t);
       }
-      for (final t in included) {
-        // A "marinate (fridge, up to 48 h)" step for a dinner further out than its window keeps only
-        // the hands work (portion, bag flat, freeze); the marinade goes on at thaw.
-        final split = fri && dish.isDinner && pastWindow(t, _d(dish.day), _d(sessionDay));
-        out.add(SessionTask(dish.dishId, split ? splitMarinateTask(t, dishName: dish.name, protein: dish.proteinType) : t));
+      // The marinade of this dish was made in a later session: say so on the step that uses it.
+      if (fri && !split && RegExp(r'marinat|coat', caseSensitive: false).hasMatch(t.title)) {
+        final later = [for (final b in laterMarinades) if (b.forDishes.contains(dish.name)) b];
+        if (later.isNotEmpty) {
+          final day = later.first.session == 'saturday' ? 'Saturday' : 'mid-week';
+          final dayAr = later.first.session == 'saturday' ? 'السبت' : 'منتصف الأسبوع';
+          t = PrepTask(
+              id: t.id,
+              title: '${t.title} (marinade ${later.first.name} is made $day: add it then)',
+              titleAr: '${t.titleAr ?? t.title} (التتبيلة بتتعمل $dayAr: ضيفها وقتها)',
+              who: t.who,
+              when: t.when,
+              kind: t.kind,
+              minutes: t.minutes,
+              dependsOn: t.dependsOn,
+              maxWaitMin: t.maxWaitMin);
+        }
+      }
+      // The same job on another dish ("Boil 12 eggs for the week") is done once. Only a job nothing
+      // else of its dish waits for and that waits for nothing can be left out.
+      final sig = '${t.when}|${_normTitle(t.title)}';
+      final free = _sharedJob.hasMatch(t.title) && t.dependsOn.where(ids.contains).isEmpty;
+      if (free && survivors.containsKey(sig) && out[survivors[sig]!].dishId != dish.dishId) {
+        survivorDishes[survivors[sig]!]!.add(dish.name);
+        dropped['${dish.dishId}:${t.id}'] = out[survivors[sig]!].key;
+        continue;
+      }
+      out.add(SessionTask(dish.dishId, t));
+      if (free) {
+        survivors.putIfAbsent(sig, () => out.length - 1);
+        survivorDishes.putIfAbsent(out.length - 1, () => [dish.name]);
       }
     }
   }
+  // Shared jobs name every dish they serve.
+  survivorDishes.forEach((i, names) {
+    if (names.length < 2) return;
+    final s = out[i];
+    out[i] = SessionTask(
+        s.dishId,
+        PrepTask(
+            id: s.task.id,
+            title: '${s.task.title} (for ${names.join(', ')})',
+            titleAr: '${s.task.titleAr ?? s.task.title} (لـ${names.join('، ')})',
+            who: s.task.who,
+            when: s.task.when,
+            kind: s.task.kind,
+            minutes: s.task.minutes,
+            dependsOn: s.task.dependsOn,
+            maxWaitMin: s.task.maxWaitMin),
+        rank: s.rank);
+  });
 
-  if (!autoTasks) return out;
+  if (dropped.isNotEmpty) {
+    for (var i = 0; i < out.length; i++) {
+      final o = out[i];
+      if (!o.task.dependsOn.any((d) => dropped.containsKey('${o.dishId}:$d'))) continue;
+      out[i] = SessionTask(o.dishId, _withDeps(o.task, [for (final d in o.task.dependsOn) dropped['${o.dishId}:$d'] ?? d]), rank: o.rank);
+    }
+  }
+  if (!autoTasks) return _cleanDeps(out);
+
+  if (!fri && kind == 'saturday') out.addAll(saturdayRoutineTasks(planned, sessionDay));
 
   if (fri) {
     final dinners = planned.where((p) => p.isDinner).toList();
@@ -140,28 +334,38 @@ List<SessionTask> buildSessionTasks({
       // Pack after the dish's hands work (passive marinating happens in the bag).
       final prepIds = <String>{};
       final used = <String>{};
+      final sharedDeps = <String>[];
       for (final t in dish.tasks) {
         if (t.when == 'cook_day' || t.when == 'at_thaw' || t.kind == 'passive') continue;
         if (!_taskInSession(t, dish, kind, sessionDay)) continue;
+        if (isThawMoveTask(t)) continue;
+        final dup = dropped['${dish.dishId}:${t.id}'];
+        if (dup != null) {
+          sharedDeps.add(dup); // the shared job is done once, in another dish's name
+          continue;
+        }
         prepIds.add(t.id);
         used.addAll(t.dependsOn);
       }
       final terminals = prepIds.where((i) => !used.contains(i)).toList()..sort();
-      final dependsOn = [for (final t in terminals) merged['${dish.dishId}:$t'] ?? t];
-      // One tick for "do the last hands step + pack + label": Pack & label joins whoever owns the
-      // dish's last hands task (a task nothing else in the session waits for), usually his coat-and-
-      // bag step. The tick keeps the pack key, so ticking it still creates the bag. A separate
-      // Reem task stays only when the dish has no hands task in this session.
+      final dependsOn = [for (final t in terminals) merged['${dish.dishId}:$t'] ?? t, ...sharedDeps];
+      // One tick for "do the last step + pack + label": Pack & label joins whoever owns the dish's last
+      // task (a task nothing else in the session waits for): his coat-and-bag step, or the oven / burner
+      // step the dish ends with. The tick keeps the pack key, so ticking it still creates the bag. A
+      // separate Reem task stays only when the dish has no task of its own in this session.
       PrepTask? mergeInto;
       var mergeAt = -1;
+      var mergeRank = -1;
       for (final tid in terminals) {
         if (merged.containsKey('${dish.dishId}:$tid')) continue;
         final idx = out.indexWhere((e) => e.dishId == dish.dishId && e.task.id == tid);
         if (idx < 0) continue;
         final t = out[idx].task;
-        if (t.kind == 'hands' && idx > mergeAt) {
+        final rank = t.kind == 'hands' ? 2 : 1; // a hands step beats an appliance step
+        if (rank > mergeRank || (rank == mergeRank && idx > mergeAt)) {
           mergeInto = t;
           mergeAt = idx;
+          mergeRank = rank;
         }
       }
       if (mergeInto != null) {
@@ -181,8 +385,9 @@ List<SessionTask> buildSessionTasks({
             title: '${t.title} + pack & label',
             titleAr: '${t.titleAr ?? t.title} + تعبئة وتسمية',
             who: t.who,
-            kind: 'hands',
+            kind: t.kind,
             minutes: t.minutes + _packMin,
+            maxWaitMin: t.maxWaitMin,
             // The other last tasks of the dish still finish before the bag is packed.
             dependsOn: [...t.dependsOn, for (final d in dependsOn) if (d != t.id && d != id) d],
           ),
@@ -203,5 +408,32 @@ List<SessionTask> buildSessionTasks({
       ));
     }
   }
-  return out;
+  return _cleanDeps(out);
+}
+
+/// A dependency id is a task of the same dish, or a full 'dish:task' key (a shared job done once).
+String _depKey(String dishId, String d) => d.contains(':') ? d : '$dishId:$d';
+
+/// Drops dependencies on tasks that are not in this session (they run in another session, earlier by
+/// `when`), and says so instead of dropping them silently.
+List<SessionTask> _cleanDeps(List<SessionTask> tasks) {
+  final keys = {for (final t in tasks) t.key};
+  return [
+    for (final t in tasks)
+      if (t.task.dependsOn.every((d) => keys.contains(_depKey(t.dishId, d))))
+        t
+      else
+        () {
+          final keep = <String>[];
+          for (final d in t.task.dependsOn) {
+            if (keys.contains(_depKey(t.dishId, d))) {
+              keep.add(d);
+            } else {
+              developer.log('Dropped dependency ${t.key} -> $d (not in this session)', name: 'prep.session');
+              onDroppedSessionDependency?.call(t.key, d);
+            }
+          }
+          return SessionTask(t.dishId, _withDeps(t.task, keep), rank: t.rank);
+        }(),
+  ];
 }

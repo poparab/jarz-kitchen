@@ -265,7 +265,7 @@ WeeklyReview buildWeeklyReview({
     stepsAvg: steps,
     protein: protein,
     swaps: swaps,
-    title: 'Week of ${weekStart.day}/${weekStart.month}',
+    title: 'Week of ${const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][weekStart.weekday - 1]} ${weekStart.day} ${const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][weekStart.month - 1]}',
     body: lines.join('\n'),
     bodyAr: ar.join('\n'),
   );

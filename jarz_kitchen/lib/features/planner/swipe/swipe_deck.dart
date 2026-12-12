@@ -196,8 +196,10 @@ class SwipeDeck {
     final limitedUsed = _limitedUsed, wantUsed = _wantUsed;
     final asmOnly = !relaxed && (_assemblyCount[n] ?? 0) >= 3;
     final out = <Dish>[];
+    final variants = _usedVariants(acceptedD);
     for (final d in _ranked[n] ?? const <Dish>[]) {
       if (acted.contains(d.id)) continue;
+      if (variantOf(d) case final v? when variants.contains(v)) continue;
       if (isLimitedFish(d) && limitedUsed >= 1) continue;
       if (!relaxed) {
         if (d.status == 'want_to_try' && wantUsed >= newDinnerBudget) continue;
@@ -213,6 +215,13 @@ class SwipeDeck {
     }
     return out;
   }
+
+  /// Variant groups already in the week (accepted or locked dinners): a second dish of the same
+  /// group is never offered.
+  Set<String> _usedVariants(Iterable<Dish> accepted) => {
+        for (final d in accepted) ?variantOf(d),
+        for (final id in input.lockedDinnerDish.values) ?(_dinnerById[id] == null ? null : variantOf(_dinnerById[id]!)),
+      };
 
   ProteinNeed? get _lastNeed {
     for (final a in _history.reversed) {
@@ -365,7 +374,7 @@ class SwipeDeck {
   /// Dishes that could replace [dishId] in the review (same protein, not used, not refused),
   /// best first, the assembly and new-dish limits lifted. [inUse] = the dinners currently in the
   /// review (default: the accepted ones).
-  List<Dish> alternativesFor(String dishId, {Set<String>? inUse}) {
+  List<Dish> alternativesFor(String dishId, {Set<String>? inUse, bool anyProtein = false}) {
     final cur = _dinnerById[dishId];
     if (cur == null) return const [];
     final n = needOfDish(cur);
@@ -374,10 +383,12 @@ class SwipeDeck {
     final others = [for (final id in taken) if (id != dishId && _dinnerById[id] != null) _dinnerById[id]!];
     final limitedUsed = others.where(isLimitedFish).length;
     final wantUsed = others.where((d) => d.status == 'want_to_try').length;
-    final pool = n == ProteinNeed.any ? input.dinners : (_ranked[n] ?? const <Dish>[]);
+    final pool = anyProtein || n == ProteinNeed.any ? input.dinners : (_ranked[n] ?? const <Dish>[]);
+    final variants = _usedVariants([for (final id in taken) if (id != dishId && _dinnerById[id] != null) _dinnerById[id]!]);
     return [
       for (final d in pool)
         if (!taken.contains(d.id) &&
+            !(variantOf(d) != null && variants.contains(variantOf(d))) &&
             !refused.contains(d.id) &&
             !(isLimitedFish(d) && limitedUsed >= 1) &&
             !(d.status == 'want_to_try' && wantUsed >= 1))

@@ -1,0 +1,474 @@
+# -*- coding: utf-8 -*-
+"""Audit round 1 rules (run from validate_seed.py). Each rule is a function `rule_x(ctx, err)` so a test can feed it a
+failing fixture (see test_validators.py). ctx = dict(dishes=[...], comps={id: comp}, ings={id: ing}, subs=[...]).
+
+Rules (issue class -> audit item):
+  acid_freezer          acid in a freezable marinade / frozen dish bag                      W1-01
+  protein_qty           protein quantity out of range for the table of 3, split note sums   W1-02, W1-14
+  keep_days             cooked chicken <= 3 days, raw poultry <= 2 days                     W1-03
+  substitutions         excluded / unavailable words in a substitution                      W1-04
+  protein_type          proteinType agrees with the protein lines                           W1-05
+  her_temp              cooked-meat dishes carry safety.herTargetTempC                      W1-06
+  shelf_life            note/step durations equal keepsDays                                 W1-07, W1-08
+  finish_hardcoded      no hard-coded batch grams in a finish step                          W1-09
+  step_at_thaw          no "at thaw" line in the cooking steps                              W1-10
+  one_window            one marinating window per dish                                      W1-11
+  step_vs_ingredient    eggs in the steps = eggs in the list                                W1-12
+  fish_names            fish lines carry the Egyptian Arabic market name                    W1-13
+  temp_c                tempC only on probe steps (<= 90 C)                                 W1-15
+  frozen_at_thaw        a non-freezable dish has no at-thaw group                           W1-16
+  cooked_in_bowl        no 63 C promise reached by ladling hot broth                        W1-17
+  whole_cut             whole beef/lamb cuts: wholeCut, his range, her rest                 W1-18
+  breakfast_light       breakfast-sized light dishes are mealType breakfast                 W1-19
+  arabic_text           component steps and pull lines have real Arabic                     W1-20
+  step_order            rest/drain waits are not after the cooking steps                    W1-21
+  passive_min           "N h" in a component step is in prep.passiveMin                     W1-22
+  session_components    prep.session components are referenced by a dish                    W1-23
+  timers                step timers match "N min per side"                                  W1-25
+  variant_tags          variant:<slug> format                                               W1-26
+  total_min             sum of step minutes <= totalMin                                     W1-27
+  depends_on            dependsOn only inside the same `when`                               W1-34
+"""
+import re
+
+ACID_ID = re.compile(r'^ing-(lemon|lime|orange|pomegranate|apple-cider-vinegar|rice-vinegar|balsamic|red-wine|white-wine|vinegar|citrus|tamarind)', re.I)
+ACID_NAME = re.compile(r'lemon|lime\b|vinegar|orange|pomegranate|citrus|tamarind', re.I)
+DRY_ACID = re.compile(r'sumac|zest|pickled|preserved', re.I)
+MARINADE_GROUP = re.compile(r'marinade|paste|glaze|freezer|brine|bag', re.I)
+AR = re.compile(r'[؀-ۿ]')
+MEAT_CAT = ('poultry', 'red_meat', 'seafood')
+
+
+def _is_acid(l):
+    if l.get('unit') == 'to_taste' or l.get('qty') is None:
+        return False
+    txt = (l.get('name') or '') + ' ' + (l.get('note') or '')
+    if DRY_ACID.search(txt):
+        return False
+    return bool(ACID_ID.match(l.get('ingredientId') or '') or ACID_NAME.search(l.get('name') or ''))
+
+
+def _refs_marinade(d):
+    return [r['componentId'] for r in d.get('components') or [] if r.get('role') == 'marinade']
+
+
+# ---------------------------------------------------------------- acid_freezer
+def rule_acid_freezer(ctx, err):
+    comps, dishes = ctx['comps'], ctx['dishes']
+    for c in comps.values():
+        if not c.get('freezable'):
+            continue
+        marinade_like = c['role'] == 'marinade' or c['id'] in ('cmp-chermoula', 'cmp-zhoug-base')
+        if not marinade_like:
+            continue
+        for l in c['ingredients']:
+            if _is_acid(l):
+                err('component %s: freezable marinade holds acid "%s" in its ingredients; move it to `finish` (at thaw)' % (c['id'], l['name']))
+        for s in c['steps']:
+            if re.search(r'stays in|freezes in', s['text'] if isinstance(s, dict) else s, re.I):
+                err('component %s: step says the acid freezes in' % c['id'])
+    for d in dishes:
+        fz = d.get('freezer') or {}
+        o = 'dish ' + d['id']
+        has_thaw = any(t.get('when') == 'at_thaw' for t in d.get('prepTasks') or [])
+        need = False
+        if fz.get('freezable'):
+            for l in d['ingredients']:
+                if _is_acid(l) and MARINADE_GROUP.search(l.get('group') or '') and not re.search(r'at thaw|not frozen|separate|small jar', l.get('group') or '', re.I):
+                    # a lime/lemon wedge or a fresh salad/sauce group is not part of the bag
+                    need = True
+                    if not fz.get('acidAtThaw'):
+                        err('%s: acid "%s" (group %s) is bagged and frozen with the meat; acidAtThaw must be true' % (o, l['name'], l.get('group')))
+            for cid in _refs_marinade(d):
+                c = comps.get(cid)
+                if c and any(_is_acid(l) for l in c.get('finish') or []):
+                    need = True
+                    if not fz.get('acidAtThaw'):
+                        err('%s: marinade %s has an at-thaw acid but freezer.acidAtThaw is false' % (o, cid))
+            if re.search(r'freezes in', fz.get('labelNote') or '', re.I) and need:
+                err('%s: label says "freezes in" for a dish with acid in the marinade' % o)
+        if (need or fz.get('acidAtThaw')) and not has_thaw:
+            err('%s: acid at thaw but no prepTask with when=at_thaw' % o)
+        if not fz.get('freezable') and any(re.search(r'at thaw', l.get('group') or '', re.I) for l in d['ingredients']):
+            err('%s: not freezable but has an "at thaw" ingredient group' % o)
+
+
+# ---------------------------------------------------------------- protein_qty
+BONE_IN = re.compile(r'bone-in|wings|lamb-chops|short-ribs|veal|whole-chicken|leg-quarter|sea-bream|sea-bass$|ing-tilapia$|ing-lamb-shoulder$', re.I)
+
+
+def rule_protein_qty(ctx, err):
+    ings = ctx['ings']
+    for d in ctx['dishes']:
+        if d['mealType'] not in ('dinner', 'soup'):
+            continue
+        o = 'dish ' + d['id']
+        boneless = bone = 0.0
+        per_kind = {}
+        for l in d['ingredients']:
+            i = ings.get(l.get('ingredientId'))
+            if not i or i['category'] not in MEAT_CAT or l.get('unit') != 'g' or not l.get('qty'):
+                continue
+            if i['id'] in ('ing-roast-chicken-breast',):
+                continue
+            if BONE_IN.search(i['id']):
+                bone += l['qty']
+            else:
+                boneless += l['qty']
+                per_kind[_kind(i)] = per_kind.get(_kind(i), 0) + l['qty']
+        for k, g in per_kind.items():
+            if g > 800:
+                err('%s: boneless %s %g g is out of range for a table of 3 (750 g standard, 800 g max)' % (o, k, g))
+        if bone > 1800:
+            err('%s: bone-in protein %g g is out of range (1.4-1.7 kg standard)' % (o, bone))
+        m = re.search(r'(\d+)\s*g\s*him\s*/\s*~?(\d+)\s*g\s*her', d.get('splitNote') or '')
+        if m and (boneless or bone):
+            tot = int(m.group(1)) + int(m.group(2))
+            have = boneless or bone
+            if abs(tot - have) > 20 and 'bone-in' not in (d.get('splitNote') or ''):
+                err('%s: split note %d g him / %s g her adds to %d g but the protein lines add to %g g' % (o, int(m.group(1)), m.group(2), tot, have))
+
+
+# ---------------------------------------------------------------- keep_days
+COOKED_LABEL = re.compile(r'reheat|cooked|poached|in sauce|broth|soup|fatteh|components keep|tinga|tagine|in juices', re.I)
+RAW_LABEL = re.compile(r'marinade|rub|paste|glaze|unseasoned|uncooked|raw|skewers|bag|seasoned|add lemon|add lime|at thaw', re.I)
+
+
+def rule_keep_days(ctx, err):
+    for d in ctx['dishes']:
+        fz = d.get('freezer') or {}
+        k = fz.get('keepsDaysFridge')
+        if not k or d.get('proteinType') not in ('chicken', 'mixed'):
+            continue
+        if d['mealType'] not in ('dinner', 'soup'):
+            continue
+        lab = fz.get('labelNote') or ''
+        if COOKED_LABEL.search(lab):
+            if k > 3:
+                err('dish %s: cooked chicken keeps %s days in the fridge (rule: 3)' % (d['id'], k))
+        elif RAW_LABEL.search(lab) and k > 2:
+            err('dish %s: raw poultry keeps %s days in the fridge (rule: 2)' % (d['id'], k))
+
+
+# ---------------------------------------------------------------- substitutions
+BAD_SUB = re.compile(r'cabbage|green onion|scallion|spring onion|\bcapers?\b|\boats?\b|quinoa|bulgur|\bbran\b|\bpork\b|mushroom|okra|molokhia', re.I)
+
+
+def rule_substitutions(ctx, err):
+    for s in ctx['subs']:
+        if BAD_SUB.search(s.get('toName') or ''):
+            err('substitution %s: "%s" offers an excluded or unavailable item' % (s['id'], s['toName']))
+
+
+# ---------------------------------------------------------------- protein_type
+def _kind(i):
+    if i['category'] == 'poultry':
+        return 'chicken'
+    if i['category'] == 'red_meat':
+        return 'lamb' if re.search(r'lamb|mutton', i['id']) else 'beef'
+    if i['category'] == 'seafood':
+        if re.search(r'shrimp', i['id']):
+            return 'shrimp'
+        if re.search(r'calamari|octopus|crab', i['id']):
+            return 'seafood'
+        return 'fish'
+    return None
+
+
+# lib-main-064 is a vegetarian bake: the 300 g roast chicken is a topping (decision S6)
+PTYPE_EXEMPT = {'dish-lib-main-064'}
+
+
+def rule_protein_type(ctx, err):
+    ings = ctx['ings']
+    for d in ctx['dishes']:
+        if d['mealType'] not in ('dinner', 'soup'):
+            continue
+        tot = {}
+        for l in d['ingredients']:
+            i = ings.get(l.get('ingredientId'))
+            if not i or l.get('unit') != 'g' or not l.get('qty') or i['id'] in ('ing-fish-bones',):
+                continue
+            k = _kind(i)
+            if k:
+                tot[k] = tot.get(k, 0) + l['qty']
+        pt = d.get('proteinType')
+        o = 'dish ' + d['id']
+        if not tot:
+            if pt in ('chicken', 'beef', 'lamb', 'fish', 'shrimp') and d['source'] != 'sprint01' and not d['components']:
+                err('%s: proteinType %s but no protein line' % (o, pt))
+            continue
+        main = max(tot, key=tot.get)
+        if pt == 'mixed' or d['id'] in PTYPE_EXEMPT:
+            continue
+        if sum(tot.values()) >= 200 and pt in ('veg', 'eggs', 'dairy', 'legumes', None):
+            err('%s: proteinType %s but the lines hold %s' % (o, pt, tot))
+        elif pt in ('chicken', 'beef', 'lamb', 'fish', 'shrimp', 'seafood'):
+            if 'chicken' in tot and 'shrimp' in tot and pt == 'chicken':
+                continue  # the stricter temperature wins
+            if tot.get(pt, 0) < 0.3 * sum(tot.values()):
+                err('%s: proteinType %s but the lines hold %s (main: %s)' % (o, pt, tot, main))
+
+
+# ---------------------------------------------------------------- her_temp
+def rule_her_temp(ctx, err):
+    for d in ctx['dishes']:
+        if d['mealType'] not in ('dinner', 'soup') and 'breakfast_v2' not in (d.get('tags') or []):
+            continue  # cold-chicken breakfast boxes need no temperature; the bf-* assembled plates are cooked
+        pt = d.get('proteinType')
+        sf = d.get('safety') or {}
+        if pt in ('chicken', 'beef', 'lamb', 'mixed') and sf.get('herTargetTempC') is None:
+            err('dish %s: cooked-meat dish (%s) has no safety.herTargetTempC' % (d['id'], pt))
+
+
+# ---------------------------------------------------------------- shelf_life
+_DUR = re.compile(r'(?:fridge|keeps?|lasts?|keep)\b[^.;,()]{0,14}?\b(\d+)\s*(day|week|month)s?', re.I)
+
+
+def _days(n, unit):
+    return int(n) * {'day': 1, 'week': 7, 'month': 30}[unit.lower()]
+
+
+def rule_shelf_life(ctx, err):
+    for c in ctx['comps'].values():
+        texts = [('notes', c.get('notes') or '')]
+        for s in c['steps']:
+            texts.append(('step', s['text'] if isinstance(s, dict) else s))
+        for src, t in texts:
+            for m in _DUR.finditer(t):
+                if 'freez' in t[max(0, m.start() - 6):m.start()].lower():
+                    continue
+                if _days(m.group(1), m.group(2)) != c['keepsDays']:
+                    err('component %s: %s says %s %s but keepsDays is %s' % (c['id'], src, m.group(1), m.group(2), c['keepsDays']))
+        if re.search(r'1 month|monthly batch', c.get('notes') or '', re.I) and c['keepsDays'] != 30:
+            err('component %s: note says a month, keepsDays %s' % (c['id'], c['keepsDays']))
+
+
+# ---------------------------------------------------------------- finish_hardcoded
+_HARD = re.compile(r'\b(?:into|in|with)\s+(?:the\s+)?\d+(?:\.\d+)?\s?g\s+of\b', re.I)
+
+
+def rule_finish_hardcoded(ctx, err):
+    for c in ctx['comps'].values():
+        for fs in (c.get('prep') or {}).get('finishSteps') or []:
+            if _HARD.search(fs.get('text') or ''):
+                err('component %s: finish step hard-codes a batch size: %r' % (c['id'], fs['text'][:70]))
+
+
+# ---------------------------------------------------------------- step_at_thaw
+def rule_step_at_thaw(ctx, err):
+    for d in ctx['dishes']:
+        for i, s in enumerate(d['steps']):
+            if d.get('service') and re.search(r'\bat thaw\b|when it thaws|to the bag', s['text'], re.I):
+                err('dish %s: step %d is an at-thaw instruction (belongs in prepTasks): %r' % (d['id'], i, s['text'][:60]))
+
+
+# ---------------------------------------------------------------- one_window
+_WIN = re.compile(r'(\d+)\s*(?:-|–|to)\s*(\d+)\s*h\b')
+
+
+def rule_one_window(ctx, err):
+    for d in ctx['dishes']:
+        if d['source'] == 'library_v5':
+            continue
+        texts = [d.get('summary') or '', (d.get('freezer') or {}).get('labelNote') or '', (d.get('safety') or {}).get('note') or '']
+        texts += [t['title'] for t in d['prepTasks']]
+        texts += [p.get('text', '') for p in (d.get('service') or {}).get('pull', [])]
+        wins = {(m.group(1), m.group(2)) for t in texts for m in _WIN.finditer(t)}
+        if len(wins) > 1:
+            err('dish %s: more than one marinating window in its text: %s' % (d['id'], sorted(wins)))
+
+
+# ---------------------------------------------------------------- step_vs_ingredient
+def rule_step_vs_ingredient(ctx, err):
+    for d in ctx['dishes']:
+        eggs = sum(l['qty'] for l in d['ingredients'] if l.get('ingredientId') == 'ing-egg' and l.get('unit') == 'pc' and l.get('qty'))
+        if not eggs:
+            continue
+        for s in d['steps']:
+            m = re.search(r'\b(?:whisk|beat|crack|use|mix)\s+(\d+)\s+(?:large\s+)?eggs', s['text'], re.I)
+            if m and int(m.group(1)) != round(eggs):
+                err('dish %s: step uses %s eggs but the ingredient list has %g' % (d['id'], m.group(1), eggs))
+
+
+# ---------------------------------------------------------------- fish_names
+def rule_fish_names(ctx, err):
+    ings = ctx['ings']
+    for d in ctx['dishes']:
+        for l in d['ingredients']:
+            i = ings.get(l.get('ingredientId'))
+            if not i or i['category'] not in MEAT_CAT:
+                continue
+            nm = l.get('name') or ''
+            if i['category'] == 'seafood' and _kind(i) == 'fish' and not AR.search(nm):
+                err('dish %s: fish line "%s" has no Arabic market name in its name' % (d['id'], nm))
+            if re.match(r'^(or |cut |cubed|chunks)', nm, re.I) or (nm[:1].islower()):
+                err('dish %s: protein line name "%s" is a fragment' % (d['id'], nm))
+
+
+# ---------------------------------------------------------------- temp_c
+def rule_temp_c(ctx, err):
+    for d in ctx['dishes']:
+        for i, s in enumerate(d['steps']):
+            if s.get('tempC') is not None and s['tempC'] > 90:
+                err('dish %s: step %d tempC %s is an oven/pan temperature, not a probe temperature: %r' % (d['id'], i, s['tempC'], s['text'][:50]))
+
+
+# ---------------------------------------------------------------- cooked_in_bowl
+def rule_cooked_in_bowl(ctx, err):
+    for d in ctx['dishes']:
+        txt = ' '.join(s['text'] for s in d['steps'])
+        if re.search(r'(ladle|pour)[^.]{0,80}boiling[^.]{0,80}(63|her bowl)', txt, re.I) or re.search(r'cover her bowl', txt, re.I):
+            err('dish %s: her 63 C cannot be verified by ladling hot broth over raw slices' % d['id'])
+        if re.search(r'raw-sliced', (d.get('freezer') or {}).get('labelNote') or '', re.I):
+            err('dish %s: freezer note says raw-sliced beef for a TTC plate' % d['id'])
+
+
+# ---------------------------------------------------------------- whole_cut
+WHOLE_CUT_IDS = ['dish-lib-main-%s' % n for n in ('058', '069', '025', '062', '093', '094', '099', '100', '123', '146', '159', '160', '161', '162', '164')]
+
+
+def rule_whole_cut(ctx, err):
+    by = {d['id']: d for d in ctx['dishes']}
+    for did in WHOLE_CUT_IDS:
+        d = by.get(did)
+        if not d:
+            continue
+        sf = d['safety']
+        if not sf.get('wholeCut') or sf.get('hisMinC') is None or sf.get('hisMaxC') is None:
+            err('%s: whole beef/lamb cut needs safety.wholeCut and hisMinC/hisMaxC' % did)
+        if sf.get('herTargetTempC') != 63:
+            err('%s: whole cut her target must be 63' % did)
+    for d in ctx['dishes']:
+        sf = d.get('safety') or {}
+        if sf.get('wholeCut'):
+            txt = ' '.join([s['text'] for s in d['steps']] + [sf.get('note') or '', (d.get('service') or {}).get('herNote') or ''])
+            if not re.search(r'rest[^.;]{0,30}3\s*min|3\s*min[^.;]{0,20}rest', txt, re.I):
+                err('%s: whole cut: her rest (3 min after 63 C) is not stated' % d['id'])
+
+
+# ---------------------------------------------------------------- breakfast_light
+BREAKFAST_LIGHT = ['dish-lib-light-%s' % n for n in ('008', '012', '013', '016', '018', '020', '021', '024', '030')]
+
+
+def rule_breakfast_light(ctx, err):
+    by = {d['id']: d for d in ctx['dishes']}
+    for did in BREAKFAST_LIGHT:
+        if did in by and by[did]['mealType'] != 'breakfast':
+            err('%s: breakfast-sized plate is tagged %s' % (did, by[did]['mealType']))
+
+
+# ---------------------------------------------------------------- arabic_text
+def rule_arabic_text(ctx, err):
+    for c in ctx['comps'].values():
+        for i, s in enumerate(c['steps']):
+            if not (isinstance(s, dict) and AR.search(s.get('textAr') or '')):
+                err('component %s: step %d has no Arabic' % (c['id'], i))
+    for d in ctx['dishes']:
+        for p in (d.get('service') or {}).get('pull', []):
+            ta = p.get('textAr') or ''
+            if not AR.search(ta) or ta.strip() == (p.get('text') or '').strip():
+                err('dish %s: service.pull line "%s" has no real Arabic' % (d['id'], (p.get('text') or '')[:40]))
+
+
+# ---------------------------------------------------------------- step_order
+_WAIT = re.compile(r'\b(?:rest|drain|salt(?:ed)?|stand|chill|soak)\b.{0,40}\b\d+\s*min', re.I)
+
+
+def rule_step_order(ctx, err):
+    for d in ctx['dishes']:
+        sv = d.get('service') or {}
+        nfire = len(sv.get('fire') or [])
+        if not nfire:
+            continue
+        for i, s in enumerate(d['steps']):
+            if i >= nfire and _WAIT.search(s['text']) and not re.search(r'earlier|^(grill|sear|cook|rest the|plate|serve)', s['text'], re.I):
+                err('dish %s: step %d ("%s") is a wait after the cooking steps; move it to the start of fire' % (d['id'], i, s['text'][:50]))
+
+
+# ---------------------------------------------------------------- passive_min
+def rule_passive_min(ctx, err):
+    for c in ctx['comps'].values():
+        p = c.get('prep') or {}
+        for s in c['steps']:
+            t = s['text'] if isinstance(s, dict) else s
+            m = re.search(r'\b(?:marinate|rest|chill|soak|brine|ferment)\b[^.;]{0,60}?\b(\d+)\s*h\b', t, re.I)
+            if m and p.get('passiveMin', 0) < int(m.group(1)) * 60:
+                err('component %s: step says %s h but prep.passiveMin is %s' % (c['id'], m.group(1), p.get('passiveMin')))
+        eq = (p.get('resource') or '')
+        txt = ' '.join(s['text'] if isinstance(s, dict) else s for s in c['steps'])
+        if eq == 'oven' and re.search(r'air fryer', txt, re.I) and not re.search(r'\boven\b', txt, re.I):
+            err('component %s: resource is oven but the steps use the air fryer' % c['id'])
+
+
+# ---------------------------------------------------------------- session_components
+def rule_session_components(ctx, err):
+    used = {r['componentId'] for d in ctx['dishes'] for r in d.get('components') or []}
+    for c in ctx['comps'].values():
+        sess = (c.get('prep') or {}).get('session')
+        if sess is not None and sess not in ('friday', 'saturday', 'midweek'):
+            err('component %s: bad prep.session %r' % (c['id'], sess))
+        if sess == 'saturday' and c['id'] not in used:
+            err('component %s: prep.session=saturday but no dish references it' % c['id'])
+
+
+# ---------------------------------------------------------------- timers
+def rule_timers(ctx, err):
+    for d in ctx['dishes']:
+        for s in (d.get('service') or {}).get('fire') or []:
+            m = re.search(r'(\d+)\s*(?:-\s*\d+\s*)?min(?:utes)? per side', s.get('text') or '')
+            if m and s.get('minutes') is not None and s['minutes'] < int(m.group(1)) * 2 - 1:
+                err('dish %s: fire timer %s min but the text says %s min per side' % (d['id'], s['minutes'], m.group(1)))
+
+
+# ---------------------------------------------------------------- variant_tags
+def rule_variant_tags(ctx, err):
+    groups = {}
+    for d in ctx['dishes']:
+        for t in d.get('tags') or []:
+            if t.startswith('variant:'):
+                if not re.fullmatch(r'variant:[a-z0-9]+(-[a-z0-9]+)*', t):
+                    err('dish %s: bad variant tag %r' % (d['id'], t))
+                groups.setdefault(t, []).append(d['id'])
+    for t, ids in groups.items():
+        if len(ids) < 2:
+            err('variant tag %s is on one dish only (%s)' % (t, ids))
+
+
+# ---------------------------------------------------------------- total_min
+def rule_total_min(ctx, err):
+    for d in ctx['dishes']:
+        if d['source'] == 'library_v5' or d.get('service'):
+            tm = d.get('totalMin')
+            if not tm:
+                continue
+            ssum = sum(s.get('minutes') or 0 for s in d['steps'])
+            sv = d.get('service') or {}
+            if sv.get('fire'):
+                end = max((f.get('atMin', 0) + (f.get('minutes') or 0)) for f in sv['fire'])
+                if end > tm + 5:
+                    err('dish %s: fire ends at %d min but totalMin is %s' % (d['id'], end, tm))
+            elif ssum > tm + 8:
+                err('dish %s: steps add to %d min but totalMin is %s' % (d['id'], ssum, tm))
+
+
+# ---------------------------------------------------------------- depends_on
+def rule_depends_on(ctx, err):
+    for d in ctx['dishes']:
+        by = {t['id']: t for t in d['prepTasks']}
+        for t in d['prepTasks']:
+            for dep in t.get('dependsOn') or []:
+                if dep in by and by[dep]['when'] != t['when']:
+                    err('dish %s: task %s (%s) depends on %s (%s): dependsOn must stay inside the same `when`' % (d['id'], t['id'], t['when'], dep, by[dep]['when']))
+
+
+RULES = [rule_acid_freezer, rule_protein_qty, rule_keep_days, rule_substitutions, rule_protein_type, rule_her_temp, rule_shelf_life,
+         rule_finish_hardcoded, rule_step_at_thaw, rule_one_window, rule_step_vs_ingredient, rule_fish_names, rule_temp_c, rule_cooked_in_bowl,
+         rule_whole_cut, rule_breakfast_light, rule_arabic_text, rule_step_order, rule_passive_min, rule_session_components, rule_timers,
+         rule_variant_tags, rule_total_min, rule_depends_on]
+
+
+def run(data, ings, err):
+    ctx = dict(dishes=data['dishes.json'], comps={c['id']: c for c in data['components.json']}, ings=ings, subs=data['substitutions.json'])
+    for r in RULES:
+        r(ctx, err)

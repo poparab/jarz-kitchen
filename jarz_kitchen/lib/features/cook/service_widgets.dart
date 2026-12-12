@@ -1,12 +1,22 @@
 // Shared pieces of a dish's service card (Pull -> Fire -> Finish + her plate), used by Cook mode
 // and by the Today screen so there is exactly one rendering.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:intl/intl.dart';
 
-import '../../core/db/database.dart' show PrepBatch;
+import '../../core/clock.dart';
+import '../../core/db/database.dart' show Dish, PrepBatch;
 import '../../core/l10n/l10n.dart';
 import '../../core/models/models.dart';
+import '../../core/providers.dart' show dateOnly;
+import '../prep/at_thaw.dart' show atThawComponentIds;
+import '../track/track_widgets.dart' show personLabelOf;
+import '../prep/prep_list.dart' show MiseComponent;
+import 'cook_timer.dart';
+import 'cook_timers_provider.dart';
 import '../../core/theme/app_theme.dart';
 
 /// Picks the Arabic text when the app is in Arabic and it exists.
@@ -36,12 +46,46 @@ IconData serviceApplianceIcon(String? a) => switch (a) {
       _ => Icons.back_hand_outlined,
     };
 
-/// Second line of a pull item: the prepped batch it comes from (made, use-by, left), or a warning
-/// that none is in stock. Null for lines that are not a component. Shared by Today and Cook mode.
-({String text, bool missing})? pullStockLine(BuildContext c, PullItem item, PrepBatch? batch) {
+/// Why a pull item may have no prepped batch (W3-01): only [fromPrep] is a real shortage.
+enum PullNeed { fromPrep, atThaw, makeFresh, notPlanned }
+
+/// Decides what a pull line expects from stock.
+/// - [PullNeed.notPlanned]: the dish is not on the plan for [cookDay] (opened from the Library), so
+///   there is no stock plan to check against.
+/// - [PullNeed.atThaw]: the item is a marinade mixed on the cook day (at-thaw rule).
+/// - [PullNeed.makeFresh]: one of the dish's own steps makes the component on the cook day.
+/// - otherwise [PullNeed.fromPrep]: it should be a prepped batch in the fridge.
+PullNeed pullNeedFor({
+  required PullItem item,
+  required Dish dish,
+  required Map<String, MiseComponent> components,
+  required DateTime cookDay,
+  required bool plannedOnCookDay,
+}) {
+  final id = item.componentId;
+  if (id == null) return PullNeed.fromPrep;
+  if (!plannedOnCookDay) return PullNeed.notPlanned;
+  // One at-thaw rule for Prep, Today and Cook (prep/at_thaw.dart).
+  if (atThawComponentIds(dish: dish, components: components, cookDay: dateOnly(cookDay)).contains(id)) return PullNeed.atThaw;
+  final card = ServiceCard.parse(dish.serviceJson);
+  final makes = card.fire.any((f) => f.makesComponentId == id) ||
+      decodeList(dish.stepsJson, CookStep.fromJson).any((s) => s.makesComponentId == id);
+  if (makes) return PullNeed.makeFresh;
+  return PullNeed.fromPrep;
+}
+
+/// Second line of a pull item: the prepped batch it comes from (made, use-by, left), or what is
+/// expected when none is in stock. Null for lines that are not a component, and for dishes not planned
+/// today. Only [PullNeed.fromPrep] can be `missing` (red). Shared by Today and Cook mode.
+({String text, bool missing})? pullStockLine(BuildContext c, PullItem item, PrepBatch? batch, {PullNeed need = PullNeed.fromPrep}) {
   if (item.componentId == null) return null;
   if (batch == null) {
-    return (text: c.tr('No prepped batch in stock (tick it in Prep when it is made)', 'مفيش دفعة جاهزة في المخزون (علّمها في التحضير لما تخلص)'), missing: true);
+    return switch (need) {
+      PullNeed.fromPrep => (text: c.tr('No prepped batch in stock (tick it in Prep when it is made)', 'مفيش دفعة جاهزة في المخزون (علّمها في التحضير لما تخلص)'), missing: true),
+      PullNeed.atThaw => (text: c.tr('Mixed when the protein thaws', 'بتتخلط وقت فك البروتين'), missing: false),
+      PullNeed.makeFresh => (text: c.tr('Made fresh while cooking', 'بتتعمل طازة وانت بتطبخ'), missing: false),
+      PullNeed.notPlanned => null,
+    };
   }
   final df = DateFormat('EEE d MMM', Localizations.localeOf(c).toLanguageTag());
   return (
@@ -127,13 +171,13 @@ class PullTile extends StatelessWidget {
       );
 }
 
-/// One fire step: minute offset, text, temperature. A timer button shows only when [onTimer] is set
-/// (Cook mode); [compact] drops the card for the read-only list on Today.
+/// One fire step: minute offset, text, temperature. A timer button shows only when [timerLabel] is set
+/// (Cook mode; it names the timer); [compact] drops the card for the read-only list on Today.
 class FireStepTile extends StatelessWidget {
   final FireStep step;
-  final VoidCallback? onTimer;
+  final String? timerLabel;
   final bool compact;
-  const FireStepTile({super.key, required this.step, this.onTimer, this.compact = false});
+  const FireStepTile({super.key, required this.step, this.timerLabel, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
@@ -174,18 +218,10 @@ class FireStepTile extends StatelessWidget {
               padding: const EdgeInsets.only(top: 4),
               child: Chip(avatar: const Icon(Icons.thermostat, size: 18), label: Text(ar ? '${f.tempC} °م' : '${f.tempC} °C')),
             ),
-          if (f.minutes != null && onTimer != null)
+          if (f.minutes != null && timerLabel != null)
             Padding(
               padding: const EdgeInsets.only(top: AppSpace.s),
-              child: SizedBox(
-                height: 56,
-                width: double.infinity,
-                child: FilledButton.tonalIcon(
-                  onPressed: onTimer,
-                  icon: const Icon(Icons.timer_outlined),
-                  label: Text(context.tr('Start timer: ${f.minutes} min', 'ابدأ المؤقت: ${f.minutes} دقيقة'), style: const TextStyle(fontSize: 18)),
-                ),
-              ),
+              child: StartTimerButton(label: timerLabel!, minutes: f.minutes!),
             ),
         ]),
       ),
@@ -216,11 +252,93 @@ class HerPlateNote extends StatelessWidget {
               for (var i = 0; i < lines.length; i++)
                 Padding(
                   padding: EdgeInsets.only(top: i == 0 ? 0 : 4),
-                  child: Text(i == 0 ? '${context.tr('Her plate', 'طبق ريم')}: ${lines[i]}' : lines[i], style: TextStyle(fontSize: fontSize)),
+                  child: Text(i == 0 ? '${context.tr('${personLabelOf(context, 'her')}\'s plate', 'طبق ${personLabelOf(context, 'her')}')}: ${lines[i]}' : lines[i], style: TextStyle(fontSize: fontSize)),
                 ),
             ]),
           ),
         ]),
+      ),
+    );
+  }
+}
+
+
+/// "Start timer: 8 min" that turns into the running countdown with a Stop button (W3-21). The timer
+/// itself lives in [cookTimersProvider], so leaving the screen and coming back shows it still running;
+/// a second tap while it runs starts nothing.
+class StartTimerButton extends ConsumerStatefulWidget {
+  final String label;
+  final int minutes;
+  final String? caption;
+  final double height;
+  final double fontSize;
+  const StartTimerButton({super.key, required this.label, required this.minutes, this.caption, this.height = 56, this.fontSize = 18});
+
+  @override
+  ConsumerState<StartTimerButton> createState() => _StartTimerButtonState();
+}
+
+class _StartTimerButtonState extends ConsumerState<StartTimerButton> {
+  Timer? _t;
+
+  @override
+  void initState() {
+    super.initState();
+    _t = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && _mine(ref.read(cookTimersProvider)) != null) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  CookTimer? _mine(List<CookTimer> all) {
+    for (final t in all) {
+      if (t.label == widget.label) return t;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final timer = _mine(ref.watch(cookTimersProvider));
+    final n = ref.read(cookTimersProvider.notifier);
+    final now = ref.read(clockProvider.notifier).now();
+    final cap = widget.caption == null ? '' : ' (${widget.caption})';
+    if (timer != null) {
+      final done = timer.isDone(now);
+      return SizedBox(
+        height: widget.height,
+        width: double.infinity,
+        child: FilledButton.tonalIcon(
+          style: done ? FilledButton.styleFrom(backgroundColor: AppColors.chili.withValues(alpha: 0.25)) : null,
+          onPressed: () => n.cancel(timer.id),
+          icon: Icon(done ? Icons.notifications_active_outlined : Icons.stop_circle_outlined, size: 28),
+          label: Text(
+              done
+                  ? context.tr('Done! Tap to clear', 'خلص! اضغط للمسح')
+                  : context.tr('Running ${formatCountdown(timer.remainingSec(now))}: tap to stop', 'شغال ${formatCountdown(timer.remainingSec(now))}: اضغط للإيقاف'),
+              style: TextStyle(fontSize: widget.fontSize)),
+        ),
+      );
+    }
+    return SizedBox(
+      height: widget.height,
+      width: double.infinity,
+      child: FilledButton.tonalIcon(
+        onPressed: () {
+          final ok = n.start(widget.label, widget.minutes * 60);
+          if (!ok) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(context.tr('Too many timers running', 'مؤقتات كتير شغالة'))));
+          }
+        },
+        icon: const Icon(Icons.timer_outlined, size: 28),
+        label: Text(context.tr('Start timer: ${widget.minutes} min$cap', 'ابدأ المؤقت: ${widget.minutes} دقيقة$cap'), style: TextStyle(fontSize: widget.fontSize)),
       ),
     );
   }

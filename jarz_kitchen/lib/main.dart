@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/clock.dart';
 import 'core/data/seeder.dart';
+import 'core/l10n/person_names.dart';
 import 'core/data/settings_repo.dart';
 import 'core/db/database.dart';
 import 'core/l10n/l10n.dart';
@@ -16,6 +18,7 @@ import 'core/providers.dart';
 import 'core/router.dart';
 import 'core/sync/sync_providers.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/tap_guard.dart';
 import 'features/freezer/freezer_repository.dart';
 import 'features/security/app_lock.dart';
 import 'features/track/reminders.dart';
@@ -69,7 +72,7 @@ class JarzKitchenApp extends ConsumerWidget {
       locale: ref.watch(appLocaleProvider),
       supportedLocales: supportedAppLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      builder: (context, child) => AppLock(child: _AppLifecycle(child: SyncLifecycle(child: child!))),
+      builder: (context, child) => PersonNamesScope(child: AppLock(child: _AppLifecycle(child: SyncLifecycle(child: child!)))),
     );
   }
 }
@@ -86,11 +89,13 @@ class _AppLifecycle extends ConsumerStatefulWidget {
 
 class _AppLifecycleState extends ConsumerState<_AppLifecycle> with WidgetsBindingObserver {
   final _subs = <StreamSubscription<String>>[];
+  ClockTicker? _ticker;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _ticker = ClockTicker(ref.read(clockProvider.notifier))..start();
     _subs.add(NotificationsService.instance.onTap.listen(_go));
     if (!kIsWeb) _subs.add(widgetClicks().listen(_go));
     WidgetsBinding.instance.addPostFrameCallback((_) => _onStart());
@@ -117,7 +122,12 @@ class _AppLifecycleState extends ConsumerState<_AppLifecycle> with WidgetsBindin
     await setSetting(db, 'notifications.asked', 'true');
   }
 
-  Future<void> _housekeeping() async {
+  final _housekeepingGuard = OnceGuard();
+
+  /// One run at a time: start and resume can overlap, and the jobs are not re-entrant.
+  Future<void> _housekeeping() => _housekeepingGuard.run(_housekeepingNow);
+
+  Future<void> _housekeepingNow() async {
     final db = ref.read(dbProvider);
     for (final job in <Future<void> Function()>[
       () => backfillSharedSettings(db),
@@ -142,12 +152,16 @@ class _AppLifecycleState extends ConsumerState<_AppLifecycle> with WidgetsBindin
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _housekeeping();
+    if (state == AppLifecycleState.resumed) {
+      ref.read(clockProvider.notifier).refresh();
+      _housekeeping();
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _ticker?.stop();
     for (final s in _subs) {
       s.cancel();
     }

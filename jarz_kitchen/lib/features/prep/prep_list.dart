@@ -8,24 +8,15 @@ import 'dart:math' as math;
 
 import '../../core/db/database.dart';
 import '../../core/models/models.dart';
+import 'at_thaw.dart' show pastWindow;
+import 'prep_constants.dart' as pc;
 import 'scheduler.dart';
+
+export 'prep_constants.dart' show sessionWindowMin;
 
 /// Safety margin on every batch (contract: 1.15).
 const batchBuffer = 1.15;
 
-/// Mid-week session is capped at two hours.
-const midweekCapMin = 120;
-
-/// Friday big prep window 17:00-20:30 (includes the shop walk) and the Saturday short session.
-const fridayWindowMin = 210;
-const saturdayWindowMin = 60;
-
-/// Window (minutes) of a prep session kind: friday | saturday | midweek.
-int sessionWindowMin(String kind) => switch (kind) {
-      'friday' => fridayWindowMin,
-      'midweek' => midweekCapMin,
-      _ => saturdayWindowMin,
-    };
 
 /// Default mid-week session day: Tuesday = index 4.
 const defaultMidweekIndex = 4;
@@ -107,7 +98,7 @@ class MiseComponent {
 
   /// Fridge days of the base (a safe default when the seed has none).
   int get fridgeDays => keepsDays ?? 3;
-  int get freezerShelfDays => freezerDays ?? 90;
+  int get freezerShelfDays => freezerDays ?? pc.freezerShelfDays;
   String get unit => yieldUnit ?? 'g';
   String nameFor(bool arabic) => arabic && (nameAr ?? '').isNotEmpty ? nameAr! : name;
 }
@@ -120,7 +111,11 @@ class MiseNeed {
   final String? unit;
   final String dishId;
   final String dishName;
-  const MiseNeed({required this.componentId, required this.day, required this.qty, this.unit, this.dishId = '', this.dishName = ''});
+
+  /// The dish's Friday "marinate (fridge, up to N h)" step runs out before this dinner, so a
+  /// non-freezable marinade is mixed on the cook day instead of in a prep session.
+  final bool windowPassed;
+  const MiseNeed({required this.componentId, required this.day, required this.qty, this.unit, this.dishId = '', this.dishName = '', this.windowPassed = false});
 }
 
 /// Active stock of a component (from [PrepBatch] rows).
@@ -186,6 +181,14 @@ class PlannedBatch {
   /// An acid marinade that is mixed on the cook day when the chicken is taken out (not a prep-session
   /// job): it needs no task in any session, but its ingredients are still shopped for.
   final bool atThaw;
+
+  /// Acid lines (lemon, lime, vinegar, juice...) kept out of a freezable marinade: they are added when
+  /// the bag thaws, never frozen with the meat (house rule). Scaled to this batch.
+  final List<IngredientLine> atThawLines;
+
+  /// Shelf life in days, fixed when the batch is planned: ticking the jar uses made-on + this, so
+  /// moving the session day afterwards never shortens it.
+  final int? storedShelfDays;
   const PlannedBatch({
     required this.key,
     required this.componentId,
@@ -213,14 +216,49 @@ class PlannedBatch {
     this.why,
     this.whyAr,
     this.atThaw = false,
+    this.atThawLines = const [],
+    this.storedShelfDays,
   });
 
   int get totalMin => activeMin + passiveMin;
+
+  /// The same batch with a few fields changed (re-sessioned catch-up work, merged split-freeze task).
+  PlannedBatch copyWith({String? session, double? qty, int? activeMin, int? passiveMin, bool? atThaw}) => PlannedBatch(
+        key: key,
+        componentId: componentId,
+        name: name,
+        nameAr: nameAr,
+        role: role,
+        session: session ?? this.session,
+        frozen: frozen,
+        needQty: needQty,
+        qty: qty ?? this.qty,
+        unit: unit,
+        scale: scale,
+        lines: lines,
+        steps: steps,
+        activeMin: activeMin ?? this.activeMin,
+        passiveMin: passiveMin ?? this.passiveMin,
+        resource: resource,
+        who: who,
+        container: container,
+        containerAr: containerAr,
+        useBy: useBy,
+        firstNeedDay: firstNeedDay,
+        lastNeedDay: lastNeedDay,
+        forDishes: forDishes,
+        why: why,
+        whyAr: whyAr,
+        atThaw: atThaw ?? this.atThaw,
+        atThawLines: atThawLines,
+        storedShelfDays: storedShelfDays,
+      );
   String get location => frozen ? 'freezer' : 'fridge';
 
   /// Shelf life in days (fridge keepsDays, or freezer days when frozen) for a batch made in the
   /// session held on [sessionDay].
   int shelfDays(DateTime sessionDay) {
+    if (storedShelfDays != null) return storedShelfDays!;
     final n = dayIndex(sessionDay, useBy);
     return n < 0 ? 0 : n;
   }
@@ -261,6 +299,8 @@ class PlannedBatch {
         if (why != null) 'why': why,
         if (whyAr != null) 'whyAr': whyAr,
         if (atThaw) 'atThaw': true,
+        if (atThawLines.isNotEmpty) 'atThawLines': atThawLines.map((e) => e.toJson()).toList(),
+        if (storedShelfDays != null) 'shelfDays': storedShelfDays,
       };
 
   factory PlannedBatch.fromJson(Map<String, dynamic> j) => PlannedBatch(
@@ -290,6 +330,8 @@ class PlannedBatch {
         why: j['why'] as String?,
         whyAr: j['whyAr'] as String?,
         atThaw: j['atThaw'] == true,
+        atThawLines: (j['atThawLines'] as List?)?.whereType<Map>().map((m) => IngredientLine.fromJson(Map<String, dynamic>.from(m))).toList() ?? const [],
+        storedShelfDays: (j['shelfDays'] as num?)?.round(),
       );
 }
 
@@ -354,8 +396,6 @@ class PrepList {
   List<PlannedBatch> atThawFor(String session) => [for (final b in batches) if (b.session == session && b.atThaw) b];
   bool get isEmpty => batches.isEmpty;
 
-  /// Sum of active + passive minutes of the session's batches (rough load, ignores parallel work).
-  int minutesFor(String session) => forSession(session).fold(0, (m, b) => m + b.activeMin);
 }
 
 /// Active minutes after sub-linear scaling: x(1 + 0.3 (scale - 1)), at least 1.
@@ -400,6 +440,19 @@ String _dayNameAr(int i) => _dayNamesAr[i.clamp(0, 6)];
 
 String _sessionLabel(String s) => switch (s) { 'friday' => 'Friday', 'saturday' => 'Saturday', _ => 'mid-week' };
 String _sessionLabelAr(String s) => switch (s) { 'friday' => 'الجمعة', 'saturday' => 'السبت', _ => 'منتصف الأسبوع' };
+
+final _acidWord = RegExp(r'lemon|lime|vinegar|orange|pomegranate|citrus|tamarind', caseSensitive: false);
+final _notAcid = RegExp(r'lemongrass|lemon grass|leaf|leaves|zest|peel|rind|kaffir', caseSensitive: false);
+
+/// An acid ingredient (lemon, lime, vinegar, orange or pomegranate juice or molasses, tamarind).
+/// Lemongrass, lime leaves and zest are not acids. Acid never freezes with the meat.
+bool isAcidLine(IngredientLine l) => _acidWord.hasMatch(l.name) && !_notAcid.hasMatch(l.name);
+
+/// The one rule for "this marinade need is mixed on the cook day": a marinade that cannot be frozen
+/// and whose fridge life (or whose dish's marinate window) ends before the dinner. [dayIdx] counts
+/// from the prep-week Friday. Used by the prep list, the cook-day note, the bag label and Today.
+bool needIsAtThaw(MiseComponent c, int dayIdx, {bool windowPassed = false}) =>
+    c.role == 'marinade' && !c.freezable && dayIdx > 0 && (windowPassed || dayIdx > c.fridgeDays);
 
 final _rawName = RegExp(r'\braw\b|kofta|kebab|mince|minced');
 
@@ -473,9 +526,10 @@ PrepList buildPrepList({
     final list = byComp[cid]!..sort((a, b) => a.day.compareTo(b.day));
     final accs = <String, _Acc>{};
     final raw = isRawComponent(c);
-    final rawLimit = math.min(c.fridgeDays, 2);
+    final rawLimit = math.min(c.fridgeDays, pc.fridgeDinnerDays);
     final rawLeft = <(MiseNeed, int, double)>[];
     final open = <(MiseNeed, int, double)>[];
+    final atThawNeeds = <(MiseNeed, int, double)>[];
     for (final n in list) {
       final d = dayIndex(weekStart, n.day);
       var qty = n.qty;
@@ -490,6 +544,10 @@ PrepList buildPrepList({
         qty -= take;
       }
       if (qty <= 1e-9) continue;
+      if (needIsAtThaw(c, d, windowPassed: n.windowPassed)) {
+        atThawNeeds.add((n, d, qty));
+        continue;
+      }
       if (raw) {
         rawLeft.add((n, d, qty));
         continue;
@@ -553,18 +611,29 @@ PrepList buildPrepList({
       }
     }
     final ordered = accs.values.toList()..sort((a, b) => sessionIdx[a.session]!.compareTo(sessionIdx[b.session]!));
-    for (var ai = 0; ai < ordered.length; ai++) {
-      final a = ordered[ai];
-      final first = ai == 0 || ordered.first.session == a.session ? null : ordered.first;
+    PlannedBatch make(_Acc a, {_Acc? first, bool atThaw = false}) {
       final need = a.qty;
       final qty = need * buffer;
       final y = c.yieldQty;
       final scale = (y != null && y > 0) ? qty / y : 1.0;
       final p = c.prep;
-      final useBy = _dayAt(weekStart, sessionIdx[a.session]! + (a.frozen ? c.freezerShelfDays : c.fridgeDays));
+      final shelf = a.frozen ? c.freezerShelfDays : c.fridgeDays;
+      final useBy = _dayAt(weekStart, sessionIdx[a.session]! + shelf);
       final resource = const ['hands', 'burner', 'oven', 'passive'].contains(p.resource) ? p.resource : 'hands';
-      batches.add(PlannedBatch(
-        key: '$cid@${a.session}${a.frozen ? '~frozen' : ''}',
+      // House rule: acid never goes into a freezable marinade (it would freeze with the meat). Any
+      // acid line is held back and added at thaw, even when the seed forgot to move it to `finish`.
+      final holdBack = c.role == 'marinade' && c.freezable;
+      final scaled = scaleLines(c.lines, scale);
+      final lines = holdBack ? [for (final l in scaled) if (!isAcidLine(l)) l] : scaled;
+      final atThawLines = holdBack
+          ? [
+              for (final l in scaled)
+                if (isAcidLine(l)) l,
+              ...scaleLines(c.finish, scale),
+            ]
+          : const <IngredientLine>[];
+      return PlannedBatch(
+        key: '$cid@${a.session}${a.frozen ? '~frozen' : ''}${atThaw ? '~atthaw' : ''}',
         componentId: cid,
         name: c.name,
         nameAr: c.nameAr,
@@ -575,7 +644,7 @@ PrepList buildPrepList({
         qty: qty,
         unit: c.unit,
         scale: scale,
-        lines: scaleLines(c.lines, scale),
+        lines: lines,
         steps: componentOnlySteps(c.role, c.steps),
         activeMin: scaledActiveMin(p.activeMin, scale),
         passiveMin: p.passiveMin,
@@ -593,10 +662,30 @@ PrepList buildPrepList({
         whyAr: first == null
             ? null
             : 'دفعة طازجة: دفعة ${_sessionLabelAr(first.session)} بتعيش ${c.fridgeDays} أيام فمش بتوصل ${_dayNameAr(a.first)}.',
-        // Acid marinades go on at thaw: a marinade that Friday's fridge batch cannot reach is mixed
-        // on the cook day, never made as a mid-week batch for that same evening's dinner.
-        atThaw: !a.frozen && c.role == 'marinade' && a.session != 'friday',
-      ));
+        // A marinade that cannot be made in advance (the fridge life or the dish's marinate window ends
+        // before the dinner) is mixed on the cook day: no task in any session, shopping still counts.
+        // A batch the window fitter moved to another session stays a real task.
+        atThaw: atThaw,
+        atThawLines: atThawLines,
+        storedShelfDays: shelf,
+      );
+    }
+
+    for (var ai = 0; ai < ordered.length; ai++) {
+      final a = ordered[ai];
+      final first = ai == 0 || ordered.first.session == a.session ? null : ordered.first;
+      batches.add(make(a, first: first));
+    }
+    if (atThawNeeds.isNotEmpty) {
+      final f = atThawNeeds.first;
+      final session = f.$1.windowPassed && f.$2 <= c.fridgeDays
+          ? 'friday'
+          : (sessionIdx['midweek']! <= f.$2 ? 'midweek' : 'friday');
+      final acc = _Acc(session, false);
+      for (final e in atThawNeeds) {
+        acc.add(e.$1, e.$2, e.$3);
+      }
+      batches.add(make(acc, atThaw: true));
     }
   }
   batches.sort((a, b) {
@@ -636,14 +725,37 @@ String _qtyText(double q, String unit) {
   return '$v $unit';
 }
 
+const _arUnits = {'g': 'ج', 'kg': 'كجم', 'ml': 'مل', 'l': 'لتر', 'pc': 'حبة', 'tsp': 'معلقة صغيرة', 'tbsp': 'معلقة كبيرة'};
+
+/// [_qtyText] for Arabic text: the Arabic unit word, number and unit kept in order by left-to-right marks.
+String _qtyTextAr(double q, String unit) {
+  final v = _qtyText(q, '').trim();
+  final u = unit.trim();
+  return '\u200E$v ${_arUnits[u.toLowerCase()] ?? u}\u200E'.trim();
+}
+
 /// The session's component tasks for the scheduler (plus one labelling task at the end).
 List<SessionTask> miseSessionTasks(PrepList list, String session) {
   final out = <SessionTask>[];
   final terminals = <String>[];
-  for (final b in list.forSession(session)) {
+  final inSession = list.forSession(session);
+  for (final b0 in inSession) {
+    // A component cooked once and split into a fridge part and a freezer part is ONE task with two outputs.
+    final sibling = b0.frozen
+        ? null
+        : inSession.where((o) => o.frozen && o.componentId == b0.componentId).firstOrNull;
+    if (b0.frozen && inSession.any((o) => !o.frozen && o.componentId == b0.componentId)) continue;
+    final b = sibling == null
+        ? b0
+        : b0.copyWith(
+            qty: b0.qty + sibling.qty,
+            activeMin: math.max(b0.activeMin, sibling.activeMin),
+            passiveMin: math.max(b0.passiveMin, sibling.passiveMin),
+          );
     final rank = kitchenRank(b);
-    final title = 'Make ${b.name}${b.frozen ? ' (freeze)' : ''} - ${_qtyText(b.qty, b.unit)}';
-    final titleAr = 'حضّر ${b.nameAr ?? b.name}${b.frozen ? ' (للفريزر)' : ''} - ${_qtyText(b.qty, b.unit)}';
+    final part = sibling != null;
+    final title = 'Make ${b.name}${b.frozen ? ' (freeze)' : (part ? ' (part to freeze)' : '')} - ${_qtyText(b.qty, b.unit)}';
+    final titleAr = 'حضّر ${b.nameAr ?? b.name}${b.frozen ? ' (للفريزر)' : (part ? ' (جزء للفريزر)' : '')} - ${_qtyTextAr(b.qty, b.unit)}';
     switch (b.resource) {
       case 'burner':
       case 'oven':
@@ -716,8 +828,8 @@ String? batchKeyOfTask(String taskKey) {
   return k;
 }
 
-/// True when the mid-week load exceeds the two-hour cap.
-bool midweekOverCap(int makespanMin) => makespanMin > midweekCapMin;
+/// True when the mid-week hands-on load exceeds the 45 min cap.
+bool midweekOverCap(int handsMin) => handsMin > pc.midweekHandsCapMin;
 
 /// What the prep screen needs to know about one session's component batches (stored in Settings).
 class MiseSnapshot {
@@ -803,7 +915,8 @@ List<MiseNeed> needsFromPlan({
       final base = ref.qty ?? c.yieldQty ?? 0;
       final q = reheat ? base * reheatShare : base;
       if (q <= 0) continue;
-      out.add(MiseNeed(componentId: c.id, day: cd, qty: q, unit: ref.unit ?? c.yieldUnit, dishId: d.id, dishName: d.name));
+      final passed = c.role == 'marinade' && decodeList(d.prepTasksJson, PrepTask.fromJson).any((t) => pastWindow(t, cd, from));
+      out.add(MiseNeed(componentId: c.id, day: cd, qty: q, unit: ref.unit ?? c.yieldUnit, dishId: d.id, dishName: d.name, windowPassed: passed));
     }
   }
   return out;

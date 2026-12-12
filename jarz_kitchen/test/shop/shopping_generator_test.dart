@@ -101,7 +101,7 @@ void main() {
     expect(o.unit, 'g'); // pieces converted to grams, merged with the 100 g line
     expect(o.qty, 700); // 2*150*2 + 100 = 700
     expect(r.needs.any((n) => n.name == 'Salt'), isFalse);
-    expect(r.needs.firstWhere((n) => n.ingredientId == 'ing-oil').unit, 'tbsp');
+    expect(r.needs.firstWhere((n) => n.ingredientId == 'ing-oil').unit, 'ml'); // spoons convert to the ingredient's own unit (W4-13)
   });
 
   test('skipped, eaten out, other weeks and free text are ignored', () {
@@ -249,7 +249,7 @@ void main() {
   group('format', () {
     test('formatQty', () {
       expect(formatQty(1500, 'g'), '1.5 kg');
-      expect(formatQty(750, 'g', arabic: true), '750 جم');
+      expect(formatQty(750, 'g', arabic: true), '750 ج');
       expect(formatQty(1500, 'g', arabic: true), '1.5 كجم');
       expect(formatQty(3, 'pc'), '3 pcs');
       expect(formatQty(null, 'g'), '');

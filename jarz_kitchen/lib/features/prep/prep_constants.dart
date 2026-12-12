@@ -1,0 +1,46 @@
+// One place for the numbers the prep, freezer, Today and Plan screens all quote. Labels are built
+// from these, so a window or a shelf life is never written as a literal in a string.
+
+/// Friday big prep starts at 17:00 and has 3.5 h (17:00-20:30, the shop walk included).
+const fridayStartHour = 17;
+const fridayStartMinute = 0;
+const fridayWindowMin = 210;
+
+/// Mid-week sauce session: at most this many minutes of hands-on work (soft cap: over it, the
+/// jobs are named instead of a second night being invented).
+const midweekHandsCapMin = 45;
+
+/// Saturday short prep (chef's night cooking is in the evening and not counted).
+const saturdayWindowMin = 60;
+
+/// A jar or bag with this many days or fewer left is "use first"; fridge soon = 1 day, freezer
+/// soon = 14 days; the freezer shelf is 90 days.
+const useFirstDays = 2;
+const fridgeSoonDays = 1;
+const freezerSoonDays = 14;
+const freezerShelfDays = 90;
+
+/// A dinner cooked this many days after packing (Friday to Sunday) stays in the fridge; later ones freeze.
+const fridgeDinnerDays = 2;
+
+String _two(int n) => n.toString().padLeft(2, '0');
+
+/// "17:00" (Friday start) and "20:30" (Friday end), from the constants.
+String get fridayStartText => '${_two(fridayStartHour)}:${_two(fridayStartMinute)}';
+String get fridayEndText {
+  final m = fridayStartHour * 60 + fridayStartMinute + fridayWindowMin;
+  return '${_two(m ~/ 60 % 24)}:${_two(m % 60)}';
+}
+
+/// "3.5" (hours of the Friday window).
+String get fridayWindowHoursText {
+  final h = fridayWindowMin / 60;
+  return h == h.roundToDouble() ? h.toStringAsFixed(0) : h.toStringAsFixed(1);
+}
+
+/// Window of a prep session kind in minutes: friday | saturday | midweek (hands-on cap).
+int sessionWindowMin(String kind) => switch (kind) {
+      'friday' => fridayWindowMin,
+      'midweek' => midweekHandsCapMin,
+      _ => saturdayWindowMin,
+    };

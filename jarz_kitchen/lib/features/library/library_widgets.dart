@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/db/database.dart';
+import '../../core/l10n/fmt.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/media/media.dart';
 import '../../core/models/models.dart';
@@ -49,9 +50,11 @@ String fmtNum(double v) {
   return v.toStringAsFixed(1);
 }
 
-String fmtQty(double? q, String? unit, [BuildContext? c]) {
-  if (q == null) return unit == 'to_taste' ? (c != null && c.isArabic ? 'على الذوق' : 'to taste') : '';
-  return '${fmtNum(q)} ${unit == null || unit == 'to_taste' ? '' : unit}'.trim();
+/// One ingredient quantity in the app language (Arabic unit words, Latin digits).
+String lineQty(BuildContext c, double? q, String? unit) {
+  if (q == null) return unit == 'to_taste' ? c.tr('to taste', 'على الذوق') : '';
+  if (unit == null || unit == 'to_taste' || unit.isEmpty) return fmtNum(q);
+  return fmtQty(c, q, unit);
 }
 
 Color statusColor(String s) => switch (s) {
@@ -106,7 +109,10 @@ class IssueTile extends StatelessWidget {
   /// Optional one-tap fix: a button at the end of the tile (e.g. "Add snack").
   final String? fixLabel;
   final VoidCallback? onFix;
-  const IssueTile(this.issue, {super.key, this.fixLabel, this.onFix});
+
+  /// Small line under the message, e.g. "No fix left: add a snack".
+  final String? note;
+  const IssueTile(this.issue, {super.key, this.fixLabel, this.onFix, this.note});
   @override
   Widget build(BuildContext context) {
     final c = severityColor(issue.severity);
@@ -117,7 +123,7 @@ class IssueTile extends StatelessWidget {
       leading: Icon(severityIcon(issue.severity), color: c),
       title: Text('${issueText(context, issue)}$who'),
       subtitle: onFix == null || fixLabel == null
-          ? null
+          ? (note == null ? null : Text(note!, style: const TextStyle(fontWeight: FontWeight.w600)))
           : Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
@@ -197,6 +203,7 @@ double? lineGrams(IngredientLine l, Ingredient? ing) {
   switch (l.unit) {
     case 'g':
     case 'ml':
+    case null:
       return q;
     case 'tbsp':
       return q * 15;

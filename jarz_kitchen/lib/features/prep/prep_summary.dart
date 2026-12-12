@@ -1,0 +1,142 @@
+// One summary of a prep session for every screen (Prep header, Today cards, Plan). The numbers come from
+// the saved timeline, so the Prep screen and Today always say the same thing; before the session is built
+// they come from the live plan.
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/clock.dart';
+import '../../core/models/models.dart';
+import '../../core/providers.dart';
+import 'prep_list.dart';
+import 'prep_repository.dart';
+import 'scheduler.dart';
+
+class PrepSummary {
+  /// Tasks of the session (the Friday shop walk is not counted).
+  final int taskCount;
+
+  /// Minutes a person actually works: hands tasks in full, an oven or burner task only for its
+  /// attention window, waits not at all. Both people's minutes add up.
+  final int handsMin;
+
+  /// Minutes from the session start to its last hands or appliance task (two people working in parallel).
+  final int makespanMin;
+  final DateTime? startAt;
+  final DateTime? doneBy;
+
+  /// True once the session was built (Build timeline); false = these are the live plan's numbers.
+  final bool built;
+
+  /// The session's day is already past (E17): nothing is prepped, its work moved to the next session.
+  final bool past;
+
+  /// Ticked tasks of the saved session.
+  final int doneCount;
+
+  /// The plan changed since the session was built: the saved timeline is stale ("Plan changed, rebuild?").
+  final bool planChanged;
+  const PrepSummary({
+    this.taskCount = 0,
+    this.handsMin = 0,
+    this.makespanMin = 0,
+    this.startAt,
+    this.doneBy,
+    this.built = false,
+    this.past = false,
+    this.doneCount = 0,
+    this.planChanged = false,
+  });
+
+  bool get isEmpty => taskCount == 0;
+
+  /// "about 48 min" or, when waiting makes the session clearly longer, "about 48 min hands-on".
+  bool get longerThanHands => makespanMin - handsMin > 10;
+
+  PrepSummary copyWith({bool? built, bool? past, int? doneCount, bool? planChanged}) => PrepSummary(
+        taskCount: taskCount,
+        handsMin: handsMin,
+        makespanMin: makespanMin,
+        startAt: startAt,
+        doneBy: doneBy,
+        built: built ?? this.built,
+        past: past ?? this.past,
+        doneCount: doneCount ?? this.doneCount,
+        planChanged: planChanged ?? this.planChanged,
+      );
+}
+
+bool _isShopWalk(ScheduledTask t) => t.key.startsWith('session:shop');
+
+/// The summary of scheduled [tasks] starting at [start].
+PrepSummary summarizeSession(List<ScheduledTask> tasks, {DateTime? start}) {
+  final real = [for (final t in tasks) if (!_isShopWalk(t)) t];
+  final hands = real.fold<int>(0, (m, t) => m + attentionOf(t));
+  final span = sessionLengthMin(tasks);
+  return PrepSummary(
+    taskCount: real.length,
+    handsMin: hands,
+    makespanMin: span,
+    startAt: start,
+    doneBy: start?.add(Duration(minutes: span)),
+    built: true,
+  );
+}
+
+/// Hands-on minutes of a schedule result that count against the session cap: Friday and Saturday are
+/// judged by the clock (makespan), mid-week by hands-on minutes ([midweekHandsCapMin]).
+int overrunOf(String kind, ScheduleResult r) => overrunMinOf(kind, summarizeSession(r.tasks));
+
+/// Minutes a session runs over its window (Friday, Saturday: clock; mid-week: hands-on cap).
+int overrunMinOf(String kind, PrepSummary s) {
+  final window = sessionWindowMin(kind);
+  final used = kind == 'midweek' ? s.handsMin : s.makespanMin;
+  return used > window ? used - window : 0;
+}
+
+typedef PrepSummaryKey = ({DateTime fridayOfWeek, String kind});
+
+/// Plan changes of a prep week (any entry row change) re-run the summary and the "plan changed" check.
+final prepPlanTickProvider = StreamProvider.autoDispose.family<int, DateTime>((ref, friday) {
+  final db = ref.watch(dbProvider);
+  final from = dateOnly(friday);
+  final to = from.add(const Duration(days: 8));
+  return (db.select(db.planEntries)..where((e) => e.day.isBiggerOrEqualValue(from.subtract(const Duration(days: 1))) & e.day.isSmallerThanValue(to)))
+      .watch()
+      .map((rows) => Object.hashAll([for (final r in rows) Object.hash(r.id, r.dishId, r.status, r.day, r.deleted, r.slot, r.note)]));
+});
+
+/// The saved session's summary; before the session is built, the live plan's. Never null (see `built`).
+final prepSummaryProvider = StreamProvider.autoDispose.family<PrepSummary?, PrepSummaryKey>((ref, k) {
+  final db = ref.watch(dbProvider);
+  final repo = ref.watch(prepRepoProvider);
+  final midweek = ref.watch(midweekIndexProvider);
+  final today = ref.watch(todayProvider);
+  final week = dateOnly(k.fridayOfWeek);
+  final day = sessionDayOf(week, k.kind, midweek);
+  ref.watch(prepPlanTickProvider(week));
+  final past = day.isBefore(today);
+  return (db.select(db.prepSessions)..where((s) => s.deleted.equals(false) & s.kind.equals(k.kind) & s.day.equals(day))).watchSingleOrNull().asyncMap((row) async {
+    if (row != null) {
+      final tasks = decodeList(row.timelineJson, ScheduledTask.fromJson);
+      final done = decodeDone(row.doneJson);
+      final start = row.startAt ?? defaultStart(day, k.kind);
+      return summarizeSession(tasks, start: start).copyWith(past: past, doneCount: tasks.where((t) => done[t.key] ?? false).length);
+    }
+    final live = await repo.liveSession(week, k.kind);
+    return summarizeSession(live.result.tasks, start: defaultStart(day, k.kind)).copyWith(built: false, past: past);
+  });
+});
+
+/// True when the live plan's session differs from the saved timeline (same task keys = unchanged).
+final prepPlanChangedProvider = FutureProvider.autoDispose.family<bool, PrepSummaryKey>((ref, k) async {
+  final repo = ref.watch(prepRepoProvider);
+  final midweek = ref.watch(midweekIndexProvider);
+  final week = dateOnly(k.fridayOfWeek);
+  ref.watch(prepPlanTickProvider(week));
+  final day = sessionDayOf(week, k.kind, midweek);
+  final row = await repo.sessionFor(day, k.kind);
+  if (row == null) return false;
+  final saved = decodeList(row.timelineJson, ScheduledTask.fromJson).map((t) => t.key).toSet();
+  final live = (await repo.liveSession(week, k.kind)).result.tasks.map((t) => t.key).toSet();
+  return saved.length != live.length || !saved.containsAll(live);
+});

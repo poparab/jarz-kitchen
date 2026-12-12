@@ -8,10 +8,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/clock.dart';
 import '../../core/data/seeder.dart';
-import '../../core/data/settings_repo.dart' show setSetting, settingProvider;
+import '../../core/data/settings_repo.dart' show getSetting, setSetting, settingProvider;
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/l10n/person_names.dart';
+import '../../core/serial_queue.dart';
+import '../../core/widgets/tap_guard.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/push/web_push_card.dart';
@@ -20,6 +24,9 @@ import '../../core/sync/settings_repo.dart';
 import '../../core/sync/sync_providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../auth/sign_in_panel.dart';
+import '../coach/sprint.dart';
+import '../coach/sprint_repository.dart' show sprintListProvider;
+import '../coach/sprint_screen.dart' show sprintName;
 import '../planner/rules/breakfast_rules.dart';
 import '../prep/midweek_day_picker.dart';
 import '../prep/prep_list.dart' show weekdayOfDayIndex;
@@ -29,7 +36,9 @@ import '../track/reminders.dart';
 import '../track/reminders_config.dart';
 import 'data_transfer.dart';
 
-const appVersion = 'Jarz Kitchen · Sprint 01 build';
+const appVersion = 'Jarz Kitchen';
+
+final _applianceQueue = SerialQueue();
 
 final _peopleProvider = StreamProvider<List<Person>>((ref) {
   final db = ref.watch(dbProvider);
@@ -104,11 +113,13 @@ class _KitchenCard extends ConsumerWidget {
           FilterChip(
             label: Text(label(a)),
             selected: have.contains(a),
-            onSelected: (v) {
-              final next = {...have};
+            // Read the stored list inside a queue: two quick chip taps both persist.
+            onSelected: (v) => _applianceQueue.run(() async {
+              final db = ref.read(dbProvider);
+              final next = {...parseAppliances(await getSetting(db, appliancesKey))};
               v ? next.add(a) : next.remove(a);
-              setSetting(ref.read(dbProvider), appliancesKey, jsonEncode(allAppliances.where(next.contains).toList()));
-            },
+              await setSetting(db, appliancesKey, jsonEncode(allAppliances.where(next.contains).toList()));
+            }),
           ),
       ]),
       const SizedBox(height: 8),
@@ -240,6 +251,7 @@ class _PeopleCard extends ConsumerWidget {
     String t(num? v) => v == null ? '' : (v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v');
     final kMin = TextEditingController(text: t(p.kcalMin)), kMax = TextEditingController(text: t(p.kcalMax));
     final pMin = TextEditingController(text: t(p.proteinMinG)), pMax = TextEditingController(text: t(p.proteinMaxG));
+    final nameC = TextEditingController(text: _pName(context, p));
     final fib = TextEditingController(text: t(p.fiberMinG)), goal = TextEditingController(text: t(p.goalKg));
     final picked = decodeStrings(p.exclusionsJson).toSet();
     final options = <String>[..._exclusionKeys, ...picked.where((k) => !_exclusionKeys.contains(k))];
@@ -254,6 +266,7 @@ class _PeopleCard extends ConsumerWidget {
         title: Text(context.tr('${_pName(context, p)}: targets', 'أهداف ${_pName(context, p)}')),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: nameC, decoration: InputDecoration(labelText: context.tr('Name', 'الاسم'))),
             num2(kMin, context.tr('kcal min', 'أقل سعرات'), kMax, context.tr('kcal max', 'أعلى سعرات')),
             num2(pMin, context.tr('Protein min (g)', 'أقل بروتين (جم)'), pMax, context.tr('Protein max (g)', 'أعلى بروتين (جم)')),
             num2(fib, context.tr('Fiber min (g)', 'أقل ألياف (جم)'), goal, context.tr('Goal weight (kg)', 'الوزن المستهدف (كجم)')),
@@ -277,8 +290,8 @@ class _PeopleCard extends ConsumerWidget {
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.tr('Cancel', 'إلغاء'))),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(context.tr('Save', 'حفظ'))),
+          TextButton(onPressed: () => popOnce(c, false), child: Text(context.tr('Cancel', 'إلغاء'))),
+          FilledButton(onPressed: () => popOnce(c, true), child: Text(context.tr('Save', 'حفظ'))),
         ],
       ),
     );
@@ -294,15 +307,12 @@ class _PeopleCard extends ConsumerWidget {
       fiberMin: i(fib),
       goalKg: double.tryParse(goal.text.trim()),
       exclusions: options.where(picked.contains).toList(),
+      name: nameC.text.trim() == _pName(context, p) ? null : nameC.text,
     );
   }
 }
 
-String _pName(BuildContext c, Person p) => switch (p.id) {
-      'him' => c.tr('Abdelrahman', 'عبد الرحمن'),
-      'her' => c.tr('Reem', 'ريم'),
-      _ => p.name,
-    };
+String _pName(BuildContext c, Person p) => resolvePersonName(c, p.id, p.name);
 
 const _exclusionKeys = [
   'allergen:oats',
@@ -352,7 +362,7 @@ String exclusionLabel(BuildContext c, String key) {
     case 'her_excluded':
       return c.tr('Her dislikes: molokhia, okra, mushrooms', 'مش بتحبهم: ملوخية، بامية، مشروم');
     case 'high_mercury':
-      return c.tr('High-mercury fish', 'سمك زئبقه عالي');
+      return c.tr('High-mercury fish', 'سمك عالي الزئبق');
     case 'raw_fish':
       return c.tr('Raw fish', 'سمك نيّ');
   }
@@ -606,8 +616,8 @@ class _DataCard extends ConsumerWidget {
           title: Text(c.tr('Import data?', 'استيراد البيانات؟')),
           content: Text(c.tr('Merge "${f.name}" into this phone. Newer changes on this phone are kept; older ones are replaced by the file.', 'دمج "${f.name}" في التليفون ده. التغييرات الأحدث على التليفون بتفضل، والأقدم بيستبدلها الملف.')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.tr('Cancel', 'إلغاء'))),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(c.tr('Import', 'استيراد'))),
+            TextButton(onPressed: () => popOnce(c, false), child: Text(c.tr('Cancel', 'إلغاء'))),
+            FilledButton(onPressed: () => popOnce(c, true), child: Text(c.tr('Import', 'استيراد'))),
           ],
         ),
       );
@@ -640,11 +650,14 @@ class _DataCard extends ConsumerWidget {
   }
 }
 
-class _AboutCard extends StatelessWidget {
+class _AboutCard extends ConsumerWidget {
   const _AboutCard();
   @override
-  Widget build(BuildContext context) => _Section(context.tr('About', 'عن التطبيق'), icon: Icons.info_outline, [
-        const Text(appVersion),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sprint = activeSprint(ref.watch(sprintListProvider), ref.watch(todayProvider));
+    return _Section(context.tr('About', 'عن التطبيق'), icon: Icons.info_outline, [
+        Text(sprint == null ? appVersion : '$appVersion · ${sprintName(context, sprint)}'),
         Text(context.tr('Private kitchen app for two. Works offline; syncs when connected.', 'تطبيق مطبخ خاص لاتنين. بيشتغل بدون إنترنت ويزامن لما يتصل.')),
       ]);
+  }
 }

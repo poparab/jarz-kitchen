@@ -72,6 +72,7 @@ class SprintReview {
     required this.dinnersEatenOut,
     required this.protein,
     required this.weeksOnRhythm,
+    this.rhythmWeeks = 0,
     required this.top,
     required this.bottom,
     required this.dropped,
@@ -94,8 +95,13 @@ class SprintReview {
   int get dinnersStillPlanned => dinnersPlanned - dinnersCooked - dinnersSkipped - dinnersEatenOut;
   final Map<String, int> protein;
 
-  /// Weeks that hit the 3 chicken / 2 red meat / 2 seafood rhythm.
+  /// Weeks that hit the 3 chicken / 2 red meat / 2 seafood rhythm. Only full prep weeks inside the
+  /// sprint count: a partial week at either end cannot reach 3 + 2 + 2.
   final int weeksOnRhythm;
+
+  /// Full prep weeks (Friday to Thursday, all inside the sprint) with at least one dinner: the
+  /// denominator of [weeksOnRhythm].
+  final int rhythmWeeks;
   final List<DishScore> top;
   final List<DishScore> bottom;
   final List<String> dropped;
@@ -125,7 +131,7 @@ class SprintReview {
       l.add('$b.');
     }
     l.add('Dinners in the app: $dinnersCooked cooked of $dinnersPlanned planned, $dinnersSkipped skipped, $dinnersEatenOut eaten out ($weeks week(s)).');
-    l.add('Protein rhythm: ${protein['chicken']} chicken, ${protein['red_meat']} red meat, ${protein['seafood']} seafood; $weeksOnRhythm of $weeks week(s) on the 3/2/2 rhythm.');
+    l.add('Protein rhythm: ${protein['chicken']} chicken, ${protein['red_meat']} red meat, ${protein['seafood']} seafood; $weeksOnRhythm of $rhythmWeeks full week(s) on the 3/2/2 rhythm.');
     if (top.isNotEmpty) l.add('Top dinners: ${top.map((e) => '${e.name} (${e.score.toStringAsFixed(1)})').join(', ')}.');
     if (bottom.isNotEmpty) l.add('Lowest dinners: ${bottom.map((e) => '${e.name} (${e.score.toStringAsFixed(1)})').join(', ')}.');
     if (dropped.isNotEmpty) l.add('Dropped: ${dropped.join(', ')}.');
@@ -228,7 +234,7 @@ SprintReview buildSprintReview({
   final late = dataStart != null && dataStart.difference(sprint.start).inDays > 3;
 
   // week by week through the existing weekly computation
-  var planned = 0, cooked = 0, skipped = 0, out = 0, weeks = 0, onRhythm = 0;
+  var planned = 0, cooked = 0, skipped = 0, out = 0, weeks = 0, onRhythm = 0, rhythmWeeks = 0;
   final protein = {'chicken': 0, 'red_meat': 0, 'seafood': 0, 'other': 0};
   final wk = {'him': 0, 'her': 0};
   final sw = {'him': 0, 'her': 0};
@@ -256,7 +262,11 @@ SprintReview buildSprintReview({
     }
     if (r.dinnersPlanned > 0) {
       weeks++;
-      if (r.protein['chicken']! >= 3 && r.protein['red_meat']! >= 2 && r.protein['seafood']! >= 2) onRhythm++;
+      final full = !week.isBefore(sprint.start) && !DateTime(week.year, week.month, week.day + 6).isAfter(sprint.end);
+      if (full) {
+        rhythmWeeks++;
+        if (r.protein['chicken']! >= 3 && r.protein['red_meat']! >= 2 && r.protein['seafood']! >= 2) onRhythm++;
+      }
     }
     week = DateTime(week.year, week.month, week.day + 7); // calendar days: no DST drift
   }
@@ -269,7 +279,9 @@ SprintReview buildSprintReview({
   final scored = <DishScore>[
     for (final e in byDish.entries)
       if (dishById[e.key]?.mealType == 'dinner')
-        DishScore(e.key, dishById[e.key]!.name, e.value.map(_scoreOf).reduce((a, b) => a + b) / e.value.length, e.value.length),
+        DishScore(e.key, dishById[e.key]!.name, e.value.map(_scoreOf).reduce((a, b) => a + b) / e.value.length,
+            // times cooked: one cook is rated by two people, so count distinct days, not ratings
+            {for (final r in e.value) _d(r.day)}.length),
   ]..sort((a, b) {
       final c = b.score.compareTo(a.score);
       return c != 0 ? c : (b.count.compareTo(a.count) != 0 ? b.count.compareTo(a.count) : a.name.compareTo(b.name));
@@ -301,6 +313,7 @@ SprintReview buildSprintReview({
     dinnersEatenOut: out,
     protein: protein,
     weeksOnRhythm: onRhythm,
+    rhythmWeeks: rhythmWeeks,
     top: top,
     bottom: bottom,
     dropped: dropped,

@@ -58,7 +58,8 @@ void main() {
       final repo = PrepRepository(db);
       final built = await repo.buildAndSave(weekStart: fri, kind: 'friday', reminders: false);
       const a = 'component:cmp-cmp-marinade@friday~frozen';
-      const b = 'component:cmp-cmp-filling@friday~frozen';
+      // the filling is cooked once and split into a fridge and a freezer part: ONE task (the fridge key)
+      const b = 'component:cmp-cmp-filling@friday';
       expect(built.result.tasks.map((t) => t.key), containsAll([a, b]));
       return (repo, built.row, a, b);
     }
@@ -83,7 +84,7 @@ void main() {
       final flags = doneFlags(fresh!.doneJson);
       expect(flags[a], isTrue);
       expect(flags[b], isTrue);
-      expect(await activeRows(), unorderedEquals(['cmp-marinade', 'cmp-filling']));
+      expect(await activeRows(), unorderedEquals(['cmp-marinade', 'cmp-filling', 'cmp-filling'])); // fridge + freezer jar
     });
 
     test('toggleDone flips from the stored state, so a double tap cannot tick the same task twice', () async {
@@ -94,7 +95,7 @@ void main() {
       final flags = doneFlags(fresh!.doneJson);
       expect(flags[a], isFalse);
       expect(flags[b], isTrue);
-      expect(await activeRows(), ['cmp-filling']);
+      expect(await activeRows(), ['cmp-filling', 'cmp-filling']);
     });
 
     test('a task key that is not a batch of this session creates nothing', () async {

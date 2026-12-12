@@ -287,7 +287,7 @@
    },
    {
     "ingredientId": "ing-labneh",
-    "name": "Labneh",
+    "name": "Labneh (pasteurized)",
     "qty": 90,
     "unit": "g"
    },
@@ -2357,7 +2357,7 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Minestrone base (no zucchini), 3 portions, date",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 3
   },
   "safety": {
    "herTargetTempC": 74,
@@ -2369,7 +2369,8 @@
    "soup",
    "vegetable",
    "batch"
-  ]
+  ],
+  "proteinType": "chicken"
  },
  {
   "id": "dish-lib-soup-152",
@@ -2667,14 +2668,12 @@
     "timerLabel": "Char"
    },
    {
-    "text": "Simmer the beef bones with water, charred onion, ginger and the whole spices for 2 hours; strain and add the fish sauce.",
-    "textAr": "غلّي عضم البقر مع المية والبصل المحمّر والزنجبيل والتوابل ساعتين وصفّيه وضيفي صوص السمك.",
-    "minutes": 120,
-    "timerLabel": "Broth"
+    "text": "Friday, ahead of the week: simmer the beef bones with water, charred onion, ginger and the whole spices for 2 hours; strain and add the fish sauce.",
+    "textAr": "الجمعة قبل الأسبوع: غلّي عضم البقر مع المية والبصل المحمّر والزنجبيل والتوابل ساعتين وصفّيه وضيفي صوص السمك."
    },
    {
-    "text": "Bring the broth to a rolling boil. Put the raw beef slices and zucchini noodles in bowls and ladle on boiling broth; her bowl sits 90 seconds covered so the beef is cooked through (63 C).",
-    "textAr": "سخّني المرق لحد الغليان. حطي شرايح اللحمة النية ونودلز الكوسة في الأطباق واسكبي المرق المغلي، وطبقها يتغطى ٩٠ ثانية عشان اللحمة تستوي.",
+    "text": "Bring the broth to a rolling boil. His: put the raw slices and zucchini noodles in his bowl and ladle on boiling broth. Hers: simmer her slices in the pot 1-2 min until no pink is left (63 C), then into her bowl with the noodles and broth.",
+    "textAr": "وصّلي الشوربة لغليان قوي. نصيبه: حطّي الشرايح النيئة وشعيرية الكوسة في طبقه واسكبي الشوربة المغلية. نصيبها: سيّحي شرايحها في الحلة 1-2 دقيقة لحد ما ميفضلش أي لون وردي (63 درجة) وبعدين في طبقها مع الشعيرية والشوربة.",
     "minutes": 2,
     "timerLabel": "Beef cooks",
     "tempC": 63
@@ -2716,21 +2715,22 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Beef broth only, 1.5 L, date",
+   "labelNote": "Beef broth only, 1.5 L, date; slice the beef on the day",
    "keepsDaysFridge": 4
   },
   "safety": {
    "herTargetTempC": 63,
-   "note": "Her beef sits in boiling broth until no pink (63 C minimum); fish sauce is not pork-based."
+   "note": "His slices cook in his bowl under boiling broth; hers are simmered in the pot until no pink is left (63 C minimum). Fish sauce is not pork-based."
   },
-  "splitNote": "Serve from the pot: him two big bowls, her one. Give hers the longest sit in the broth.",
+  "splitNote": "Serve from the pot: him two big bowls, her one. Hers is cooked in the pot first.",
   "tags": [
    "library-v5",
    "soup",
    "red-meat",
    "spicy",
    "batch"
-  ]
+  ],
+  "proteinType": "beef"
  },
  {
   "id": "dish-lib-soup-154",
@@ -2965,10 +2965,8 @@
   ],
   "steps": [
    {
-    "text": "Simmer bones in water for 2 hours; strain to 1.5 L of clear broth.",
-    "textAr": "غلّي العضم في المية ساعتين وصفّيه لحد ما يبقى ١.٥ لتر مرق صافي.",
-    "minutes": 120,
-    "timerLabel": "Broth"
+    "text": "Friday, ahead of the week: simmer bones in water for 2 hours; strain to 1.5 L of clear broth.",
+    "textAr": "الجمعة قبل الأسبوع: غلّي العضم في المية ساعتين وصفّيه لحد ما يبقى ١.٥ لتر مرق صافي."
    },
    {
     "text": "Mix the mince with garlic, pepper and a pinch of salt; roll into hazelnut-sized balls and simmer in the broth 6 minutes until 71 C.",

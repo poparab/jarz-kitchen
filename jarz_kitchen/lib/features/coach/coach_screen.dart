@@ -5,13 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/clock.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/providers.dart';
 import '../../core/sync/backend.dart';
 import '../../core/theme/app_theme.dart';
 import '../discover/discover_i18n.dart';
 import '../planner/plan_repository.dart';
-import '../track/track_widgets.dart' show fmtDate;
+import '../track/track_widgets.dart' show fmtDate, personLabelOf;
 import 'coach_repository.dart';
 import 'sprint.dart';
 import 'sprint_repository.dart';
@@ -25,7 +26,7 @@ class CoachScreen extends ConsumerStatefulWidget {
 }
 
 class _CoachScreenState extends ConsumerState<CoachScreen> {
-  late DateTime _week = defaultReviewWeek(DateTime.now());
+  late DateTime _week = defaultReviewWeek(ref.read(clockProvider));
   bool _asking = false;
 
   void _snack(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
@@ -83,7 +84,8 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
         for (final n in history)
           Card(
             child: ExpansionTile(
-              title: Text(n.title),
+              // Rows are labelled by their date range, in the app language, so no second week count competes.
+              title: Text(n.kind == 'review' ? context.tr('Week of ${fmtDate(context, 'EEE d MMM', n.weekStart)}', 'أسبوع ${fmtDate(context, 'EEE d MMM', n.weekStart)}') : n.title),
               subtitle: Text('${fmt.format(n.weekStart)} · ${_source(context, n.payloadJson)}'),
               childrenPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
               expandedCrossAxisAlignment: CrossAxisAlignment.start,
@@ -128,8 +130,8 @@ class _ReviewCard extends ConsumerWidget {
         padding: const EdgeInsets.all(AppSpace.m),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 8, runSpacing: 4, children: [
-            chip(context.tr('Abdelrahman ${w('him')}', 'عبد الرحمن ${w('him')}'), AppColors.him),
-            chip(context.tr('Reem ${w('her')}', 'ريم ${w('her')}'), AppColors.her),
+            chip('${personLabelOf(context, him)} ${w('him')}', AppColors.him),
+            chip('${personLabelOf(context, her)} ${w('her')}', AppColors.her),
             chip(context.tr('Dinners ${r.dinnersCooked}/${r.dinnersPlanned}', 'العشا ${r.dinnersCooked}/${r.dinnersPlanned}')),
             chip(context.tr('Keep ${r.keep} · Tweak ${r.tweak} · Drop ${r.drop}', 'نحتفظ ${r.keep} · نعدّل ${r.tweak} · نستبعد ${r.drop}')),
             chip(context.tr('Swims ${r.swims['him']! + r.swims['her']!}', 'السباحة ${r.swims['him']! + r.swims['her']!}')),
@@ -215,7 +217,7 @@ class _SprintsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sprints = ref.watch(sprintListProvider);
-    final now = DateTime.now();
+    final now = ref.watch(clockProvider);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(context.tr('Sprints', 'السبرنتات'), style: Theme.of(context).textTheme.titleMedium),
       for (final s in sprints.reversed)

@@ -189,9 +189,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 20,
-    "dependsOn": [
-     "cut"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 20
    }
   ],
@@ -201,9 +199,10 @@
    "labelNote": "Cook fresh; shrimp added last."
   },
   "safety": {
-   "note": "Chicken and shrimp to 74 °C / fully opaque for her plate; no alcohol.",
+   "note": "Chicken to 74 °C for both plates; shrimp cooked until fully opaque; no alcohol.",
    "herTargetTempC": 74
-  }
+  },
+  "proteinType": "chicken"
  },
  {
   "id": "dish-lib-main-080",
@@ -339,10 +338,8 @@
   ],
   "steps": [
    {
-    "text": "Blend all gazpacho ingredients until smooth, season, chill at least 2 h (best overnight).",
-    "textAr": "اخلطي كل مكونات الغازباتشو لحد ما تبقى ناعمة، تبلي وبرّدي ساعتين على الأقل.",
-    "minutes": 120,
-    "timerLabel": "Chill soup"
+    "text": "Day before: blend all gazpacho ingredients until smooth, season, chill at least 2 h (best overnight).",
+    "textAr": "اليوم اللي قبله: اخلطي كل مكونات الغازباتشو لحد ما تبقى ناعمة، تبلي وبرّدي ساعتين على الأقل."
    },
    {
     "text": "Rub the chicken with paprika, garlic, oil, salt, pepper. Rest 10 min.",
@@ -381,9 +378,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": [
-     "soup"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 20
    }
   ],
@@ -455,7 +450,7 @@
     "name": "Lime juice",
     "qty": 40,
     "unit": "ml",
-    "group": "Marinade"
+    "group": "Add at thaw"
    },
    {
     "ingredientId": "ing-olive-oil",
@@ -580,6 +575,16 @@
     "dependsOn": []
    },
    {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add 40 g lime juice",
+    "titleAr": "انقل الكيس للتلاجة وضيف 40 جم عصير ليمون أخضر",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2,
+    "dependsOn": []
+   },
+   {
     "id": "pico",
     "title": "Make pico and lime crema, slice peppers and onion",
     "titleAr": "اعملي البيكو وكريمة الليمون وقطّعي الفلفل والبصل",
@@ -597,9 +602,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 12,
-    "dependsOn": [
-     "marinate"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 15
    }
   ],
@@ -607,7 +610,7 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Marinade without lime; add lime at thaw.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "note": "Beef strips to 63 °C for her (cook hers 1 min longer), sliced thin.",
@@ -671,7 +674,7 @@
     "name": "Lime juice",
     "qty": 40,
     "unit": "ml",
-    "group": "Marinade"
+    "group": "Add at thaw"
    },
    {
     "ingredientId": "ing-olive-oil",
@@ -796,6 +799,16 @@
     "dependsOn": []
    },
    {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add 40 g lime juice",
+    "titleAr": "انقل الكيس للتلاجة وضيف 40 جم عصير ليمون أخضر",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2,
+    "dependsOn": []
+   },
+   {
     "id": "pico",
     "title": "Make pico and lime crema, slice peppers and onion",
     "titleAr": "اعملي البيكو وكريمة الليمون وقطّعي الفلفل والبصل",
@@ -813,9 +826,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 12,
-    "dependsOn": [
-     "marinate"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 15
    }
   ],
@@ -823,7 +834,7 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Marinade without lime; add lime at thaw.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "note": "Chicken strips to 74 °C for both plates.",
@@ -901,7 +912,7 @@
     "name": "Apple cider vinegar",
     "qty": 40,
     "unit": "ml",
-    "group": "Marinade"
+    "group": "Add at thaw"
    },
    {
     "ingredientId": "ing-olive-oil",
@@ -964,8 +975,8 @@
   ],
   "steps": [
    {
-    "text": "Whisk marinade, coat chicken, rest 20 min at room temperature.",
-    "textAr": "اخلطي المارينيد وغطّي الفراخ واتركيها 20 دقيقة.",
+    "text": "Whisk the marinade, coat the chicken from the thawed bag and rest 20 min at room temperature.",
+    "textAr": "اخلطي المارينيد وغطّي الفراخ من الكيس المتفلّج واتركيها 20 دقيقة في حرارة الغرفة.",
     "minutes": 20,
     "timerLabel": "Marinate"
    },
@@ -990,12 +1001,22 @@
   "prepTasks": [
    {
     "id": "marinate",
-    "title": "Make marinade, coat chicken, bag and freeze",
-    "titleAr": "اعملي المارينيد وغطّي الفراخ وفريزي",
+    "title": "Make the marinade (no vinegar), coat chicken, bag and freeze",
+    "titleAr": "اعملي المارينيد من غير الخل وغطّي الفراخ وفريزي",
     "who": "her",
     "when": "friday",
     "kind": "hands",
     "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add 40 ml cider vinegar",
+    "titleAr": "انقل الكيس للتلاجة وضيف 40 مل خل تفاح",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2,
     "dependsOn": []
    },
    {
@@ -1016,17 +1037,15 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": [
-     "marinate"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 15
    }
   ],
   "freezer": {
    "freezable": true,
-   "acidAtThaw": false,
-   "labelNote": "Mild vinegar marinade freezes in; keep pineapple fresh.",
-   "keepsDaysFridge": 3
+   "acidAtThaw": true,
+   "labelNote": "Marinade freezes; add the cider vinegar when the bag thaws; keep the pineapple fresh.",
+   "keepsDaysFridge": 2
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates.",
@@ -1228,9 +1247,7 @@
     "when": "cook_day",
     "kind": "hands",
     "minutes": 8,
-    "dependsOn": [
-     "sauce"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -1622,9 +1639,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 8,
-    "dependsOn": [
-     "sauce"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 10
    }
   ],
@@ -1644,7 +1659,7 @@
   "summary": "Argentinian churrasco: sirloin cut thin, coarse salt and char, served with garlicky chimichurri and grilled onion.",
   "heat": 2,
   "activeMin": 18,
-  "totalMin": 30,
+  "totalMin": 35,
   "difficulty": "easy",
   "tags": [
    "grill",
@@ -1752,10 +1767,8 @@
   ],
   "steps": [
    {
-    "text": "Take the meat out 20 min early; pat dry and salt generously.",
-    "textAr": "طلّعي اللحمة من التلاجة قبلها بـ20 دقيقة وجفّفيها وملّحيها.",
-    "minutes": 20,
-    "timerLabel": "Temper"
+    "text": "Take the meat out 20 min early; pat dry and salt generously. (the setout task does this while the pan heats)",
+    "textAr": "طلّعي اللحمة من التلاجة قبلها بـ20 دقيقة وجفّفيها وملّحيها (مهمة التجهيز بتعمل ده وانتي بتسخني الطاسة)."
    },
    {
     "text": "Stir the chimichurri and rest 15 min so the garlic mellows.",
@@ -1771,8 +1784,8 @@
     "tempC": 63
    },
    {
-    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C.",
-    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C, then rest hers 3 min.",
+    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة وسيبي نصيبها يرتاح 3 دقايق بعد 63 درجة.",
     "minutes": 5,
     "timerLabel": "Rest",
     "tempC": 63
@@ -1807,9 +1820,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": [
-     "pull"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 10
    }
   ],
@@ -1821,7 +1832,10 @@
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true,
+   "hisMinC": 55,
+   "hisMaxC": 57
   }
  },
  {
@@ -1830,7 +1844,7 @@
   "summary": "Pan-seared ribeye, deeply browned, with chimichurri, grilled onion and tomato salad.",
   "heat": 1,
   "activeMin": 18,
-  "totalMin": 30,
+  "totalMin": 35,
   "difficulty": "easy",
   "tags": [
    "grill",
@@ -1952,10 +1966,8 @@
   ],
   "steps": [
    {
-    "text": "Take the meat out 20 min early; pat dry and salt generously.",
-    "textAr": "طلّعي اللحمة من التلاجة قبلها بـ20 دقيقة وجفّفيها وملّحيها.",
-    "minutes": 20,
-    "timerLabel": "Temper"
+    "text": "Take the meat out 20 min early; pat dry and salt generously. (the setout task does this while the pan heats)",
+    "textAr": "طلّعي اللحمة من التلاجة قبلها بـ20 دقيقة وجفّفيها وملّحيها (مهمة التجهيز بتعمل ده وانتي بتسخني الطاسة)."
    },
    {
     "text": "Stir the chimichurri and rest 15 min so the garlic mellows.",
@@ -1971,8 +1983,8 @@
     "tempC": 63
    },
    {
-    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C.",
-    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C, then rest hers 3 min.",
+    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة وسيبي نصيبها يرتاح 3 دقايق بعد 63 درجة.",
     "minutes": 5,
     "timerLabel": "Rest",
     "tempC": 63
@@ -2007,9 +2019,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": [
-     "pull"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 10
    }
   ],
@@ -2021,7 +2031,10 @@
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true,
+   "hisMinC": 55,
+   "hisMaxC": 57
   }
  },
  {
@@ -2212,7 +2225,8 @@
   "safety": {
    "note": "Beef braised well past 63 °C; reheat until steaming hot.",
    "herTargetTempC": 63
-  }
+  },
+  "proteinType": "beef"
  },
  {
   "id": "dish-lib-main-099",
@@ -2353,8 +2367,8 @@
     "tempC": 63
    },
    {
-    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C.",
-    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C, then rest hers 3 min.",
+    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة وسيبي نصيبها يرتاح 3 دقايق بعد 63 درجة.",
     "minutes": 5,
     "timerLabel": "Rest",
     "tempC": 63
@@ -2389,9 +2403,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": [
-     "pull"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 10
    }
   ],
@@ -2403,7 +2415,10 @@
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true,
+   "hisMinC": 55,
+   "hisMaxC": 57
   }
  },
  {
@@ -2546,8 +2561,8 @@
     "tempC": 63
    },
    {
-    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C.",
-    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C, then rest hers 3 min.",
+    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة وسيبي نصيبها يرتاح 3 دقايق بعد 63 درجة.",
     "minutes": 5,
     "timerLabel": "Rest",
     "tempC": 63
@@ -2586,9 +2601,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": [
-     "pull"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 10
    }
   ],
@@ -2600,7 +2613,10 @@
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true,
+   "hisMinC": 55,
+   "hisMaxC": 57
   }
  },
  {
@@ -2609,7 +2625,7 @@
   "summary": "Sticky honey-soy chicken thighs with ginger and garlic, roasted hot and served with sesame cauliflower.",
   "heat": 1,
   "activeMin": 15,
-  "totalMin": 40,
+  "totalMin": 50,
   "difficulty": "easy",
   "tags": [
    "oven",
@@ -2646,7 +2662,7 @@
     "name": "Rice vinegar",
     "qty": 20,
     "unit": "ml",
-    "group": "Glaze",
+    "group": "Add at thaw",
     "note": "stand-in for mirin, no alcohol"
    },
    {
@@ -2711,8 +2727,8 @@
   ],
   "steps": [
    {
-    "text": "Mix soy, honey, vinegar, ginger, garlic, chili; coat chicken, rest 15 min.",
-    "textAr": "اخلطي الصويا والعسل والخل والزنجبيل والتوم والشطة وغطّي الفراخ واتركيها 15 دقيقة.",
+    "text": "Mix soy, honey, ginger, garlic and chili; coat the chicken from the thawed bag (the vinegar went in at thaw), rest 15 min.",
+    "textAr": "اخلطي الصويا والعسل والزنجبيل والثوم والشطة وغطّي الفراخ من الكيس المتفلّج (الخل اتضاف وقت الفك) واتركيها 15 دقيقة.",
     "minutes": 15,
     "timerLabel": "Marinate"
    },
@@ -2720,8 +2736,7 @@
     "text": "Oven 220 °C fan. Roast chicken on a lined tray 20 min, brushing with the glaze at 10 min.",
     "textAr": "سخني الفرن 220 مروحة وحمّري الفراخ 20 دقيقة مع دهنها بالصلصة عند الدقيقة 10.",
     "minutes": 20,
-    "timerLabel": "Roast",
-    "tempC": 220
+    "timerLabel": "Roast"
    },
    {
     "text": "Toss florets in oil and salt, roast alongside 15 min; chicken must reach 74 °C.",
@@ -2738,12 +2753,22 @@
   "prepTasks": [
    {
     "id": "marinate",
-    "title": "Mix glaze, coat chicken, bag and freeze",
-    "titleAr": "اعملي الصوص وغطّي الفراخ وفريزي",
+    "title": "Mix the glaze (no vinegar), coat chicken, bag and freeze",
+    "titleAr": "اعملي الصوص من غير الخل وغطّي الفراخ وفريزي",
     "who": "her",
     "when": "friday",
     "kind": "hands",
     "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add 20 ml rice vinegar",
+    "titleAr": "انقل الكيس للتلاجة وضيف 20 مل خل أرز",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2,
     "dependsOn": []
    },
    {
@@ -2764,17 +2789,15 @@
     "when": "cook_day",
     "kind": "oven",
     "minutes": 25,
-    "dependsOn": [
-     "marinate"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 15
    }
   ],
   "freezer": {
    "freezable": true,
-   "acidAtThaw": false,
-   "labelNote": "Glaze marinade freezes in.",
-   "keepsDaysFridge": 3
+   "acidAtThaw": true,
+   "labelNote": "Marinade freezes; add the rice vinegar when the bag thaws.",
+   "keepsDaysFridge": 2
   },
   "safety": {
    "note": "Chicken to 74 °C.",
@@ -2917,10 +2940,10 @@
     "textAr": "وزّعي الكوسة والأعشاب في الأطباق."
    },
    {
-    "text": "Bring the broth to a rolling boil and ladle over the beef slices so they cook through; cover her bowl 2 min to reach 63 °C.",
-    "textAr": "غلّي الشوربة وصبّيها على شرائح اللحمة؛ غطّي طبقها دقيقتين لحد 63 درجة.",
-    "minutes": 3,
-    "timerLabel": "Poach",
+    "text": "Bring the broth to a rolling boil. His: ladle it over the raw slices in his bowl. Hers: slip her slices into the pot, simmer 1-2 min until no pink is left (63 °C, check one thick slice), lift them into her bowl and ladle on broth.",
+    "textAr": "وصّلي الشوربة لغليان قوي. نصيبه: اسكبيها على الشرايح النيئة في طبقه. نصيبها: حطّي شرايحها في الحلة وسيّحيها 1-2 دقيقة لحد ما ميفضلش أي لون وردي (63 درجة، افحصي شريحة سميكة) وارفعيها في طبقها واسكبي عليها الشوربة.",
+    "minutes": 2,
+    "timerLabel": "Her slices",
     "tempC": 63
    },
    {
@@ -2958,7 +2981,6 @@
     "kind": "burner",
     "minutes": 8,
     "dependsOn": [
-     "broth",
      "slice"
     ]
    }
@@ -2966,11 +2988,11 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Broth freezes; beef raw-sliced fresh.",
+   "labelNote": "Broth freezes; slice the beef on the day (hers is cooked in the pot).",
    "keepsDaysFridge": 3
   },
   "safety": {
-   "note": "Thin slices cooked by boiling broth; hers covered to 63 °C. Reheat broth to a boil.",
+   "note": "His thin slices cook in his bowl under boiling broth. Hers are simmered in the pot until no pink is left (63 °C) before they go in her bowl. Reheat the broth to a rolling boil.",
    "herTargetTempC": 63
   },
   "proteinType": "beef"
@@ -3153,9 +3175,7 @@
     "when": "cook_day",
     "kind": "hands",
     "minutes": 10,
-    "dependsOn": [
-     "pack"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -3183,7 +3203,7 @@
    "vietnamese",
    "shrimp"
   ],
-  "splitNote": "500 g him / 250 g her",
+  "splitNote": "500 g him / 250 g her. Her shrimp is warm (fresh-poached or re-warmed until steaming hot) in her rolls.",
   "carbSide": "No carb.",
   "ingredients": [
    {
@@ -3288,8 +3308,8 @@
   ],
   "steps": [
    {
-    "text": "Poach shrimp in simmering salted water 2–3 min until fully opaque; chill.",
-    "textAr": "اسلقي الجمبري 2–3 دقايق لحد ما يبقى أبيض وبرّديه.",
+    "text": "Poach shrimp in simmering salted water 2–3 min until fully opaque; chill his portion. Hers is poached fresh and cooled only 10 minutes, or the chilled shrimp is dropped back into simmering water until steaming hot.",
+    "textAr": "اسلقي الجمبري في مية مغلية متملحة 2–3 دقايق لحد ما يبقى معتم تماماً؛ برّدي نصيبه. نصيبها يتسلق طازة ويبرد 10 دقايق بس، أو الجمبري البارد يرجع للمية المغلية لحد ما يطلّع بخار.",
     "minutes": 3,
     "timerLabel": "Poach shrimp"
    },
@@ -3325,16 +3345,13 @@
    },
    {
     "id": "roll",
-    "title": "Roll at the table",
-    "titleAr": "لفّي الرولز",
+    "title": "Roll at the table (her shrimp re-warmed in simmering water until steaming hot)",
+    "titleAr": "لفّي على السفرة (جمبري هي متسخّن في مية مغلية لحد ما يطلّع بخار)",
     "who": "either",
     "when": "cook_day",
     "kind": "hands",
     "minutes": 10,
-    "dependsOn": [
-     "poach",
-     "cut"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -3343,7 +3360,7 @@
    "labelNote": "Poach and chill; rolls fresh."
   },
   "safety": {
-   "note": "Shrimp fully opaque; eat poached shrimp within 2 days."
+   "note": "Shrimp fully opaque. Her shrimp is poached fresh and eaten within 2 hours, or reheated until steaming hot; his can be chilled (eat poached shrimp within 2 days)."
   }
  },
  {
@@ -3486,8 +3503,8 @@
     "tempC": 63
    },
    {
-    "text": "Slice thin against the grain; hers back in the pan 1–2 min to 63 °C.",
-    "textAr": "قطّعي شرائح رفيعة، شرائحها ترجع الطاسة لحد 63 درجة.",
+    "text": "Slice thin against the grain; hers back in the pan 1–2 min to 63 °C, then rest hers 3 min.",
+    "textAr": "قطّعي شرائح رفيعة، شرائحها ترجع الطاسة لحد 63 درجة وسيبي نصيبها يرتاح 3 دقايق بعد 63 درجة.",
     "minutes": 2,
     "timerLabel": "Finish hers",
     "tempC": 63
@@ -3538,7 +3555,10 @@
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer).",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true,
+   "hisMinC": 55,
+   "hisMaxC": 57
   },
   "proteinType": "beef"
  },
@@ -3613,7 +3633,7 @@
     "name": "Lime juice",
     "qty": 25,
     "unit": "ml",
-    "group": "Paste"
+    "group": "Add at thaw"
    },
    {
     "ingredientId": "ing-salt",
@@ -3662,8 +3682,8 @@
   ],
   "steps": [
    {
-    "text": "Blend the paste with a splash of water until fine.",
-    "textAr": "اخلطي الباستا مع شوية مية في الخلاط."
+    "text": "Blend the paste with a splash of water until fine; the lime juice comes from the thaw step.",
+    "textAr": "اضربي المعجون مع شوية مية لحد ما يبقى ناعم؛ عصير الليمون الأخضر بيتضاف وقت الفك."
    },
    {
     "text": "Fry the paste in coconut oil 2 min; add chicken pieces and stir 3 min.",
@@ -3688,12 +3708,22 @@
   "prepTasks": [
    {
     "id": "paste",
-    "title": "Blend the green paste, cut chicken",
-    "titleAr": "اعملي الباستا وقطّعي الفراخ",
+    "title": "Blend the green paste (no lime), cut chicken, bag and freeze",
+    "titleAr": "اضربي المعجون الأخضر من غير الليمون وقطّعي الفراخ وفريزي",
     "who": "her",
     "when": "friday",
     "kind": "hands",
     "minutes": 15,
+    "dependsOn": []
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add 25 ml lime juice",
+    "titleAr": "انقل الكيس للتلاجة وضيف 25 مل عصير ليمون أخضر",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2,
     "dependsOn": []
    },
    {
@@ -3704,16 +3734,14 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 18,
-    "dependsOn": [
-     "paste"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
    "freezable": true,
-   "acidAtThaw": false,
-   "labelNote": "Paste and chicken freeze in a bag; coconut milk added fresh.",
-   "keepsDaysFridge": 3
+   "acidAtThaw": true,
+   "labelNote": "Marinade freezes; add the lime juice when the bag thaws; coconut milk added fresh.",
+   "keepsDaysFridge": 2
   },
   "safety": {
    "note": "Chicken to 74 °C.",
@@ -3726,7 +3754,7 @@
   "summary": "Five-spice chicken thighs roasted with a soy-honey glaze, served on crisp romaine.",
   "heat": 1,
   "activeMin": 12,
-  "totalMin": 40,
+  "totalMin": 55,
   "difficulty": "easy",
   "tags": [
    "oven",
@@ -3806,7 +3834,7 @@
     "name": "Rice vinegar",
     "qty": 15,
     "unit": "ml",
-    "group": "Glaze"
+    "group": "Glaze (small jar, not frozen)"
    },
    {
     "ingredientId": "ing-romaine",
@@ -3849,8 +3877,7 @@
     "text": "Oven 220 °C fan. Roast skin-up 25 min.",
     "textAr": "سخني الفرن 220 مروحة وحمّريها 25 دقيقة.",
     "minutes": 25,
-    "timerLabel": "Roast",
-    "tempC": 220
+    "timerLabel": "Roast"
    },
    {
     "text": "Brush with the glaze, roast 8 more min until 74 °C at the bone.",
@@ -3885,9 +3912,7 @@
     "when": "cook_day",
     "kind": "oven",
     "minutes": 12,
-    "dependsOn": [
-     "rub"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 20
    },
    {
@@ -3905,7 +3930,7 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Rub marinade freezes; glaze in a small jar.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "note": "Bone-in chicken to 74 °C at the bone; juices clear.",
@@ -4054,8 +4079,7 @@
     "text": "Cover and braise at 160 °C (or low simmer) 2.5 h until the meat nearly falls off the bone.",
     "textAr": "غطي واطبخي على 160 درجة حوالي ساعتين ونص.",
     "minutes": 150,
-    "timerLabel": "Braise",
-    "tempC": 160
+    "timerLabel": "Braise"
    },
    {
     "text": "Boil cauliflower 12 min, mash with butter and garlic. Reduce the sauce 5 min and spoon over the ribs.",
@@ -4095,9 +4119,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 20,
-    "dependsOn": [
-     "cool"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -4245,8 +4267,7 @@
     "text": "Air-fry 200 °C: 12 min, flip, 12 more, then 3 min at 220 °C until deep golden; 74 °C inside.",
     "textAr": "في الإير فراير على 200 درجة 12 دقيقة ثم اقلبي 12 دقيقة ثم 3 دقايق على 220 لحد 74 درجة.",
     "minutes": 27,
-    "timerLabel": "Air fry",
-    "tempC": 200
+    "timerLabel": "Air fry"
    },
    {
     "text": "Melt the butter with cayenne, sriracha and vinegar; toss the hot wings.",
@@ -4286,9 +4307,7 @@
     "when": "cook_day",
     "kind": "oven",
     "minutes": 12,
-    "dependsOn": [
-     "season"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 10
    }
   ],
@@ -4296,12 +4315,13 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Dry-seasoned wings freeze flat; sauce fresh.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "note": "Wings to 74 °C inside, juices clear.",
    "herTargetTempC": 74
-  }
+  },
+  "proteinType": "chicken"
  },
  {
   "id": "dish-lib-main-139",
@@ -4309,7 +4329,7 @@
   "summary": "Spatchcocked whole chicken roasted over vegetables with lemon, garlic, thyme and rosemary.",
   "heat": 1,
   "activeMin": 15,
-  "totalMin": 70,
+  "totalMin": 75,
   "difficulty": "easy",
   "tags": [
    "oven",
@@ -4472,13 +4492,23 @@
      "spatch"
     ],
     "maxWaitMin": 25
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add the juice of 1 lemon",
+    "titleAr": "انقل الكيس للتلاجة وضيف عصير ليمونة",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2,
+    "dependsOn": []
    }
   ],
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Add lemon juice at thaw; freeze with herb-oil rub.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "note": "Whole bird: 74 °C at thickest thigh; juices clear.",
@@ -4613,8 +4643,7 @@
     "text": "Roast 18–22 min until the thickest part reads 63 °C and the flesh is opaque.",
     "textAr": "حمّريها 18–22 دقيقة لحد 63 درجة والسمك يبقى معتم.",
     "minutes": 20,
-    "timerLabel": "Roast",
-    "tempC": 230
+    "timerLabel": "Roast"
    },
    {
     "text": "Rest 3 min, fillet at the table, spoon the tray juices over.",
@@ -4670,7 +4699,7 @@
    "beef",
    "passive"
   ],
-  "splitNote": "500 g him / 250 g her mince",
+  "splitNote": "500 g him / 250 g her mince (750 g in the filling)",
   "carbSide": "Optional 150 g cooked rice added to his filling.",
   "ingredients": [
    {
@@ -4683,56 +4712,56 @@
    {
     "ingredientId": "ing-beef-mince",
     "name": "Lean beef mince",
-    "qty": 600,
+    "qty": 750,
     "unit": "g",
     "group": "Filling"
    },
    {
     "ingredientId": "ing-onion",
     "name": "Onion",
-    "qty": 150,
+    "qty": 188,
     "unit": "g",
     "group": "Filling"
    },
    {
     "ingredientId": "ing-tomato",
     "name": "Tomato, diced",
-    "qty": 200,
+    "qty": 250,
     "unit": "g",
     "group": "Filling"
    },
    {
     "ingredientId": "ing-garlic",
     "name": "Garlic",
-    "qty": 15,
+    "qty": 19,
     "unit": "g",
     "group": "Filling"
    },
    {
     "ingredientId": "ing-parsley",
     "name": "Parsley",
-    "qty": 25,
+    "qty": 31,
     "unit": "g",
     "group": "Filling"
    },
    {
     "ingredientId": "ing-cumin",
     "name": "Cumin",
-    "qty": 4,
+    "qty": 5,
     "unit": "g",
     "group": "Filling"
    },
    {
     "ingredientId": "ing-sweet-paprika",
     "name": "Paprika",
-    "qty": 5,
+    "qty": 6,
     "unit": "g",
     "group": "Filling"
    },
    {
     "ingredientId": "ing-cinnamon",
     "name": "Cinnamon",
-    "qty": 1,
+    "qty": 1.5,
     "unit": "g",
     "group": "Filling"
    },
@@ -4746,14 +4775,14 @@
    {
     "ingredientId": "ing-salt",
     "name": "Salt",
-    "qty": 5,
+    "qty": 6,
     "unit": "g",
     "group": "Filling"
    },
    {
     "ingredientId": "ing-olive-oil",
     "name": "Olive oil",
-    "qty": 20,
+    "qty": 25,
     "unit": "g",
     "group": "Filling",
     "finisher": true
@@ -4813,9 +4842,7 @@
     "when": "cook_day",
     "kind": "oven",
     "minutes": 8,
-    "dependsOn": [
-     "fill"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 10
    }
   ],
@@ -4979,8 +5006,8 @@
     "timerLabel": "Marinate"
    },
    {
-    "text": "Oven 220 °C fan. Roast on a rack 20–25 min, turning once, until 63 °C at the thickest part (hers); his may be pulled earlier.",
-    "textAr": "حمّريها 20–25 دقيقة لحد 63 درجة وشرائحها تروح لحد النهاية.",
+    "text": "Oven 220 °C fan. Roast on a rack 20–25 min, turning once, until 63 °C at the thickest part (hers, then rest it 3 min); his is pulled at 55-57 °C.",
+    "textAr": "حمّريها 20–25 دقيقة لحد 63 درجة وشرائحها تروح لحد النهاية ونصيبها يرتاح 3 دقايق)؛ نصيبه يتسحب عند 55-57 درجة.",
     "minutes": 22,
     "timerLabel": "Roast",
     "tempC": 63
@@ -5025,9 +5052,7 @@
     "when": "cook_day",
     "kind": "oven",
     "minutes": 10,
-    "dependsOn": [
-     "marinate"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 15
    }
   ],
@@ -5039,7 +5064,10 @@
   },
   "safety": {
    "note": "Lamb cuts to ≥63 °C + 3 min rest for her portion.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true,
+   "hisMinC": 55,
+   "hisMaxC": 57
   }
  },
  {
@@ -5278,8 +5306,7 @@
     "text": "Oven 220 °C fan. Tomatoes on a tray with half the oil; roast 8 min.",
     "textAr": "سخني الفرن 220 مروحة وحمّري الطماطم 8 دقايق بنصف الزيت.",
     "minutes": 8,
-    "timerLabel": "Tomatoes",
-    "tempC": 220
+    "timerLabel": "Tomatoes"
    },
    {
     "text": "Rub the fillets with za'atar, garlic, salt, chili, and the rest of the oil; lay on top skin-up.",
@@ -5295,6 +5322,16 @@
    }
   ],
   "prepTasks": [
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add 1 lemon, squeezed on the fillets",
+    "titleAr": "انقل الكيس للتلاجة وضيف ليمونة معصورة على الفيليه",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2,
+    "dependsOn": []
+   },
    {
     "id": "rub",
     "title": "Rub fillets with za'atar-oil (cook fresh or freeze, lemon at thaw)",
@@ -5489,9 +5526,7 @@
     "when": "cook_day",
     "kind": "oven",
     "minutes": 8,
-    "dependsOn": [
-     "sauce"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 10
    },
    {
@@ -5655,12 +5690,22 @@
   "prepTasks": [
    {
     "id": "marinate",
-    "title": "Coat the chicken and bag it (add acid at thaw)",
+    "title": "Coat the chicken and bag it (no lemon in the bag)",
     "titleAr": "تبّلي الفراخ وفريزي",
     "who": "her",
     "when": "friday",
     "kind": "hands",
     "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add the juice of 1 lemon",
+    "titleAr": "انقل الكيس للتلاجة وضيف عصير ليمونة",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2,
     "dependsOn": []
    },
    {
@@ -5681,9 +5726,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": [
-     "marinate"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 15
    }
   ],
@@ -5691,7 +5734,7 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Acid (lemon/vinegar) added at thaw.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates.",
@@ -5766,10 +5809,10 @@
    },
    {
     "ingredientId": "ing-lemon",
-    "name": "Lemon",
+    "name": "Lemon (juice only; the zest stays in the bag)",
     "qty": 1,
     "unit": "pc",
-    "group": "Marinade"
+    "group": "Add at thaw"
    },
    {
     "ingredientId": "ing-romaine",
@@ -5845,12 +5888,22 @@
   "prepTasks": [
    {
     "id": "marinate",
-    "title": "Coat the chicken and bag it and freeze",
-    "titleAr": "تبّلي الفراخ وفريزي",
+    "title": "Coat the chicken (no lemon juice), bag and freeze",
+    "titleAr": "غطّي الفراخ من غير عصير الليمون وفريزي",
     "who": "her",
     "when": "friday",
     "kind": "hands",
     "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add the juice of 1 lemon",
+    "titleAr": "انقل الكيس للتلاجة وضيف عصير ليمونة",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2,
     "dependsOn": []
    },
    {
@@ -5871,17 +5924,15 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": [
-     "marinate"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 15
    }
   ],
   "freezer": {
    "freezable": true,
-   "acidAtThaw": false,
-   "labelNote": "Marinade freezes in.",
-   "keepsDaysFridge": 3
+   "acidAtThaw": true,
+   "labelNote": "Marinade freezes; add the lemon juice when the bag thaws.",
+   "keepsDaysFridge": 2
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates.",
@@ -5894,20 +5945,20 @@
   "summary": "Boneless thighs marinated in yogurt, lemon, garlic and chili, roasted until tender with charred edges.",
   "heat": 1,
   "activeMin": 15,
-  "totalMin": 35,
+  "totalMin": 40,
   "difficulty": "easy",
   "tags": [
    "chicken",
    "oven",
    "passive"
   ],
-  "splitNote": "1.4 kg bone-in: ~900 g him / ~500 g her",
+  "splitNote": "500 g him / 250 g her",
   "carbSide": "Carb night: 150 g cooked basmati for him.",
   "ingredients": [
    {
     "ingredientId": "ing-chicken-thigh-boneless",
     "name": "Chicken thighs, boneless",
-    "qty": 1400,
+    "qty": 750,
     "unit": "g",
     "group": "Protein"
    },
@@ -5931,7 +5982,7 @@
     "name": "Lemon juice",
     "qty": 30,
     "unit": "ml",
-    "group": "Marinade"
+    "group": "Add at thaw"
    },
    {
     "ingredientId": "ing-olive-oil",
@@ -6016,8 +6067,8 @@
   ],
   "steps": [
    {
-    "text": "Mix yogurt, lemon, garlic, spices and oil; coat chicken. Rest 15 min, or freeze and add the lemon at thaw.",
-    "textAr": "اخلطي الزبادي والليمون والتوم والتوابل وغطّي الفراخ.",
+    "text": "Mix yogurt, garlic, spices and oil; coat the chicken from the thawed bag (the lemon went in at thaw) and rest 15 min.",
+    "textAr": "اخلطي الزبادي والثوم والتوابل والزيت وغطّي الفراخ من الكيس المتفلّج (الليمون اتضاف وقت الفك) واتركيها 15 دقيقة.",
     "minutes": 15,
     "timerLabel": "Marinate"
    },
@@ -6043,12 +6094,22 @@
   "prepTasks": [
    {
     "id": "marinate",
-    "title": "Coat the chicken and bag it (add acid at thaw)",
-    "titleAr": "تبّلي الفراخ وفريزي",
+    "title": "Coat the chicken (no lemon), bag and freeze",
+    "titleAr": "غطّي الفراخ من غير الليمون وفريزي",
     "who": "her",
     "when": "friday",
     "kind": "hands",
     "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add 30 ml lemon juice",
+    "titleAr": "انقل الكيس للتلاجة وضيف 30 مل عصير ليمون",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2,
     "dependsOn": []
    },
    {
@@ -6069,9 +6130,7 @@
     "when": "cook_day",
     "kind": "oven",
     "minutes": 15,
-    "dependsOn": [
-     "marinate"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 15
    }
   ],
@@ -6079,7 +6138,7 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Acid (lemon/vinegar) added at thaw.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates.",
@@ -6092,20 +6151,20 @@
   "summary": "Chicken baked in a honey-mustard-thyme glaze until sticky and golden.",
   "heat": 1,
   "activeMin": 15,
-  "totalMin": 35,
+  "totalMin": 45,
   "difficulty": "easy",
   "tags": [
    "chicken",
    "oven",
    "passive"
   ],
-  "splitNote": "1.4 kg bone-in: ~900 g him / ~500 g her",
+  "splitNote": "500 g him / 250 g her",
   "carbSide": "Carb night: 150 g cooked basmati for him.",
   "ingredients": [
    {
     "ingredientId": "ing-chicken-thigh-boneless",
     "name": "Chicken thighs, boneless",
-    "qty": 1400,
+    "qty": 750,
     "unit": "g",
     "group": "Protein"
    },
@@ -6266,9 +6325,7 @@
     "when": "cook_day",
     "kind": "oven",
     "minutes": 15,
-    "dependsOn": [
-     "marinate"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 15
    }
   ],
@@ -6276,7 +6333,7 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Marinade freezes in.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates.",
@@ -6295,13 +6352,13 @@
    "chicken",
    "grill"
   ],
-  "splitNote": "1.4 kg bone-in: ~900 g him / ~500 g her",
+  "splitNote": "500 g him / 250 g her",
   "carbSide": "Carb night: 150 g cooked basmati for him.",
   "ingredients": [
    {
     "ingredientId": "ing-chicken-thigh-boneless",
     "name": "Chicken breast or thigh, boneless",
-    "qty": 1400,
+    "qty": 750,
     "unit": "g",
     "group": "Protein"
    },
@@ -6317,7 +6374,7 @@
     "name": "Lemon juice",
     "qty": 45,
     "unit": "ml",
-    "group": "Marinade"
+    "group": "Add at thaw"
    },
    {
     "ingredientId": "ing-garlic",
@@ -6422,12 +6479,22 @@
   "prepTasks": [
    {
     "id": "marinate",
-    "title": "Coat the chicken and bag it (add acid at thaw)",
+    "title": "Coat the chicken and bag it (no lemon in the bag)",
     "titleAr": "تبّلي الفراخ وفريزي",
     "who": "her",
     "when": "friday",
     "kind": "hands",
     "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add 45 ml lemon juice",
+    "titleAr": "انقل الكيس للتلاجة وضيف 45 مل عصير ليمون",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2,
     "dependsOn": []
    },
    {
@@ -6448,9 +6515,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": [
-     "marinate"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 15
    }
   ],
@@ -6458,7 +6523,7 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Acid (lemon/vinegar) added at thaw.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates.",
@@ -6639,9 +6704,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": [
-     "marinate"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 15
    }
   ],
@@ -6649,7 +6712,7 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Marinade freezes in.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates.",
@@ -6663,7 +6726,7 @@
   "summary": "Bone-in thighs roasted over onion with sumac, lemon and olive oil, in the style of musakhan.",
   "heat": 1,
   "activeMin": 15,
-  "totalMin": 35,
+  "totalMin": 55,
   "difficulty": "easy",
   "tags": [
    "chicken",
@@ -6699,7 +6762,7 @@
     "name": "Lemon juice",
     "qty": 40,
     "unit": "ml",
-    "group": "Marinade"
+    "group": "Add at thaw"
    },
    {
     "ingredientId": "ing-olive-oil",
@@ -6804,12 +6867,22 @@
   "prepTasks": [
    {
     "id": "marinate",
-    "title": "Coat the chicken and bag it (add acid at thaw)",
+    "title": "Coat the chicken and bag it (no lemon in the bag)",
     "titleAr": "تبّلي الفراخ وفريزي",
     "who": "her",
     "when": "friday",
     "kind": "hands",
     "minutes": 10,
+    "dependsOn": []
+   },
+   {
+    "id": "thaw",
+    "title": "Move the bag to the fridge and add 40 ml lemon juice",
+    "titleAr": "انقل الكيس للتلاجة وضيف 40 مل عصير ليمون",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2,
     "dependsOn": []
    },
    {
@@ -6830,9 +6903,7 @@
     "when": "cook_day",
     "kind": "oven",
     "minutes": 15,
-    "dependsOn": [
-     "marinate"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 15
    }
   ],
@@ -6840,7 +6911,7 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Acid (lemon/vinegar) added at thaw.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates.",
@@ -6988,8 +7059,8 @@
     "tempC": 63
    },
    {
-    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C.",
-    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C, then rest hers 3 min.",
+    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة وسيبي نصيبها يرتاح 3 دقايق بعد 63 درجة.",
     "minutes": 5,
     "timerLabel": "Rest",
     "tempC": 63
@@ -7038,9 +7109,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 14,
-    "dependsOn": [
-     "pull"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 10
    }
   ],
@@ -7052,7 +7121,10 @@
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true,
+   "hisMinC": 55,
+   "hisMaxC": 57
   }
  },
  {
@@ -7173,8 +7245,8 @@
     "tempC": 63
    },
    {
-    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C.",
-    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C, then rest hers 3 min.",
+    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة وسيبي نصيبها يرتاح 3 دقايق بعد 63 درجة.",
     "minutes": 5,
     "timerLabel": "Rest",
     "tempC": 63
@@ -7213,9 +7285,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 14,
-    "dependsOn": [
-     "pull"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 10
    }
   ],
@@ -7227,7 +7297,10 @@
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true,
+   "hisMinC": 55,
+   "hisMaxC": 57
   }
  },
  {
@@ -7361,8 +7434,8 @@
     "tempC": 63
    },
    {
-    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C.",
-    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C, then rest hers 3 min.",
+    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة وسيبي نصيبها يرتاح 3 دقايق بعد 63 درجة.",
     "minutes": 5,
     "timerLabel": "Rest",
     "tempC": 63
@@ -7411,9 +7484,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 14,
-    "dependsOn": [
-     "pull"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 10
    }
   ],
@@ -7425,7 +7496,10 @@
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true,
+   "hisMinC": 55,
+   "hisMaxC": 57
   }
  },
  {
@@ -7434,7 +7508,7 @@
   "summary": "Sirloin seared and sliced with a sharp parsley, garlic, oregano and vinegar sauce.",
   "heat": 1,
   "activeMin": 15,
-  "totalMin": 30,
+  "totalMin": 35,
   "difficulty": "easy",
   "tags": [
    "beef",
@@ -7563,10 +7637,8 @@
   ],
   "steps": [
    {
-    "text": "Take meat out 20 min early; pat dry, season.",
-    "textAr": "طلّعي اللحمة قبلها بـ20 دقيقة وجفّفي وتبّلي.",
-    "minutes": 20,
-    "timerLabel": "Temper"
+    "text": "Take meat out 20 min early; pat dry, season. (the setout task does this while the pan heats)",
+    "textAr": "طلّعي اللحمة قبلها بـ20 دقيقة وجفّفي وتبّلي (مهمة التجهيز بتعمل ده وانتي بتسخني الطاسة)."
    },
    {
     "text": "Mix the herb sauce and let it sit 10 min.",
@@ -7582,8 +7654,8 @@
     "tempC": 63
    },
    {
-    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C.",
-    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة.",
+    "text": "Rest the meat 5 min. Slice; his rarer, her slices back in the pan 1–2 min to reach 63 °C, then rest hers 3 min.",
+    "textAr": "اتركي اللحمة 5 دقايق وقطّعي، وشرائحها هي ترجع للطاسة 1–2 دقيقة لحد 63 درجة وسيبي نصيبها يرتاح 3 دقايق بعد 63 درجة.",
     "minutes": 5,
     "timerLabel": "Rest",
     "tempC": 63
@@ -7632,9 +7704,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 14,
-    "dependsOn": [
-     "pull"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 10
    }
   ],
@@ -7646,7 +7716,10 @@
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true,
+   "hisMinC": 55,
+   "hisMaxC": 57
   }
  },
  {
@@ -7775,8 +7848,8 @@
     "timerLabel": "Rest"
    },
    {
-    "text": "Sear on a smoking grill pan 3 min per side; finish the thicker chops 3–4 min in a 200 °C oven if needed. Hers to 63 °C.",
-    "textAr": "اسوّيها 3 دقايق كل ناحية ولو لزم 3–4 دقايق في فرن 200، وريشها هي 63 درجة.",
+    "text": "Sear on a smoking grill pan 3 min per side; finish the thicker chops 3–4 min in a 200 °C oven if needed. Hers to 63 °C, then rest 3 min; his off at 55-57 °C.",
+    "textAr": "اسوّيها 3 دقايق كل ناحية ولو لزم 3–4 دقايق في فرن 200، وريشها هي 63 درجة ونصيبها لحد 63 درجة وبعدين يرتاح 3 دقايق؛ نصيبه يتسحب عند 55-57 درجة.",
     "minutes": 8,
     "timerLabel": "Sear",
     "tempC": 63
@@ -7822,9 +7895,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 12,
-    "dependsOn": [
-     "coat"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 10
    }
   ],
@@ -7836,7 +7907,10 @@
   },
   "safety": {
    "note": "Lamb to ≥63 °C at the thickest part for her, then rest 3 min.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true,
+   "hisMinC": 55,
+   "hisMaxC": 57
   }
  }
 ]

@@ -5,10 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/db/database.dart';
+import '../../core/clock.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/tap_guard.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../track/track_widgets.dart' show personLabelOf;
 import 'progression.dart';
 import 'train_charts.dart';
 import 'train_i18n.dart';
@@ -46,8 +49,8 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.tr('Not now', 'مش دلوقتي'))),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(context.tr('I understand', 'فاهم'))),
+          TextButton(onPressed: () => popOnce(c, false), child: Text(context.tr('Not now', 'مش دلوقتي'))),
+          FilledButton(onPressed: () => popOnce(c, true), child: Text(context.tr('I understand', 'فاهم'))),
         ],
       ),
     );
@@ -84,7 +87,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
                 title: Text(p.name),
                 subtitle: Text('${modeLabelTr(context, p.mode)} · ${context.tr('${daysOf(p).length} days', '${daysOf(p).length} أيام')}\n${p.description ?? ''}', maxLines: 4, overflow: TextOverflow.ellipsis),
                 isThreeLine: true,
-                onTap: () => Navigator.pop(c, p),
+                onTap: () => popOnce(c, p),
               ),
             ),
         ]),
@@ -106,10 +109,11 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
     final sets = ref.watch(allSetsProvider).value ?? const <WorkoutSet>[];
     final picked = ref.watch(trainModeProvider);
     final start = ref.watch(programStartProvider).value ?? kDefaultProgramStart;
-    final clock = programClock(start, DateTime.now());
+    final now = ref.watch(clockProvider);
+    final clock = programClock(start, now);
     final ack = ref.watch(phaseAckProvider).value;
     final phaseForMode = ack == 'gymSwim' ? null : clock.phase;
-    final mode = picked ?? defaultMode(programs, person, schedule, DateTime.now(), phase: phaseForMode);
+    final mode = picked ?? defaultMode(programs, person, schedule, now, phase: phaseForMode);
     final program = programFor(programs, person, mode);
     final color = person == her ? AppColors.her : AppColors.him;
     final byId = {for (final e in exercises) e.id: e};
@@ -144,7 +148,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(person == her ? context.tr('Train · Reem', 'تمرين · ريم') : context.tr('Train · Abdelrahman', 'تمرين · عبد الرحمن')),
+        title: Text(context.tr('Train · ${personLabelOf(context, person)}', 'تمرين · ${personLabelOf(context, person)}')),
         actions: [
           IconButton(tooltip: context.tr('Program', 'البرنامج'), icon: const Icon(Icons.view_list_outlined), onPressed: () => _pickProgram(person, programs)),
           IconButton(tooltip: context.tr('Swaps', 'التبديلات'), icon: const Icon(Icons.swap_horiz), onPressed: () => showSwapsManager(context)),
@@ -173,9 +177,10 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
         final swimOrGym = programs.where((p) => p.person == person && (p.mode == 'swim' || p.mode == 'gym')).toList();
         final activeMode = programs.where((p) => p.person == person && p.active).map((p) => p.mode).firstOrNull;
         final phase = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _PhaseHeader(clock: clock),
+          _PhaseHeader(clock: clock, activeMode: activeMode),
           if (clock.phase == TrainPhase.gymSwim && ack != 'gymSwim' && swimOrGym.isNotEmpty && activeMode != 'swim' && activeMode != 'gym')
             _PhasePrompt(
+              month: clock.month,
               onSwitch: () async {
                 final target = swimOrGym.firstWhere((p) => p.mode == 'swim', orElse: () => swimOrGym.first);
                 await ref.read(trainRepositoryProvider).setActiveProgram(person, target.id);
@@ -222,14 +227,21 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
   }
 }
 
-/// "Sprint week 13 (day 88) · Gym + swim phase": where today sits on the programme calendar.
+/// Where today sits on the programme calendar: week and day, and the month with the mode the ACTIVE
+/// program is in (not the phase: someone who keeps the home program is not "swimming at the gym").
 class _PhaseHeader extends StatelessWidget {
   final ProgramClock clock;
-  const _PhaseHeader({required this.clock});
+  final String? activeMode;
+  const _PhaseHeader({required this.clock, required this.activeMode});
 
   @override
   Widget build(BuildContext context) {
-    final home = clock.phase == TrainPhase.home;
+    final mode = activeMode ?? (clock.phase == TrainPhase.home ? 'home' : 'swim');
+    final label = switch (mode) {
+      'swim' => context.tr('Month ${clock.month}: swimming at the gym', 'الشهر ${clock.month}: سباحة في الجيم'),
+      'gym' => context.tr('Month ${clock.month}: gym workouts', 'الشهر ${clock.month}: تمارين الجيم'),
+      _ => context.tr('Month ${clock.month}: home workouts', 'الشهر ${clock.month}: تمارين البيت'),
+    };
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s),
       child: Wrap(spacing: AppSpace.s, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -238,8 +250,8 @@ class _PhaseHeader extends StatelessWidget {
           label: Text(context.tr('Week ${clock.week} · day ${clock.day}', 'أسبوع ${clock.week} · يوم ${clock.day}')),
         ),
         Chip(
-          avatar: Icon(home ? Icons.home_outlined : Icons.pool, size: 18),
-          label: Text(home ? context.tr('Month 1: home workouts', 'الشهر 1: تمارين البيت') : context.tr('Month ${clock.month}: swimming at the gym', 'الشهر ${clock.month}: سباحة في الجيم')),
+          avatar: Icon(switch (mode) { 'swim' => Icons.pool, 'gym' => Icons.fitness_center, _ => Icons.home_outlined }, size: 18),
+          label: Text(label),
         ),
       ]),
     );
@@ -249,7 +261,8 @@ class _PhaseHeader extends StatelessWidget {
 /// Offer, not an automatic switch: from month 2 the plan says swimming at the gym. Nothing is deleted.
 class _PhasePrompt extends StatelessWidget {
   final VoidCallback onSwitch, onSchedule, onKeep;
-  const _PhasePrompt({required this.onSwitch, required this.onSchedule, required this.onKeep});
+  final int month;
+  const _PhasePrompt({required this.month, required this.onSwitch, required this.onSchedule, required this.onKeep});
 
   @override
   Widget build(BuildContext context) {
@@ -259,7 +272,12 @@ class _PhasePrompt extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.m),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(context.tr('Month 1 is done: time to start swimming', 'الشهر الأول خلص: وقت السباحة'), style: Theme.of(context).textTheme.titleMedium),
+          // "Month 1 is done" only in the first swim month; later it is just the invitation.
+          Text(
+              month <= 2
+                  ? context.tr('Month 1 is done: time to start swimming', 'الشهر الأول خلص: وقت السباحة')
+                  : context.tr('Time to start swimming at the gym', 'وقت تبدأ السباحة في الجيم'),
+              style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpace.xs),
           Text(context.tr('Your program is still the home one. Switch to swimming at the gym; your home workouts and history stay.', 'برنامجك لسه برنامج البيت. حوّل للسباحة في الجيم؛ تمارين البيت وسجلّك هيفضلوا.')),
           const SizedBox(height: AppSpace.s),
@@ -420,7 +438,7 @@ class _TodayCard extends StatelessWidget {
   }
 }
 
-class _WeekCard extends StatelessWidget {
+class _WeekCard extends ConsumerWidget {
   final List<WorkoutSession> sessions;
   final List<WorkoutSet> sets;
   final Color color;
@@ -428,13 +446,14 @@ class _WeekCard extends StatelessWidget {
   const _WeekCard({required this.sessions, required this.sets, required this.color, required this.schedule});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
-    final s = summarizeWeek(mondayOf(DateTime.now()), sessions, sets);
+    final today = ref.watch(todayProvider);
+    final s = summarizeWeek(mondayOf(today), sessions, sets);
     Widget stat(String v, String l) => Expanded(
           child: Column(children: [Text(v, style: t.headlineSmall?.copyWith(color: color)), Text(l, style: t.bodySmall, textAlign: TextAlign.center)]),
         );
-    final todayMode = schedule.modeFor(DateTime.now().weekday);
+    final todayMode = schedule.modeFor(today.weekday);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.m),

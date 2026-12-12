@@ -32,7 +32,7 @@ String formatQty(double? qty, String? unit, {bool arabic = false}) {
   switch (u) {
     case 'g':
       if (qty >= 1000) return '${_num(qty / 1000)} ${arabic ? 'كجم' : 'kg'}';
-      return '${_num(qty)} ${arabic ? 'جم' : 'g'}';
+      return '${_num(qty)} ${arabic ? 'ج' : 'g'}';
     case 'kg':
       return '${_num(qty)} ${arabic ? 'كجم' : 'kg'}';
     case 'ml':
@@ -43,9 +43,9 @@ String formatQty(double? qty, String? unit, {bool arabic = false}) {
     case 'pc':
       return arabic ? '${_num(qty)} حبة' : '${_num(qty)} ${qty == 1 ? 'pc' : 'pcs'}';
     case 'tbsp':
-      return arabic ? '${_num(qty)} ملعقة كبيرة' : '${_num(qty)} tbsp';
+      return arabic ? '${_num(qty)} معلقة كبيرة' : '${_num(qty)} tbsp';
     case 'tsp':
-      return arabic ? '${_num(qty)} ملعقة صغيرة' : '${_num(qty)} tsp';
+      return arabic ? '${_num(qty)} معلقة صغيرة' : '${_num(qty)} tsp';
     case '':
       return _num(qty);
     default:

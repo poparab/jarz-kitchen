@@ -9,6 +9,9 @@ import '../../../core/db/database.dart';
 const houseSauceRoles = {'sauce', 'dressing'};
 const houseExtraRoles = {'pickle', 'rub'};
 
+/// A dry spice mix (kebab spice, shawarma spice) is a blend, not a sauce: the planner lists it apart.
+bool isSpiceBlend(Component c) => c.role == 'rub';
+
 const houseSauceCount = 4;
 const houseExtraCount = 2;
 

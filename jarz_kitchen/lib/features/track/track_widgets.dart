@@ -1,29 +1,25 @@
 // Small shared widgets for Track + Today: cards, two-column layout, number keypad sheet.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show KeyUpEvent, KeyEvent, LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/l10n/person_names.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/tap_guard.dart';
 import 'track_repository.dart';
+
+// fmtDate moved to core/l10n/fmt.dart (interface I4); re-exported so existing imports keep working.
+export '../../core/l10n/fmt.dart' show fmtDate;
 
 Color personColor(String person) => person == her ? AppColors.her : AppColors.him;
 /// Localized "Him" / "Her".
-String personLabelOf(BuildContext context, String person) =>
-    person == her ? context.tr('Reem', 'ريم') : context.tr('Abdelrahman', 'عبد الرحمن');
+String personLabelOf(BuildContext context, String person) => personLabelById(context, person);
 
 /// Dish name in the app language (falls back to the stored English name).
 String dishTitle(BuildContext context, Dish d) => context.isArabic && (d.nameAr ?? '').trim().isNotEmpty ? d.nameAr! : d.name;
-
-/// Date formatted with the app language (weekday and month names in Arabic).
-/// A pattern with a month but no year gets the year appended when [d] is not in the current year.
-String fmtDate(BuildContext context, String pattern, DateTime d, {DateTime? now}) {
-  final withYear = pattern.contains('M') && !pattern.contains('y') && d.year != (now ?? DateTime.now()).year;
-  return DateFormat(withYear ? '$pattern y' : pattern, Localizations.localeOf(context).toLanguageTag()).format(d);
-}
 
 /// Rounded card with an icon + title row; the whole card is tappable when [onTap] is set.
 class SectionCard extends StatelessWidget {
@@ -177,6 +173,42 @@ class _KeypadSheetState extends State<_KeypadSheet> {
 
   KeypadField get _f => widget.fields[_focus];
 
+  late final FocusNode _focusNode = FocusNode(debugLabel: 'keypad');
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  /// Hardware keyboard (web): digits, dot, backspace, Enter (W3-25).
+  KeyEventResult _onKey(FocusNode node, KeyEvent e) {
+    if (e is KeyUpEvent) return KeyEventResult.ignored;
+    final ch = e.character;
+    final key = e.logicalKey;
+    if (key == LogicalKeyboardKey.backspace) {
+      _key('<');
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter) {
+      if (_valid) _submit();
+      return KeyEventResult.handled;
+    }
+    if (ch != null && ch.length == 1) {
+      if (RegExp(r'[0-9]').hasMatch(ch)) {
+        _key(ch);
+        return KeyEventResult.handled;
+      }
+      if ((ch == '.' || ch == ',') && _f.decimal) {
+        _key('.');
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
+  }
+
+  void _submit() => popOnce(context, [for (var i = 0; i < widget.fields.length; i++) _value(i)]);
+
   void _key(String k) {
     setState(() {
       var t = _fresh ? '' : _text[_focus];
@@ -216,7 +248,11 @@ class _KeypadSheetState extends State<_KeypadSheet> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final color = widget.color ?? cs.primary;
-    return SafeArea(
+    return Focus(
+      autofocus: true,
+      focusNode: _focusNode,
+      onKeyEvent: _onKey,
+      child: SafeArea(
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.m, 0, AppSpace.m, AppSpace.m),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -286,18 +322,25 @@ class _KeypadSheetState extends State<_KeypadSheet> {
             height: 60,
             child: FilledButton(
               style: FilledButton.styleFrom(backgroundColor: color, foregroundColor: AppColors.onColor(color)),
-              onPressed: _valid ? () => Navigator.pop(context, [for (var i = 0; i < widget.fields.length; i++) _value(i)]) : null,
+              onPressed: _valid ? _submit : null,
               child: Text(widget.saveLabel ?? context.tr('Save', 'حفظ'), style: const TextStyle(fontSize: 18)),
             ),
           ),
         ]),
       ),
-    );
+    ));
   }
 }
 
-/// Weigh-in sheet used from both Track and Today. Returns (kg, waist?) or null.
-Future<({double kg, double? waist})?> askWeighIn(BuildContext context, String person, {double? lastKg, double? lastWaist}) async {
+/// A weigh-in this far (kg) from the last one (or the start weight) asks for a second look.
+const weighInJumpKg = 5.0;
+
+/// Whether [kg] is implausible next to [referenceKg] (the last weigh-in, or the start weight when none).
+bool weighInNeedsConfirm(double kg, double? referenceKg) => referenceKg != null && (kg - referenceKg).abs() > weighInJumpKg;
+
+/// Weigh-in sheet used from both Track and Today. Returns (kg, waist?) or null. A change of more than
+/// [weighInJumpKg] from [lastKg] (or [startKg] when there is no last one) asks "Save 252.5 kg?" first.
+Future<({double kg, double? waist})?> askWeighIn(BuildContext context, String person, {double? lastKg, double? lastWaist, double? startKg}) async {
   final r = await showKeypadSheet(
     context,
     title: context.tr('${personLabelOf(context, person)}: weigh-in', '${personLabelOf(context, person)}: تسجيل الوزن'),
@@ -308,5 +351,23 @@ Future<({double kg, double? waist})?> askWeighIn(BuildContext context, String pe
     ],
   );
   if (r == null || r[0] == null) return null;
-  return (kg: r[0]!, waist: r[1]);
+  final kg = r[0]!;
+  if (weighInNeedsConfirm(kg, lastKg ?? startKg)) {
+    if (!context.mounted) return null;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(c.tr('Save ${fmtNum(kg)} kg?', 'نحفظ ${fmtNum(kg)} كجم؟')),
+        content: Text(c.tr(
+            'That is more than ${fmtNum(weighInJumpKg)} kg away from ${lastKg != null ? 'your last weigh-in' : 'your start weight'} (${fmtNum((lastKg ?? startKg)!)} kg).',
+            'ده بعيد أكتر من ${fmtNum(weighInJumpKg)} كجم عن ${lastKg != null ? 'آخر وزن' : 'وزن البداية'} (${fmtNum((lastKg ?? startKg)!)} كجم).')),
+        actions: [
+          TextButton(onPressed: () => popOnce(c, false), child: Text(c.tr('Cancel', 'إلغاء'))),
+          FilledButton(onPressed: () => popOnce(c, true), child: Text(c.tr('Save', 'حفظ'))),
+        ],
+      ),
+    );
+    if (ok != true) return null;
+  }
+  return (kg: kg, waist: r[1]);
 }

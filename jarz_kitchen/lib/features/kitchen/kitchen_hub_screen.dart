@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/clock.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
@@ -16,7 +17,8 @@ final _dishCountProvider = StreamProvider<int>((ref) {
 
 final _openShoppingProvider = StreamProvider<int>((ref) {
   final db = ref.watch(dbProvider);
-  final week = prepWeekStart(DateTime.now());
+  // the same week the Shopping screen opens on (on Thursday that is the coming week)
+  final week = planningWeekStart(ref.watch(todayProvider));
   // -1 = no list yet this week; 0 = list exists and everything is bought.
   final q = db.shoppingItems.select()..where((t) => t.deleted.equals(false) & t.weekStart.equals(week));
   return q.watch().map((rows) => rows.isEmpty ? -1 : rows.where((r) => !r.checked).length);

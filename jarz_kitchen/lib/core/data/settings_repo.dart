@@ -19,7 +19,8 @@ Future<String?> getSetting(AppDatabase db, String key) async {
 /// SHARED (change what the planner, shopping list or prep session produce for the household):
 ///   `plan.house.*` house sauces per week · `plan.confirmed.*` week-confirmed stamp · `prep.mise.*` prep session component snapshot ·
 ///   `prep.midweekDay` · `kitchen.appliances` · `breakfast.*` (novelty budget) · `her.eggs` ·
-///   `train.schedule` (swim days drive carb days) · `sprint.*` (the 90-day sprint list `sprint.list`).
+///   `train.schedule` (swim days drive carb days) · `sprint.*` (the 90-day sprint list `sprint.list`) ·
+///   `cook.pullTicks.*` (the set-out ticks on Today / Cook: Reem sets out the protein, he sees it).
 /// LOCAL (never shared): `device.*` (who owns this phone) · `reminders` and `notifications.*` ·
 ///   `sync.*` marks · `supabase.*` · `security.*` (app lock) · `app.*` (language, theme) ·
 ///   AI keys · health sync · `seed.hash.*` · `train.equipment` / `train.swaps` / `train.safetyAck`
@@ -33,7 +34,8 @@ bool isSharedSettingKey(String key) =>
     key.startsWith('breakfast.') ||
     key == 'her.eggs' ||
     key == 'train.schedule' ||
-    key.startsWith('sprint.');
+    key.startsWith('sprint.') ||
+    key.startsWith('cook.pullTicks.');
 
 /// `coach_notes.kind` of the rows that carry shared settings. Readers of coach notes must ignore it.
 const sharedSettingKind = 'setting';

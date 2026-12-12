@@ -1,0 +1,192 @@
+# -*- coding: utf-8 -*-
+"""One failing fixture per audit round-1 rule (validate_audit.py) plus the live seed must pass them all.
+
+Run: python -m unittest test_validators   (from app/seed_tools)
+"""
+import json
+import unittest
+from pathlib import Path
+
+import validate_audit as V
+
+SEED = Path(__file__).resolve().parent.parent / 'jarz_kitchen' / 'assets' / 'seed'
+
+
+def line(name, qty=None, unit='g', iid=None, group=None, note=None):
+    d = {'name': name, 'qty': qty, 'unit': unit}
+    if iid:
+        d['ingredientId'] = iid
+    if group:
+        d['group'] = group
+    if note:
+        d['note'] = note
+    return d
+
+
+def dish(**kw):
+    d = dict(id='dish-x', name='X', mealType='dinner', source='manual', proteinType='chicken', ingredients=[], steps=[], prepTasks=[], components=[],
+             freezer={'freezable': False, 'acidAtThaw': False}, safety={}, tags=[], splitNote=None, summary='', service=None, totalMin=30)
+    d.update(kw)
+    return d
+
+
+def comp(**kw):
+    c = dict(id='cmp-x', name='X', role='sauce', ingredients=[], steps=[], keepsDays=5, freezable=False, notes=None, finish=[],
+             prep={'activeMin': 5, 'passiveMin': 0, 'resource': 'hands', 'who': 'either', 'finishSteps': [], 'container': 'a', 'containerAr': 'ب'})
+    c.update(kw)
+    return c
+
+
+ING = {
+    'ing-chicken-thigh-boneless': {'id': 'ing-chicken-thigh-boneless', 'category': 'poultry'},
+    'ing-beef-mince': {'id': 'ing-beef-mince', 'category': 'red_meat'},
+    'ing-sea-bass-fillet': {'id': 'ing-sea-bass-fillet', 'category': 'seafood'},
+    'ing-lemon-juice': {'id': 'ing-lemon-juice', 'category': 'produce'},
+}
+
+
+def run(rule, dishes=(), comps=(), subs=()):
+    errs = []
+    ctx = dict(dishes=list(dishes), comps={c['id']: c for c in comps}, ings=ING, subs=list(subs))
+    rule(ctx, errs.append)
+    return errs
+
+
+class RuleFixtures(unittest.TestCase):
+    def test_acid_in_freezable_marinade(self):
+        c = comp(role='marinade', freezable=True, ingredients=[line('Lemon juice', 25, iid='ing-lemon-juice')])
+        self.assertTrue(run(V.rule_acid_freezer, comps=[c]))
+        ok = comp(role='marinade', freezable=True, ingredients=[line('Garlic', 10)], finish=[line('Lemon juice', 25, iid='ing-lemon-juice')])
+        self.assertFalse(run(V.rule_acid_freezer, comps=[ok]))
+
+    def test_acid_bagged_with_the_meat(self):
+        d = dish(freezer={'freezable': True, 'acidAtThaw': False}, ingredients=[line('Lime juice', 30, iid='ing-lime-juice', group='Marinade')])
+        self.assertTrue(run(V.rule_acid_freezer, dishes=[d]))
+        ok = dish(freezer={'freezable': True, 'acidAtThaw': True}, ingredients=[line('Lime juice', 30, group='Add at thaw')],
+                  prepTasks=[{'id': 'thaw', 'when': 'at_thaw'}])
+        self.assertFalse(run(V.rule_acid_freezer, dishes=[ok]))
+
+    def test_acid_at_thaw_needs_a_task(self):
+        d = dish(freezer={'freezable': True, 'acidAtThaw': True})
+        self.assertTrue(run(V.rule_acid_freezer, dishes=[d]))
+
+    def test_protein_quantity(self):
+        d = dish(ingredients=[line('Chicken', 1400, iid='ing-chicken-thigh-boneless')])
+        self.assertTrue(run(V.rule_protein_qty, dishes=[d]))
+        self.assertFalse(run(V.rule_protein_qty, dishes=[dish(ingredients=[line('Chicken', 750, iid='ing-chicken-thigh-boneless')])]))
+
+    def test_split_note_sums_to_the_protein(self):
+        d = dish(proteinType='beef', splitNote='500 g him / 250 g her mince', ingredients=[line('Beef mince', 600, iid='ing-beef-mince')])
+        self.assertTrue(run(V.rule_protein_qty, dishes=[d]))
+
+    def test_keep_days(self):
+        self.assertTrue(run(V.rule_keep_days, dishes=[dish(freezer={'keepsDaysFridge': 4, 'labelNote': 'Chicken tagine | cooked in sauce | reheat steaming'})]))
+        self.assertTrue(run(V.rule_keep_days, dishes=[dish(freezer={'keepsDaysFridge': 4, 'labelNote': 'Musakhan chicken | rubbed, no onions'})]))
+        self.assertFalse(run(V.rule_keep_days, dishes=[dish(freezer={'keepsDaysFridge': 3, 'labelNote': 'Chicken tagine | cooked in sauce'})]))
+
+    def test_substitutions(self):
+        self.assertTrue(run(V.rule_substitutions, subs=[{'id': 'sub-a', 'toName': 'Cauliflower rice, cabbage ribbons'}]))
+        self.assertTrue(run(V.rule_substitutions, subs=[{'id': 'sub-b', 'toName': 'Green onion whites'}]))
+        self.assertFalse(run(V.rule_substitutions, subs=[{'id': 'sub-c', 'toName': 'Yellow onion + celery'}]))
+
+    def test_protein_type(self):
+        d = dish(proteinType='veg', ingredients=[line('Beef mince', 750, iid='ing-beef-mince')])
+        self.assertTrue(run(V.rule_protein_type, dishes=[d]))
+        self.assertFalse(run(V.rule_protein_type, dishes=[dish(proteinType='beef', ingredients=[line('Beef mince', 750, iid='ing-beef-mince')])]))
+
+    def test_her_temp_on_cooked_meat(self):
+        self.assertTrue(run(V.rule_her_temp, dishes=[dish(mealType='breakfast', tags=['breakfast_v2'], proteinType='beef')]))
+        self.assertFalse(run(V.rule_her_temp, dishes=[dish(mealType='breakfast', tags=['breakfast_v2'], proteinType='beef', safety={'herTargetTempC': 71})]))
+
+    def test_shelf_life_note_vs_field(self):
+        self.assertTrue(run(V.rule_shelf_life, comps=[comp(keepsDays=4, notes='Fridge 1 month.')]))
+        self.assertTrue(run(V.rule_shelf_life, comps=[comp(keepsDays=21, steps=[{'text': 'Fridge 5 days, then eat.', 'textAr': 'ب'}])]))
+        self.assertFalse(run(V.rule_shelf_life, comps=[comp(keepsDays=14, notes='Fridge 14 days.')]))
+
+    def test_finish_step_does_not_hardcode_grams(self):
+        c = comp(prep={'activeMin': 5, 'passiveMin': 0, 'resource': 'hands', 'who': 'either', 'container': 'a', 'containerAr': 'ب',
+                       'finishSteps': [{'text': 'Grate 3 g garlic into the 50 g of dressing you use.', 'textAr': 'ب'}]})
+        self.assertTrue(run(V.rule_finish_hardcoded, comps=[c]))
+
+    def test_at_thaw_never_a_cooking_step(self):
+        d = dish(service={'fire': [{'atMin': 0}]}, steps=[{'text': 'Add 30 g lemon juice to the bag at thaw.'}])
+        self.assertTrue(run(V.rule_step_at_thaw, dishes=[d]))
+
+    def test_one_marinating_window(self):
+        d = dish(source='scout', summary='marinated 4-8 h', prepTasks=[{'title': 'Marinate 2-4 h'}])
+        self.assertTrue(run(V.rule_one_window, dishes=[d]))
+
+    def test_eggs_in_steps_match_the_list(self):
+        d = dish(ingredients=[line('Eggs', 6.5, 'pc', iid='ing-egg')], steps=[{'text': 'Whisk 10 eggs with the spinach.'}])
+        self.assertTrue(run(V.rule_step_vs_ingredient, dishes=[d]))
+
+    def test_fish_has_an_arabic_market_name(self):
+        d = dish(proteinType='fish', ingredients=[line('Fish cubes', 300, iid='ing-sea-bass-fillet')])
+        self.assertTrue(run(V.rule_fish_names, dishes=[d]))
+        self.assertTrue(run(V.rule_fish_names, dishes=[dish(ingredients=[line('cut in 3 cm chunks', 750, iid='ing-chicken-thigh-boneless')])]))
+
+    def test_probe_temperature_only(self):
+        self.assertTrue(run(V.rule_temp_c, dishes=[dish(steps=[{'text': 'Roast at 200 C 12 minutes.', 'tempC': 200}])]))
+
+    def test_non_freezable_dish_has_no_at_thaw_group(self):
+        self.assertTrue(run(V.rule_acid_freezer, dishes=[dish(ingredients=[line('Lemon juice', 40, group='Add at thaw')])]))
+
+    def test_pho_is_not_cooked_by_ladling(self):
+        d = dish(steps=[{'text': 'Ladle boiling broth over the raw slices; cover her bowl 2 min to reach 63 °C.'}])
+        self.assertTrue(run(V.rule_cooked_in_bowl, dishes=[d]))
+
+    def test_whole_cut_fields_and_rest(self):
+        d = dish(id='dish-lib-main-093', proteinType='beef', safety={'herTargetTempC': 63})
+        self.assertTrue(run(V.rule_whole_cut, dishes=[d]))
+        d2 = dish(proteinType='beef', safety={'herTargetTempC': 63, 'wholeCut': True, 'hisMinC': 55, 'hisMaxC': 57}, steps=[{'text': 'Sear; her slices back in the pan to 63 °C.'}])
+        self.assertTrue(run(V.rule_whole_cut, dishes=[d2]))
+
+    def test_breakfast_light_plates(self):
+        self.assertTrue(run(V.rule_breakfast_light, dishes=[dish(id='dish-lib-light-020', mealType='snack')]))
+
+    def test_arabic_on_steps_and_pull_lines(self):
+        self.assertTrue(run(V.rule_arabic_text, comps=[comp(steps=['Mix and store airtight.'])]))
+        d = dish(service={'pull': [{'text': 'Tomato 250 g', 'textAr': 'Tomato 250 g'}]})
+        self.assertTrue(run(V.rule_arabic_text, dishes=[d]))
+
+    def test_wait_after_the_cooking_steps(self):
+        d = dish(service={'fire': [{'atMin': 0}]}, steps=[{'text': 'Sear.'}, {'text': 'Dice the tomato and drain it 5 min.'}])
+        self.assertTrue(run(V.rule_step_order, dishes=[d]))
+
+    def test_passive_minutes_match_the_step(self):
+        c = comp(steps=[{'text': 'Marinate the thighs 2 h or overnight.', 'textAr': 'ب'}])
+        self.assertTrue(run(V.rule_passive_min, comps=[c]))
+
+    def test_session_components_are_referenced(self):
+        c = comp(id='cmp-labneh')
+        c['prep']['session'] = 'saturday'
+        self.assertTrue(run(V.rule_session_components, comps=[c]))
+
+    def test_timer_matches_per_side(self):
+        d = dish(service={'fire': [{'text': 'Sear 2 min per side in two batches', 'minutes': 2}]})
+        self.assertTrue(run(V.rule_timers, dishes=[d]))
+
+    def test_variant_tags(self):
+        self.assertTrue(run(V.rule_variant_tags, dishes=[dish(tags=['variant:Beef Pho'])]))
+        self.assertTrue(run(V.rule_variant_tags, dishes=[dish(tags=['variant:beef-pho'])]))  # one dish only
+
+    def test_total_minutes(self):
+        d = dish(source='library_v5', totalMin=30, steps=[{'minutes': 120}, {'minutes': 10}])
+        self.assertTrue(run(V.rule_total_min, dishes=[d]))
+
+    def test_depends_on_stays_in_the_same_when(self):
+        d = dish(prepTasks=[{'id': 'a', 'when': 'friday'}, {'id': 'b', 'when': 'cook_day', 'dependsOn': ['a']}])
+        self.assertTrue(run(V.rule_depends_on, dishes=[d]))
+
+
+class LiveSeed(unittest.TestCase):
+    def test_live_seed_passes_every_audit_rule(self):
+        data = {fn: json.loads((SEED / fn).read_text(encoding='utf8')) for fn in ('dishes.json', 'components.json', 'substitutions.json')}
+        ings = {i['id']: i for i in json.loads((SEED / 'ingredients.json').read_text(encoding='utf8'))}
+        errs = []
+        V.run({'dishes.json': data['dishes.json'], 'components.json': data['components.json'], 'substitutions.json': data['substitutions.json']}, ings, errs.append)
+        self.assertEqual(errs, [])
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:jarz_kitchen/core/db/database.dart';
 import 'package:jarz_kitchen/core/providers.dart';
 import 'package:jarz_kitchen/features/today/service_on_today.dart';
@@ -12,6 +13,7 @@ import 'package:jarz_kitchen/features/today/today_screen.dart';
 import 'today_screens_test.dart' show pump, unmount;
 
 void main() {
+  setUpAll(() => initializeDateFormatting('ar'));
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   final service = jsonEncode({
@@ -51,6 +53,7 @@ void main() {
 
     final box = find.widgetWithText(CheckboxListTile, 'Chicken tray');
     await t.ensureVisible(box);
+    await t.pump();
     await t.tap(box);
     await t.pump(const Duration(milliseconds: 300));
     final row = await (db.select(db.settings)..where((s) => s.key.equals(pullTicksKey(today(), 'dish-d1')))).getSingle();
@@ -81,7 +84,7 @@ void main() {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     await seedDinner(db, safety: '{}');
     await pump(t, db, const TodayScreen());
-    expect(find.textContaining('Her plate'), findsNothing);
+    expect(find.textContaining('Reem\'s plate'), findsNothing);
     await unmount(t);
     await db.close();
   });

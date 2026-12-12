@@ -1,9 +1,13 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../prep/at_thaw_repo.dart';
+import '../prep/at_thaw.dart' show atThawItemsForDish, atThawItemsNote;
+import '../prep/prep_list.dart' show MiseComponent;
+import 'service_widgets.dart' show PullNeed, pullNeedFor;
 import '../../core/db/database.dart';
+import '../../core/clock.dart';
 import '../../core/providers.dart';
+import '../library/library_repository.dart' show componentsProvider;
 import '../shop/shopping_generator.dart' show expandDishLines;
 import 'cook_dedupe.dart';
 import '../../core/models/models.dart';
@@ -49,7 +53,12 @@ class CookDish {
   /// "Mix the <marinade> and add it to the <protein> as it thaws" when the marinade is mixed on the
   /// cook day (English / Arabic); null otherwise.
   final String? atThaw, atThawAr;
-  const CookDish(this.dish, this.lines, {List<IngredientLine>? stepLines, this.card = const ServiceCard(), this.finishes = const [], this.batches = const {}, this.atThaw, this.atThawAr}) : stepLines = stepLines ?? lines;
+
+  /// pull item index -> what stock it expects (W3-01); missing = fromPrep.
+  final Map<int, PullNeed> needs;
+  const CookDish(this.dish, this.lines, {List<IngredientLine>? stepLines, this.card = const ServiceCard(), this.finishes = const [], this.batches = const {}, this.atThaw, this.atThawAr, this.needs = const {}}) : stepLines = stepLines ?? lines;
+
+  PullNeed needOf(int pullIndex) => needs[pullIndex] ?? PullNeed.fromPrep;
 
   /// The recipe steps; a step that makes a component already in stock reads "from the fridge".
   List<CookStep> get steps => stepsWithStock(decodeList(dish.stepsJson, CookStep.fromJson), card, batches.containsKey);
@@ -60,7 +69,14 @@ class CookDish {
 
 final cookRepositoryProvider = Provider<CookRepository>((ref) => CookRepository(ref.watch(dbProvider)));
 
-final cookDishProvider = FutureProvider.family<CookDish?, String>((ref, id) => ref.watch(cookRepositoryProvider).load(id));
+/// Re-loads when the prepped stock, the components or the day change, so Cook shows the same jars as
+/// Today without reopening (W3-02). The screen keeps the old value on screen while it reloads.
+final cookDishProvider = FutureProvider.family<CookDish?, String>((ref, id) async {
+  final stock = await ref.watch(prepBatchesProvider.future);
+  ref.watch(componentsProvider);
+  final day = ref.watch(todayProvider);
+  return ref.watch(cookRepositoryProvider).load(id, stock: stock, day: day);
+});
 
 String ratingDate(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -69,27 +85,28 @@ class CookRepository {
   final AppDatabase db;
   CookRepository(this.db);
 
-  Future<CookDish?> load(String dishId) async {
+  Future<CookDish?> load(String dishId, {List<PrepBatch>? stock, DateTime? day}) async {
     final dish = await (db.select(db.dishes)..where((t) => t.id.equals(dishId) & t.deleted.equals(false))).getSingleOrNull();
     if (dish == null) return null;
     final comps = await (db.select(db.components)..where((t) => t.deleted.equals(false))).get();
     final byId = {for (final c in comps) c.id: c};
+    final cookDay = dateOnly(day ?? DateTime.now());
     final card = ServiceCard.parse(dish.serviceJson);
     final finishes = <ComponentFinish>[];
     final batches = <String, PrepBatch>{};
     if (!card.isEmpty) {
-      final stock = await (db.select(db.prepBatches)
-            ..where((t) => t.deleted.equals(false) & t.status.equals('active') & t.qtyLeft.isBiggerThanValue(0))
-            ..orderBy([(t) => OrderingTerm.asc(t.useBy)]))
-          .get();
+      final all = stock ??
+          await (db.select(db.prepBatches)
+                ..where((t) => t.deleted.equals(false) & t.status.equals('active') & t.qtyLeft.isBiggerThanValue(0))
+                ..orderBy([(t) => OrderingTerm.asc(t.useBy)]))
+              .get();
       // Same lookup as Today's "From the fridge": pull ids and the dish's component refs.
-      final day = dateOnly(DateTime.now());
       final ids = {
         for (final p in card.pull) if (p.componentId != null) p.componentId!,
         for (final r in decodeList(dish.componentsJson, DishComponentRef.fromJson)) r.componentId,
       };
       for (final id in ids) {
-        final b = stockForPull(stock, id, day);
+        final b = stockForPull(all, id, cookDay);
         if (b != null) batches[id] = b;
       }
       for (final ref in decodeList(dish.componentsJson, DishComponentRef.fromJson)) {
@@ -102,9 +119,17 @@ class CookRepository {
       }
     }
     final raw = expandDishLines(dish, byId);
-    final cookDay = dateOnly(DateTime.now());
+    final planned = await (db.select(db.planEntries)
+          ..where((t) => t.deleted.equals(false) & t.dishId.equals(dishId) & t.day.equals(cookDay)))
+        .get();
+    final mise = {for (final c in comps) c.id: MiseComponent.fromRow(c)};
+    final needs = {
+      for (var i = 0; i < card.pull.length; i++)
+        i: pullNeedFor(item: card.pull[i], dish: dish, components: mise, cookDay: cookDay, plannedOnCookDay: planned.isNotEmpty),
+    };
+    final thawItems = await atThawItemsForDish(db, dish, cookDay, components: mise);
     return CookDish(dish, mergeIngredientLines(raw), stepLines: raw, card: card, finishes: finishes, batches: batches,
-        atThaw: await atThawNoteFor(db, dish, cookDay), atThawAr: await atThawNoteFor(db, dish, cookDay, arabic: true));
+        atThaw: atThawItemsNote(thawItems), atThawAr: atThawItemsNote(thawItems, arabic: true), needs: needs);
   }
 
   /// Writes one Rating per person, appends tweak notes to the dish, marks today's plan entry cooked.

@@ -186,20 +186,20 @@ STEP_SAUCES = {'B6': [('cmp-mint-coriander-chutney', 60)]}
 TRAD = {'Egypt': 'Egyptian', 'Argentina': 'Argentinian', 'Lebanon': 'Lebanese', 'Spain': 'Spanish', 'Portugal / Mozambique': 'Portuguese',
         'Turkey': 'Turkish', 'Peru': 'Peruvian', 'Persia': 'Persian', 'Morocco': 'Moroccan', 'Korea': 'Korean', 'North India': 'Indian',
         'Japan': 'Japanese', 'Mexico-inspired': 'Mexican'}
-PTYPE = {'A1': 'fish', 'A2': 'beef', 'A3': 'chicken', 'A4': 'shrimp', 'A5': 'chicken', 'A6': 'mixed', 'A7': 'chicken', 'B1': 'seafood',
+PTYPE = {'A1': 'fish', 'A2': 'beef', 'A3': 'chicken', 'A4': 'shrimp', 'A5': 'chicken', 'A6': 'lamb', 'A7': 'chicken', 'B1': 'seafood',
          'B2': 'lamb', 'B3': 'chicken', 'B4': 'fish', 'B5': 'beef', 'B6': 'chicken', 'B7': 'chicken', 'X1': 'beef'}
 # freezer: freezable, acidAtThaw, labelNote, keepsDaysFridge
 FREEZER = {
     'A1': (False, False, 'Cook fresh on prep night; no bag.', None),
     'A2': (False, False, 'Tenderloin medallions · dry-brined · 750 g · him 2/3, her 1/3 · cook Sat', 2),
-    'A3': (False, False, 'Tawook cubes in marinade · 750 g · him 2/3, her 1/3 · cook Sun (fridge, 48 h)', 2),
+    'A3': (False, False, 'Tawook cubes in marinade · 750 g · him 2/3, her 1/3 · cook Sun (fridge, up to 40 h)', 2),
     'A4': (True, False, 'Peeled shrimp · plain, frozen · 750 g · him 2/3, her 1/3 · cook Mon', None),
     'A5': (True, True, 'Peri-peri thighs · 1.4 kg · him 2/3, her 1/3 · cook Tue · add 30 g lemon juice at thaw', None),
     'A6': (True, False, 'Adana logs · 6 × 125 g · him 4, her 2 · cook Wed', None),
     'A7': (True, True, 'Brasa leg quarters · 1.4 kg · him 2, her 1 · cook Thu · add 30 g lime juice at thaw', None),
     'B1': (False, False, 'Cook fresh on prep night; stock keeps 3 days.', 3),
     'B2': (False, False, 'Lamb chops in marinade · 1.5 kg bone-in · him 2/3, her 1/3 · cook Sat (fridge overnight, up to 24 h)', 1),
-    'B3': (False, False, 'Joojeh in saffron marinade · 750 g · him 2/3, her 1/3 · cook Sun (fridge, 48 h)', 2),
+    'B3': (False, False, 'Joojeh in saffron marinade · 750 g · him 2/3, her 1/3 · cook Sun (fridge, up to 40 h)', 2),
     'B4': (True, True, 'Sea bass + chermoula (no lemon) · 750 g · him 2/3, her 1/3 · cook Mon · add 25 g lemon juice at thaw', None),
     'B5': (True, False, 'Bulgogi beef · 750 g sliced · him 2/3, her 1/3 · cook Tue', None),
     'B6': (True, True, 'Tandoori thighs · 1.4 kg · him 2/3, her 1/3 · cook Wed · add 25 g lemon juice at thaw', None),
@@ -214,7 +214,7 @@ SAFETY = {
     'A4': (None, 'Shrimp fully opaque, no grey center.'),
     'A5': (74, 'Chicken to 74 °C at the bone (80 °C is more tender).'),
     'A6': (71, 'Mince to 71 °C.'),
-    'A7': (74, 'Chicken to 74 °C at the bone.'),
+    'A7': (74, 'Chicken to 74 °C at the bone. Pasteurized parmesan in the aji verde.'),
     'B1': (None, 'Shrimp opaque, fish flaking; calamari 90 sec only. Fish is low-mercury (sea bass/tilapia).'),
     'B2': (63, 'His chops 56–58 °C (pink). Hers go to 63 °C plus a 3 min rest.'),
     'B3': (74, 'Chicken to 74 °C.'),
@@ -222,7 +222,7 @@ SAFETY = {
     'B5': (63, 'Thin strips cooked through, no pink left on her plate.'),
     'B6': (74, 'Chicken to 74 °C at the bone.'),
     'B7': (74, 'Chicken to 74 °C.'),
-    'X1': (74, 'Fork-tender far past 71 °C; reheated portions must be steaming hot all through.'),
+    'X1': (74, 'Fork-tender far past 71 °C; reheated portions must be steaming hot all through. Pasteurized labneh in the smoky yogurt.'),
 }
 # prep tasks: (id, title, who, when, kind, minutes, dependsOn, maxWaitMin)
 def T(i, title, who, when, kind, minutes, dep=(), wait=None):
@@ -316,9 +316,9 @@ BREAKFASTS = [
          steps=['Pack sliced chicken, labneh, vegetable sticks and pickles in a box.', "Add Dijon and za'atar."],
          prep=[('pack', 'Pack the box the night before', 'her', 'day_before', 'hands', 5, [], None)]),
     dict(id='BR4', name='Spinach-feta egg muffins', ar='مافن بيض بالسبانخ والفيتا', where='office', mins=2, tradition='Mediterranean', heat=0, ptype='eggs', ratio=0.6, batch=True,
-         lines=[('Eggs', 4.2, 'pc', None), ('Feta, pasteurized', 25, 'g', None), ('Spinach', 42, 'g', None), ('Bell pepper', 42, 'g', None), ('Onion', 21, 'g', None), ('Parsley', 3, 'g', None),
+         lines=[('Eggs', 6.25, 'pc', None), ('Feta, pasteurized', 37.5, 'g', None), ('Spinach', 62.5, 'g', None), ('Bell pepper', 62.5, 'g', None), ('Onion', 31.25, 'g', None), ('Parsley', 3, 'g', None),
                 ('Black pepper', 1, 'g', None), ('Greek yogurt', 150, 'g', None), ('Guava or pear', 100, 'g', '1 piece of fruit')],
-         her='3 muffins and 100 g yogurt', note='Batch of 12 on Friday (10 eggs, 60 g feta, 100 g spinach, 100 g peppers, 50 g onion, parsley, pepper), 180 °C for 20 min. Fridge 4 days, freezer 2 months. Eat cold or 40 sec in the microwave. Quantities listed are for 5 muffins for him and 3 for her.',
+         her='3 muffins and 100 g yogurt (him 5 muffins and 150 g yogurt; 4 spare)', note='Batch of 12 on Friday (10 eggs, 60 g feta, 100 g spinach, 100 g peppers, 50 g onion, parsley, pepper), 180 °C for 20 min. Fridge 4 days, freezer 2 months. Eat cold or 40 sec in the microwave. The egg, feta and veg quantities are the whole batch of 12: him 5 muffins, her 3, 4 spare; the yogurt and fruit are his and hers for the day.',
          steps=['Whisk 10 eggs with the chopped spinach, peppers, onion, parsley and feta; season with pepper.', 'Fill a 12-cup muffin tin and bake at 180 °C for 20 min until set.', 'Cool and bag; eat cold or 40 sec in the microwave.'],
          prep=[('mix', 'Mix and fill the 12 muffin cups', 'her', 'friday', 'hands', 15), ('bake', 'Bake the muffins (180 °C, 20 min)', 'him', 'friday', 'oven', 20, ['mix'], 20), ('cool', 'Cool and bag the muffins', 'her', 'friday', 'hands', 5, ['bake'], None)]),
     dict(id='BR5', name='Menemen with feta and pul biber', ar='منمن بالفيتا', where='home', mins=10, tradition='Turkish', heat=2, ptype='eggs', ratio=0.5,

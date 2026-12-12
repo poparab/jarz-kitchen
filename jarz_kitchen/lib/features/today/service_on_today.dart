@@ -6,7 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/data/settings_repo.dart' show setSetting;
+import '../../core/data/settings_repo.dart' show getSetting, setSetting;
+import '../../core/serial_queue.dart';
+import '../../core/widgets/tap_guard.dart';
+import '../library/library_repository.dart' show componentsProvider;
+import '../prep/prep_list.dart' show MiseComponent;
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/models/models.dart';
@@ -22,6 +26,16 @@ import '../track/track_widgets.dart' show dishTitle;
 
 /// Settings key of the fridge checklist ticks: local to this phone, one per day and dish.
 String pullTicksKey(DateTime day, String dishId) => 'today.pull.${dayKey(day)}.$dishId';
+
+final _tickQueue = SerialQueue();
+
+/// Flips one pull tick. Reads the stored set inside a queue, so two quick ticks both persist
+/// (the old code wrote back the set it had captured at build time).
+Future<void> setPullTick(AppDatabase db, String key, int i, bool on) => _tickQueue.run(() async {
+      final next = decodeTicks(await getSetting(db, key));
+      on ? next.add(i) : next.remove(i);
+      await setSetting(db, key, jsonEncode(next.toList()..sort()));
+    });
 
 Set<int> decodeTicks(String? raw) {
   if (raw == null || raw.isEmpty) return <int>{};
@@ -62,11 +76,8 @@ class DinnerServiceSection extends ConsumerWidget {
     // Same stock lookup as the checklist below: a make-step of an in-stock component reads "from the fridge".
     final fire = fireWithStock(card, (id) => stockForPull(stock, id, day) != null);
 
-    Future<void> toggle(int i, bool on) {
-      final next = {...ticks};
-      on ? next.add(i) : next.remove(i);
-      return setSetting(ref.read(dbProvider), key, jsonEncode(next.toList()..sort()));
-    }
+    Future<void> toggle(int i, bool on) => setPullTick(ref.read(dbProvider), key, i, on);
+    final components = {for (final c in ref.watch(componentsProvider).value ?? const <Component>[]) c.id: MiseComponent.fromRow(c)};
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (her.isNotEmpty) HerPlateNote(lines: her, fontSize: 16, margin: const EdgeInsets.only(top: AppSpace.m)),
@@ -76,7 +87,8 @@ class DinnerServiceSection extends ConsumerWidget {
           Builder(builder: (context) {
             final item = card.pull[i];
             final id = item.componentId;
-            final line = pullStockLine(context, item, id == null ? null : stockForPull(stock, id, day));
+            final need = pullNeedFor(item: item, dish: dish, components: components, cookDay: day, plannedOnCookDay: true);
+            final line = pullStockLine(context, item, id == null ? null : stockForPull(stock, id, day), need: need);
             return PullTile(
               text: serviceText(context, item.text, item.textAr),
               done: ticks.contains(i),
@@ -140,7 +152,8 @@ class BreakfastRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          SizedBox(width: 92, child: Text(slotLabel, style: const TextStyle(fontWeight: FontWeight.w600))),
+          ConstrainedBox(constraints: const BoxConstraints(minWidth: 64, maxWidth: 120), child: Text(slotLabel, style: const TextStyle(fontWeight: FontWeight.w600))),
+          const SizedBox(width: 8),
           if (sub != null) Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: Icon(serviceApplianceIcon(card.appliance), size: 20, color: AppColors.ember)),
           Expanded(
             child: Padding(
@@ -216,7 +229,9 @@ class _BreakfastSheet extends StatelessWidget {
             height: 52,
             child: FilledButton.tonalIcon(
               onPressed: () {
-                Navigator.of(context).pop();
+                // A second tap on the closing sheet must not push the recipe twice.
+                if (ModalRoute.of(context)?.isCurrent != true) return;
+                popOnce(context);
                 outer.push('/library/dish/${dish.id}');
               },
               icon: const Icon(Icons.menu_book_outlined),

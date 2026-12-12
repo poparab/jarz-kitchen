@@ -5,15 +5,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../core/clock.dart';
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/rules/portions.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/tap_guard.dart';
 import '../shop/shop_format.dart';
 import '../today/today_repository.dart' show planDayProvider;
-import '../track/track_widgets.dart' show dishTitle;
+import '../track/track_widgets.dart' show dishTitle, personLabelOf;
 import '../shop/shop_repository.dart' show shopIngredientsProvider;
 import 'cook_repository.dart';
 import 'cook_timer.dart';
@@ -22,6 +24,7 @@ import 'cook_voice.dart';
 import 'dish_status.dart';
 import 'doneness.dart';
 import 'service_tab.dart';
+import 'service_widgets.dart' show StartTimerButton;
 import 'step_ingredients.dart';
 
 class CookModeScreen extends ConsumerWidget {
@@ -32,6 +35,7 @@ class CookModeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(cookDishProvider(dishId));
     return async.when(
+      skipLoadingOnReload: true,
       loading: () => Scaffold(appBar: AppBar(title: Text(context.tr('Cook', 'الطبخ'))), body: const Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(appBar: AppBar(title: Text(context.tr('Cook', 'الطبخ'))), body: Center(child: Text(context.tr('Could not load dish: $e', 'تعذر تحميل الطبق: $e')))),
       data: (cd) => cd == null
@@ -62,7 +66,9 @@ class _CookBodyState extends ConsumerState<_CookBody> with SingleTickerProviderS
 
   late final List<CookStep> _steps = widget.cd.steps;
   late final bool _hasCard = !widget.cd.card.isEmpty;
-  late final TabController _tabs = TabController(length: _hasCard ? 2 : 1, vsync: this);
+  // Built in initState, never lazily: a lazy late field would create its controller inside dispose()
+  // for a dish with no service card.
+  late final TabController _tabs;
 
   PreferredSizeWidget? _tabBar(BuildContext context) => _hasCard
       ? TabBar(controller: _tabs, tabs: [
@@ -84,6 +90,7 @@ class _CookBodyState extends ConsumerState<_CookBody> with SingleTickerProviderS
   @override
   void initState() {
     super.initState();
+    _tabs = TabController(length: _hasCard ? 2 : 1, vsync: this);
     _voice.onChanged = () {
       if (mounted) setState(() {});
     };
@@ -122,14 +129,20 @@ class _CookBodyState extends ConsumerState<_CookBody> with SingleTickerProviderS
     if (_page < _steps.length) _voice.speak(stepTextFor(_steps[_page], arabic: context.isArabic), arabic: context.isArabic);
   }
 
+  String _stepTimerLabel(int index) => _steps[index].timerLabel ?? '${_dishName(context)} - ${context.tr('step', 'خطوة')} ${index + 1}';
+
   void _startStepTimer(int index) {
     final s = _steps[index];
     if (s.minutes == null) return;
-    final label = s.timerLabel ?? '${_dishName(context)} - ${context.tr('step', 'خطوة')} ${index + 1}';
+    final label = _stepTimerLabel(index);
+    final timers = ref.read(cookTimersProvider);
+    if (timers.any((t) => t.label == label)) return; // already running: a second start (voice, double tap) adds nothing
     final ok = ref.read(cookTimersProvider.notifier).start(label, s.minutes! * 60);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(ok ? context.tr('Timer started: $label', 'بدأ المؤقت: $label') : context.tr('Too many timers running', 'مؤقتات كتير شغالة'))));
+    if (!ok) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(context.tr('Too many timers running', 'مؤقتات كتير شغالة'))));
+    }
   }
 
   String _dishName(BuildContext context) {
@@ -262,7 +275,7 @@ class _CookBodyState extends ConsumerState<_CookBody> with SingleTickerProviderS
                       lines: widget.cd.stepLines,
                       dish: dish,
                       namesAr: namesAr,
-                      onTimer: () => _startStepTimer(i),
+                      timerLabel: _stepTimerLabel(i),
                     )
                   : _FinishPage(dish: dish, empty: _steps.isEmpty),
             ),
@@ -302,7 +315,7 @@ class _CookBodyState extends ConsumerState<_CookBody> with SingleTickerProviderS
         return Row(children: [
           Expanded(child: main),
           const VerticalDivider(width: 1),
-          SizedBox(width: 340, child: _Checklist(lines: widget.cd.lines, checked: _checked, namesAr: namesAr)),
+          ConstrainedBox(constraints: const BoxConstraints(maxWidth: 340, minWidth: 220), child: _Checklist(lines: widget.cd.lines, checked: _checked, namesAr: namesAr)),
         ]);
       })),
     );
@@ -315,14 +328,14 @@ class _StepPage extends StatefulWidget {
   final List<IngredientLine> lines;
   final Dish dish;
   final Map<String, String> namesAr;
-  final VoidCallback onTimer;
+  final String timerLabel;
   const _StepPage(
       {required this.index,
       required this.step,
       required this.lines,
       required this.dish,
       required this.namesAr,
-      required this.onTimer});
+      required this.timerLabel});
 
   @override
   State<_StepPage> createState() => _StepPageState();
@@ -351,18 +364,7 @@ class _StepPageState extends State<_StepPage> {
         ],
         if (step.minutes != null) ...[
           const SizedBox(height: AppSpace.m),
-          SizedBox(
-            height: 64,
-            width: double.infinity,
-            child: FilledButton.tonalIcon(
-              onPressed: widget.onTimer,
-              icon: const Icon(Icons.timer_outlined, size: 28),
-              label: Text(
-                  context.tr('Start timer: ${step.minutes} min${step.timerLabel == null ? '' : ' (${step.timerLabel})'}',
-                      'ابدأ المؤقت: ${step.minutes} دقيقة${step.timerLabel == null ? '' : ' (${step.timerLabel})'}'),
-                  style: const TextStyle(fontSize: 20)),
-            ),
-          ),
+          StartTimerButton(label: widget.timerLabel, minutes: step.minutes!, caption: step.timerLabel, height: 64, fontSize: 20),
         ],
         if (done != null) ...[
           const SizedBox(height: AppSpace.m),
@@ -399,10 +401,10 @@ class _StepPageState extends State<_StepPage> {
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpace.xs),
                   child: Row(children: [
-                    Text('${context.tr('Abdelrahman', 'عبد الرحمن')} ${formatQty(himQ, l.unit, arabic: ar)}',
+                    Text('${personLabelOf(context, him)} ${formatQty(himQ, l.unit, arabic: ar)}',
                         style: const TextStyle(fontSize: 18, color: AppColors.him, fontWeight: FontWeight.w600)),
                     const SizedBox(width: AppSpace.m),
-                    Text('${context.tr('Reem', 'ريم')} ${formatQty(herQ, l.unit, arabic: ar)}',
+                    Text('${personLabelOf(context, her)} ${formatQty(herQ, l.unit, arabic: ar)}',
                         style: const TextStyle(fontSize: 18, color: AppColors.her, fontWeight: FontWeight.w600)),
                   ]),
                 ),
@@ -444,7 +446,8 @@ class _FinishPage extends ConsumerStatefulWidget {
 }
 
 class _FinishPageState extends ConsumerState<_FinishPage> {
-  final _verdict = <String, String>{him: 'keep', her: 'keep'};
+  /// Starts empty: a verdict nobody chose is not a rating (W3-09).
+  final _verdict = <String, String>{};
   final _notes = {him: TextEditingController(), her: TextEditingController()};
   bool _saving = false;
 
@@ -457,22 +460,27 @@ class _FinishPageState extends ConsumerState<_FinishPage> {
   }
 
   Future<void> _save() async {
-    final db = ref.read(dbProvider);
-    if (await wouldDropDish(db, widget.dish.id, Map.of(_verdict))) {
-      if (!mounted) return;
-      if (!await confirmDropDialog(context, dishTitle(context, widget.dish))) return;
-    }
+    if (_saving) return;
     setState(() => _saving = true);
-    final cooked = await ref.read(cookRepositoryProvider).submitRatings(widget.dish.id, {
-      for (final p in [him, her]) p: PersonVerdict(_verdict[p]!, _notes[p]!.text),
-    });
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(cooked ? context.tr('Saved. Dinner marked as cooked.', 'تم الحفظ. العشاء اتحسب مطبوخ.') : context.tr('Rating saved.', 'تم حفظ التقييم.'))));
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      setState(() => _saving = false);
+    try {
+      final db = ref.read(dbProvider);
+      if (_verdict.isNotEmpty && await wouldDropDish(db, widget.dish.id, Map.of(_verdict))) {
+        if (!mounted) return;
+        if (!await confirmDropDialog(context, dishTitle(context, widget.dish))) return;
+      }
+      final cooked = await ref.read(cookRepositoryProvider).submitRatings(widget.dish.id, {
+        for (final e in _verdict.entries) e.key: PersonVerdict(e.value, _notes[e.key]!.text),
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(cooked ? context.tr('Saved. Dinner marked as cooked.', 'تم الحفظ. العشاء اتحسب مطبوخ.') : context.tr('Rating saved.', 'تم حفظ التقييم.'))));
+      if (context.canPop()) popOnce(context);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Could not save: $e', 'تعذر الحفظ: $e'))));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -480,7 +488,7 @@ class _FinishPageState extends ConsumerState<_FinishPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final done = donenessFor(widget.dish);
-    final tonight = (ref.watch(planDayProvider(today())).value ?? const <PlanEntry>[])
+    final tonight = (ref.watch(planDayProvider(ref.watch(todayProvider))).value ?? const <PlanEntry>[])
         .any((e) => e.slot == 'dinner' && e.dishId == widget.dish.id);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpace.m),
@@ -501,7 +509,7 @@ class _FinishPageState extends ConsumerState<_FinishPage> {
           child: FilledButton.icon(
             onPressed: _saving ? null : _save,
             icon: const Icon(Icons.check),
-            label: Text(context.tr('Save ratings', 'حفظ التقييم'), style: const TextStyle(fontSize: 20)),
+            label: Text(_verdict.isEmpty ? context.tr('Skip rating', 'من غير تقييم') : context.tr('Save ratings', 'حفظ التقييم'), style: const TextStyle(fontSize: 20)),
           ),
         ),
       ]),
@@ -510,13 +518,13 @@ class _FinishPageState extends ConsumerState<_FinishPage> {
 
   Widget _personRow(BuildContext context, String p) {
     final color = p == him ? AppColors.him : AppColors.her;
-    final v = _verdict[p]!;
+    final v = _verdict[p];
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpace.s),
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.m),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(p == him ? context.tr('Abdelrahman', 'عبد الرحمن') : context.tr('Reem', 'ريم'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: color)),
+          Text(personLabelOf(context, p), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: color)),
           const SizedBox(height: AppSpace.s),
           SizedBox(
             width: double.infinity,
@@ -527,8 +535,9 @@ class _FinishPageState extends ConsumerState<_FinishPage> {
                 ButtonSegment(value: 'tweak', label: Text(context.tr('Tweak', 'نعدّل')), icon: const Icon(Icons.tune)),
                 ButtonSegment(value: 'drop', label: Text(context.tr('Drop', 'نشيله')), icon: const Icon(Icons.thumb_down_outlined)),
               ],
-              selected: {v},
-              onSelectionChanged: (s) => setState(() => _verdict[p] = s.first),
+              emptySelectionAllowed: true,
+              selected: {if (v != null) v},
+              onSelectionChanged: (s) => setState(() => s.isEmpty ? _verdict.remove(p) : _verdict[p] = s.first),
             ),
           ),
           if (v == 'tweak')
@@ -623,7 +632,7 @@ class _TimerStripState extends ConsumerState<_TimerStrip> {
     final timers = ref.watch(cookTimersProvider);
     if (timers.isEmpty) return const SizedBox.shrink();
     final n = ref.read(cookTimersProvider.notifier);
-    final now = DateTime.now();
+    final now = ref.read(clockProvider.notifier).now();
     return SizedBox(
       height: 84,
       child: ListView(

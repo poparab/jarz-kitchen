@@ -302,9 +302,9 @@ void main() {
       expect(batchKeyOfTask('dish-a1:pack-20261211'), isNull);
     });
 
-    test('mid-week cap is two hours', () {
-      expect(midweekOverCap(120), isFalse);
-      expect(midweekOverCap(121), isTrue);
+    test('mid-week cap is 45 min hands-on', () {
+      expect(midweekOverCap(45), isFalse);
+      expect(midweekOverCap(46), isTrue);
     });
 
     test('kitchen order: ready tasks start by rank (long, sauce, pickle, veg)', () {

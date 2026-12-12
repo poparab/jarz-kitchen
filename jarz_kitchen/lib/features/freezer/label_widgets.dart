@@ -8,6 +8,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/db/database.dart';
+import '../../core/l10n/fmt.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import 'freezer_logic.dart';
@@ -16,13 +17,23 @@ import 'freezer_logic.dart';
 /// Printable label: text lines + QR code of the bag id.
 class BagLabelCard extends StatelessWidget {
   final FreezerBag bag;
-  final double width;
-  const BagLabelCard({super.key, required this.bag, this.width = 300});
+
+  /// Fixed width of the label; null = as wide as the space allows, up to [maxWidth].
+  final double? width;
+  final double maxWidth;
+  const BagLabelCard({super.key, required this.bag, this.width, this.maxWidth = 360});
 
   @override
   Widget build(BuildContext context) {
+    String d(DateTime x, {bool short = false}) => fmtDate(context, short ? 'd MMM' : 'EEE d MMM', x);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: width ?? maxWidth, minWidth: width ?? 0),
+      child: _card(context, d),
+    );
+  }
+
+  Widget _card(BuildContext context, String Function(DateTime, {bool short}) d) {
     return Container(
-      width: width,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -40,11 +51,11 @@ class BagLabelCard extends StatelessWidget {
             if (bag.split != null) Text(bag.split!, style: const TextStyle(color: Colors.black87, fontSize: 12)),
             const SizedBox(height: 4),
             if (bag.cookDay != null)
-              Text(context.tr('COOK ${fmtDay(bag.cookDay!).toUpperCase()}', 'الطهي ${fmtDay(bag.cookDay!)}'),
+              Text(context.tr('COOK ${d(bag.cookDay!).toUpperCase()}', 'الطهي ${d(bag.cookDay!)}'),
                   style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w700)),
-            Text(context.tr('Packed ${fmtDay(bag.packedOn, short: true)}', 'تم التغليف ${fmtDay(bag.packedOn, short: true)}'), style: const TextStyle(color: Colors.black54, fontSize: 12)),
+            Text(context.tr('Packed ${d(bag.packedOn, short: true)}', 'تم التغليف ${d(bag.packedOn, short: true)}'), style: const TextStyle(color: Colors.black54, fontSize: 12)),
             if (bag.useBy != null)
-              Text(context.tr('Use by ${fmtDay(bag.useBy!, short: true)}', 'يُستخدم قبل ${fmtDay(bag.useBy!, short: true)}'), style: const TextStyle(color: Colors.black54, fontSize: 12)),
+              Text(context.tr('Use by ${d(bag.useBy!, short: true)}', 'يُستخدم قبل ${d(bag.useBy!, short: true)}'), style: const TextStyle(color: Colors.black54, fontSize: 12)),
             if (bag.atThaw != null && bag.atThaw!.isNotEmpty)
               Padding(
                 padding: const EdgeInsetsDirectional.only(top: 4),

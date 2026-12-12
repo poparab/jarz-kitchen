@@ -3,10 +3,12 @@
 import '../../core/db/database.dart';
 import 'shopping_generator.dart' show normName;
 
-enum Aisle { produce, dairy, pantry, bakery, frozen, other }
+enum Aisle { produce, butcher, fish, dairy, pantry, bakery, frozen, other }
 
 const aisleTitleEn = {
   Aisle.produce: 'Produce',
+  Aisle.butcher: 'Butcher',
+  Aisle.fish: 'Fish',
   Aisle.dairy: 'Dairy & eggs',
   Aisle.pantry: 'Pantry & spices',
   Aisle.bakery: 'Bakery',
@@ -16,6 +18,8 @@ const aisleTitleEn = {
 
 const aisleTitleAr = {
   Aisle.produce: 'خضار وفاكهة',
+  Aisle.butcher: 'الجزار',
+  Aisle.fish: 'السمك',
   Aisle.dairy: 'ألبان وبيض',
   Aisle.pantry: 'بقالة وتوابل',
   Aisle.bakery: 'مخبوزات',
@@ -27,6 +31,12 @@ const aisleTitleAr = {
 /// anything called "frozen" goes to Frozen whatever its category.
 Aisle aisleOf(String? category, String name) {
   if (RegExp(r'frozen|مجمد', caseSensitive: false).hasMatch(name)) return Aisle.frozen;
+  // Bones for broth sit in the category "other" but are bought at the butcher (fish bones at the fish shop).
+  if (RegExp(r'\bbones?\b|عظم', caseSensitive: false).hasMatch(name)) {
+    return RegExp(r'fish|سمك', caseSensitive: false).hasMatch(name) ? Aisle.fish : Aisle.butcher;
+  }
+  // Ready stocks (homemade or boxed) and skewers are shelf items: Pantry, not "Other".
+  if (RegExp(r'stock|broth|skewer|ستوك|مرق|سيخ', caseSensitive: false).hasMatch(name) && (category ?? '').toLowerCase() == 'other') return Aisle.pantry;
   switch ((category ?? '').toLowerCase()) {
     case 'produce':
     case 'herbs':
@@ -34,6 +44,11 @@ Aisle aisleOf(String? category, String name) {
     case 'vegetables':
     case 'fruit':
       return Aisle.produce;
+    case 'red_meat':
+    case 'poultry':
+      return Aisle.butcher;
+    case 'seafood':
+      return Aisle.fish;
     case 'dairy_eggs':
     case 'dairy':
     case 'eggs':

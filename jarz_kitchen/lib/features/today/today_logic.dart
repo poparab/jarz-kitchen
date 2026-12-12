@@ -1,7 +1,38 @@
 // Pure helpers for the Today screen (unit-tested in test/today/).
 import 'dart:convert';
 
+import '../../core/models/models.dart' show BiText;
 import '../train/train_models.dart' show ProgramClock, TrainPhase, TrainSchedule;
+
+/// From this hour the evening cards (night-before, tomorrow's marinade) show.
+const eveningHour = 17;
+
+/// Breakfast feedback is asked until this hour; after it the question is stale.
+const breakfastFeedbackUntilHour = 17;
+
+/// What the "rate last night" slot of the rate card does (E11): a dinner marked cooked is rated; a past
+/// dinner nobody marked asks "Did you cook it?" first; skipped / ate out has nothing to rate.
+enum LastNightKind { none, rate, askCooked }
+
+LastNightKind lastNightKind(String status) => switch (status) {
+      'cooked' => LastNightKind.rate,
+      'planned' => LastNightKind.askCooked,
+      _ => LastNightKind.none,
+    };
+
+/// The other person of the household ('him' <-> 'her').
+String partnerOf(String person) => person == 'her' ? 'him' : 'her';
+
+/// Night-before steps that move something out of the freezer only make sense when something is in it
+/// (a frozen bag or a prepped batch of the dish's components): without stock "Move 2 burritos" is a lie.
+List<BiText> nightBeforeSteps(List<BiText> steps, {required bool hasFrozenStock}) => [
+      for (final s in steps)
+        if (hasFrozenStock || !RegExp(r'freezer|فريزر', caseSensitive: false).hasMatch('${s.text} ${s.textAr ?? ''}')) s,
+    ];
+
+/// Which days the at-thaw card lists: today's items until today's dinner is cooked, and from
+/// [eveningHour] tomorrow's too (no dead window between them).
+({bool showToday, bool showTomorrow}) atThawCardDays(DateTime now) => (showToday: true, showTomorrow: now.hour >= eveningHour);
 
 class TrainToday {
   final String label;

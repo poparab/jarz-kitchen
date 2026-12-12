@@ -34,6 +34,13 @@ void main() {
     expect(find.text('Draft week'), findsOneWidget);
     expect(find.textContaining('chicken'), findsWidgets);
     await tester.tap(find.text('Draft week'));
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    // W4-11: the draft is previewed first, nothing is written until it is applied
+    expect(find.text('Apply draft'), findsOneWidget);
+    await tester.tap(find.text('Apply draft'));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.textContaining('3/3 chicken'), findsOneWidget);

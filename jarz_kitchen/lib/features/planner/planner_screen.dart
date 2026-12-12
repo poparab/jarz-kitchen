@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
+import '../../core/clock.dart';
 import '../../core/db/database.dart';
+import '../../core/l10n/fmt.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/rules/portions.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/tap_guard.dart';
 import '../library/library_repository.dart';
 import '../library/library_widgets.dart';
 import '../shop/shop_repository.dart' show shopUiProvider;
+import '../prep/prep_constants.dart' show fridayStartHour, fridayStartMinute;
 import '../prep/prep_list.dart' show isReheatEntry, isReheatOk;
 import 'dish_picker.dart';
+import 'fix_feedback.dart';
 import 'house_row.dart';
 import 'plan_repository.dart';
 import 'rules/auto_plan.dart';
@@ -51,22 +56,46 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
 
   Set<String> _lockedIds(List<PlanEntry> entries) => {for (final e in entries) if (e.status != 'planned') e.id};
 
-  Future<void> _draft(DateTime week, List<PlanEntry> entries) async {
+  final _draftGuard = OnceGuard();
+
+  Future<void> _draft(DateTime week, List<PlanEntry> entries) => _draftGuard.run(() => _draftNow(week, entries));
+
+  Future<void> _draftNow(DateTime week, List<PlanEntry> entries) async {
     final planned = entries.where((e) => e.status == 'planned' && !e.day.isBefore(planClock())).length;
-    if (planned > 0) {
-      final ok = await _confirm(
-        context.tr('Draft this week?', 'نخطط الأسبوع ده؟'),
-        context.tr('This replaces $planned planned slot(s). Cooked, skipped and eaten-out slots and past days stay.', 'ده هيستبدل $planned خانة مخططة. الخانات اللي اتطبخت أو اتخطت أو أكل برة هتفضل زي ما هي.'),
-        context.tr('Draft', 'خطط'),
-      );
-      if (!ok) return;
-    }
     final locked = _lockedIds(entries);
     final draft = await draftWeek(ref.read(dbProvider), week, lockedIds: locked, seed: _seed++);
-    if (draft.isEmpty && mounted) {
+    if (!mounted) return;
+    if (draft.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('No eligible dishes found. Add dinners to the library first.', 'مفيش أطباق مناسبة. ضيف أطباق عشا للمكتبة الأول.'))));
       return;
     }
+    // Preview first: nothing is written until the user applies it.
+    final dishes = {for (final d in ref.read(dishesProvider).value ?? const <Dish>[]) d.id: d};
+    final lines = [
+      for (final c in draft)
+        if (c.slot.value == 'dinner' && c.dishId.value != null)
+          '${fmtDate(context, 'EEE d MMM', c.day.value)}: ${dishes[c.dishId.value] == null ? '' : dishTitle(context, dishes[c.dishId.value]!)}',
+    ];
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(c.tr('Draft this week?', 'نخطط الأسبوع ده؟')),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (final l in lines) Text(l),
+            const SizedBox(height: 12),
+            Text(planned > 0
+                ? c.tr('This replaces $planned planned slot(s). Cooked, skipped and eaten-out slots and past days stay.', 'ده هيستبدل $planned خانة مخططة. الخانات اللي اتطبخت أو اتخطت أو أكل برة والأيام اللي عدّت هتفضل زي ما هي.')
+                : c.tr('Nothing is written until you apply it.', 'مفيش حاجة بتتكتب غير لما تطبّقه.')),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => popOnce(c, false), child: Text(c.tr('Cancel', 'إلغاء'))),
+          FilledButton(key: const ValueKey('apply-draft'), onPressed: () => popOnce(c, true), child: Text(c.tr('Apply draft', 'طبّق'))),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
     await repo.applyDraft(draft, lockedIds: locked);
   }
 
@@ -88,26 +117,18 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       people: people,
       allowed: (d) => !hasBlock(checkDish(d, people: people, ingredients: ing, components: comps)),
     );
-    if (fix == null) return IssueTile(i);
-    final label = fix.isSnack
-        ? context.tr('Fix: add ${fix.snack!.name}', 'صلّح: ضيف ${fix.snack!.nameAr ?? fix.snack!.name}')
-        : context.tr('Fix: swap to ${fix.swapTo!.name}', 'صلّح: بدّل بـ ${fix.swapTo!.nameAr ?? fix.swapTo!.name}');
-    return IssueTile(i, fixLabel: label, onFix: () => _applyFix(fix));
-  }
-
-  Future<void> _applyFix(ProteinFix fix) async {
-    if (fix.isSnack) {
-      await repo.setSlot(fix.day, 'snack', fix.snack!.id);
-    } else {
-      await repo.setSlot(fix.day, 'dinner', fix.swapTo!.id);
-    }
-    if (!mounted) return;
-    final left = fix.remainingShortG.round();
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(left <= 0
-          ? context.tr('Protein covered for that day.', 'البروتين كمل لليوم ده.')
-          : context.tr('Added. Still $left g short: no single snack in the library covers it. Tap Fix again to swap the dinner.', 'اتضاف. لسه ناقص $left جم: مفيش سناك لوحده يغطيها. دوس صلّح تاني نبدّل العشا.')),
-    ));
+    if (fix == null) return IssueTile(i, note: noFixLeftText(context));
+    final prevSnack = entries.where((e) => e.day == fix.day && e.slot == 'snack').firstOrNull?.dishId;
+    return IssueTile(
+      i,
+      fixLabel: fixButtonLabel(context, fix),
+      onFix: () => runFix(
+        context,
+        fix,
+        apply: () => repo.setSlot(fix.day, fix.isSnack ? 'snack' : 'dinner', fix.isSnack ? fix.snack!.id : fix.swapTo!.id),
+        undo: () => fix.isSnack ? repo.setSlot(fix.day, 'snack', prevSnack) : repo.setSlot(fix.day, 'dinner', fix.swapFrom!.id),
+      ),
+    );
   }
 
   Future<bool> _confirm(String title, String body, String action) async {
@@ -116,7 +137,14 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       builder: (c) => AlertDialog(
         title: Text(title),
         content: Text(body),
-        actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.tr('Cancel', 'إلغاء'))), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(action))],
+        actions: [
+          TextButton(onPressed: () => popOnce(c, false), child: Text(c.tr('Cancel', 'إلغاء'))),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(foregroundColor: Theme.of(c).colorScheme.error),
+            onPressed: () => popOnce(c, true),
+            child: Text(action),
+          ),
+        ],
       ),
     );
     return r == true;
@@ -139,95 +167,133 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     final dishById = {for (final d in dishes) d.id: d};
     final issues = [...checkWeek(entries, dishes, swimDays: swim), ...proteinIssues(entries, dishById, people, today: planClock())]..sort(compareIssues);
     final rhythm = weekRhythm(entries, dishes);
-    final loc = Localizations.localeOf(context).toLanguageTag();
-    final df = DateFormat('d MMM', loc);
-    final isThisWeek = week == prepWeekStart(today());
+    String df(DateTime d) => fmtDate(context, 'd MMM', d);
+    final todayDate = ref.watch(todayProvider);
+    final isThisWeek = week == prepWeekStart(todayDate);
     final days = [for (var i = 0; i < 7; i++) week.add(Duration(days: i))];
+
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final stamp = ref.watch(confirmStampProvider(week));
+    final confirmed = stamp != null && stamp.hash == planHash(entries);
+
+    Widget actions() {
+      final children = <Widget>[
+        confirmed
+            ? OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => context.push(swipeRoute(week)),
+                icon: const Icon(Icons.swipe),
+                label: Text(context.tr('Plan the week', 'خطط الأسبوع بالسحب')),
+              )
+            : FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => context.push(swipeRoute(week)),
+                icon: const Icon(Icons.swipe),
+                label: Text(context.tr('Plan the week', 'خطط الأسبوع بالسحب')),
+              ),
+        OutlinedButton.icon(onPressed: () => _draft(week, entries), icon: const Icon(Icons.auto_awesome), label: Text(context.tr('Draft week', 'خطط الأسبوع'))),
+        OutlinedButton.icon(
+          onPressed: entries.isEmpty
+              ? null
+              : () async {
+                  if (await _confirm(context.tr('Clear this week?', 'نمسح الأسبوع ده؟'), context.tr('Planned slots are removed. Cooked, skipped and eaten-out slots stay.', 'الخانات المخططة هتتمسح. الخانات اللي اتطبخت أو اتخطت أو أكل برة هتفضل.'), context.tr('Clear', 'امسح'))) {
+                    await repo.clearWeek(week, lockedIds: _lockedIds(entries));
+                  }
+                },
+          icon: const Icon(Icons.clear_all),
+          label: Text(context.tr('Clear', 'امسح')),
+        ),
+        OutlinedButton.icon(onPressed: () => context.push('/plan/shopping'), icon: const Icon(Icons.shopping_cart_outlined), label: Text(context.tr('Shopping', 'التسوق'))),
+        OutlinedButton.icon(onPressed: () => context.push('/prep?week=${_ymd(week)}'), icon: const Icon(Icons.timer_outlined), label: Text(context.tr('Prep', 'التحضير'))),
+      ];
+      if (narrow) {
+        // one scrolling row: the buttons never push the day list off the screen
+        return SizedBox(
+          height: 56,
+          child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 4), children: [
+            for (final b in children) Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: b),
+          ]),
+        );
+      }
+      return Padding(padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 4), child: Wrap(spacing: 8, runSpacing: 4, children: children));
+    }
+
+    Widget card(DateTime d, {required bool compact}) => _past(d, _DayCard(
+          day: d,
+          entries: entries.where((e) => e.day == d).toList(),
+          dishById: dishById,
+          people: people,
+          swim: swim,
+          onPick: (slot) => _pick(d, slot, entries, swim),
+          repo: repo,
+          weekDays: days,
+          allEntries: entries,
+          compact: compact,
+          todayDate: todayDate,
+        ));
+
+    final banner = _Banner(
+      rhythm: rhythm,
+      issues: issues,
+      expanded: _showIssues,
+      onToggle: () => setState(() => _showIssues = !_showIssues),
+      tileFor: (i) => _issueTile(i, entries, dishes, people),
+    );
 
     return Scaffold(
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(context.tr('Plan', 'الخطة')),
-          Text('${df.format(week)} - ${df.format(week.add(const Duration(days: 6)))}${isThisWeek ? context.tr(' (this week)', ' (الأسبوع ده)') : ''}', style: Theme.of(context).textTheme.bodySmall),
+          Text('${df(week)} - ${df(week.add(const Duration(days: 6)))}${isThisWeek ? context.tr(' (this week)', ' (الأسبوع ده)') : ''}', style: Theme.of(context).textTheme.bodySmall),
         ]),
         actions: [
           IconButton(tooltip: context.tr('Previous week', 'الأسبوع اللي فات'), icon: const Icon(Icons.chevron_left), onPressed: () => ref.read(planWeekProvider.notifier).shift(-1)),
-          if (!isThisWeek) TextButton(onPressed: () => ref.read(planWeekProvider.notifier).set(prepWeekStart(today())), child: Text(context.tr('This week', 'الأسبوع ده'))),
+          if (!isThisWeek) TextButton(onPressed: () => ref.read(planWeekProvider.notifier).set(prepWeekStart(todayDate)), child: Text(context.tr('This week', 'الأسبوع ده'))),
           IconButton(tooltip: context.tr('Next week', 'الأسبوع الجاي'), icon: const Icon(Icons.chevron_right), onPressed: () => ref.read(planWeekProvider.notifier).shift(1)),
         ],
       ),
-      body: Column(children: [
-        _Banner(
-          rhythm: rhythm,
-          issues: issues,
-          expanded: _showIssues,
-          onToggle: () => setState(() => _showIssues = !_showIssues),
-          tileFor: (i) => _issueTile(i, entries, dishes, people),
-        ),
-        Padding(
-          padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 4),
-          child: Wrap(spacing: 8, runSpacing: 4, children: [
-            FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-              onPressed: () => context.push(swipeRoute(week)),
-              icon: const Icon(Icons.swipe),
-              label: Text(context.tr('Plan the week', 'خطط الأسبوع بالسحب')),
-            ),
-            OutlinedButton.icon(onPressed: () => _draft(week, entries), icon: const Icon(Icons.auto_awesome), label: Text(context.tr('Draft week', 'خطط الأسبوع'))),
-            OutlinedButton.icon(
-              onPressed: entries.isEmpty
-                  ? null
-                  : () async {
-                      if (await _confirm(context.tr('Clear this week?', 'نمسح الأسبوع ده؟'), context.tr('Planned slots are removed. Cooked, skipped and eaten-out slots stay.', 'الخانات المخططة هتتمسح. الخانات اللي اتطبخت أو اتخطت أو أكل برة هتفضل.'), context.tr('Clear', 'امسح'))) {
-                        await repo.clearWeek(week, lockedIds: _lockedIds(entries));
-                      }
-                    },
-              icon: const Icon(Icons.clear_all),
-              label: Text(context.tr('Clear', 'امسح')),
-            ),
-            OutlinedButton.icon(onPressed: () => context.push('/shop'), icon: const Icon(Icons.shopping_cart_outlined), label: Text(context.tr('Shopping', 'التسوق'))),
-            OutlinedButton.icon(onPressed: () => context.push('/prep'), icon: const Icon(Icons.timer_outlined), label: Text(context.tr('Prep', 'التحضير'))),
-          ]),
-        ),
-        if (entriesAsync.hasValue) _ConfirmStrip(week: week, entries: entries),
-        HouseSaucesRow(week: week),
-        BreakfastFlagsRow(entries: entries, dishById: dishById),
-        Expanded(
-          child: LayoutBuilder(builder: (context, c) {
-            Widget card(DateTime d) => _past(d, _DayCard(
-                  day: d,
-                  entries: entries.where((e) => e.day == d).toList(),
-                  dishById: dishById,
-                  people: people,
-                  swim: swim,
-                  onPick: (slot) => _pick(d, slot, entries, swim),
-                  repo: repo,
-                  weekDays: days,
-                  allEntries: entries,
-                  compact: c.maxWidth >= 600,
-                ));
-            if (c.maxWidth >= 600) {
-              final colW = ((c.maxWidth - 16) / 7).clamp(150.0, 400.0);
-              return Scrollbar(
-                controller: _hScroll,
-                thumbVisibility: colW * 7 + 16 > c.maxWidth,
-                child: SingleChildScrollView(
-                  controller: _hScroll,
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.all(8),
-                  child: SingleChildScrollView(
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final d in days) SizedBox(width: colW, child: card(d))]),
-                  ),
-                ),
-              );
-            }
-            return ListView(padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 8, 24), children: [for (final d in days) card(d)]);
-          }),
-        ),
-      ]),
+      body: narrow
+          // phone: everything scrolls with the day list, so the days get the screen
+          ? ListView(padding: const EdgeInsetsDirectional.only(bottom: 24), children: [
+              banner,
+              actions(),
+              if (entriesAsync.hasValue) _ConfirmStrip(week: week, entries: entries),
+              HouseSaucesRow(week: week),
+              BreakfastFlagsRow(entries: entries, dishById: dishById),
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 8, 0),
+                child: Column(children: [for (final d in days) card(d, compact: false)]),
+              ),
+            ])
+          : Column(children: [
+              banner,
+              actions(),
+              if (entriesAsync.hasValue) _ConfirmStrip(week: week, entries: entries),
+              HouseSaucesRow(week: week),
+              BreakfastFlagsRow(entries: entries, dishById: dishById),
+              Expanded(
+                child: LayoutBuilder(builder: (context, c) {
+                  final colW = ((c.maxWidth - 16) / 7).clamp(150.0, 400.0);
+                  return Scrollbar(
+                    controller: _hScroll,
+                    thumbVisibility: colW * 7 + 16 > c.maxWidth,
+                    child: SingleChildScrollView(
+                      controller: _hScroll,
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.all(8),
+                      child: SingleChildScrollView(
+                        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final d in days) SizedBox(width: colW, child: card(d, compact: true))]),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ]),
     );
   }
 }
+
+String _ymd(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 /// "Confirmed" chip, or the amber banner when the plan changed after confirming.
 class _ConfirmStrip extends ConsumerStatefulWidget {
@@ -240,24 +306,61 @@ class _ConfirmStrip extends ConsumerStatefulWidget {
 }
 
 class _ConfirmStripState extends ConsumerState<_ConfirmStrip> {
-  bool _busy = false;
+  final _guard = OnceGuard();
 
-  Future<void> _update() async {
-    setState(() => _busy = true);
-    final messenger = ScaffoldMessenger.of(context);
-    final msg = context.tr('Shopping list updated', 'قائمة التسوق اتحدثت');
-    try {
-      await ref.read(swipeRepositoryProvider).refreshShopping(widget.week, includeBuffer: ref.read(shopUiProvider).buffer);
-      messenger.showSnackBar(SnackBar(content: Text(msg)));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
+  Future<void> _update({bool first = false}) => _guard.run(() async {
+        setState(() {});
+        final messenger = ScaffoldMessenger.of(context);
+        final msg = first ? context.tr('Week confirmed: shopping list and prep are ready', 'الأسبوع اتأكد: قائمة التسوق والتحضير جاهزين') : context.tr('Shopping list updated', 'قائمة التسوق اتحدثت');
+        final buffer = ref.read(shopUiProvider).buffer;
+        final repo = ref.read(swipeRepositoryProvider);
+        try {
+          if (first) {
+            await repo.confirmCurrent(widget.week, includeBuffer: buffer);
+          } else {
+            await repo.refreshShopping(widget.week, includeBuffer: buffer);
+          }
+          messenger.showSnackBar(SnackBar(content: Text(msg)));
+        } finally {
+          if (mounted) setState(() {});
+        }
+      });
 
   @override
   Widget build(BuildContext context) {
     final stamp = ref.watch(confirmStampProvider(widget.week));
-    if (stamp == null) return const SizedBox.shrink();
+    final busy = _guard.running;
+    if (stamp == null) {
+      // a drafted (or hand-planned) week that was never confirmed
+      final hasDinners = widget.entries.any((e) => e.slot == 'dinner' && e.dishId != null);
+      if (!hasDinners) return const SizedBox.shrink();
+      final started = prepDayStarted(ref.watch(clockProvider), widget.week);
+      return Material(
+        color: AppColors.saffron.withValues(alpha: 0.22),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 8, 6),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Icon(Icons.edit_note, color: AppColors.saffron),
+              const SizedBox(width: 8),
+              Expanded(child: Text(context.tr('Draft week: not confirmed yet', 'أسبوع مسودة: لسه متأكدش'), style: const TextStyle(fontWeight: FontWeight.w600))),
+              FilledButton(
+                key: const ValueKey('confirm-week'),
+                style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: busy ? null : () => _update(first: true),
+                child: Text(context.tr('Confirm week', 'أكد الأسبوع')),
+              ),
+            ]),
+            if (started)
+              Text(
+                context.tr('Prep day has started: tasks from the past session move to a catch-up', 'يوم التحضير بدأ: مهام الجلسة اللي عدّت هتتنقل لجلسة تعويض'),
+                key: const ValueKey('prep-day-started'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+          ]),
+        ),
+      );
+    }
     if (stamp.hash == planHash(widget.entries)) {
       return Align(
         alignment: AlignmentDirectional.centerStart,
@@ -280,7 +383,7 @@ class _ConfirmStripState extends ConsumerState<_ConfirmStrip> {
           Expanded(child: Text(context.tr('Plan changed after confirming — update shopping list', 'الخطة اتغيرت بعد التأكيد — حدّث قائمة التسوق'), style: const TextStyle(fontWeight: FontWeight.w600))),
           TextButton(
             style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-            onPressed: _busy ? null : _update,
+            onPressed: busy ? null : _update,
             child: Text(context.tr('Update', 'حدّث')),
           ),
         ]),
@@ -344,6 +447,7 @@ class _DayCard extends StatelessWidget {
   final List<DateTime> weekDays;
   final List<PlanEntry> allEntries;
   final bool compact;
+  final DateTime todayDate;
   const _DayCard({
     required this.day,
     required this.entries,
@@ -355,6 +459,7 @@ class _DayCard extends StatelessWidget {
     required this.weekDays,
     required this.allEntries,
     required this.compact,
+    required this.todayDate,
   });
 
   PlanEntry? _entry(String slot) {
@@ -366,21 +471,16 @@ class _DayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isToday = day == today();
-    double himK = 0, himP = 0, herK = 0, herP = 0;
-    for (final e in entries) {
-      if (e.status == 'skipped') continue;
-      final d = e.dishId == null ? null : dishById[e.dishId];
-      if (d == null) continue;
-      final him = himPlate(d), her = herPlate(d);
-      himK += him.kcal;
-      himP += him.proteinG;
-      herK += her.kcal;
-      herP += her.proteinG;
-    }
+    final isToday = day == todayDate;
     Person? p(String id) => people.where((x) => x.id == id).firstOrNull;
-    final himMax = p('him')?.kcalMax;
     final himPerson = p('him'), herPerson = p('her');
+    final himTotals = himPerson == null ? null : dayTotals(entries, dishById, himPerson);
+    final herTotals = herPerson == null ? null : dayTotals(entries, dishById, herPerson);
+    final himK = himTotals?.kcal ?? 0, himP = himTotals?.proteinG ?? 0;
+    final herK = herTotals?.kcal ?? 0, herP = herTotals?.proteinG ?? 0;
+    final himMax = himPerson?.kcalMax;
+    final herUnder = herPerson == null ? null : kcalUnder(entries, dishById, herPerson);
+    final himOver = himPerson == null ? null : kcalOver(entries, dishById, himPerson);
     final himShort = himPerson == null ? null : proteinShortfall(entries, dishById, himPerson);
     final herShort = herPerson == null ? null : proteinShortfall(entries, dishById, herPerson);
 
@@ -389,26 +489,50 @@ class _DayCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(10),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(DateFormat(compact ? 'EEE d' : 'EEEE d MMM', Localizations.localeOf(context).toLanguageTag()).format(day), style: Theme.of(context).textTheme.titleMedium?.copyWith(color: isToday ? AppColors.ember : null)),
+          Text(fmtDate(context, compact ? 'EEE d' : 'EEEE d MMM', day), style: Theme.of(context).textTheme.titleMedium?.copyWith(color: isToday ? AppColors.ember : null)),
           if (himK > 0 || herK > 0)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Wrap(spacing: 8, children: [
                 Text.rich(TextSpan(style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600), children: [
                   TextSpan(
-                      text: context.tr('Abdelrahman ${himK.round()} kcal', 'عبد الرحمن ${himK.round()} سعرة'),
+                      text: context.tr('Abdelrahman ${fmtInt(context, himK)} kcal', 'عبد الرحمن ${fmtInt(context, himK)} سعرة'),
                       style: TextStyle(color: himMax != null && himK > himMax ? AppColors.chili : AppColors.him)),
                   TextSpan(
-                      text: context.tr(' · ${himP.round()} g', ' · ${himP.round()} جم'),
+                      text: context.tr(' · ${fmtInt(context, himP)} g', ' · ${fmtInt(context, himP)} جم'),
                       style: TextStyle(color: himShort != null ? AppColors.saffron : AppColors.him)),
                 ])),
                 Text.rich(TextSpan(style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600), children: [
-                  TextSpan(text: context.tr('Reem ${herK.round()} kcal', 'ريم ${herK.round()} سعرة'), style: const TextStyle(color: AppColors.her)),
+                  TextSpan(text: context.tr('Reem ${fmtInt(context, herK)} kcal', 'ريم ${fmtInt(context, herK)} سعرة'), style: const TextStyle(color: AppColors.her)),
                   TextSpan(
-                      text: context.tr(' · ${herP.round()} g', ' · ${herP.round()} جم'),
+                      text: context.tr(' · ${fmtInt(context, herP)} g', ' · ${fmtInt(context, herP)} جم'),
                       style: TextStyle(color: herShort != null ? AppColors.saffron : AppColors.her)),
                 ])),
               ]),
+            ),
+          if (herUnder != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                context.tr(
+                  'Reem is about ${fmtInt(context, herUnder)} kcal under ${fmtInt(context, herPerson?.kcalMin ?? defaultHerKcalMin)}: add a snack or her carb side',
+                  'ريم ناقصها حوالي ${fmtInt(context, herUnder)} سعرة عن ${fmtInt(context, herPerson?.kcalMin ?? defaultHerKcalMin)}: زوّدي سناك أو النشويات بتاعتها',
+                ),
+                key: const ValueKey('her-kcal-hint'),
+                style: const TextStyle(fontSize: 12, color: AppColors.saffron),
+              ),
+            ),
+          if (himOver != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                context.tr(
+                  'Abdelrahman is about ${fmtInt(context, himOver)} kcal over ${fmtInt(context, himMax ?? defaultHimKcalMax)}: go lighter on the finishers',
+                  'عبد الرحمن زايد حوالي ${fmtInt(context, himOver)} سعرة عن ${fmtInt(context, himMax ?? defaultHimKcalMax)}: خفف التشطيبات',
+                ),
+                key: const ValueKey('him-kcal-note'),
+                style: const TextStyle(fontSize: 12, color: AppColors.saffron),
+              ),
             ),
           for (final slot in [..._slots, if (_entry('lunch') != null) 'lunch'])
             _SlotTile(
@@ -445,7 +569,12 @@ class _SlotTile extends StatelessWidget {
   const _SlotTile({required this.day, required this.slot, required this.entry, required this.dish, required this.onPick, required this.repo, required this.weekDays, this.carbCount = 0, this.hasReheat = false});
 
   Future<void> _openMenu(BuildContext context, PlanEntry e) async {
-    final loc = Localizations.localeOf(context).toLanguageTag();
+    // Everything the actions below need is taken from the context BEFORE the await: the tile can
+    // be gone (week changed, screen left) by the time the sheet closes.
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.maybeOf(context);
+    final carbLimitText = context.tr('Already ${fmtInt(context, maxCarbDays)} carb days this week. Remove one first.', 'فيه ${fmtInt(context, maxCarbDays)} أيام نشويات الأسبوع ده. شيل واحد الأول.');
+    final lunchTakenText = context.tr('The lunch slot tomorrow is already taken.', 'خانة غدا بكره مشغولة.');
     final v = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -463,20 +592,20 @@ class _SlotTile extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
                 child: Text(dish != null ? dishTitle(ctx, dish!) : (e.freeText ?? ''), style: Theme.of(ctx).textTheme.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
               ),
-              ListTile(leading: const Icon(Icons.swap_horiz), title: Text(ctx.tr('Change dish', 'غيّر الطبق')), onTap: () => Navigator.pop(ctx, 'change')),
-              if (dish != null) ListTile(leading: const Icon(Icons.open_in_new), title: Text(ctx.tr('Open dish', 'افتح الطبق')), onTap: () => Navigator.pop(ctx, 'open')),
+              ListTile(leading: const Icon(Icons.swap_horiz), title: Text(ctx.tr('Change dish', 'غيّر الطبق')), onTap: () => popOnce(ctx, 'change')),
+              if (dish != null) ListTile(leading: const Icon(Icons.open_in_new), title: Text(ctx.tr('Open dish', 'افتح الطبق')), onTap: () => popOnce(ctx, 'open')),
               if (slot == 'dinner')
                 ListTile(
                   leading: const Icon(Icons.grain),
                   title: Text(e.carbDay ? ctx.tr('Remove carb day', 'شيل يوم النشويات') : ctx.tr('Make it a carb day', 'خليه يوم نشويات')),
-                  onTap: () => Navigator.pop(ctx, 'carb'),
+                  onTap: () => popOnce(ctx, 'carb'),
                 ),
               if (slot == 'dinner' && dish != null && isReheatOk(dish!))
                 ListTile(
                   leading: const Icon(Icons.restaurant_menu),
                   title: Text(hasReheat ? ctx.tr('Remove next-day lunch', 'شيل غدا بكره') : ctx.tr('Cook once, eat twice', 'اطبخ مرة وكُل مرتين')),
                   subtitle: Text(hasReheat ? '' : ctx.tr('Adds a lunch box for the next day and scales shopping and prep by 4/3', 'بيضيف علبة غدا المكتب بكره وبيكبّر التسوق والتحضير 4/3')),
-                  onTap: () => Navigator.pop(ctx, hasReheat ? 'unreheat' : 'reheat'),
+                  onTap: () => popOnce(ctx, hasReheat ? 'unreheat' : 'reheat'),
                 ),
               const Divider(),
               head(ctx.tr('Status', 'الحالة')),
@@ -488,7 +617,7 @@ class _SlotTile extends StatelessWidget {
                       label: Text(tlabel(ctx, s)),
                       selected: e.status == s,
                       selectedColor: statusFor(s).withValues(alpha: 0.25),
-                      onSelected: (_) => Navigator.pop(ctx, 'status:$s'),
+                      onSelected: (_) => popOnce(ctx, 'status:$s'),
                     ),
                 ]),
               ),
@@ -498,14 +627,14 @@ class _SlotTile extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
                 child: Wrap(spacing: 8, runSpacing: 4, children: [
                   for (final d in weekDays.where((d) => d != day))
-                    ActionChip(label: Text(DateFormat('EEE d', loc).format(d)), onPressed: () => Navigator.pop(ctx, 'swap:${d.toIso8601String()}')),
+                    ActionChip(label: Text(fmtDate(ctx, 'EEE d', d)), onPressed: () => popOnce(ctx, 'swap:${d.toIso8601String()}')),
                 ]),
               ),
               const Divider(),
               ListTile(
                 leading: const Icon(Icons.delete_outline, color: AppColors.chili),
                 title: Text(ctx.tr('Clear slot', 'امسح الخانة'), style: const TextStyle(color: AppColors.chili)),
-                onTap: () => Navigator.pop(ctx, 'clear'),
+                onTap: () => popOnce(ctx, 'clear'),
               ),
               const SizedBox(height: 8),
             ]),
@@ -513,24 +642,20 @@ class _SlotTile extends StatelessWidget {
         );
       },
     );
-    if (v == null) return;
+    if (v == null || !context.mounted) return;
     if (v == 'change') {
       onPick();
     } else if (v == 'open' && dish != null) {
-      if (context.mounted) context.push('/library/dish/${dish!.id}');
+      router?.push('/library/dish/${dish!.id}');
     } else if (v == 'carb') {
-      if (!e.carbDay && carbCount >= 3) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Already 3 carb days this week. Remove one first.', 'فيه 3 أيام نشويات الأسبوع ده. شيل واحد الأول.'))));
-        }
+      if (!e.carbDay && carbCount >= maxCarbDays) {
+        messenger.showSnackBar(SnackBar(content: Text(carbLimitText)));
         return;
       }
       await repo.setCarbDay(e.id, !e.carbDay);
     } else if (v == 'reheat') {
       final ok = await repo.cookOnceEatTwice(e);
-      if (!ok && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('The lunch slot tomorrow is already taken.', 'خانة غدا بكره مشغولة.'))));
-      }
+      if (!ok) messenger.showSnackBar(SnackBar(content: Text(lunchTakenText)));
     } else if (v == 'unreheat') {
       await repo.removeReheat(e);
     } else if (v == 'clear') {
@@ -561,7 +686,7 @@ class _SlotTile extends StatelessWidget {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tlabel(context, slot), style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
+            Text(dish?.activeMin == null || slot != 'dinner' ? tlabel(context, slot) : '${tlabel(context, slot)} · ${context.tr('${fmtInt(context, dish!.activeMin!)} min active', '${fmtInt(context, dish!.activeMin!)} دقيقة شغل فعلي')}', style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
             Tooltip(message: title, child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: filled ? FontWeight.w600 : FontWeight.normal, color: filled ? null : Colors.grey.shade600, decoration: e?.status == 'skipped' ? TextDecoration.lineThrough : null))),
             if (filled)
               Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -598,7 +723,7 @@ class _SlotTile extends StatelessWidget {
           feedback: Material(
             elevation: 6,
             borderRadius: BorderRadius.circular(12),
-            child: Container(padding: const EdgeInsets.all(12), width: 200, child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis)),
+            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 200), child: Padding(padding: const EdgeInsets.all(12), child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis))),
           ),
           childWhenDragging: Opacity(opacity: 0.3, child: body),
           child: body,
@@ -627,3 +752,7 @@ class _MiniChip extends StatelessWidget {
         child: Text(text, style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600)),
       );
 }
+
+/// True once the Friday prep session of the week starting [friday] has begun (Friday 17:00 on).
+bool prepDayStarted(DateTime now, DateTime friday) =>
+    !now.isBefore(DateTime(friday.year, friday.month, friday.day, fridayStartHour, fridayStartMinute));

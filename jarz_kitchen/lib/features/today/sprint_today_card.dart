@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/l10n/l10n.dart';
 import '../coach/sprint.dart';
 import '../coach/sprint_repository.dart';
+import '../coach/sprint_screen.dart' show sprintName;
+import '../../core/clock.dart';
 import '../track/track_widgets.dart' show fmtDate;
 
 class SprintTodayCard extends ConsumerWidget {
@@ -18,21 +20,28 @@ class SprintTodayCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sprints = ref.watch(sprintListProvider);
-    final card = sprintTodayCard(now ?? DateTime.now(), sprints);
+    final DateTime at = now ?? ref.watch(clockProvider);
+    final card = sprintTodayCard(at, sprints);
     switch (card.kind) {
       case SprintCardKind.none:
         return const SizedBox.shrink();
       case SprintCardKind.ending:
         final s = card.sprint!;
         final end = fmtDate(context, 'EEE d MMM', s.end);
-        final ended = (now ?? DateTime.now()).isAfter(s.end);
+        final name = sprintName(context, s);
+        final t = DateTime(at.year, at.month, at.day);
+        final title = t.isAfter(s.end)
+            ? context.tr('$name ended $end — see your review', '$name خلص $end — شوف مراجعتك')
+            : t == s.end
+                ? context.tr('$name ends today — see your review', '$name بيخلص النهارده — شوف مراجعتك')
+                : context.tr('$name ends $end — see your review', '$name بيخلص $end — شوف مراجعتك');
+        final dayNo = sprintDayNumber(s, at);
         return Card(
           child: ListTile(
             minVerticalPadding: 12,
             leading: const Icon(Icons.flag_outlined),
-            title: Text(ended
-                ? context.tr('${s.name} ended $end — see your review', '${s.name} خلص $end — شوف مراجعتك')
-                : context.tr('${s.name} ends $end — see your review', '${s.name} بيخلص $end — شوف مراجعتك')),
+            title: Text(title),
+            subtitle: dayNo == null ? null : Text(context.tr('Day $dayNo of ${sprintDays(s)}', 'يوم $dayNo من ${sprintDays(s)}')),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/coach/sprint/${s.id}'),
           ),

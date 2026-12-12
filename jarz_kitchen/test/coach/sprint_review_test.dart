@@ -109,4 +109,40 @@ void main() {
     final history = await (db.select(db.coachNotes)..where((n) => n.kind.equals('review'))).get();
     expect(history, isEmpty);
   });
+
+  Future<void> plan(String id, DateTime day, String dish, {String status = 'cooked'}) =>
+      db.into(db.planEntries).insert(PlanEntriesCompanion.insert(id: id, day: day, slot: 'dinner', dishId: Value(dish), status: Value(status)));
+  Future<void> rate(String id, String person, String dish, DateTime day) =>
+      db.into(db.ratings).insert(RatingsCompanion.insert(id: id, dishId: dish, person: person, day: day, verdict: 'keep'));
+
+  test('Top dinners count cooks, not ratings: one cook rated by both is "1x" (W3-09)', () async {
+    await plan('p1', DateTime(2026, 12, 4), 'chk0');
+    await rate('r1', 'him', 'chk0', DateTime(2026, 12, 4));
+    await rate('r2', 'her', 'chk0', DateTime(2026, 12, 4));
+    var r = await computeSprintReview(db, s01, now: today);
+    expect(r.top.single.count, 1);
+    await plan('p2', DateTime(2026, 12, 6), 'chk0');
+    await rate('r3', 'him', 'chk0', DateTime(2026, 12, 6));
+    r = await computeSprintReview(db, s01, now: today);
+    expect(r.top.single.count, 2);
+  });
+
+  test('partial weeks at both ends are not "weeks on rhythm" candidates (W3-28)', () async {
+    // 3 chicken + 2 red + 2 fish in the full week Fri 27 Nov to Thu 3 Dec ...
+    Future<void> week(String tag, DateTime fri) async {
+      final dishes = ['chk0', 'chk1', 'chk2', 'red0', 'red1', 'fish0', 'fish1'];
+      for (var i = 0; i < dishes.length; i++) {
+        await plan('$tag$i', fri.add(Duration(days: i)), dishes[i]);
+      }
+    }
+
+    await week('full', DateTime(2026, 11, 27));
+    // ... and the same menu in the last, partial week (Fri 11 Dec; the sprint ends Tue 15 Dec)
+    await plan('end0', DateTime(2026, 12, 11), 'chk0');
+    await plan('end1', DateTime(2026, 12, 12), 'chk1');
+    final r = await computeSprintReview(db, s01, now: today);
+    expect(r.weeks, 2);
+    expect(r.rhythmWeeks, 1);
+    expect(r.weeksOnRhythm, 1);
+  });
 }

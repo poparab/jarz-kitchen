@@ -1,21 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/db/database.dart';
+import '../../core/l10n/fmt.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/media/media.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/rules/portions.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/tap_guard.dart';
 import '../planner/plan_repository.dart';
 import '../planner/rules/household_rules.dart';
+import '../planner/rules/plates.dart';
 import 'library_repository.dart';
 import 'library_widgets.dart';
 
 enum PlateView { table, him, her }
+
+/// Short person label for the narrow segmented button (full names on wide screens).
+String _short(BuildContext c, String id) {
+  final narrow = MediaQuery.sizeOf(c).width < 600;
+  return switch (id) {
+    'him' => narrow ? c.tr('Him', 'هو') : personLabelById(c, 'him'),
+    _ => narrow ? c.tr('Her', 'هي') : personLabelById(c, 'her'),
+  };
+}
 
 class DishDetailScreen extends ConsumerStatefulWidget {
   final String id;
@@ -26,6 +37,38 @@ class DishDetailScreen extends ConsumerStatefulWidget {
 
 class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
   PlateView view = PlateView.table;
+  final _menuGuard = OnceGuard();
+
+  Future<void> _duplicate(Dish dish) => _menuGuard.run(() async {
+        final id = await ref.read(libraryRepositoryProvider).duplicate(dish);
+        if (mounted) context.push('/library/edit/$id');
+      });
+
+  Future<void> _delete(Dish dish) => _menuGuard.run(() async {
+        final repo = ref.read(libraryRepositoryProvider);
+        final messenger = ScaffoldMessenger.of(context);
+        final undoLabel = context.tr('Undo', 'تراجع');
+        final doneText = context.tr('Dish deleted', 'الطبق اتمسح');
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: Text(c.tr('Delete this dish?', 'نمسح الطبق ده؟')),
+            content: Text(c.tr('It leaves the library and any plan that uses it will show an empty slot.', 'هيتشال من المكتبة وأي خطة بتستخدمه هتظهر فيها خانة فاضية.')),
+            actions: [
+              TextButton(onPressed: () => popOnce(c, false), child: Text(c.tr('Cancel', 'إلغاء'))),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(foregroundColor: Theme.of(c).colorScheme.error),
+                onPressed: () => popOnce(c, true),
+                child: Text(c.tr('Delete', 'امسح')),
+              ),
+            ],
+          ),
+        );
+        if (ok != true || !mounted) return;
+        await repo.deleteDish(dish.id);
+        messenger.showSnackBar(SnackBar(content: Text(doneText), action: SnackBarAction(label: undoLabel, onPressed: () => repo.undeleteDish(dish.id))));
+        if (mounted) context.pop();
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -58,14 +101,17 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
       (groups[l.group ?? ''] ??= []).add(l);
     }
 
+    final himPortions = ServiceCard.parse(dish.serviceJson).himPlate?.portions ?? hisFactor;
+    final himNums = himPlate(dish), herNums = herPlate(dish);
+
     String qtyFor(IngredientLine l) {
-      if (l.qty == null) return fmtQty(null, l.unit, context);
+      if (l.qty == null) return lineQty(context, null, l.unit);
       final q = switch (view) {
         PlateView.table => l.qty,
-        PlateView.him => plateQty(l, 'him'),
+        PlateView.him => plateQty(l, 'him', himPortions: himPortions),
         PlateView.her => plateQty(l, 'her'),
       };
-      return fmtQty(q, l.unit, context);
+      return lineQty(context, q, l.unit);
     }
 
     return Scaffold(
@@ -74,23 +120,11 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
         actions: [
           IconButton(tooltip: context.tr('Edit', 'تعديل'), icon: const Icon(Icons.edit), onPressed: () => context.push('/library/edit/${dish.id}')),
           PopupMenuButton<String>(
-            onSelected: (v) async {
+            onSelected: (v) {
               if (v == 'duplicate') {
-                final id = await repo.duplicate(dish);
-                if (context.mounted) context.push('/library/edit/$id');
+                _duplicate(dish);
               } else if (v == 'delete') {
-                final ok = await showDialog<bool>(
-                  context: context,
-                  builder: (c) => AlertDialog(
-                    title: Text(context.tr('Delete this dish?', 'نمسح الطبق ده؟')),
-                    content: Text(context.tr('It leaves the library and any plan that uses it will show an empty slot.', 'هيتشال من المكتبة وأي خطة بتستخدمه هتظهر فيها خانة فاضية.')),
-                    actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.tr('Cancel', 'إلغاء'))), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(context.tr('Delete', 'امسح')))],
-                  ),
-                );
-                if (ok == true) {
-                  await repo.deleteDish(dish.id);
-                  if (context.mounted) context.pop();
-                }
+                _delete(dish);
               }
             },
             itemBuilder: (_) => [
@@ -177,19 +211,21 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
           ]),
           const SizedBox(height: 12),
         ],
-        Row(children: [
-          Expanded(child: Text(context.tr('Ingredients', 'المكونات'), style: t.titleMedium)),
-          SegmentedButton<PlateView>(
+        Text(context.tr('Ingredients', 'المكونات'), style: t.titleMedium),
+        const SizedBox(height: 6),
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<PlateView>(
             showSelectedIcon: false,
             segments: [
-              ButtonSegment(value: PlateView.table, label: Text(context.tr('Table', 'السفرة'))),
-              ButtonSegment(value: PlateView.him, label: Text(context.tr('Abdelrahman', 'عبد الرحمن'))),
-              ButtonSegment(value: PlateView.her, label: Text(context.tr('Reem', 'ريم'))),
+              ButtonSegment(value: PlateView.table, label: Text(context.tr('Table', 'السفرة'), maxLines: 1, overflow: TextOverflow.ellipsis)),
+              ButtonSegment(value: PlateView.him, label: Text(_short(context, 'him'), maxLines: 1, overflow: TextOverflow.ellipsis)),
+              ButtonSegment(value: PlateView.her, label: Text(_short(context, 'her'), maxLines: 1, overflow: TextOverflow.ellipsis)),
             ],
             selected: {view},
             onSelectionChanged: (s) => setState(() => view = s.first),
           ),
-        ]),
+        ),
         if (dish.splitNote != null) Padding(padding: const EdgeInsetsDirectional.only(top: 4), child: Text(context.tr('Split: ${dish.splitNote}', 'التقسيم: ${dish.splitNote}'), style: t.bodySmall)),
         if (lines.isEmpty) Padding(padding: const EdgeInsets.all(8), child: Text(context.tr('No ingredients yet. Tap Edit to add them.', 'مفيش مكونات لسه. اضغط تعديل علشان تضيفها.'))),
         for (final g in groups.entries) ...[
@@ -253,8 +289,12 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
             dense: true,
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.local_fire_department_outlined),
-            title: Text(context.tr('Per portion: ${dish.kcalPerPortion!.round()} kcal · ${(dish.proteinPerPortion ?? 0).round()} g protein', 'للحصة: ${dish.kcalPerPortion!.round()} سعرة · ${(dish.proteinPerPortion ?? 0).round()} جم بروتين')),
-            subtitle: Text(context.tr('Abdelrahman eats 2 portions, Reem 1 (finishers 1.3x)', 'عبد الرحمن بياكل حصتين وريم حصة (التشطيبات 1.3 مرة)')),
+            title: Text(context.tr(
+                'Reem ${fmtInt(context, herNums.kcal)} kcal · ${fmtInt(context, herNums.proteinG)} g protein',
+                'ريم ${fmtInt(context, herNums.kcal)} سعرة · ${fmtInt(context, herNums.proteinG)} جم بروتين')),
+            subtitle: Text(context.tr(
+                'Abdelrahman ${fmtInt(context, himNums.kcal)} kcal · ${fmtInt(context, himNums.proteinG)} g protein (${fmtInt(context, himPortions)} portions, finishers 1.3x)',
+                'عبد الرحمن ${fmtInt(context, himNums.kcal)} سعرة · ${fmtInt(context, himNums.proteinG)} جم بروتين (${fmtInt(context, himPortions)} حصة، التشطيبات 1.3 مرة)')),
           ),
         if (tags.isNotEmpty) Wrap(spacing: 6, children: [for (final tg in tags) Chip(label: Text(tg), visualDensity: VisualDensity.compact)]),
         const Divider(height: 32),
@@ -266,8 +306,8 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
             dense: true,
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.person, color: r.person == 'him' ? AppColors.him : AppColors.her),
-            title: Text('${r.person == 'him' ? context.tr('Abdelrahman', 'عبد الرحمن') : context.tr('Reem', 'ريم')}: ${tlabel(context, r.verdict)}${r.stars != null ? context.tr(' · ${r.stars} stars', ' · ${r.stars} نجوم') : ''}'),
-            subtitle: Text('${DateFormat('d MMM y', Localizations.localeOf(context).toLanguageTag()).format(r.day)}${r.note == null ? '' : '\n${r.note}'}'),
+            title: Text('${personLabelById(context, r.person)}: ${tlabel(context, r.verdict)}${r.stars != null ? context.tr(' · ${r.stars} stars', ' · ${r.stars} نجوم') : ''}'),
+            subtitle: Text('${fmtDate(context, 'd MMM y', r.day)}${r.note == null ? '' : '\n${r.note}'}'),
           ),
       ]),
     );
@@ -289,7 +329,7 @@ Future<void> _addToPlan(BuildContext context, WidgetRef ref, Dish dish) async {
     context: context,
     builder: (c) => StatefulBuilder(
       builder: (c, set) => AlertDialog(
-        title: Text(context.tr('Add to ${DateFormat('EEE d MMM').format(day)}', 'ضيف في ${DateFormat('EEE d MMM', Localizations.localeOf(context).toLanguageTag()).format(day)}')),
+        title: Text(context.tr('Add to ${fmtDate(context, 'EEE d MMM', day)}', 'ضيف في ${fmtDate(context, 'EEE d MMM', day)}')),
         content: DropdownButton<String>(
           value: slot,
           isExpanded: true,
@@ -300,13 +340,13 @@ Future<void> _addToPlan(BuildContext context, WidgetRef ref, Dish dish) async {
           ],
           onChanged: (v) => set(() => slot = v ?? slot),
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.tr('Cancel', 'إلغاء'))), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(context.tr('Add', 'ضيف')))],
+        actions: [TextButton(onPressed: () => popOnce(c, false), child: Text(context.tr('Cancel', 'إلغاء'))), FilledButton(onPressed: () => popOnce(c, true), child: Text(context.tr('Add', 'ضيف')))],
       ),
     ),
   );
   if (ok != true) return;
   await ref.read(planRepositoryProvider).setSlot(day, slot, dish.id);
   if (context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Added to ${DateFormat('EEE d MMM').format(day)} ($slot)', 'اتضاف في ${DateFormat('EEE d MMM', Localizations.localeOf(context).toLanguageTag()).format(day)} (${tlabel(context, slot)})'))));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Added to ${fmtDate(context, 'EEE d MMM', day)} ($slot)', 'اتضاف في ${fmtDate(context, 'EEE d MMM', day)} (${tlabel(context, slot)})'))));
   }
 }

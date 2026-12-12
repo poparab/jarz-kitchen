@@ -251,9 +251,6 @@ int nextDayIndex(int dayCount, List<WorkoutSession> doneForProgram) {
 /// Sprint 01 started on 15 Sep 2026 (CLAUDE.md): month 1 = home workouts, then swimming at the gym.
 final kDefaultProgramStart = DateTime(2026, 9, 15);
 
-/// Length of the home-workout month (days 1-28 = weeks 1-4).
-const kHomePhaseDays = 28;
-
 /// Reads the programme start setting (yyyy-mm-dd); a missing or bad value gives the default.
 DateTime parseProgramStart(String? raw) {
   final d = raw == null ? null : DateTime.tryParse(raw.trim());
@@ -270,19 +267,36 @@ class ProgramClock {
   /// 1-based day (day 1 = the start date; dates before it count as day 1).
   final int day;
 
-  /// 1-based week (days 1-7 = week 1).
+  /// 1-based week: floor(days since the start / 7) + 1.
   final int week;
 
-  /// 1-based month of 28 days (days 1-28 = month 1).
+  /// 1-based anniversary month: the 15th to the 14th when the start is on the 15th, so 12 Dec is
+  /// month 3 and 15 Dec is month 4.
   final int month;
   final TrainPhase phase;
   const ProgramClock(this.day, this.week, this.month, this.phase);
 }
 
+/// Months from [start] to [now] by anniversary (a month turns over on the start's day of month).
+int programMonthOf(DateTime start, DateTime now) {
+  final s = DateTime(start.year, start.month, start.day);
+  final n = DateTime(now.year, now.month, now.day);
+  if (n.isBefore(s)) return 1;
+  var months = (n.year - s.year) * 12 + n.month - s.month;
+  // Short months: the 31st's anniversary in a 30-day month is the last day of that month.
+  final dim = DateTime(n.year, n.month + 1, 0).day;
+  final anniversaryDay = s.day > dim ? dim : s.day;
+  if (n.day < anniversaryDay) months--;
+  return months + 1;
+}
+
+/// One clock for Today and Train (E6). [start] is the start of the first sprint (shared by both phones),
+/// so a new sprint never resets the training week.
 ProgramClock programClock(DateTime start, DateTime now) {
   final diff = DateTime(now.year, now.month, now.day).difference(DateTime(start.year, start.month, start.day)).inDays;
   final day = diff < 0 ? 1 : diff + 1;
-  return ProgramClock(day, (day - 1) ~/ 7 + 1, (day - 1) ~/ kHomePhaseDays + 1, day <= kHomePhaseDays ? TrainPhase.home : TrainPhase.gymSwim);
+  final month = programMonthOf(start, now);
+  return ProgramClock(day, (day - 1) ~/ 7 + 1, month, month <= 1 ? TrainPhase.home : TrainPhase.gymSwim);
 }
 
 /// 1-based training week since [start] (first session). Week 1 if no start.

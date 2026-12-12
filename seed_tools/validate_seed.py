@@ -133,7 +133,7 @@ def main():
     unresolved = 0
     for d in data['dishes.json']:
         o = 'dish ' + d['id']
-        check_lines(o, d['ingredients'], d['source'] == 'library_v5')
+        check_lines(o, d['ingredients'], True)  # excluded ids are forbidden for every source (S32), not only library_v5
         if d['source'] == 'library_v5':
             unresolved += sum(1 for l in d['ingredients'] if 'ingredientId' not in l)
         # keyword exclusion scan over everything a cook would read
@@ -179,6 +179,8 @@ def main():
     validate_service.run(data['dishes.json'], {c['id']: c for c in data['components.json']}, err)
     import validate_mise
     validate_mise.run(data, ings, err, check_lines, violates)
+    import validate_audit
+    validate_audit.run(data, ings, err)
     for p in data['people.json']:
         if p['id'] not in ('him', 'her'):
             err('people: bad id')
@@ -189,7 +191,7 @@ def main():
 def finish():
     if errors:
         print('ERRORS (%d):' % len(errors))
-        for e in errors[:80]:
+        for e in errors[:int(__import__('os').environ.get('MAXERR', 80))]:
             print('  -', e)
         return 1
     print('OK: no errors')

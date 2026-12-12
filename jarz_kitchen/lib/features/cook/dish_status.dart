@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/tap_guard.dart';
 
 /// The dish status after ratings. [latest] = the most recent verdict per person (keep | tweak | drop).
 /// Any drop wins, then any tweak; both of them keep = keep; a single keep moves want_to_try to active
@@ -55,8 +56,8 @@ Future<bool> confirmDropDialog(BuildContext context, String dishName) async {
       title: Text(c.tr('Drop this dish?', 'نشيل الأكلة دي؟')),
       content: Text(c.tr('$dishName will leave the rotation and will not be suggested again.', '$dishName هتخرج من الخطة ومش هتتقترح تاني.')),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.tr('Cancel', 'إلغاء'))),
-        FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(c.tr('Drop it', 'شيلها'))),
+        TextButton(onPressed: () => popOnce(c, false), child: Text(c.tr('Cancel', 'إلغاء'))),
+        FilledButton(onPressed: () => popOnce(c, true), child: Text(c.tr('Drop it', 'شيلها'))),
       ],
     ),
   );

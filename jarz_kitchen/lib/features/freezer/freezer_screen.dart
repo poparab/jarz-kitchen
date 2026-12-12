@@ -2,12 +2,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
+import '../../core/data/settings_repo.dart';
+import '../../core/clock.dart';
 import '../../core/db/database.dart';
+import '../../core/l10n/fmt.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/tap_guard.dart';
+import '../prep/prep_constants.dart';
 import 'freezer_logic.dart';
 import 'freezer_repository.dart';
 import 'label_widgets.dart';
@@ -80,8 +84,8 @@ class FreezerScreen extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpace.l),
                     child: Text(
-                      context.tr('No bags yet. Tick "Pack & label" in the Friday prep session and they appear here, or add one by hand.',
-                          'مفيش أكياس لسه. علّم "تغليف وملصق" في جلسة تحضير الجمعة وهتظهر هنا، أو أضف كيس بإيدك.'),
+                      context.tr('No bags yet. Tick "Pack & label" in the Friday prep session and they appear here, or add one by hand. Sauces and pickles you tick are in Prep fridge.',
+                          'مفيش أكياس لسه. علّم "تغليف وملصق" في جلسة تحضير الجمعة وهتظهر هنا، أو أضف كيس بإيدك. الصوصات والمخللات اللي بتعلّمها في تلاجة التحضير.'),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -102,7 +106,7 @@ class FreezerScreen extends ConsumerWidget {
               const SizedBox(height: 80),
             ];
             return ListView(
-              padding: EdgeInsets.symmetric(horizontal: c.maxWidth >= 840 ? c.maxWidth * 0.15 : AppSpace.m, vertical: AppSpace.m),
+              padding: EdgeInsets.symmetric(horizontal: c.maxWidth >= 840 ? AppSpace.xl : AppSpace.m, vertical: AppSpace.m),
               children: children,
             );
           });
@@ -125,6 +129,7 @@ class FreezerScreen extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('That label is not in this kitchen.', 'الملصق ده مش من المطبخ ده.'))));
       return;
     }
+    final guard = OnceGuard();
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -139,11 +144,11 @@ class FreezerScreen extends ConsumerWidget {
                 Expanded(
                   child: FilledButton(
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                    onPressed: () async {
+                    onPressed: () => guard.run(() async {
                       await repo.moveToFridge(bag.id);
                       await after();
-                      if (ctx.mounted) Navigator.pop(ctx);
-                    },
+                      popOnce(ctx);
+                    }),
                     child: Text(context.tr('Move to fridge', 'انقل للثلاجة')),
                   ),
                 ),
@@ -151,11 +156,11 @@ class FreezerScreen extends ConsumerWidget {
               Expanded(
                 child: FilledButton.tonal(
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                  onPressed: () async {
+                  onPressed: () => guard.run(() async {
                     await repo.markUsed(bag.id);
                     await after();
-                    if (ctx.mounted) Navigator.pop(ctx);
-                  },
+                    popOnce(ctx);
+                  }),
                   child: Text(context.tr('Used', 'تم الاستخدام')),
                 ),
               ),
@@ -193,7 +198,7 @@ Color _expiryColor(Expiry e) {
 }
 
 String _expiryText(BuildContext context, Expiry e, DateTime useBy) {
-  final d = fmtDay(useBy);
+  final d = fmtDate(context, 'EEE d MMM', useBy);
   switch (e) {
     case Expiry.ok:
     case Expiry.soon:
@@ -205,7 +210,7 @@ String _expiryText(BuildContext context, Expiry e, DateTime useBy) {
   }
 }
 
-class _BagCard extends StatelessWidget {
+class _BagCard extends ConsumerStatefulWidget {
   final FreezerBag bag;
   final FreezerRepository repo;
   final Future<void> Function() after;
@@ -213,23 +218,58 @@ class _BagCard extends StatelessWidget {
   const _BagCard({required this.bag, required this.repo, required this.after, required this.onEdit});
 
   @override
+  ConsumerState<_BagCard> createState() => _BagCardState();
+}
+
+class _BagCardState extends ConsumerState<_BagCard> {
+  final _guard = OnceGuard();
+
+  @override
   Widget build(BuildContext context) {
+    final bag = widget.bag;
+    final repo = widget.repo;
+    final after = widget.after;
+    final onEdit = widget.onEdit;
     final active = bagIsActive(bag);
-    final exp = expiryOf(bag.useBy, DateTime.now(), location: bag.location);
+    final today = ref.watch(todayProvider);
+    final exp = expiryOf(bag.useBy, today, location: bag.location);
     final inFreezer = bag.location == 'freezer' && bag.status == 'frozen';
-    Future<void> run(Future<void> Function() f) async {
-      await f();
-      await after();
-    }
+    // A bag moved out of the freezer remembers the day it thawed (never refrozen, never an emergency buffer).
+    final thawedRaw = ref.watch(settingProvider(thawedKey(bag.id))).value;
+    final thawedOn = thawedRaw == null ? null : DateTime.tryParse(thawedRaw);
+    final thawed = active && !inFreezer && thawedOn != null;
+    Future<void> run(Future<void> Function() f) => _guard.run(() async {
+          await f();
+          await after();
+        });
 
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.m),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(bag.label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          if (bag.cookDay != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                context.tr(
+                    'Cook ${fmtDate(context, 'EEE d MMM', bag.cookDay!)} · packed ${fmtDate(context, 'EEE d MMM', bag.packedOn)}',
+                    'الطهي ${fmtDate(context, 'EEE d MMM', bag.cookDay!)} · اتغلّف ${fmtDate(context, 'EEE d MMM', bag.packedOn)}'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
           const SizedBox(height: AppSpace.s),
           Wrap(spacing: AppSpace.s, runSpacing: AppSpace.xs, children: [
-            if (bag.cookDay != null) Chip(avatar: const Icon(Icons.local_fire_department, size: 18), label: Text(context.tr('Cook ${fmtDay(bag.cookDay!)}', 'الطهي ${fmtDay(bag.cookDay!)}'))),
+            if (bag.cookDay != null)
+              Chip(
+                  avatar: const Icon(Icons.local_fire_department, size: 18),
+                  label: Text(context.tr('Cook ${fmtDate(context, 'EEE d MMM', bag.cookDay!)}', 'الطهي ${fmtDate(context, 'EEE d MMM', bag.cookDay!)}'))),
+            if (thawed)
+              Chip(
+                  avatar: const Icon(Icons.water_drop_outlined, size: 18),
+                  label: Text(thawedOn == dateOnly(today)
+                      ? context.tr('Thawed today', 'فكّ النهاردة')
+                      : context.tr('Thawed ${fmtDate(context, 'EEE d MMM', thawedOn)}', 'فكّ ${fmtDate(context, 'EEE d MMM', thawedOn)}'))),
             if (bag.useBy != null && active)
               Chip(
                 backgroundColor: _expiryColor(exp).withValues(alpha: 0.18),
@@ -293,7 +333,7 @@ class _BagCard extends StatelessWidget {
               itemBuilder: (_) => [
                 PopupMenuItem(value: 'edit', child: Text(context.tr('Edit', 'تعديل'))),
                 PopupMenuItem(value: 'label', child: Text(context.tr('Show label + QR', 'عرض الملصق + QR'))),
-                if (active)
+                if (active && !thawed)
                   PopupMenuItem(
                       value: 'buffer',
                       child: Text(bag.emergencyBuffer
@@ -327,6 +367,8 @@ class _EditDialogState extends State<_EditDialog> {
   late DateTime? _useBy = widget.bag?.useBy;
   late String _loc = widget.bag?.location ?? 'freezer';
   bool _buffer = false;
+  bool _labelMissing = false;
+  final _guard = OnceGuard();
 
   @override
   void dispose() {
@@ -342,9 +384,14 @@ class _EditDialogState extends State<_EditDialog> {
         lastDate: today().add(const Duration(days: 400)),
       );
 
-  Future<void> _save() async {
+  Future<void> _save() => _guard.run(_saveNow);
+
+  Future<void> _saveNow() async {
     final label = _label.text.trim();
-    if (label.isEmpty) return;
+    if (label.isEmpty) {
+      setState(() => _labelMissing = true);
+      return;
+    }
     if (widget.bag == null) {
       final packed = today();
       final useBy = _useBy ?? planStorage(proteinType: null, packedOn: packed, cookDay: _cook).useBy;
@@ -354,7 +401,7 @@ class _EditDialogState extends State<_EditDialog> {
           treatment: label,
           cookDay: _cook,
           packedOn: packed,
-          useBy: _loc == 'freezer' ? (_useBy ?? packed.add(const Duration(days: freezerDays))) : useBy,
+          useBy: _loc == 'freezer' ? (_useBy ?? packed.add(const Duration(days: freezerShelfDays))) : useBy,
           location: _loc,
           status: _loc == 'freezer' ? 'frozen' : 'thawing',
           atThaw: _thaw.text.trim().isEmpty ? null : _thaw.text.trim(),
@@ -365,17 +412,26 @@ class _EditDialogState extends State<_EditDialog> {
       await widget.repo.edit(widget.bag!.id, label: label, atThaw: _thaw.text.trim(), cookDay: _cook, useBy: _useBy, location: _loc);
     }
     await widget.after();
-    if (mounted) Navigator.pop(context);
+    popOnce(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final fmt = DateFormat('EEE d MMM');
+    String fmt(DateTime d) => fmtDate(context, 'EEE d MMM', d);
     return AlertDialog(
       title: Text(widget.bag == null ? context.tr('Add a bag', 'إضافة كيس') : context.tr('Edit bag', 'تعديل الكيس')),
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          TextField(controller: _label, decoration: InputDecoration(labelText: context.tr('Label (protein, treatment, split)', 'الوصف (البروتين، التتبيلة، التقسيم)')), maxLines: 2),
+          TextField(
+              controller: _label,
+              onChanged: (_) {
+                if (_labelMissing) setState(() => _labelMissing = false);
+              },
+              decoration: InputDecoration(
+                labelText: context.tr('Label (protein, treatment, split)', 'الوصف (البروتين، التتبيلة، التقسيم)'),
+                errorText: _labelMissing ? context.tr('Add a label', 'اكتب وصف') : null,
+              ),
+              maxLines: 2),
           const SizedBox(height: AppSpace.s),
           TextField(controller: _thaw, decoration: InputDecoration(labelText: context.tr('At thaw (optional)', 'عند فك التجميد (اختياري)'))),
           const SizedBox(height: AppSpace.s),
@@ -395,7 +451,7 @@ class _EditDialogState extends State<_EditDialog> {
                   final d = await _pick(_cook);
                   if (d != null) setState(() => _cook = d);
                 },
-                child: Text(_cook == null ? context.tr('Cook day', 'يوم الطهي') : context.tr('Cook ${fmt.format(_cook!)}', 'الطهي ${fmt.format(_cook!)}')),
+                child: Text(_cook == null ? context.tr('Cook day', 'يوم الطهي') : context.tr('Cook ${fmt(_cook!)}', 'الطهي ${fmt(_cook!)}')),
               ),
             ),
             const SizedBox(width: AppSpace.s),
@@ -405,7 +461,7 @@ class _EditDialogState extends State<_EditDialog> {
                   final d = await _pick(_useBy);
                   if (d != null) setState(() => _useBy = d);
                 },
-                child: Text(_useBy == null ? context.tr('Use by', 'يُستخدم قبل') : context.tr('By ${fmtDay(_useBy!)}', 'قبل ${fmtDay(_useBy!)}')),
+                child: Text(_useBy == null ? context.tr('Use by', 'يُستخدم قبل') : context.tr('By ${fmt(_useBy!)}', 'قبل ${fmt(_useBy!)}')),
               ),
             ),
           ]),
@@ -419,7 +475,7 @@ class _EditDialogState extends State<_EditDialog> {
         ]),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.tr('Cancel', 'إلغاء'))),
+        TextButton(onPressed: () => popOnce(context), child: Text(context.tr('Cancel', 'إلغاء'))),
         FilledButton(onPressed: _save, child: Text(context.tr('Save', 'حفظ'))),
       ],
     );

@@ -4,17 +4,17 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/clock.dart';
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
-import '../freezer/freezer_repository.dart';
 import '../prep/prep_list.dart' show reheatNote;
-import '../prep/prep_stock.dart';
+import '../prep/dish_status_service.dart';
 import 'rules/auto_plan.dart';
 
 /// Friday that starts the week being viewed (next week on Thursday, like Shop).
 class PlanWeekNotifier extends Notifier<DateTime> {
   @override
-  DateTime build() => planningWeekStart(today());
+  DateTime build() => planningWeekStart(ref.watch(todayProvider));
   void set(DateTime friday) => state = dateOnly(friday);
   void shift(int weeks) => state = state.add(Duration(days: 7 * weeks));
 }
@@ -100,17 +100,9 @@ class PlanRepository {
     await _softDelete(existing.where((e) => e.note == reheatNote && e.dishId == dinner.dishId).map((e) => e.id));
   }
 
-  Future<void> setStatus(String entryId, String status) async {
-    final before = await (db.select(db.planEntries)..where((t) => t.id.equals(entryId))).getSingleOrNull();
-    await (db.update(db.planEntries)..where((t) => t.id.equals(entryId)))
-        .write(PlanEntriesCompanion(status: Value(status), updatedAt: Value(DateTime.now())));
-    if (status == 'cooked' && before != null && before.status != 'cooked') {
-      await PrepStockRepository(db).consumeForCookedEntries([before]);
-    }
-    if (status == 'planned' && before != null && before.status == 'cooked' && before.slot == 'dinner' && before.dishId != null) {
-      await FreezerRepository(db).restoreForUncooked(before.dishId!, before.day);
-    }
-  }
+  /// One place changes a dish's status (planned | cooked | skipped | eaten_out): the service uses up
+  /// or gives back the prep batches and the bag exactly once. This used to be a second copy of that.
+  Future<void> setStatus(String entryId, String status) => DishStatusService(db).setStatus(entryId, status);
 
   Future<void> setCarbDay(String entryId, bool v) async {
     await (db.update(db.planEntries)..where((t) => t.id.equals(entryId)))

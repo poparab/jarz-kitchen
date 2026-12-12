@@ -56,6 +56,30 @@ class CookTimer {
     return CookTimer(id: id, label: label, totalSec: totalSec + s, pausedRemainingSec: pausedRemainingSec + s);
   }
 
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'label': label,
+        'total': totalSec,
+        if (endAt != null) 'end': endAt!.millisecondsSinceEpoch,
+        'paused': pausedRemainingSec,
+        'alerted': alerted,
+      };
+
+  static CookTimer? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final id = j['id'], label = j['label'], total = j['total'];
+    if (id is! int || label is! String || total is! int) return null;
+    final end = j['end'];
+    return CookTimer(
+      id: id,
+      label: label,
+      totalSec: total,
+      endAt: end is int ? DateTime.fromMillisecondsSinceEpoch(end) : null,
+      pausedRemainingSec: j['paused'] is int ? j['paused'] as int : 0,
+      alerted: j['alerted'] == true,
+    );
+  }
+
   CookTimer markAlerted() =>
       CookTimer(id: id, label: label, totalSec: totalSec, endAt: endAt, pausedRemainingSec: pausedRemainingSec, alerted: true);
 }

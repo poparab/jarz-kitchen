@@ -79,6 +79,28 @@ List<Sprint> parseSprintList(String? raw) {
 
 String encodeSprintList(List<Sprint> list) => jsonEncode([for (final s in list) s.toJson()]);
 
+/// Days in the sprint, both ends counted (15 Sep to 15 Dec = 91).
+int sprintDays(Sprint s) => DateTime.utc(s.end.year, s.end.month, s.end.day).difference(DateTime.utc(s.start.year, s.start.month, s.start.day)).inDays + 1;
+
+/// 1-based day of [s] on [today] ("day N of M"); null outside the sprint.
+int? sprintDayNumber(Sprint s, DateTime today) {
+  final t = _d(today);
+  if (t.isBefore(s.start) || t.isAfter(s.end)) return null;
+  return DateTime.utc(t.year, t.month, t.day).difference(DateTime.utc(s.start.year, s.start.month, s.start.day)).inDays + 1;
+}
+
+/// The sprint that is running on [today]; between sprints the last one that started; before all of
+/// them the first. Null for an empty list.
+Sprint? activeSprint(List<Sprint> sprints, DateTime today) {
+  if (sprints.isEmpty) return null;
+  final t = _d(today);
+  for (final s in sprints) {
+    if (!t.isBefore(s.start) && !t.isAfter(s.end)) return s;
+  }
+  final started = sprints.where((s) => !s.start.isAfter(t)).toList();
+  return started.isEmpty ? sprints.first : started.last;
+}
+
 enum SprintStatus { current, ended, next }
 
 SprintStatus sprintStatus(Sprint s, DateTime today) {

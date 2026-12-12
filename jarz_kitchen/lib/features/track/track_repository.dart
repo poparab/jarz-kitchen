@@ -100,11 +100,16 @@ Future<void> saveMetric(
   int? diastolic,
   double? fastingGlucose,
   double? waterL,
+  double? addWaterL,
   String source = 'manual',
 }) async {
   final d = dateOnly(day);
   final id = 'dm-$person-${dayKey(d)}';
+  // Read and write in one transaction so two quick taps (or a health sync landing between them) cannot
+  // overwrite each other: [addWaterL] is added to what the row holds at that moment.
+  await db.transaction(() async {
   final old = await (db.select(db.dailyMetrics)..where((t) => t.id.equals(id))).getSingleOrNull();
+  final water = addWaterL != null ? double.parse(((old?.waterL ?? 0) + addWaterL).toStringAsFixed(2)) : (waterL ?? old?.waterL);
   await db.into(db.dailyMetrics).insertOnConflictUpdate(DailyMetricsCompanion(
         id: Value(id),
         person: Value(person),
@@ -114,11 +119,12 @@ Future<void> saveMetric(
         systolic: Value(systolic ?? old?.systolic),
         diastolic: Value(diastolic ?? old?.diastolic),
         fastingGlucose: Value(fastingGlucose ?? old?.fastingGlucose),
-        waterL: Value(waterL ?? old?.waterL),
+        waterL: Value(water),
         source: Value(old == null || old.source == source ? source : 'manual'),
         deleted: const Value(false),
         updatedAt: Value(DateTime.now()),
       ));
+  });
 }
 
 // ------------------------------------------------------------------ ratings
@@ -185,7 +191,8 @@ Future<void> saveRating(AppDatabase db, String dishId, String person, String ver
         person: Value(person),
         day: Value(d),
         verdict: Value(verdict),
-        note: Value(note),
+        // null keeps the note already on the row (a Today verdict tap must not erase a tweak note).
+        note: note == null ? const Value.absent() : Value(note),
         deleted: const Value(false),
         updatedAt: Value(DateTime.now()),
       ));

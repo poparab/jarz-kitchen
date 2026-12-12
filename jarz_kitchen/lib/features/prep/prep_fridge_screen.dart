@@ -1,15 +1,19 @@
-// "Prep fridge": the stock of prepped components (sauces, pickles, rubs...) by use-by date.
+// "Prep fridge": the stock of prepped components (sauces, pickles, rubs...) by use-by date. Jars in the
+// fridge come first, jars made to freeze are listed under "In the freezer" with their use-by, and jars
+// past their date are shown once as "Expired, bin it" (never as stock).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
+import '../../core/clock.dart';
 import '../../core/db/database.dart';
+import '../../core/l10n/fmt.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/empty_state.dart';
 import '../library/library_repository.dart';
+import 'prep_constants.dart';
 import 'prep_stock.dart';
 
 class PrepFridgeScreen extends ConsumerWidget {
@@ -20,8 +24,7 @@ class PrepFridgeScreen extends ConsumerWidget {
     final async = ref.watch(prepBatchesProvider);
     final names = {for (final c in ref.watch(componentsProvider).value ?? const <Component>[]) c.id: c};
     final repo = ref.read(prepStockRepoProvider);
-    final df = DateFormat('EEE d MMM', Localizations.localeOf(context).toLanguageTag());
-    final now = today();
+    final now = ref.watch(todayProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(context.tr('Prep fridge', 'تلاجة التحضير')),
@@ -40,43 +43,62 @@ class PrepFridgeScreen extends ConsumerWidget {
               onAction: () => context.push('/prep'),
             );
           }
-          return ListView.builder(
-            padding: const EdgeInsets.all(AppSpace.m),
-            itemCount: rows.length,
-            itemBuilder: (_, i) {
-              final b = rows[i];
-              final c = names[b.componentId];
-              final title = context.isArabic && (c?.nameAr ?? '').isNotEmpty ? c!.nameAr! : b.name;
-              final days = dateOnly(b.useBy).difference(now).inDays;
-              final color = days < 0 ? AppColors.chili : (days <= 2 ? AppColors.saffron : AppColors.herb);
-              return Card(
-                child: ListTile(
-                  minVerticalPadding: 12,
-                  leading: Icon(b.location == 'freezer' ? Icons.ac_unit : Icons.kitchen_outlined, color: color),
-                  title: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-                  subtitle: Text(
-                    '${context.tr('${b.qtyLeft.round()} of ${b.qty.round()} ${b.unit} left', 'فاضل ${b.qtyLeft.round()} من ${b.qty.round()} ${b.unit}')}\n'
-                    '${days < 0 ? context.tr('Expired ${df.format(b.useBy)}', 'انتهت ${df.format(b.useBy)}') : context.tr('Use by ${df.format(b.useBy)}', 'تُستخدم قبل ${df.format(b.useBy)}')}',
-                  ),
-                  isThreeLine: true,
-                  trailing: Wrap(spacing: 0, children: [
+          final expired = expiredBatches(rows, now);
+          final live = [for (final b in rows) if (!expired.contains(b)) b];
+          final fridge = [for (final b in live) if (b.location != 'freezer') b];
+          final freezer = [for (final b in live) if (b.location == 'freezer') b];
+          Widget header(String t, int n) => Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(4, AppSpace.m, 0, AppSpace.xs),
+                child: Text('$t ($n)', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              );
+          Widget card(PrepBatch b) {
+            final c = names[b.componentId];
+            final title = context.isArabic && (c?.nameAr ?? '').isNotEmpty ? c!.nameAr! : b.name;
+            final days = dateOnly(b.useBy).difference(dateOnly(now)).inDays;
+            final color = days < 0 ? AppColors.chili : (days <= useFirstDays ? AppColors.saffron : AppColors.herb);
+            final date = fmtDate(context, 'EEE d MMM', b.useBy);
+            return Card(
+              child: ListTile(
+                minVerticalPadding: 12,
+                leading: Icon(b.location == 'freezer' ? Icons.ac_unit : Icons.kitchen_outlined, color: color),
+                title: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                subtitle: Text(
+                  '${context.tr('${fmtQty(context, b.qtyLeft, b.unit)} of ${fmtQty(context, b.qty, b.unit)} left', 'فاضل ${fmtQty(context, b.qtyLeft, b.unit)} من ${fmtQty(context, b.qty, b.unit)}')}\n'
+                  '${days < 0 ? context.tr('Expired, bin it ($date)', 'انتهت، ارميها ($date)') : context.tr('Use by $date', 'تُستخدم قبل $date')}',
+                ),
+                isThreeLine: true,
+                trailing: Wrap(spacing: 0, children: [
+                  if (days >= 0)
                     IconButton(
                       tooltip: context.tr('Used up', 'خلصت'),
                       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                       icon: const Icon(Icons.check_circle_outline),
                       onPressed: () => repo.setStatus(b.id, 'used'),
                     ),
-                    IconButton(
-                      tooltip: context.tr('Discard', 'ارمي'),
-                      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                      icon: const Icon(Icons.delete_outline, color: AppColors.chili),
-                      onPressed: () => repo.setStatus(b.id, 'discarded'),
-                    ),
-                  ]),
-                ),
-              );
-            },
-          );
+                  IconButton(
+                    tooltip: context.tr('Discard', 'ارمي'),
+                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                    icon: const Icon(Icons.delete_outline, color: AppColors.chili),
+                    onPressed: () => repo.setStatus(b.id, 'discarded'),
+                  ),
+                ]),
+              ),
+            );
+          }
+
+          return ListView(padding: const EdgeInsets.all(AppSpace.m), children: [
+            if (expired.isNotEmpty) ...[
+              header(context.tr('Expired, bin it', 'انتهت، ارميها'), expired.length),
+              for (final b in expired) card(b),
+            ],
+            header(context.tr('In the fridge', 'في التلاجة'), fridge.length),
+            if (fridge.isEmpty) Padding(padding: const EdgeInsets.all(AppSpace.s), child: Text(context.tr('Nothing in the fridge.', 'مفيش حاجة في التلاجة.'))),
+            for (final b in fridge) card(b),
+            if (freezer.isNotEmpty) ...[
+              header(context.tr('In the freezer', 'في الفريزر'), freezer.length),
+              for (final b in freezer) card(b),
+            ],
+          ]);
         },
       ),
     );

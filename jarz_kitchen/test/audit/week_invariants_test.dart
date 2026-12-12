@@ -1,0 +1,1029 @@
+// Week-invariant audit: runs the REAL planner, prep, shopping, freezer and cook logic over hundreds of
+// generated weeks (the app's own auto-plan for many seeds, random valid picks, and edge weeks) and checks
+// the rules that must always hold. Violations are collected per rule with concrete examples, so one run
+// shows every failing rule instead of stopping at the first.
+//
+// Run: bash tool/check.sh test test/audit/week_invariants_test.dart
+// Optional: AUDIT_REPORT_JSON=<path> writes every rule's examples as JSON (used for the audit report).
+//
+// A rule listed in [knownFailing] is skipped (with its reason) so the suite stays green while the bug is
+// open; delete the entry when the bug is fixed and the rule then guards it for good.
+@Timeout(Duration(minutes: 10))
+library;
+
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:drift/drift.dart' hide isNull, isNotNull, Component;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
+import 'package:jarz_kitchen/core/data/seeder.dart';
+import 'package:jarz_kitchen/core/data/settings_repo.dart';
+import 'package:jarz_kitchen/core/db/database.dart';
+import 'package:jarz_kitchen/core/models/models.dart';
+import 'package:jarz_kitchen/core/providers.dart';
+import 'package:jarz_kitchen/features/cook/cook_dedupe.dart';
+import 'package:jarz_kitchen/features/cook/doneness.dart';
+import 'package:jarz_kitchen/features/cook/service_widgets.dart' show PullNeed, pullNeedFor;
+import 'package:jarz_kitchen/features/cook/step_ingredients.dart';
+import 'package:jarz_kitchen/features/freezer/freezer_logic.dart';
+import 'package:jarz_kitchen/features/freezer/freezer_repository.dart';
+import 'package:jarz_kitchen/features/planner/rules/auto_plan.dart';
+import 'package:jarz_kitchen/features/planner/rules/household_rules.dart';
+import 'package:jarz_kitchen/features/planner/rules/plates.dart';
+import 'package:jarz_kitchen/features/planner/rules/protein_fix.dart';
+import 'package:jarz_kitchen/features/prep/at_thaw.dart';
+import 'package:jarz_kitchen/features/prep/at_thaw_repo.dart';
+import 'package:jarz_kitchen/features/prep/prep_list.dart';
+import 'package:jarz_kitchen/features/prep/prep_repository.dart';
+import 'package:jarz_kitchen/features/prep/prep_summary.dart';
+import 'package:jarz_kitchen/features/prep/prep_stock.dart';
+import 'package:jarz_kitchen/features/prep/session_builder.dart';
+import 'package:jarz_kitchen/features/shop/shop_aisles.dart';
+import 'package:jarz_kitchen/features/shop/shop_repository.dart';
+import 'package:jarz_kitchen/features/shop/shopping_generator.dart';
+
+// ---------------------------------------------------------------------------------------------
+// Rules: id -> (severity, title). Order = report order.
+// ---------------------------------------------------------------------------------------------
+const rules = <String, (String, String)>{
+  // components
+  'comp_need_uncovered': ('P1', 'A component a dinner needs is neither prepped nor flagged'),
+  'comp_second_batch_no_reason': ('P2', 'A second batch of a component has no visible reason'),
+  'comp_second_batch_unneeded': ('P2', 'A second batch is made although the first one keeps long enough'),
+  'comp_twice_in_session': ('P3', 'The same component is made twice in one session (fridge and freezer portion)'),
+  'comp_made_by_dish_task_and_batch': ('P2', 'A dish task makes a component that a prep batch of the same session also makes'),
+  'task_title_duplicate_across_dishes': ('P3', 'Two dishes of one session each carry the same "make ..." task'),
+  // acid marinades
+  'acid_frozen_in_bag': ('P1', 'An acid marinade is frozen into a bag (house rule: acid goes on at thaw)'),
+  'acid_marinade_frozen_batch': ('P1', 'A frozen prep batch of an acid marinade'),
+  'acid_beyond_window': ('P1', 'A marinate step runs longer than its stated hour window'),
+  'atthaw_no_cookday_note': ('P2', 'An at-thaw marinade produces no cook-day note'),
+  'atthaw_batch_without_note': ('P2', 'The prep list marks a marinade at-thaw but the cook-day note logic disagrees'),
+  'atthaw_pull_flagged_missing': ('P2', 'Cook page flags an at-thaw marinade as "No prepped batch in stock"'),
+  'acid_at_thaw_dish_no_note': ('P2', 'Dish says acid at thaw and its bag is frozen, but Today has no cook-day note'),
+  'pull_component_not_prepped': ('P2', 'Cook page pull list names a component no prep session makes ("No prepped batch in stock")'),
+  // sessions
+  'friday_overrun_unnamed': ('P2', 'Friday overruns 17:00-20:30 and names no job to move'),
+  'saturday_overrun_unnamed': ('P2', 'Saturday overruns 60 min and names no job to move'),
+  'midweek_overrun_unnamed': ('P2', 'Mid-week overruns its 2 h cap and names no job to move'),
+  'saturday_empty_today_claims_hour': ('P2', 'Saturday has no prep tasks but Today says "About an hour"'),
+  'midweek_minutes_mismatch': ('P2', 'Today mid-week card minutes differ from the Prep screen total'),
+  'schedule_unplaced': ('P1', 'The scheduler could not place a task'),
+  'her_on_burner': ('P1', 'A burner or oven task is given to her'),
+  'task_no_owner': ('P2', 'A scheduled task has no owner (him / her)'),
+  'task_no_minutes': ('P2', 'A task has zero or negative minutes'),
+  'task_dep_dangling': ('P3', 'A task depends on a task that is not in the same session'),
+  'task_dep_cycle': ('P1', 'Task dependencies form a cycle'),
+  'task_key_duplicate': ('P1', 'Two tasks of one session share a key (one tick would match both)'),
+  // pack and label
+  'pack_missing': ('P1', 'A dinner stored on Friday has no pack-and-label tick'),
+  'pack_duplicate': ('P1', 'A dinner has more than one pack-and-label tick'),
+  'pack_standalone_despite_hands': ('P3', 'Pack & label is a separate task although the dish has a hands step to merge into'),
+  'bag_label_incomplete': ('P2', 'A bag label misses protein, treatment, split, cook day or packed date'),
+  'bag_fields_wrong': ('P2', 'A bag row has the wrong cook day, packed date or storage place'),
+  'bag_acid_note_missing': ('P2', 'A frozen bag of an acid-at-thaw dish carries no at-thaw note'),
+  'buffer_bag_clobbered': ('P1', 'Packing a dinner touched the emergency-buffer bag'),
+  // shopping
+  'shop_missing_ingredient': ('P1', 'A dinner ingredient (marinade and components included) is not on the shopping list'),
+  'shop_bad_qty': ('P1', 'A shopping row has a zero or negative quantity'),
+  'shop_duplicate_row': ('P2', 'The same ingredient and unit appears in two shopping rows'),
+  'shop_no_aisle': ('P3', 'A shopping item has no aisle (meat, poultry and seafood fall into Other)'),
+  'shop_same_ingredient_two_units': ('P3', 'One ingredient is on the shopping list in two rows with different units'),
+  // cook pages
+  'cook_no_doneness': ('P2', 'A meat or fish dinner has no doneness card'),
+  'cook_temp_disagrees': ('P1', 'A step temperature disagrees with the doneness card'),
+  'cook_step_cards_sum_groups': ('P2', 'A step quantity card adds the same ingredient across groups'),
+  'cook_checklist_duplicate': ('P2', 'The cook checklist lists one ingredient twice'),
+  'cook_checklist_two_units': ('P3', 'The cook checklist lists one ingredient in two rows with different units'),
+  // protein rhythm
+  'rhythm_auto_breaks_promise': ('P1', 'The auto-plan breaks its own protein rhythm or day rules'),
+  'protein_short_in_auto_plan': ('P3', 'The auto-plan leaves a protein-shortfall warning'),
+  'protein_fix_none': ('P2', 'A protein-shortfall warning has no Fix to offer'),
+  'protein_fix_not_clearing': ('P2', 'The protein Fix (up to 3 taps) does not clear its warning'),
+};
+
+/// Rules that fail today. Each maps to the reason it is skipped; remove an entry when the bug is fixed.
+const knownFailing = <String, String>{};
+
+// ---------------------------------------------------------------------------------------------
+// Collector
+// ---------------------------------------------------------------------------------------------
+class Hit {
+  final String week;
+  final String detail;
+  const Hit(this.week, this.detail);
+}
+
+final hits = <String, List<Hit>>{};
+final weeksPerRule = <String, Set<String>>{};
+final weekNames = <String>[];
+final weekGroups = <String, String>{};
+final stats = <String, int>{};
+
+void bump(String k, [int n = 1]) => stats[k] = (stats[k] ?? 0) + n;
+
+void fail(String rule, String week, String detail) {
+  assert(rules.containsKey(rule), 'unknown rule $rule');
+  (hits[rule] ??= []).add(Hit(week, detail));
+  (weeksPerRule[rule] ??= {}).add(week);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Fixtures
+// ---------------------------------------------------------------------------------------------
+final friday = DateTime(2026, 12, 18);
+DateTime dayOf(int i) => DateTime(friday.year, friday.month, friday.day + i);
+const dayLabel = ['Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu'];
+final _dayFmt = DateFormat('EEE d MMM');
+final _shortFmt = DateFormat('d MMM');
+
+final acidRe = RegExp(r'lemon|lime|vinegar|orange|pomegranate|citrus|tamarind', caseSensitive: false);
+bool isAcid(IngredientLine l) => isAcidLine(l);
+
+class WeekCase {
+  final String name;
+  final String group;
+  final Map<int, String> dinners;
+  final Map<int, String> breakfasts;
+  final int midweekWeekday;
+  final bool auto;
+  final String? bufferDish;
+  WeekCase(this.name, this.group, this.dinners, this.breakfasts, this.midweekWeekday, {this.auto = false, this.bufferDish});
+}
+
+/// The app builds each session from its own fitted prep list; fitting is the slow part, so within one
+/// simulated week the list is computed once and shared (the plan does not change between the calls).
+class FitOnceRepo extends PrepRepository {
+  FitOnceRepo(super.db);
+  final _cache = <String, PrepList>{};
+  @override
+  Future<PrepList> computePrepList(DateTime weekStart, {bool ignoreOwnWeekBatches = true}) async =>
+      _cache[weekStart.toString()] ??= await super.computePrepList(weekStart, ignoreOwnWeekBatches: false);
+}
+
+final phaseMs = <String, int>{};
+Future<T> timed<T>(String phase, Future<T> Function() f) async {
+  final sw = Stopwatch()..start();
+  try {
+    return await f();
+  } finally {
+    phaseMs[phase] = (phaseMs[phase] ?? 0) + sw.elapsedMilliseconds;
+  }
+}
+
+late AppDatabase db;
+late Map<String, Dish> dishes;
+late Map<String, Component> compRows;
+late Map<String, MiseComponent> comps;
+late Map<String, Ingredient> ings;
+late List<Person> people;
+
+Future<String?> _fileLoader(String f) async {
+  final file = File('assets/seed/$f');
+  return file.existsSync() ? file.readAsString() : null;
+}
+
+Future<void> resetWeek() async {
+  await db.delete(db.planEntries).go();
+  await db.delete(db.prepSessions).go();
+  await db.delete(db.prepBatches).go();
+  await db.delete(db.freezerBags).go();
+  await db.delete(db.shoppingItems).go();
+  await db.customStatement("DELETE FROM settings WHERE key LIKE 'prep.mise.%' OR key LIKE 'plan.house.%' OR key = 'prep.midweekDay'");
+}
+
+Future<void> insertEntry(int offset, String slot, String dishId) => db.into(db.planEntries).insert(
+    PlanEntriesCompanion.insert(id: newId(), day: dayOf(offset), slot: slot, dishId: Value(dishId)));
+
+final _drafts = <int, List<PlanEntriesCompanion>>{};
+Future<List<PlanEntriesCompanion>> _draft(int seed) async => _drafts[seed] ??= await draftWeek(db, friday, seed: seed);
+
+Future<Map<int, String>> _draftDinners(int seed) async {
+  final draft = await _draft(seed);
+  return {
+    for (final c in draft)
+      if (c.slot.value == 'dinner' && c.dishId.value != null) c.day.value.difference(friday).inDays: c.dishId.value!,
+  };
+}
+
+Future<Map<int, String>> _draftBreakfasts(int seed) async {
+  final draft = await _draft(seed);
+  return {
+    for (final c in draft)
+      if (c.slot.value == 'breakfast' && c.dishId.value != null) c.day.value.difference(friday).inDays: c.dishId.value!,
+  };
+}
+
+bool _isSeafood(Dish d) => const {'fish', 'shrimp', 'seafood'}.contains(d.proteinType);
+
+Future<List<WeekCase>> generateWeeks() async {
+  final out = <WeekCase>[];
+  final rng = Random(20261218);
+  const midweekChoices = [DateTime.tuesday, DateTime.tuesday, DateTime.sunday, DateTime.monday, DateTime.wednesday];
+  int mid() => midweekChoices[rng.nextInt(midweekChoices.length)];
+
+  final dinnerPool = [
+    for (final d in dishes.values)
+      if (d.mealType == 'dinner' &&
+          const {'active', 'keep', 'tweak', 'want_to_try'}.contains(d.status) &&
+          !hasBlock(checkDish(d, people: people, ingredients: ings, components: compRows)))
+        d
+  ]..sort((a, b) => a.id.compareTo(b.id));
+  List<Dish> of(bool Function(Dish) f) => [for (final d in dinnerPool) if (f(d)) d];
+  final chicken = of((d) => d.proteinType == 'chicken');
+  final red = of((d) => d.proteinType == 'beef' || d.proteinType == 'lamb');
+  final seafood = of(_isSeafood);
+  final bfPool = [for (final d in dishes.values) if (d.mealType == 'breakfast') d]..sort((a, b) => a.id.compareTo(b.id));
+  Map<int, String> breakfasts() {
+    final home = bfPool.where((d) => decodeStrings(d.tagsJson).contains('home')).toList();
+    final office = bfPool.where((d) => decodeStrings(d.tagsJson).contains('office')).toList();
+    final h = home.isEmpty ? bfPool : home;
+    final o = office.isEmpty ? bfPool : office;
+    return {for (var i = 0; i < 7; i++) i: (i < 2 ? h : o)[rng.nextInt((i < 2 ? h : o).length)].id};
+  }
+
+  T pick<T>(List<T> l) => l[rng.nextInt(l.length)];
+  Map<int, String> distinct(List<Dish> picks) => {for (var i = 0; i < picks.length; i++) i: picks[i].id};
+  List<Dish> sample(List<Dish> pool, int n, Set<String> used) {
+    final res = <Dish>[];
+    var guard = 0;
+    while (res.length < n && guard++ < 500) {
+      final d = pick(pool);
+      if (used.add(d.id)) res.add(d);
+    }
+    return res;
+  }
+
+  // 1. the app's own auto-plan ("Let the app choose"), many seeds
+  for (var s = 0; s < 140; s++) {
+    out.add(WeekCase('auto-$s', 'auto', await _draftDinners(s), await _draftBreakfasts(s), mid(), auto: true));
+  }
+  // 2. random valid picks: any 7 distinct dinners that pass the household exclusions, in random order
+  for (var s = 0; s < 60; s++) {
+    final picks = sample(dinnerPool, 7, {});
+    out.add(WeekCase('random-$s', 'random', distinct(picks), breakfasts(), mid()));
+  }
+  // 2b. random picks that respect the day rules (Friday cooks itself, easy weeknights)
+  final easy = of((d) => d.difficulty == 'easy' && (d.activeMin ?? 99) <= 20);
+  final itself = of(cooksItself);
+  for (var s = 0; s < 30; s++) {
+    final used = <String>{};
+    final m = <int, String>{};
+    for (var i = 0; i < 7; i++) {
+      final pool = i == 0 ? itself : (i == 1 ? dinnerPool : easy);
+      final d = sample(pool, 1, used);
+      if (d.isNotEmpty) m[i] = d.first.id;
+    }
+    out.add(WeekCase('random-rules-$s', 'random', m, breakfasts(), mid()));
+  }
+  // 3. edge weeks
+  for (var s = 0; s < 10; s++) {
+    out.add(WeekCase('all-chicken-$s', 'edge', distinct(sample(chicken, 7, {})), breakfasts(), mid()));
+  }
+  for (var s = 0; s < 10; s++) {
+    final used = <String>{};
+    final sea = sample(seafood, 3, used);
+    final rest = [...sample(chicken, 2, used), ...sample(red, 2, used)]..shuffle(rng);
+    final all = [...sea, ...rest]..shuffle(rng);
+    out.add(WeekCase('three-seafood-$s', 'edge', distinct(all), breakfasts(), mid()));
+  }
+  for (var s = 0; s < 10; s++) {
+    final d = await _draftDinners(300 + s);
+    d[1] = 'dish-b2'; // lamb chops, Saturday (chef's night)
+    out.add(WeekCase('lamb-chops-sat-$s', 'edge', d, await _draftBreakfasts(300 + s), mid(), auto: false));
+  }
+  for (var s = 0; s < 10; s++) {
+    final d = await _draftDinners(400 + s);
+    d.removeWhere((k, v) => v == 'dish-a3');
+    d[4] = 'dish-a3'; // shish tawook, Tuesday
+    out.add(WeekCase('tawook-tue-$s', 'edge', d, await _draftBreakfasts(400 + s), mid()));
+  }
+  for (var s = 0; s < 15; s++) {
+    final d = await _draftDinners(500 + s);
+    final a = rng.nextInt(7);
+    var b = rng.nextInt(7);
+    if (b == a) b = (a + 3) % 7;
+    final t = d[a];
+    final u = d[b];
+    if (t != null) d[b] = t; else d.remove(b);
+    if (u != null) d[a] = u; else d.remove(a);
+    out.add(WeekCase('moved-$s', 'edge', d, await _draftBreakfasts(500 + s), mid()));
+  }
+  for (var s = 0; s < 10; s++) {
+    final d = await _draftDinners(600 + s);
+    out.add(WeekCase('buffer-$s', 'edge', d, await _draftBreakfasts(600 + s), mid(), bufferDish: d[5]));
+  }
+  for (var s = 0; s < 14; s++) {
+    final d = await _draftDinners(700 + s);
+    d.remove(s % 7); // one empty day, each weekday twice
+    out.add(WeekCase('empty-day-${dayLabel[s % 7]}-$s', 'edge', d, await _draftBreakfasts(700 + s), mid()));
+  }
+  out.add(WeekCase('empty-week', 'edge', {}, {}, DateTime.tuesday));
+  out.add(WeekCase('breakfast-only', 'edge', {}, await _draftBreakfasts(1), DateTime.tuesday));
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------------------------
+String dishLabel(String id) => '${dishes[id]?.name ?? id} ($id)';
+
+bool _hasCycle(Map<String, List<String>> g) {
+  final state = <String, int>{};
+  bool visit(String k) {
+    final s = state[k];
+    if (s == 1) return true;
+    if (s == 2) return false;
+    state[k] = 1;
+    for (final d in g[k] ?? const <String>[]) {
+      if (g.containsKey(d) && visit(d)) return true;
+    }
+    state[k] = 2;
+    return false;
+  }
+
+  return g.keys.any(visit);
+}
+
+bool _isAcidComponent(MiseComponent c) => c.lines.any(isAcid);
+
+// ---------------------------------------------------------------------------------------------
+// One week
+// ---------------------------------------------------------------------------------------------
+Future<void> analyzeWeek(WeekCase wc) async {
+  final w = wc.name;
+  await resetWeek();
+  await setSetting(db, midweekDaySettingKey, '${wc.midweekWeekday}');
+  for (final e in wc.dinners.entries) {
+    await insertEntry(e.key, 'dinner', e.value);
+  }
+  for (final e in wc.breakfasts.entries) {
+    await insertEntry(e.key, 'breakfast', e.value);
+  }
+  if (wc.bufferDish != null) {
+    final d = dishes[wc.bufferDish!]!;
+    await FreezerRepository(db).insertNew(
+        buildBag(
+            dishId: d.id,
+            dishName: d.name,
+            proteinType: d.proteinType,
+            splitNote: d.splitNote,
+            freezer: FreezerInfo.parse(d.freezerJson),
+            cookDay: friday,
+            packedOn: friday.subtract(const Duration(days: 14))),
+        emergency: true);
+    // an emergency-buffer bag has no fixed cook day
+    await (db.update(db.freezerBags)..where((t) => t.dishId.equals(d.id))).write(const FreezerBagsCompanion(cookDay: Value(null)));
+  }
+
+  final repo = FitOnceRepo(db);
+  final planned = await repo.plannedForWeek(friday);
+  final mi = await repo.midweekIndex();
+  final list = await timed('fit', () => repo.computePrepList(friday));
+  final built = <String, BuiltSession>{};
+  await timed('sessions', () async {
+    for (final k in sessionKinds) {
+      built[k] = await repo.buildAndSave(weekStart: friday, kind: k, reminders: false, now: friday.subtract(const Duration(days: 1)));
+    }
+  });
+  final entries = await (db.select(db.planEntries)..where((t) => t.deleted.equals(false))).get();
+  final dinnerEntries = [for (final e in entries) if (e.slot == 'dinner' && e.dishId != null && dishes.containsKey(e.dishId)) e];
+
+  _checkComponents(w, list, dinnerEntries);
+  await timed('check', () => _checkSessions(w, wc, planned, list, built, mi));
+  // Shopping first: it is generated before anything is ticked (ticked batches count as stock).
+  if (weekIndex++ % 4 == 0) await timed('shop', () => _checkShopping(w, list, dinnerEntries));
+  await timed('pack', () => _checkPackAndBags(w, wc, repo, built['friday']!, dinnerEntries));
+  await timed('acid', () => _checkAcidAndCookDay(w, list, built, dinnerEntries));
+  _checkProtein(w, wc, entries);
+}
+
+var weekIndex = 0;
+
+// ---- components --------------------------------------------------------------------------------
+void _checkComponents(String w, PrepList list, List<PlanEntry> dinners) {
+  final needs = needsFromPlan(
+    weekStart: friday,
+    entries: dinners,
+    dishes: dishes,
+    components: comps,
+  );
+  for (final n in needs) {
+    final di = dayIndex(friday, n.day);
+    final covered = list.batches.any((b) => b.componentId == n.componentId && b.firstNeedDay <= di && b.lastNeedDay >= di && b.forDishes.contains(n.dishName));
+    final flagged = list.flags.any((f) => f.componentId == n.componentId && f.dishName == n.dishName);
+    if (!covered && !flagged) {
+      fail('comp_need_uncovered', w, '${n.dishName} on ${dayLabel[di]} needs ${n.componentId} (${n.qty.round()} g): no batch covers it');
+    }
+  }
+  final byComp = <String, List<PlannedBatch>>{};
+  for (final b in list.batches) {
+    (byComp[b.componentId] ??= []).add(b);
+  }
+  byComp.forEach((cid, bs) {
+    final fridge = bs.where((b) => !b.frozen).toList()..sort((a, b) => sessionKinds.indexOf(a.session).compareTo(sessionKinds.indexOf(b.session)));
+    for (var i = 1; i < fridge.length; i++) {
+      if (fridge[i].why == null) {
+        fail('comp_second_batch_no_reason', w, '$cid second batch in ${fridge[i].session} has no "why"');
+      }
+      // would the first batch have reached this batch's last need? then it was not needed.
+      final first = fridge.first;
+      final c = comps[cid]!;
+      final reach = dayIndex(friday, first.useBy);
+      if (fridge[i].lastNeedDay <= reach && first.session != fridge[i].session && !fridge[i].atThaw) {
+        fail('comp_second_batch_unneeded', w,
+            '$cid: ${first.session} batch keeps ${c.fridgeDays} d (to ${dayLabel[reach.clamp(0, 6)]}) but a ${fridge[i].session} batch is made for ${dayLabel[fridge[i].firstNeedDay.clamp(0, 6)]}');
+      }
+    }
+    // one cook = one task: a component split into a fridge and a freezer part is still one row
+    for (final s in sessionKinds) {
+      final tasks = miseSessionTasks(PrepList(bs.where((b) => b.session == s).toList(), const []), s).where((t) => t.task.id.startsWith('cmp-$cid@') && !t.task.id.endsWith('~rest')).toList();
+      if (tasks.length > 1) fail('comp_twice_in_session', w, '$cid is made ${tasks.length}x in $s (${tasks.map((t) => t.task.id).join(', ')})');
+    }
+  });
+}
+
+// ---- sessions ----------------------------------------------------------------------------------
+Future<void> _checkSessions(String w, WeekCase wc, List<PlannedDish> planned, PrepList list, Map<String, BuiltSession> built, int mi) async {
+  for (final k in sessionKinds) {
+    final day = sessionDayOf(friday, k, mi);
+    final tasks = [...buildSessionTasks(kind: k, sessionDay: day, planned: planned), ...miseSessionTasks(list, k)];
+    final keys = <String>{};
+    for (final t in tasks) {
+      if (!keys.add(t.key)) fail('task_key_duplicate', w, '$k: ${t.key}');
+      if (t.task.minutes <= 0) fail('task_no_minutes', w, '$k: ${t.key} (${t.task.minutes} min)');
+    }
+    final titles = <String, String>{};
+    for (final t in tasks) {
+      if (t.dishId == 'component' || t.dishId == 'session') continue;
+      final title = t.task.title.toLowerCase();
+      if (!RegExp(r'^(make|mix|whisk|blend|prepare|cook|roast|grind|boil)\b').hasMatch(title)) continue;
+      for (final b in list.forSession(k)) {
+        final n = b.name.toLowerCase().replaceAll(RegExp(r'\(.*?\)'), '').trim();
+        if (n.length >= 4 && title.contains(n)) {
+          fail('comp_made_by_dish_task_and_batch', w, '$k: ${dishLabel(t.dishId)} task "${t.task.title}" and batch ${b.key} both make $n');
+        }
+      }
+      final prev = titles[title];
+      if (prev != null && prev != t.dishId) {
+        fail('task_title_duplicate_across_dishes', w, '$k: "${t.task.title}" in ${dishLabel(prev)} and ${dishLabel(t.dishId)}');
+      }
+      titles[title] = t.dishId;
+    }
+    final graph = <String, List<String>>{};
+    for (final t in tasks) {
+      String depKey(String d) => d.contains(':') ? d : '${t.dishId}:$d';
+      graph[t.key] = [for (final d in t.task.dependsOn) depKey(d)];
+      for (final d in t.task.dependsOn) {
+        if (!keys.contains(depKey(d))) {
+          fail('task_dep_dangling', w, '$k: ${t.key} "${t.task.title}" depends on "$d" which is not in this session');
+        }
+      }
+    }
+    if (_hasCycle(graph)) fail('task_dep_cycle', w, k);
+
+    final r = built[k]!.result;
+    for (final u in r.unscheduled) {
+      fail('schedule_unplaced', w, '$k: $u');
+    }
+    for (final t in r.tasks) {
+      if (t.who != 'him' && t.who != 'her') fail('task_no_owner', w, '$k: ${t.key} who=${t.who}');
+      if (t.who == 'her' && (t.kind == 'burner' || t.kind == 'oven')) fail('her_on_burner', w, '$k: ${t.key} "${t.title}"');
+      if (t.endMin <= t.startMin) fail('task_no_minutes', w, '$k: scheduled ${t.key} $t.startMin-${t.endMin}');
+    }
+    final over = overrunOf(k, r);
+    if (over > 0) {
+      bump('overrun_$k');
+      stats['overrun_${k}_max'] = max(stats['overrun_${k}_max'] ?? 0, over);
+      // the saved session names the jobs to move (component batches and dish tasks alike)
+      final snap = MiseSnapshot.decode(await getSetting(db, miseSettingKey(built[k]!.row.id)));
+      final named = snap.hints.isNotEmpty || snap.moved.isNotEmpty;
+      if (!named) {
+        final rule = switch (k) { 'friday' => 'friday_overrun_unnamed', 'saturday' => 'saturday_overrun_unnamed', _ => 'midweek_overrun_unnamed' };
+        fail(rule, w, '$k makespan ${r.makespan} min vs window ${sessionWindowMin(k)} (+$over), no moved/named jobs');
+      }
+    }
+    bump('sessions_$k');
+    if (k == 'saturday') {
+      // Saturday carries the routine jobs of the plan (E3): chickpea snack, labneh, Sunday's office box.
+      final sunday = day.add(const Duration(days: 1));
+      final qualifies = planned.any((p) =>
+          p.componentIds.contains('cmp-roasted-spiced-chickpeas') ||
+          p.componentIds.contains('cmp-labneh') ||
+          (p.slot == 'breakfast' && DateTime(p.day.year, p.day.month, p.day.day) == sunday && p.tags.contains('office')));
+      final routine = r.tasks.any((t) => t.key.startsWith('session:sat-'));
+      if (qualifies && !routine) fail('saturday_empty_today_claims_hour', w, 'Saturday has a qualifying item (chickpeas, labneh or Sunday office box) but no routine task');
+      if (r.tasks.isEmpty && summarizeSession(r.tasks).taskCount != 0) fail('saturday_empty_today_claims_hour', w, 'empty Saturday does not report taskCount 0');
+    }
+    if (k == 'saturday' && r.tasks.isEmpty) {
+      bump('saturday_empty');
+      // Today's Saturday card ("Short prep, then chef's night") carries a fixed "About an hour" line.
+      final src = File('lib/features/today/today_screen.dart').readAsStringSync();
+      if (src.contains("About an hour: snacks, labneh")) {
+        fail('saturday_empty_today_claims_hour', w, 'Saturday session has 0 tasks; Today still says "About an hour: snacks, labneh, Sunday\'s office box"');
+      }
+    }
+    if (k == 'midweek') {
+      final batches = list.forSession('midweek');
+      if (batches.isNotEmpty) {
+        // Today reads prepSummaryProvider (the saved timeline), the Prep header reads the same numbers.
+        final row = built[k]!.row;
+        final saved = summarizeSession(decodeList(row.timelineJson, ScheduledTask.fromJson));
+        final header = summarizeSession(r.tasks);
+        if (saved.handsMin != header.handsMin || saved.makespanMin != header.makespanMin || saved.taskCount != header.taskCount) {
+          fail('midweek_minutes_mismatch', w, 'saved summary ${saved.handsMin}/${saved.makespanMin} min vs Prep header ${header.handsMin}/${header.makespanMin} min');
+        }
+        // and Today's card must not sum batch minutes on its own any more
+        final cards = File('lib/features/today/mise_cards.dart').readAsStringSync();
+        if (cards.contains('m + b.activeMin')) {
+          fail('midweek_minutes_mismatch', w, 'Today mid-week card still sums batch activeMin instead of reading prepSummaryProvider');
+        }
+      }
+    }
+  }
+}
+
+// ---- pack & label, bags ------------------------------------------------------------------------
+Future<void> _checkPackAndBags(String w, WeekCase wc, PrepRepository repo, BuiltSession fri, List<PlanEntry> dinners) async {
+  final tasks = fri.result.tasks;
+  final expectedPacks = <String, PlanEntry>{};
+  for (final e in dinners) {
+    final cook = dateOnly(e.day);
+    if (cook == friday || e.status == 'skipped' || e.status == 'eaten_out') continue;
+    expectedPacks.putIfAbsent('${e.dishId}:${packTaskId(cook)}', () => e);
+  }
+  for (final entry in expectedPacks.entries) {
+    final n = tasks.where((t) => t.key == entry.key).length;
+    if (n == 0) fail('pack_missing', w, '${dishLabel(entry.value.dishId!)} ${dayLabel[dayIndex(friday, entry.value.day)]}: no ${entry.key}');
+    if (n > 1) fail('pack_duplicate', w, '${entry.key} x$n');
+  }
+  // a dish planned twice still gets one pack per cook day, and no stray extra pack-like titles
+  final packLike = tasks.where((t) => RegExp(r'pack\s*&\s*label', caseSensitive: false).hasMatch(t.title)).toList();
+  final perDish = <String, int>{};
+  for (final t in packLike) {
+    perDish[t.dishId] = (perDish[t.dishId] ?? 0) + 1;
+  }
+  perDish.forEach((dish, n) {
+    final want = expectedPacks.keys.where((k) => k.startsWith('$dish:')).length;
+    if (n > want) fail('pack_duplicate', w, '${dishLabel(dish)}: $n pack-and-label tasks for $want cook days');
+  });
+  for (final t in packLike) {
+    if (t.title.startsWith('Pack & label')) {
+      final d = dishes[t.dishId];
+      final hasHands = d != null && decodeList(d.prepTasksJson, PrepTask.fromJson).any((p) => p.when == 'friday' && p.kind == 'hands');
+      if (hasHands) fail('pack_standalone_despite_hands', w, '${dishLabel(t.dishId)}: "${t.title}"');
+    }
+  }
+
+  // Tick every pack task like the app does and check the bag and its label.
+  final frozenAcid = <String>[];
+  for (final entry in expectedPacks.entries) {
+    final e = entry.value;
+    final d = dishes[e.dishId]!;
+    final cook = dateOnly(e.day);
+    final label = await repo.setDone(fri.row, entry.key, true);
+    final bag = await FreezerRepository(db).findFor(d.id, cook);
+    if (label == null || bag == null) {
+      fail('bag_fields_wrong', w, '${entry.key}: ticking created no bag');
+      continue;
+    }
+    final miss = <String>[];
+    final protein = proteinLabel(d.proteinType);
+    if (protein.isNotEmpty && !bag.label.contains(protein)) miss.add('protein "$protein"');
+    if (!bag.label.contains(d.name)) miss.add('treatment');
+    if ((d.splitNote ?? '').isNotEmpty && !bag.label.contains(d.splitNote!)) miss.add('table split');
+    if (!bag.label.contains('cook ${_dayFmt.format(cook)}')) miss.add('cook day');
+    if (!bag.label.contains('packed ${_shortFmt.format(friday)}')) miss.add('packed date');
+    if (miss.isNotEmpty) fail('bag_label_incomplete', w, '${dishLabel(d.id)}: label "${bag.label}" misses ${miss.join(', ')}');
+    final plan = planStorage(proteinType: d.proteinType, packedOn: friday, cookDay: cook, keepsDaysFridge: FreezerInfo.parse(d.freezerJson).keepsDaysFridge);
+    if (bag.useBy != null && dateOnly(bag.useBy!).isBefore(cook)) {
+      fail('bag_fields_wrong', w, '${dishLabel(d.id)}: bag use-by ${bag.useBy} is before its cook day $cook');
+    }
+    if (bag.cookDay == null || dateOnly(bag.cookDay!) != cook || dateOnly(bag.packedOn) != friday || bag.location != plan.location) {
+      fail('bag_fields_wrong', w, '${dishLabel(d.id)}: bag cook=${bag.cookDay} packed=${bag.packedOn} at ${bag.location}, expected $cook / $friday / ${plan.location}');
+    }
+    final info = FreezerInfo.parse(d.freezerJson);
+    if (info.acidAtThaw && bag.location == 'freezer' && (bag.atThaw ?? '').trim().isEmpty) {
+      fail('bag_acid_note_missing', w, dishLabel(d.id));
+    }
+    if (bag.location == 'freezer') frozenAcid.add(d.id);
+  }
+  if (wc.bufferDish != null) {
+    final bufs = await (db.select(db.freezerBags)..where((t) => t.dishId.equals(wc.bufferDish!) & t.emergencyBuffer.equals(true) & t.deleted.equals(false))).get();
+    if (bufs.length != 1 || bufs.first.status == 'used' || bufs.first.cookDay != null) {
+      fail('buffer_bag_clobbered', w, '${dishLabel(wc.bufferDish!)}: buffer bag rows after packing = ${bufs.map((b) => '${b.status}/cook ${b.cookDay}').toList()}');
+    }
+  }
+}
+
+// ---- acid marinades, at-thaw, cook-day stock ---------------------------------------------------
+Future<void> _checkAcidAndCookDay(String w, PrepList list, Map<String, BuiltSession> built, List<PlanEntry> dinners) async {
+  // marinade batches the week makes
+  for (final b in list.batches) {
+    final c = comps[b.componentId];
+    // a freezable marinade never carries its acid: the batch lists none and the acid is held for thaw
+    if (c != null && c.role == 'marinade' && c.freezable && _isAcidComponent(c)) {
+      if (b.lines.any(isAcid)) {
+        fail('acid_marinade_frozen_batch', w, '${c.id} batch ${b.key} still lists ${b.lines.where(isAcid).map((l) => l.name).join(', ')} for ${b.forDishes.join(', ')}');
+      } else if (b.atThawLines.isEmpty) {
+        fail('acid_marinade_frozen_batch', w, '${c.id} batch ${b.key} drops its acid but holds none for thaw');
+      }
+    }
+  }
+  // simulate the stock after every prep task was ticked: one batch per planned (non at-thaw) batch
+  final mi = await PrepRepository(db).midweekIndex();
+  final now = DateTime.now();
+  for (final b in list.batches) {
+    if (b.atThaw) continue;
+    final made = sessionDayOf(friday, b.session, mi);
+    await db.into(db.prepBatches).insert(PrepBatchesCompanion.insert(
+          id: 'sim-${b.key}',
+          updatedAt: Value(now),
+          componentId: b.componentId,
+          name: b.name,
+          madeOn: made,
+          useBy: b.useBy,
+          qty: b.qty,
+          qtyLeft: b.qty,
+          unit: Value(b.unit),
+          location: Value(b.location),
+        ));
+  }
+  final stock = await db.select(db.prepBatches).get();
+  final atThawBatchIds = <String, Set<String>>{}; // dish name -> component ids planned at thaw
+  for (final b in list.batches.where((b) => b.atThaw)) {
+    for (final dn in b.forDishes) {
+      (atThawBatchIds[dn] ??= {}).add(b.componentId);
+    }
+  }
+  final seen = <String>{};
+  for (final e in dinners) {
+    final d = dishes[e.dishId]!;
+    final cook = dateOnly(e.day);
+    if (!seen.add('${d.id}|$cook')) continue;
+    final tasks = decodeList(d.prepTasksJson, PrepTask.fromJson);
+    final refs = decodeList(d.componentsJson, DishComponentRef.fromJson);
+    final marinades = atThawMarinades(tasks: tasks, refs: refs, components: comps, cookDay: cook, sessionDay: friday);
+    final note = await atThawNoteFor(db, d, cook);
+    final plan = planStorage(proteinType: d.proteinType, packedOn: friday, cookDay: cook, keepsDaysFridge: FreezerInfo.parse(d.freezerJson).keepsDaysFridge);
+    final label = '${dishLabel(d.id)} ${dayLabel[dayIndex(friday, cook)]}';
+    final cid = marinades.map((c) => c.id).toSet();
+    if (cid.isNotEmpty && note == null) fail('atthaw_no_cookday_note', w, label);
+    for (final id in atThawBatchIds[d.name] ?? const <String>{}) {
+      if (!cid.contains(id)) {
+        final b = list.batches.firstWhere((b) => b.componentId == id && b.atThaw);
+        final moved = list.moved.where((m) => m.name == b.name).map((m) => '${m.from}->${m.to}').join(',');
+        fail('atthaw_batch_without_note', w,
+            '$label: prep list puts $id in the ${b.session} session as "at thaw" (no task) but the cook-day logic sees no at-thaw marinade (note=${note ?? 'none'}; fitter moved: ${moved.isEmpty ? 'no' : moved})');
+      }
+    }
+    // acid inside a frozen bag
+    if (cook != friday && plan.location == 'freezer') {
+      for (final r in refs) {
+        final c = comps[r.componentId];
+        if (c == null || c.role != 'marinade' || !_isAcidComponent(c)) continue;
+        if (cid.contains(c.id) || (atThawBatchIds[d.name] ?? const {}).contains(c.id)) continue;
+        // the Friday coat-and-freeze step puts the made marinade into the bag: its acid must be held for thaw
+        final coats = tasks.any((t) => t.when == 'friday' && RegExp(r'marinade|coat', caseSensitive: false).hasMatch(t.title));
+        final held = atThawItemsFor(
+            dishId: d.id, proteinType: d.proteinType, refs: refs, tasks: tasks, freezer: FreezerInfo.parse(d.freezerJson), components: comps, cookDay: cook, sessionDay: friday);
+        final acidWord = c.lines.where(isAcid).map((l) => l.name.toLowerCase().split(RegExp(r'[ ,]')).first);
+        // the dish's own at-thaw step (no component id) counts when it names the acid
+        final covered = held.any((i) => i.componentId == c.id || (i.componentId.isEmpty && acidWord.any((w) => i.textEn.toLowerCase().contains(w))));
+        if (coats && !covered) {
+          fail('acid_frozen_in_bag', w, '$label: ${c.id} (${c.lines.where(isAcid).map((l) => l.name).join(', ')}) goes into a frozen bag with no at-thaw item');
+        }
+      }
+      final info = FreezerInfo.parse(d.freezerJson);
+      if (info.acidAtThaw && note == null) fail('acid_at_thaw_dish_no_note', w, '$label (bag label says "${info.labelNote}")');
+    }
+    // marinate steps longer than their stated hours (regex independent of the app's own)
+    if (cook != friday) {
+      final hrs = hoursFromFriday(cook, friday);
+      for (final t in tasks.where((t) => t.when == 'friday')) {
+        final m = RegExp(r'(?:up to\s*)?(?:\d+\s*[-–]\s*)?(\d+)\s*h\b', caseSensitive: false).firstMatch(t.title);
+        if (m == null || !RegExp(r'marinat|fridge', caseSensitive: false).hasMatch(t.title)) continue;
+        final win = int.parse(m.group(1)!);
+        final kept = built['friday']!.result.tasks.where((s) => s.key == '${d.id}:${t.id}' || s.key == '${d.id}:${packTaskId(cook)}').toList();
+        final applied = kept.any((s) => !s.title.startsWith('Portion the '));
+        if (hrs > win && applied && !RegExp(r'freeze', caseSensitive: false).hasMatch(t.title)) {
+          fail('acid_beyond_window', w, '$label: "${t.title}" on Friday is ${hrs}h before dinner (window $win h)');
+        }
+      }
+    }
+    // cook page stock check
+    final card = ServiceCard.parse(d.serviceJson);
+    for (final p in card.pull.where((p) => p.componentId != null)) {
+      final id = p.componentId!;
+      final inStock = stockForPull(stock, id, cook) != null;
+      if (inStock) continue;
+      // what the Cook page and Today actually do with a pull line that has no batch (W3-01)
+      final need = pullNeedFor(item: p, dish: d, components: comps, cookDay: cook, plannedOnCookDay: true);
+      if (cid.contains(id) || (atThawBatchIds[d.name] ?? const {}).contains(id)) {
+        if (need == PullNeed.fromPrep) fail('atthaw_pull_flagged_missing', w, '$label: pull "${p.text}" -> "No prepped batch in stock" although it is mixed at thaw');
+      } else if (!list.flags.any((f) => f.componentId == id)) {
+        final mine = [for (final b in list.batches) if (b.componentId == id) '${b.key} to ${dayLabel[dayIndex(friday, b.useBy).clamp(0, 6)]}'];
+        fail('pull_component_not_prepped', w, '$label: pull "${p.text}" ($id) has no usable batch on the cook day (batches: ${mine.isEmpty ? 'none' : mine.join(', ')}, and no flag on Prep)');
+      }
+    }
+  }
+}
+
+// ---- shopping ----------------------------------------------------------------------------------
+Future<void> _checkShopping(String w, PrepList list, List<PlanEntry> dinners) async {
+  await ShopRepository(db).regenerate(friday);
+  final items = await (db.select(db.shoppingItems)..where((t) => t.deleted.equals(false))).get();
+  final ids = {for (final i in items) if (i.ingredientId != null) i.ingredientId!};
+  final names = {for (final i in items) normName(i.name)};
+  final byName = <String, Ingredient>{};
+  for (final i in ings.values) {
+    byName.putIfAbsent(normName(i.nameEn), () => i);
+  }
+  bool covered(IngredientLine l) {
+    if (l.ingredientId != null && ids.contains(l.ingredientId)) return true;
+    if (names.contains(normName(l.name))) return true;
+    final byN = byName[normName(l.name)];
+    if (byN != null && ids.contains(byN.id)) return true;
+    // the generator keys by ingredient id when the name resolves to one
+    return false;
+  }
+
+  final seen = <String>{};
+  for (final e in dinners) {
+    final d = dishes[e.dishId]!;
+    if (e.status == 'skipped' || e.status == 'eaten_out' || !seen.add(d.id)) continue;
+    final lines = <IngredientLine>[
+      ...decodeList(d.ingredientsJson, IngredientLine.fromJson),
+      for (final r in decodeList(d.componentsJson, DishComponentRef.fromJson))
+        ...?compRows[r.componentId] == null ? null : decodeList(compRows[r.componentId]!.ingredientsJson, IngredientLine.fromJson),
+    ];
+    final missing = <String>{};
+    for (final l in lines) {
+      if (l.name.trim().isEmpty || normUnit(l.unit).$1 == 'to_taste') continue;
+      if (!covered(l)) missing.add(l.name);
+    }
+    if (missing.isNotEmpty) {
+      fail('shop_missing_ingredient', w, '${dishLabel(d.id)}: missing ${missing.take(6).join(', ')}${missing.length > 6 ? ' (+${missing.length - 6})' : ''}');
+    }
+  }
+  final keyCount = <String, int>{};
+  final lookup = CategoryLookup(ings.values);
+  for (final i in items) {
+    if (i.manual) continue;
+    if (i.qty != null && i.qty! <= 0) fail('shop_bad_qty', w, '${i.name}: ${i.qty} ${i.unit}');
+    final k = itemKey(i.ingredientId, i.name, i.unit);
+    keyCount[k] = (keyCount[k] ?? 0) + 1;
+    if (lookup.aisle(i) == Aisle.other) fail('shop_no_aisle', w, '${i.name} (${i.ingredientId ?? 'no id'})');
+  }
+  keyCount.forEach((k, n) {
+    if (n > 1) fail('shop_duplicate_row', w, '$k x$n');
+  });
+  final perIng = <String, List<ShoppingItem>>{};
+  for (final i in items.where((i) => !i.manual)) {
+    (perIng[i.ingredientId ?? 'n:${normName(i.name)}'] ??= []).add(i);
+  }
+  perIng.forEach((k, rows) {
+    if (rows.length > 1) fail('shop_same_ingredient_two_units', w, '${rows.first.name}: ${rows.map((r) => '${r.qty} ${r.unit}').join(' + ')}');
+  });
+}
+
+// ---- protein rhythm ----------------------------------------------------------------------------
+void _checkProtein(String w, WeekCase wc, List<PlanEntry> entries) {
+  final all = dishes.values.toList();
+  if (wc.auto && wc.dinners.length == 7) {
+    final r = weekRhythm(entries, all);
+    final bad = <String>[];
+    if (r.chicken != 3) bad.add('chicken ${r.chicken}/3');
+    if (r.redMeat != 2) bad.add('red ${r.redMeat}/2');
+    if (r.fish < 1) bad.add('fish ${r.fish}');
+    if (r.shrimpOrSeafood < 1) bad.add('shrimp/seafood ${r.shrimpOrSeafood}');
+    for (final i in checkWeek(entries, all)) {
+      if (i.severity == Severity.warn) bad.add('${i.code}: ${i.message}');
+    }
+    if (bad.isNotEmpty) fail('rhythm_auto_breaks_promise', w, bad.join('; '));
+  }
+  final people2 = people;
+  final byId = dishes;
+  final issues = proteinIssues(entries, byId, people2);
+  if (wc.auto && issues.isNotEmpty) {
+    fail('protein_short_in_auto_plan', w, issues.take(3).map((i) => i.message.split('. ').first).join(' | '));
+  }
+  for (final issue in issues) {
+    final day = issue.day!;
+    final person = people2.firstWhere((p) => p.id == issue.personId);
+    var cur = [...entries];
+    String? last;
+    var cleared = false;
+    var offered = false;
+    for (var tap = 0; tap < 3; tap++) {
+      final fix = planProteinFix(day: day, personId: person.id, weekEntries: cur, dishes: all, people: people2);
+      if (fix == null) break;
+      offered = true;
+      if (fix.snack != null) {
+        cur = [
+          ...cur,
+          PlanEntry(id: 'fix-$tap', updatedAt: DateTime(2026), deleted: false, day: day, slot: 'snack', dishId: fix.snack!.id, carbDay: false, status: 'planned'),
+        ];
+        last = 'snack ${fix.snack!.name}';
+      } else if (fix.swapTo != null) {
+        cur = [
+          for (final e in cur)
+            if (!e.deleted && dateOnly(e.day) == dateOnly(day) && e.slot == 'dinner')
+              PlanEntry(id: e.id, updatedAt: e.updatedAt, deleted: false, day: e.day, slot: 'dinner', dishId: fix.swapTo!.id, carbDay: e.carbDay, status: e.status)
+            else
+              e,
+        ];
+        last = 'swap to ${fix.swapTo!.name}';
+      }
+      final dayEntries = [for (final e in cur) if (dateOnly(e.day) == dateOnly(day)) e];
+      if (proteinShortfall(dayEntries, byId, person) == null) {
+        cleared = true;
+        break;
+      }
+    }
+    if (!offered) {
+      fail('protein_fix_none', w, '${issue.message.split('. ').first} (${wc.name})');
+    } else if (!cleared) {
+      fail('protein_fix_not_clearing', w, '${issue.message.split('. ').first}; last fix: $last');
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Dish-level cook-page checks (independent of the week; counted per week the dish appears in)
+// ---------------------------------------------------------------------------------------------
+final _tempRe = RegExp(r'(\d{2,3})\s*°\s*C?');
+final _internalWord = RegExp(r'internal|inside|core|probe|thermometer|pull|centre|center|reads|reaches|temp', caseSensitive: false);
+
+Map<String, List<String>> cookFindings(Dish d) {
+  final out = <String, List<String>>{};
+  void add(String rule, String msg) => (out[rule] ??= []).add(msg);
+  final steps = decodeList(d.stepsJson, CookStep.fromJson);
+  final card = ServiceCard.parse(d.serviceJson);
+  final safety = SafetyInfo.parse(d.safetyJson);
+  final done = donenessFor(d);
+  final meat = const {'chicken', 'beef', 'lamb', 'fish'}.contains(d.proteinType); // shrimp: judged by colour, no probe temperature
+  if (meat && done == null && d.mealType == 'dinner') add('cook_no_doneness', 'protein ${d.proteinType}, no herTargetTempC');
+  if (done != null) {
+    final allowed = <int>{done.herTempC};
+    if (done.hisMinC != null) allowed.add(done.hisMinC!);
+    if (done.hisMaxC != null) allowed.add(done.hisMaxC!);
+    if (done.hisMinC != null && done.hisMaxC != null) {
+      for (var t = done.hisMinC!; t <= done.hisMaxC!; t++) {
+        allowed.add(t);
+      }
+    }
+    final texts = [
+      for (final s in steps) s.text,
+      for (final f in card.fire) f.text,
+      for (final f in card.finish) f.text,
+    ];
+    final tempFields = [for (final s in steps) if (s.tempC != null && s.tempC! < 95 && s.tempC! > 40) s.tempC!, for (final f in card.fire) if (f.tempC != null && f.tempC! < 95 && f.tempC! > 40) f.tempC!];
+    for (final t in tempFields) {
+      if (!allowed.contains(t)) add('cook_temp_disagrees', 'step tempC $t, card says ${done.text} (her ${done.herTempC})');
+    }
+    for (final t in texts) {
+      if (!_internalWord.hasMatch(t)) continue;
+      for (final m in _tempRe.allMatches(t)) {
+        final v = int.parse(m.group(1)!);
+        if (v < 45 || v > 85 || allowed.contains(v)) continue;
+        add('cook_temp_disagrees', 'text "${t.length > 110 ? t.substring(0, 110) : t}" has $v °C, card: her ${done.herTempC}${done.hisRange == null ? '' : ', his ${done.hisRange}'}');
+      }
+    }
+    if (safety.herTargetTempC != null && !done.text.contains('${done.herTempC}')) add('cook_temp_disagrees', 'card text lacks her temperature ${done.herTempC}');
+  }
+  // step quantity cards
+  final raw = expandDishLines(d, compRows);
+  for (final s in steps) {
+    final q = stepQuantityLines(s.text, raw);
+    for (final l in q) {
+      final same = raw.where((r) => lineKey(r) == lineKey(l)).toList();
+      final groups = {for (final r in same) (r.group ?? '').trim()};
+      if (groups.length < 2 || l.qty == null) continue;
+      final (u, f) = normUnit(l.unit);
+      final perGroup = <String, double>{};
+      for (final r in same) {
+        final (ru, rf) = normUnit(r.unit);
+        if (ru != u || r.qty == null) continue;
+        perGroup[(r.group ?? '').trim()] = (perGroup[(r.group ?? '').trim()] ?? 0) + r.qty! * rf;
+      }
+      if (perGroup.length < 2) continue;
+      final maxOne = perGroup.values.reduce(max);
+      if (l.qty! * f > maxOne + 0.01) {
+        add('cook_step_cards_sum_groups', 'step "${s.text.length > 70 ? s.text.substring(0, 70) : s.text}": ${l.name} ${(l.qty! * f).round()} $u adds groups ${perGroup.keys.toList()}');
+      }
+    }
+  }
+  // checklist
+  final merged = mergeIngredientLines(raw);
+  final seenKey = <String>{};
+  final seenName = <String, String>{};
+  for (final l in merged) {
+    final k = '${lineKey(l)}|${normUnit(l.unit).$1}';
+    if (!seenKey.add(k)) add('cook_checklist_duplicate', '${l.name} listed twice (${normUnit(l.unit).$1})');
+    final nk = '${normName(l.name)}|${normUnit(l.unit).$1}';
+    if (seenName.containsKey(nk) && seenName[nk] != lineKey(l)) add('cook_checklist_duplicate', '"${l.name}" under two ingredient ids');
+    seenName[nk] = lineKey(l);
+  }
+  final unitsByName = <String, Set<String>>{};
+  for (final l in merged) {
+    if (l.qty == null) continue;
+    (unitsByName[normName(l.name)] ??= {}).add(normUnit(l.unit).$1);
+  }
+  unitsByName.forEach((n, u) {
+    if (u.length > 1) add('cook_checklist_two_units', '$n in ${u.join(' + ')}');
+  });
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Test
+// ---------------------------------------------------------------------------------------------
+void main() {
+  final sw = Stopwatch()..start();
+  var weekCount = 0;
+
+  setUpAll(() async {
+    planClock = () => DateTime(2026, 12, 12);
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    await seedIfEmpty(db, loader: _fileLoader);
+    dishes = {for (final d in await (db.select(db.dishes)..where((t) => t.deleted.equals(false))).get()) d.id: d};
+    compRows = {for (final c in await (db.select(db.components)..where((t) => t.deleted.equals(false))).get()) c.id: c};
+    comps = {for (final c in compRows.values) c.id: MiseComponent.fromRow(c)};
+    ings = {for (final i in await db.select(db.ingredients).get()) i.id: i};
+    people = await db.select(db.people).get();
+
+    final weeks = await timed('generate', generateWeeks);
+    final dishWeeks = <String, Set<String>>{};
+    for (final wc in weeks) {
+      weekNames.add(wc.name);
+      weekGroups[wc.name] = wc.group;
+      for (final id in {...wc.dinners.values}) {
+        (dishWeeks[id] ??= {}).add(wc.name);
+      }
+      try {
+        await analyzeWeek(wc);
+      } catch (e, st) {
+        fail('schedule_unplaced', wc.name, 'week crashed: $e\n${st.toString().split('\n').take(4).join('\n')}');
+      }
+      weekCount++;
+    }
+    // dish-level cook-page checks, counted against every simulated week the dish is cooked in
+    for (final id in dishWeeks.keys) {
+      cookFindings(dishes[id]!).forEach((rule, msgs) {
+        for (final m in msgs) {
+          for (final w in dishWeeks[id]!) {
+            (hits[rule] ??= []).add(Hit(w, '${dishLabel(id)}: $m'));
+            (weeksPerRule[rule] ??= {}).add(w);
+          }
+        }
+      });
+    }
+    final path = Platform.environment['AUDIT_REPORT_JSON'];
+    if (path != null && path.isNotEmpty) {
+      File(path).writeAsStringSync(jsonEncode({
+        'weeks': weekCount,
+        'seconds': sw.elapsed.inSeconds,
+        'phaseMs': phaseMs,
+        'groups': {for (final g in weekGroups.values.toSet()) g: weekGroups.values.where((x) => x == g).length},
+        'stats': stats,
+        'rules': {
+          for (final r in rules.entries)
+            r.key: {
+              'sev': r.value.$1,
+              'title': r.value.$2,
+              'hits': hits[r.key]?.length ?? 0,
+              'weeks': weeksPerRule[r.key]?.length ?? 0,
+              'examples': [for (final h in (hits[r.key] ?? const <Hit>[]).take(12)) '${h.week}: ${h.detail}'],
+            }
+        },
+      }));
+    }
+    // ignore: avoid_print
+    print('simulated $weekCount weeks in ${sw.elapsed.inSeconds}s; phases(ms) $phaseMs; stats $stats');
+  });
+
+  tearDownAll(() async {
+    planClock = today;
+    await db.close();
+  });
+
+  test('simulates at least 300 weeks', () {
+    expect(weekCount, greaterThanOrEqualTo(300));
+    expect(weekNames.toSet().length, weekNames.length, reason: 'week names are unique');
+  });
+
+  group('week invariants', () {
+    for (final r in rules.entries) {
+      test('${r.value.$1} ${r.key}: ${r.value.$2}', () {
+        final h = hits[r.key] ?? const <Hit>[];
+        final weeks = weeksPerRule[r.key]?.length ?? 0;
+        expect(h, isEmpty,
+            reason: '${h.length} hits in $weeks of $weekCount weeks. First: ${h.take(4).map((x) => '[${x.week}] ${x.detail}').join('\n  ')}');
+      }, skip: knownFailing[r.key]);
+    }
+  });
+}

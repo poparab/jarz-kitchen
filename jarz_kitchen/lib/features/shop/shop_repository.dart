@@ -1,15 +1,17 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/clock.dart';
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
+import '../../core/serial_queue.dart';
 import '../prep/prep_repository.dart';
 import 'shopping_generator.dart';
 
 /// Which prep week (Friday) the shop screen shows. On Thursday it jumps to the coming week.
 class ShopWeekNotifier extends Notifier<DateTime> {
   @override
-  DateTime build() => planningWeekStart(today());
+  DateTime build() => planningWeekStart(ref.watch(todayProvider));
 
   void shift(int weeks) => state = state.add(Duration(days: 7 * weeks));
 }
@@ -86,7 +88,7 @@ class ShopRepository {
     final ings = await (db.select(db.ingredients)..where((t) => t.deleted.equals(false))).get();
     final pantry = await (db.select(db.pantryStocks)..where((t) => t.deleted.equals(false))).get();
     // Component batches of the week's prep list (net of the active prep stock) for assembly dishes.
-    final prep = await PrepRepository(db).computePrepList(weekStart, ignoreOwnWeekBatches: false);
+    final prep = await PrepRepository(db).computePrepList(weekStart, ignoreOwnWeekBatches: true);
     final gen = generateNeeds(ShoppingInputs(
       componentLines: [for (final b in prep.batches) ...b.lines],
       weekStart: weekStart,
@@ -172,7 +174,15 @@ class ShopRepository {
     }
   }
 
+  /// Pantry writes run one at a time: two quick taps on "We have this" used to each find no row
+  /// yet and each insert one.
+  static final _pantryQueue = SerialQueue();
+
   Future<void> upsertPantry(
+          {required String name, String? ingredientId, String location = 'pantry', double? qty, String? unit}) =>
+      _pantryQueue.run(() => _upsertPantryNow(name: name, ingredientId: ingredientId, location: location, qty: qty, unit: unit));
+
+  Future<void> _upsertPantryNow(
       {required String name, String? ingredientId, String location = 'pantry', double? qty, String? unit}) async {
     final all = await (db.select(db.pantryStocks)..where((t) => t.deleted.equals(false))).get();
     final key = ingredientId ?? 'n:${normName(name)}';

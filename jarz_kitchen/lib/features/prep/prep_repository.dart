@@ -7,24 +7,27 @@ import '../../core/db/database.dart';
 import '../../core/sync/done_merge.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/serial_queue.dart';
 import '../freezer/freezer_logic.dart';
 import '../freezer/freezer_repository.dart';
 import 'at_thaw.dart';
+import 'prep_constants.dart';
 import 'prep_list.dart';
 import 'prep_reminders.dart';
+import 'prep_summary.dart' show overrunOf;
 import 'scheduler.dart';
 import 'session_builder.dart';
 import 'session_fit.dart';
 
 /// Default session start (local): Friday 17:00, mid-week 19:30, Saturday 10:00.
 DateTime defaultStart(DateTime day, String kind) => switch (kind) {
-      'friday' => DateTime(day.year, day.month, day.day, 17),
+      'friday' => DateTime(day.year, day.month, day.day, fridayStartHour, fridayStartMinute),
       'midweek' => DateTime(day.year, day.month, day.day, 19, 30),
       _ => DateTime(day.year, day.month, day.day, 10),
     };
 
 /// The session window used for the overrun warning (Friday 17:00-20:30; Saturday <= 1 h of prep,
-/// chef's-night cooking is in the evening and not counted; mid-week capped at 2 h).
+/// chef's-night cooking is in the evening and not counted; mid-week capped at 45 min hands-on).
 int windowMinutes(String kind) => sessionWindowMin(kind);
 
 /// Date of a session of the prep week starting at [weekStart] (a Friday).
@@ -32,6 +35,17 @@ DateTime sessionDayOf(DateTime weekStart, String kind, int midweekIdx) {
   final w = dateOnly(weekStart);
   final i = switch (kind) { 'friday' => 0, 'saturday' => 1, _ => midweekIdx };
   return DateTime(w.year, w.month, w.day + i);
+}
+
+/// The first session of the week of [weekStart] whose day is not before [today] (Friday, then Saturday,
+/// then mid-week, in date order), or null when all of them are past.
+String? nextSessionKind(DateTime weekStart, int midweekIdx, DateTime today) {
+  final order = [for (final k in sessionKinds) (k, sessionDayOf(weekStart, k, midweekIdx))]..sort((a, b) => a.$2.compareTo(b.$2));
+  final t = dateOnly(today);
+  for (final e in order) {
+    if (!e.$2.isBefore(t)) return e.$1;
+  }
+  return null;
 }
 
 /// Settings key holding the component-batch details (and flags) of one prep session.
@@ -56,6 +70,23 @@ class BuiltSession {
   final ScheduleResult result;
   const BuiltSession(this.row, this.result);
 }
+
+/// The session as the live plan would build it right now (nothing saved).
+class LiveSession {
+  final ScheduleResult result;
+
+  /// The fitted list, with the work of past sessions moved into this one when it is the next
+  /// session that is not past.
+  final PrepList list;
+  final List<PlannedDish> planned;
+
+  /// Past sessions whose unticked work this session carries (E17).
+  final List<PastSession> caughtUp;
+  const LiveSession(this.result, this.list, this.planned, this.caughtUp);
+}
+
+/// One at a time: every tick and untick is a read-modify-write of the session's done list.
+final _doneQueue = SerialQueue();
 
 class PrepRepository {
   final AppDatabase db;
@@ -92,6 +123,8 @@ class PrepRepository {
         splitNote: d.splitNote,
         freezer: FreezerInfo.parse(d.freezerJson),
         tasks: decodeList(d.prepTasksJson, PrepTask.fromJson),
+        componentIds: [for (final r in decodeList(d.componentsJson, DishComponentRef.fromJson)) r.componentId],
+        tags: decodeStrings(d.tagsJson).map((e) => e.toLowerCase()).toList(),
       ));
     }
     return out;
@@ -142,6 +175,40 @@ class PrepRepository {
       (db.select(db.prepSessions)..where((s) => s.deleted.equals(false) & s.kind.equals(kind) & s.day.equals(dateOnly(day))))
           .getSingleOrNull();
 
+  /// The session [kind] of the week of [weekStart] as the live plan builds it. When the week is opened
+  /// after a session's day (Thursday planning is fine; Saturday planning is not), that past session's
+  /// unticked work moves to the next session that is not past (E17).
+  Future<LiveSession> liveSession(DateTime weekStart, String kind, {DateTime? now, int burners = 4}) async {
+    final week = dateOnly(weekStart);
+    final mi = await midweekIndex();
+    final day = sessionDayOf(week, kind, mi);
+    final planned = await plannedForWeek(week);
+    final list = await computePrepList(week);
+    final today = dateOnly(now ?? DateTime.now());
+    final order = [for (final k in sessionKinds) (k, sessionDayOf(week, k, mi))]..sort((a, b) => a.$2.compareTo(b.$2));
+    final next = order.where((e) => !e.$2.isBefore(today)).firstOrNull;
+    final past = <PastSession>[];
+    if (next != null && next.$1 == kind) {
+      for (final e in order) {
+        if (!e.$2.isBefore(today) || e.$1 == kind) continue;
+        final row = await sessionFor(e.$2, e.$1);
+        final done = row == null ? const <String, bool>{} : decodeDone(row.doneJson);
+        past.add(PastSession(e.$1, e.$2, doneKeys: {for (final x in done.entries) if (x.value) x.key}));
+      }
+    }
+    final merged = past.isEmpty ? list : withCatchUp(list, kind, past);
+    final later = [for (final b in list.batches) if (b.role == 'marinade' && !b.atThaw && !b.frozen && b.session != 'friday') b];
+    final result = scheduleWeekSession(
+      kind: kind,
+      sessionDay: day,
+      planned: planned,
+      list: merged,
+      burners: burners,
+      extra: past.isEmpty ? const [] : catchUpTasks(past: past, planned: planned, later: later),
+    );
+    return LiveSession(result, merged, planned, past);
+  }
+
   /// Runs the scheduler for the week's planned dishes, saves the session and sets reminders.
   Future<BuiltSession> buildAndSave({
     required DateTime weekStart,
@@ -149,12 +216,14 @@ class PrepRepository {
     DateTime? startAt,
     int burners = 4,
     bool reminders = true,
+    DateTime? now,
   }) async {
     final day = sessionDayOf(weekStart, kind, await midweekIndex());
-    final planned = await plannedForWeek(weekStart);
-    final mise = await computePrepList(weekStart);
+    final live = await liveSession(weekStart, kind, now: now, burners: burners);
+    final planned = live.planned;
+    final mise = live.list;
     // The shop walk belongs to Friday only.
-    final result = scheduleWeekSession(kind: kind, sessionDay: day, planned: planned, list: mise, burners: burners);
+    final result = live.result;
     final start = startAt ?? defaultStart(day, kind);
     final json = encodeList(result.tasks);
     final existing = await sessionFor(day, kind);
@@ -178,7 +247,7 @@ class PrepRepository {
       ));
     }
     if (reminders) {
-      await schedulePrepReminders(startAt: start, kind: kind, planned: planned);
+      await guardedReminderRun(() => schedulePrepReminders(startAt: start, kind: kind, planned: planned));
     }
     final row = (await sessionFor(day, kind))!;
     await setSetting(
@@ -188,7 +257,7 @@ class PrepRepository {
         mise.forSession(kind),
         mise.flags,
         moved: [for (final m in mise.moved) if (m.from == kind || m.to == kind) m],
-        hints: mise.hints[kind] ?? const [],
+        hints: overrunOf(kind, result) > 0 ? overrunHints(kind, result, mise, planned) : const [],
         atThaw: mise.atThawFor(kind),
       ).encode(),
     );
@@ -212,19 +281,14 @@ class PrepRepository {
       (db.update(db.prepSessions)..where((s) => s.id.equals(sessionId)))
           .write(PrepSessionsCompanion(startAt: Value(startAt), updatedAt: Value(DateTime.now())));
 
-  /// Ticks and unticks run one at a time: each is a read-modify-write of the session's done_json, and
-  /// two overlapping ones (a double tap, two quick ticks) used to overwrite each other, leaving a
-  /// stock row without its tick or the other way round.
-  static Future<void> _doneQueue = Future.value();
-  static Future<T> _serial<T>(Future<T> Function() job) {
-    final run = _doneQueue.then((_) => job());
-    _doneQueue = run.then<void>((_) {}, onError: (Object _, StackTrace __) {});
-    return run;
-  }
+  /// Puts back a session's ticks after a rebuild was undone (only the keys the new timeline still has matter).
+  Future<void> restoreDoneJson(String sessionId, String doneJson) =>
+      _doneQueue.run(() => (db.update(db.prepSessions)..where((s) => s.id.equals(sessionId)))
+          .write(PrepSessionsCompanion(doneJson: Value(doneJson), updatedAt: Value(DateTime.now()))));
 
   /// Flips one task from its stored state (not from what the screen last drew, which can be a tick
   /// behind) and returns the new state and the bag label of a pack task.
-  Future<({bool done, String? label})> toggleDone(PrepSession session, String key) => _serial(() async {
+  Future<({bool done, String? label})> toggleDone(PrepSession session, String key) => _doneQueue.run(() async {
         final fresh = await (db.select(db.prepSessions)..where((s) => s.id.equals(session.id))).getSingleOrNull();
         final now = !(doneFlags((fresh ?? session).doneJson)[key] ?? false);
         return (done: now, label: await _setDoneNow(session, key, now));
@@ -233,7 +297,7 @@ class PrepRepository {
   /// Sets one task's done flag; "Pack & label" tasks also create/remove the freezer bag.
   /// Returns the label text the bag prints (protein · treatment · split · cook day · packed date,
   /// where it goes) when ticking a pack task, so the screen can show it; null otherwise.
-  Future<String?> setDone(PrepSession session, String key, bool done) => _serial(() => _setDoneNow(session, key, done));
+  Future<String?> setDone(PrepSession session, String key, bool done) => _doneQueue.run(() => _setDoneNow(session, key, done));
 
   Future<String?> _setDoneNow(PrepSession session, String key, bool done) async {
     final fresh = await (db.select(db.prepSessions)..where((s) => s.id.equals(session.id))).getSingleOrNull();
@@ -266,6 +330,16 @@ class PrepRepository {
     final snap = MiseSnapshot.decode(await getSetting(db, miseSettingKey(session.id)));
     final b = snap.byTaskKey[taskKey];
     if (b == null) return;
+    await _syncOneBatch(session, b, done, now: now);
+    // A component cooked once and split into a fridge and a freezer part is one task: it makes both jars.
+    if (!b.frozen) {
+      for (final o in snap.batches) {
+        if (o.frozen && o.componentId == b.componentId && o.session == b.session) await _syncOneBatch(session, o, done, now: now);
+      }
+    }
+  }
+
+  Future<void> _syncOneBatch(PrepSession session, PlannedBatch b, bool done, {DateTime? now}) async {
     final batchKey = b.key;
     final id = 'pb-${session.id}-$batchKey';
     final existing = await (db.select(db.prepBatches)..where((t) => t.id.equals(id))).getSingleOrNull();
@@ -308,15 +382,18 @@ class PrepRepository {
     final comps = {
       for (final c in await (db.select(db.components)..where((t) => t.deleted.equals(false))).get()) c.id: MiseComponent.fromRow(c),
     };
-    final marinades = atThawMarinades(
-      tasks: decodeList(dish.prepTasksJson, PrepTask.fromJson),
+    final items = atThawItemsFor(
+      dishId: dish.id,
+      proteinType: dish.proteinType,
       refs: decodeList(dish.componentsJson, DishComponentRef.fromJson),
+      tasks: decodeList(dish.prepTasksJson, PrepTask.fromJson),
+      freezer: FreezerInfo.parse(dish.freezerJson),
       components: comps,
       cookDay: cookDay,
       sessionDay: packedOn,
     );
     final nb = buildBag(
-      atThawOverride: atThawText(marinades, dish.proteinType),
+      atThawOverride: atThawItemsNote(items),
       dishId: dish.id,
       dishName: dish.name,
       proteinType: dish.proteinType,
@@ -326,7 +403,7 @@ class PrepRepository {
       packedOn: packedOn,
     );
     final id = await repo.insertNew(nb);
-    await scheduleThawReminders(db);
+    await guardedReminderRun(() => scheduleThawReminders(db), name: 'thaw');
     return id;
   }
 
@@ -335,7 +412,7 @@ class PrepRepository {
     final b = await repo.findFor(dishId, cookDay);
     if (b != null && b.status != 'used' && b.status != 'discarded') {
       await repo.softDelete(b.id);
-      await scheduleThawReminders(db);
+      await guardedReminderRun(() => scheduleThawReminders(db), name: 'thaw');
     }
   }
 }

@@ -44,8 +44,8 @@ class TrackScreen extends ConsumerWidget {
             Center(
               child: SegmentedButton<String>(
                 segments: [
-                  ButtonSegment(value: him, label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.tr('Abdelrahman', 'عبد الرحمن'), maxLines: 1, softWrap: false)), icon: const Icon(Icons.person)),
-                  ButtonSegment(value: her, label: Text(context.tr('Reem', 'ريم')), icon: const Icon(Icons.person_outline)),
+                  ButtonSegment(value: him, label: FittedBox(fit: BoxFit.scaleDown, child: Text(personLabelOf(context, him), maxLines: 1, softWrap: false)), icon: const Icon(Icons.person)),
+                  ButtonSegment(value: her, label: Text(personLabelOf(context, her)), icon: const Icon(Icons.person_outline)),
                 ],
                 selected: {person},
                 style: ButtonStyle(minimumSize: WidgetStatePropertyAll(const Size(120, 48))),
@@ -100,7 +100,7 @@ class _WeightCardState extends ConsumerState<_WeightCard> {
     Future<void> log() async {
       final db = ref.read(dbProvider);
       final last = weighIns.isEmpty ? null : weighIns.last;
-      final r = await askWeighIn(context, person, lastKg: last?.kg, lastWaist: last?.waistCm);
+      final r = await askWeighIn(context, person, lastKg: last?.kg, lastWaist: last?.waistCm, startKg: p?.startKg);
       if (r == null) return;
       await saveWeighIn(db, person, r.kg, waistCm: r.waist);
       if (mounted) {

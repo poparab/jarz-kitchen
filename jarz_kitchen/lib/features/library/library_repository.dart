@@ -109,6 +109,12 @@ class LibraryRepository {
         .write(DishesCompanion(deleted: const Value(true), updatedAt: Value(DateTime.now())));
   }
 
+  /// Brings a deleted dish back (the Undo of a delete).
+  Future<void> undeleteDish(String dishId) async {
+    await (db.update(db.dishes)..where((t) => t.id.equals(dishId)))
+        .write(DishesCompanion(deleted: const Value(false), updatedAt: Value(DateTime.now())));
+  }
+
   /// Copy a dish under a new id; returns the new id.
   Future<String> duplicate(Dish d) async {
     final id = newId();

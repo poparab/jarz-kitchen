@@ -4,9 +4,9 @@ import 'package:intl/intl.dart';
 
 import '../../core/db/database.dart';
 import '../../core/models/models.dart';
+import '../prep/prep_constants.dart';
 
 const freezerMonths = 3;
-const freezerDays = 92;
 const bufferTarget = 2;
 const thawReminderFirstId = 1200;
 const thawReminderLastId = 1299;
@@ -61,20 +61,20 @@ StoragePlan planStorage({
   final shelf = fridgeShelfDays(proteinType, keepsDaysFridge: keepsDaysFridge);
   if (cookDay != null) {
     final days = _d(cookDay).difference(packed).inDays;
-    if (days <= 2 && shelf >= days) {
+    if (days <= fridgeDinnerDays && shelf >= days) {
       return StoragePlan('fridge', 'thawing', packed.add(Duration(days: shelf)));
     }
   }
-  return StoragePlan('freezer', 'frozen', packed.add(const Duration(days: freezerDays)));
+  return StoragePlan('freezer', 'frozen', packed.add(const Duration(days: freezerShelfDays)));
 }
 
-/// Colour class of a use-by date. Fridge items turn "soon" 1 day ahead, frozen ones 14 days ahead.
+/// Colour class of a use-by date. Fridge items turn "soon" [fridgeSoonDays] ahead, frozen ones [freezerSoonDays].
 Expiry expiryOf(DateTime? useBy, DateTime now, {String location = 'freezer'}) {
   if (useBy == null) return Expiry.ok;
   final days = _d(useBy).difference(_d(now)).inDays;
   if (days < 0) return Expiry.expired;
   if (days == 0) return Expiry.today;
-  return days <= (location == 'fridge' ? 1 : 14) ? Expiry.soon : Expiry.ok;
+  return days <= (location == 'fridge' ? fridgeSoonDays : freezerSoonDays) ? Expiry.soon : Expiry.ok;
 }
 
 String proteinLabel(String? proteinType) {
@@ -178,6 +178,19 @@ NewBag buildBag({
     location: plan.location,
     status: plan.status,
   );
+}
+
+/// Use-by of a bag that was just thawed on [today] (never refrozen): raw fish and shellfish keep 1 day,
+/// other raw protein 2, cooked chicken and other cooked dishes 3. The freezer's own use-by is never
+/// later than the fridge's, so the earlier date wins when the bag was already close to its date.
+DateTime thawedUseBy(FreezerBag bag, DateTime today, {bool cooked = false}) {
+  final p = (bag.protein ?? '').toLowerCase();
+  final isCooked = cooked || RegExp(r'\bcooked\b').hasMatch(bag.label.toLowerCase());
+  final raw = RegExp(r'fish|shrimp|prawn|seafood|calamari|squid').hasMatch(p);
+  final days = isCooked ? 3 : (raw ? 1 : 2);
+  final t = _d(today).add(Duration(days: days));
+  final old = bag.useBy == null ? null : _d(bag.useBy!);
+  return old != null && old.isBefore(t) ? old : t;
 }
 
 bool bagIsActive(FreezerBag b) => b.status != 'used' && b.status != 'discarded';
@@ -299,14 +312,14 @@ List<String> bagsUsedByCooking(Iterable<FreezerBag> bags, String dishId, DateTim
   return near.isEmpty ? const [] : [near.first.id];
 }
 
-/// The bag to put back when a cooked dinner is set back to planned: the most recently changed
-/// `used` bag of the dish whose cook day is within one day of [day].
+/// The bag to put back when a cooked dinner is set back to planned: the most recently changed `used` bag
+/// of the dish with exactly that cook day; only when there is none, one within one day of [day].
 String? bagToRestoreOnUncook(Iterable<FreezerBag> bags, String dishId, DateTime day) {
   final d = _d(day);
-  final used = bags
-      .where((b) =>
-          !b.deleted && b.dishId == dishId && b.status == 'used' && b.cookDay != null && _d(b.cookDay!).difference(d).inDays.abs() <= 1)
-      .toList()
-    ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-  return used.isEmpty ? null : used.first.id;
+  final used = bags.where((b) => !b.deleted && b.dishId == dishId && b.status == 'used' && b.cookDay != null).toList();
+  List<FreezerBag> pick(bool Function(FreezerBag) f) => used.where(f).toList()..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+  final exact = pick((b) => _d(b.cookDay!) == d);
+  if (exact.isNotEmpty) return exact.first.id;
+  final near = pick((b) => _d(b.cookDay!).difference(d).inDays.abs() <= 1);
+  return near.isEmpty ? null : near.first.id;
 }

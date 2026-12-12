@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/tap_guard.dart';
 import '../../core/media/media.dart';
 import 'train_i18n.dart';
 
@@ -38,6 +39,6 @@ Future<void> showExerciseInfo(BuildContext context, Exercise e) => showDialog<vo
             ),
           ]),
         ),
-        actions: [FilledButton(onPressed: () => Navigator.pop(c), child: Text(c.tr('OK', 'تمام')))],
+        actions: [FilledButton(onPressed: () => popOnce(c), child: Text(c.tr('OK', 'تمام')))],
       ),
     );

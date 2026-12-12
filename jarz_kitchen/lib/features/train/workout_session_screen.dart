@@ -8,8 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../core/clock.dart';
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/tap_guard.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
@@ -146,7 +148,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
       byId = {for (final e in exercises) e.id: e};
       final programs = await (db.select(db.programs)..where((t) => t.deleted.equals(false))).get();
       // the programme calendar (Settings train.programStart, default 15 Sep 2026), not the first session
-      week = programClock(parseProgramStart(await repo.getSetting(kSettingProgramStart)), DateTime.now()).week;
+      week = programClock(ref.read(programStartProvider).value ?? kDefaultProgramStart, ref.read(todayProvider)).week;
 
       List<WorkoutSet> existing = [];
       int? dayIndex;
@@ -358,9 +360,9 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Padding(padding: const EdgeInsets.all(AppSpace.s), child: Text(exName(context, o), style: Theme.of(c).textTheme.titleSmall)),
                     Row(children: [
-                      Expanded(child: OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: () => Navigator.pop(c, (ex: o, always: false)), child: Text(context.tr('This session', 'الجلسة دي')))),
+                      Expanded(child: OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: () => popOnce(c, (ex: o, always: false)), child: Text(context.tr('This session', 'الجلسة دي')))),
                       const SizedBox(width: AppSpace.s),
-                      Expanded(child: FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: () => Navigator.pop(c, (ex: o, always: true)), child: Text(context.tr('Always', 'دايما')))),
+                      Expanded(child: FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(0, 48)), onPressed: () => popOnce(c, (ex: o, always: true)), child: Text(context.tr('Always', 'دايما')))),
                     ]),
                   ]),
                 ),
@@ -371,8 +373,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
     );
     if (res == null || !mounted) return;
     if (res.always) {
-      swaps = {...swaps, b.programExerciseId: res.ex.id};
-      await repo.setSetting(kSettingSwaps, encodeSwaps(swaps));
+      swaps = await repo.updateSwaps((m) => {...m, b.programExerciseId: res.ex.id});
     }
     b.exerciseId = res.ex.id;
     if (res.ex.measure != cur.measure) b.item = _defaultItem(res.ex);
@@ -405,8 +406,8 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
           title: Text(context.tr('Nothing logged', 'مفيش حاجة اتسجلت')),
           content: Text(context.tr('Discard this workout?', 'نلغي التمرين ده؟')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.tr('Keep going', 'كمّل'))),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(context.tr('Discard', 'إلغاء التمرين'))),
+            TextButton(onPressed: () => popOnce(c, false), child: Text(context.tr('Keep going', 'كمّل'))),
+            FilledButton.tonal(onPressed: () => popOnce(c, true), child: Text(context.tr('Discard', 'إلغاء التمرين'))),
           ],
         ),
       );
@@ -436,8 +437,8 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
             ]),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.tr('Back', 'رجوع'))),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(context.tr('Save workout', 'احفظ التمرين'))),
+            TextButton(onPressed: () => popOnce(c, false), child: Text(context.tr('Back', 'رجوع'))),
+            FilledButton(onPressed: () => popOnce(c, true), child: Text(context.tr('Save workout', 'احفظ التمرين'))),
           ],
         ),
       ),
@@ -502,9 +503,9 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
         title: Text(context.tr('Leave this workout?', 'تخرج من التمرين؟')),
         content: Text(context.tr('Your logged sets are saved. You can finish and rate it now.', 'المجموعات اللي سجلتها اتحفظت. تقدر تنهي وتقيّم دلوقتي.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, 'stay'), child: Text(context.tr('Keep going', 'كمّل'))),
-          TextButton(onPressed: () => Navigator.pop(c, 'discard'), child: Text(context.tr('Discard', 'إلغاء التمرين'))),
-          FilledButton(onPressed: () => Navigator.pop(c, 'finish'), child: Text(context.tr('Finish', 'إنهاء'))),
+          TextButton(onPressed: () => popOnce(c, 'stay'), child: Text(context.tr('Keep going', 'كمّل'))),
+          FilledButton.tonal(onPressed: () => popOnce(c, 'discard'), child: Text(context.tr('Discard', 'إلغاء التمرين'))),
+          FilledButton(onPressed: () => popOnce(c, 'finish'), child: Text(context.tr('Finish', 'إنهاء'))),
         ],
       ),
     );
@@ -523,7 +524,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> {
           icon: const Icon(Icons.health_and_safety_outlined),
           title: Text(context.tr('Safety', 'الأمان')),
           content: Text('${stopRules(context)}\n\n${exhaleCue(context)}\n${context.tr('Stop each set with 2-3 reps still in the tank.', 'وقّف كل مجموعة وانت لسه ليك 2-3 عدّات.')}'),
-          actions: [FilledButton(onPressed: () => Navigator.pop(c), child: Text(context.tr('OK', 'تمام')))],
+          actions: [FilledButton(onPressed: () => popOnce(c), child: Text(context.tr('OK', 'تمام')))],
         ),
       );
 

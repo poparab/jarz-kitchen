@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jarz_kitchen/core/models/models.dart';
+import 'package:jarz_kitchen/features/prep/prep_constants.dart';
 import 'package:jarz_kitchen/features/prep/prep_list.dart';
 import 'package:jarz_kitchen/features/prep/scheduler.dart';
 import 'package:jarz_kitchen/features/prep/session_fit.dart';
@@ -114,9 +115,11 @@ void main() {
             ),
         ];
         final l = buildPrepList(weekStart: fri, needs: needs, components: comps);
-        final own = l.batches.where((b) => b.componentId == c.id).toList();
+        // an at-thaw marinade is mixed on the cook day: no prep task, not a "second batch"
+        final own = l.batches.where((b) => b.componentId == c.id && !b.atThaw).toList();
         checked++;
         if (own.isEmpty) {
+          if (l.batches.any((b) => b.componentId == c.id && b.atThaw)) continue; // all mixed on the cook day
           expect(l.flags.where((f) => f.componentId == c.id), isNotEmpty, reason: c.id);
           continue;
         }

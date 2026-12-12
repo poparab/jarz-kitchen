@@ -141,7 +141,7 @@ I('black-pepper', 'Black pepper', 'فلفل أسود', 'spices', G, 'g', 251, 10
 I('cumin', 'Cumin (ground)', 'كمون', 'spices', G, 'g', 375, 18, 44, 22, 10.5, ['cumin', 'toasted cumin', 'cumin seeds'], role='CORE')
 I('sweet-paprika', 'Sweet paprika', 'بابريكا حلوة', 'spices', G, 'g', 282, 14, 54, 13, 35, ['sweet paprika', 'paprika'], role='CORE')
 I('smoked-paprika', 'Smoked paprika', 'بابريكا مدخنة', 'spices', G, 'g', 282, 14, 54, 13, 35, ['smoked paprika'])
-I('cinnamon', 'Cinnamon', 'قرفة', 'spices', G, 'g', 247, 4, 81, 1.2, 53, ['cinnamon'], role='CORE')
+I('cinnamon', 'Cinnamon', 'قرفة', 'spices', G, 'g', 247, 4, 81, 1.2, 53, ['cinnamon'], role='CORE', gpp=3)
 I('red-pepper-flakes', 'Red pepper flakes (pul biber / dried shatta)', 'شطة مجروشة', 'spices', G, 'g', 318, 12, 57, 17, 28, ['red pepper flakes', 'pul biber', 'chili flakes', 'pepper flakes', 'dried shatta', 'gochugaru'], role='CORE')
 I('turmeric', 'Turmeric', 'كركم', 'spices', G, 'g', 312, 10, 67, 3.3, 22, ['turmeric'], role='CORE')
 I('sumac', 'Sumac', 'سماق', 'spices', G, 'g', 250, 5, 60, 5, 20, ['sumac'])

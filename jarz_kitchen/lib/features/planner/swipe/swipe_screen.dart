@@ -4,15 +4,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/db/database.dart';
+import '../../../core/clock.dart';
+import '../../../core/l10n/fmt.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/media/media.dart';
 import '../../../core/providers.dart';
+import '../../../core/rules/portions.dart' show defaultHerKcalMin;
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/heat_dots.dart';
+import '../../../core/widgets/tap_guard.dart';
 import '../../library/library_widgets.dart';
+import '../dish_picker.dart' show showReplaceDinnerSheet;
+import '../fix_feedback.dart';
+import '../planner_screen.dart' show prepDayStarted;
 import '../plan_repository.dart';
 import '../rules/auto_plan.dart';
 import '../rules/household_rules.dart';
@@ -50,9 +56,10 @@ class SwipeScreen extends ConsumerStatefulWidget {
 }
 
 class _SwipeScreenState extends ConsumerState<SwipeScreen> {
-  late final DateTime _week = prepWeekStart(widget.week ?? planningWeekStart(today()));
+  late final DateTime _week = prepWeekStart(widget.week ?? planningWeekStart(ref.read(todayProvider)));
   bool _confirming = false;
   bool _leaving = false;
+  final _leaveGuard = OnceGuard();
 
   @override
   void initState() {
@@ -71,15 +78,21 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
         title: Text(context.tr('Discard picks?', 'نمسح اختياراتك؟')),
         content: Text(context.tr('Your swipes for this week are not saved yet.', 'اختياراتك للأسبوع ده لسه متحفظتش.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.tr('Keep planning', 'كمّل تخطيط'))),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(context.tr('Discard', 'امسح'))),
+          TextButton(onPressed: () => popOnce(c, false), child: Text(c.tr('Keep planning', 'كمّل تخطيط'))),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(foregroundColor: Theme.of(c).colorScheme.error),
+            onPressed: () => popOnce(c, true),
+            child: Text(c.tr('Discard', 'امسح')),
+          ),
         ],
       ),
     );
     return r == true;
   }
 
-  Future<void> _leave() async {
+  Future<void> _leave() => _leaveGuard.run(_leaveNow);
+
+  Future<void> _leaveNow() async {
     final s = ref.read(swipeControllerProvider);
     if (s.hasPicks && !await _askDiscard()) return;
     if (!mounted) return;
@@ -119,7 +132,7 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(swipeControllerProvider);
-    final df = DateFormat('d MMM', Localizations.localeOf(context).toLanguageTag());
+    String df(DateTime d) => fmtDate(context, 'd MMM', d);
     return PopScope(
       canPop: !s.hasPicks || _leaving,
       onPopInvokedWithResult: (didPop, _) async {
@@ -133,7 +146,7 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
           leading: IconButton(tooltip: context.tr('Close', 'إغلاق'), icon: const Icon(Icons.close), onPressed: _leave),
           title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(context.tr('Plan the week', 'خطط الأسبوع')),
-            Text('${df.format(_week)} - ${df.format(_week.add(const Duration(days: 6)))}', style: Theme.of(context).textTheme.bodySmall),
+            Text('${df(_week)} - ${df(_week.add(const Duration(days: 6)))}', style: Theme.of(context).textTheme.bodySmall),
           ]),
         ),
         body: !s.isReady
@@ -217,11 +230,13 @@ class _Cards extends ConsumerWidget {
               final messenger = ScaffoldMessenger.of(context);
               messenger.hideCurrentSnackBar();
               messenger.showSnackBar(SnackBar(
-                content: Text(context.tr('Never again: ${dishTitle(context, card)}', 'مش هيظهر تاني: ${dishTitle(context, card)}')),
+                content: Text(context.tr('Never offer again: ${dishTitle(context, card)}', 'مش هنعرضه تاني أبدا: ${dishTitle(context, card)}')),
                 action: SnackBarAction(label: context.tr('Undo', 'تراجع'), onPressed: ctl.undo),
                 persist: false,
-                duration: const Duration(seconds: 5),
-                showCloseIcon: true,
+                behavior: SnackBarBehavior.floating,
+                // above the Not this week / Never / Yes row, so the next tap is never blocked
+                margin: const EdgeInsets.fromLTRB(12, 0, 12, 100),
+                duration: const Duration(seconds: 4),
               ));
           }
         },
@@ -604,7 +619,7 @@ class _DishCardFace extends StatelessWidget {
                   if (him != null) ...[
                     const SizedBox(height: 8),
                     Text(
-                      context.tr('His plate: ${him.kcal.round()} kcal · ${him.proteinG.round()} g protein', 'طبقه: ${him.kcal.round()} سعرة · ${him.proteinG.round()} جم بروتين'),
+                      context.tr('His dinner share: ${fmtInt(context, him.kcal)} kcal · ${fmtInt(context, him.proteinG)} g protein', 'نصيبه من العشا: ${fmtInt(context, him.kcal)} سعرة · ${fmtInt(context, him.proteinG)} جم بروتين'),
                       style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.him, fontWeight: FontWeight.w600),
                     ),
                   ],
@@ -633,7 +648,7 @@ class _Review extends ConsumerWidget {
     final ctx = s.ctx!;
     final dishById = {for (final d in ctx.dishes) d.id: d};
     final days = [for (var i = 0; i < 7; i++) week.add(Duration(days: i))];
-    final now = DateTime.now();
+    final now = ref.watch(clockProvider);
 
     // the week as the planner will see it: kept entries + the picks
     final entries = <PlanEntry>[
@@ -698,6 +713,23 @@ class _Review extends ConsumerWidget {
             ],
           ),
         ),
+        if (prepDayStarted(now, week))
+          Material(
+            color: AppColors.saffron.withValues(alpha: 0.22),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 6),
+              child: Row(children: [
+                const Icon(Icons.info_outline, color: AppColors.saffron, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    context.tr('Prep day has started: tasks from the past session move to a catch-up', 'يوم التحضير بدأ: مهام الجلسة اللي عدّت هتتنقل لجلسة تعويض'),
+                    key: const ValueKey('prep-day-started'),
+                  ),
+                ),
+              ]),
+            ),
+          ),
         Material(
           elevation: 6,
           child: Padding(
@@ -741,18 +773,31 @@ class _Review extends ConsumerWidget {
       people: ctx.people,
       allowed: (d) => !hasBlock(checkDish(d, people: ctx.people, ingredients: ing, components: comps)),
     );
-    if (fix == null) return IssueTile(i);
-    final label = fix.isSnack
-        ? context.tr('Fix: add ${fix.snack!.name}', 'صلّح: ضيف ${fix.snack!.nameAr ?? fix.snack!.name}')
-        : context.tr('Fix: swap to ${fix.swapTo!.name}', 'صلّح: بدّل بـ ${fix.swapTo!.nameAr ?? fix.swapTo!.name}');
+    if (fix == null) return IssueTile(i, note: noFixLeftText(context));
     final ctl = ref.read(swipeControllerProvider.notifier);
-    return IssueTile(i, fixLabel: label, onFix: () {
-      if (fix.isSnack) {
-        ctl.setSnack(fix.day, fix.snack!.id);
-      } else {
-        ctl.replaceDinner(fix.day, fix.swapTo!.id);
-      }
-    });
+    final prevSnack = s.snacks[fix.day];
+    return IssueTile(
+      i,
+      fixLabel: fixButtonLabel(context, fix),
+      onFix: () => runFix(
+        context,
+        fix,
+        apply: () async {
+          if (fix.isSnack) {
+            ctl.setSnack(fix.day, fix.snack!.id);
+          } else {
+            ctl.replaceDinner(fix.day, fix.swapTo!.id);
+          }
+        },
+        undo: () async {
+          if (fix.isSnack) {
+            prevSnack == null ? ctl.clearSnack(fix.day) : ctl.setSnack(fix.day, prevSnack);
+          } else {
+            ctl.replaceDinner(fix.day, fix.swapFrom!.id);
+          }
+        },
+      ),
+    );
   }
 
   static PlanEntry _virtual(DateTime day, String slot, String dishId, bool carb, DateTime now) =>
@@ -780,16 +825,13 @@ class _ReviewDay extends StatelessWidget {
     final isPast = day.isBefore(planClock());
     final isLocked = isPast || (dinnerE != null && dinnerE.status != 'planned');
     final carb = state.carbDays.contains(day) || (dinnerE?.carbDay ?? false);
-    double himK = 0, himP = 0, herK = 0, herP = 0;
-    for (final e in entries) {
-      final d = e.dishId == null ? null : dishById[e.dishId];
-      if (d == null || e.status == 'skipped') continue;
-      himK += himPlate(d).kcal;
-      himP += himPlate(d).proteinG;
-      herK += herPlate(d).kcal;
-      herP += herPlate(d).proteinG;
-    }
-    final label = DateFormat('EEEE d MMM', Localizations.localeOf(context).toLanguageTag()).format(day);
+    final himPerson = state.ctx!.people.where((x) => x.id == 'him').firstOrNull;
+    final herPerson = state.ctx!.people.where((x) => x.id == 'her').firstOrNull;
+    final him = himPerson == null ? const PlateNumbers(0, 0) : dayTotals(entries, dishById, himPerson);
+    final her = herPerson == null ? const PlateNumbers(0, 0) : dayTotals(entries, dishById, herPerson);
+    final herUnder = herPerson == null ? null : kcalUnder(entries, dishById, herPerson);
+    final himK = him.kcal, himP = him.proteinG, herK = her.kcal, herP = her.proteinG;
+    final label = fmtDate(context, 'EEEE d MMM', day);
 
     Widget dinnerTile() => Row(children: [
           if (dinner != null) DishPhoto(dishId: dinner.id, proteinType: dinner.proteinType, size: 56),
@@ -877,11 +919,23 @@ class _ReviewDay extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Wrap(spacing: 12, children: [
-                Text(context.tr('Abdelrahman ${himK.round()} kcal · ${himP.round()} g', 'عبد الرحمن ${himK.round()} سعرة · ${himP.round()} جم'),
+                Text(context.tr('Abdelrahman ${fmtInt(context, himK)} kcal · ${fmtInt(context, himP)} g', 'عبد الرحمن ${fmtInt(context, himK)} سعرة · ${fmtInt(context, himP)} جم'),
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.him)),
-                Text(context.tr('Reem ${herK.round()} kcal · ${herP.round()} g', 'ريم ${herK.round()} سعرة · ${herP.round()} جم'),
+                Text(context.tr('Reem ${fmtInt(context, herK)} kcal · ${fmtInt(context, herP)} g', 'ريم ${fmtInt(context, herK)} سعرة · ${fmtInt(context, herP)} جم'),
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.her)),
               ]),
+            ),
+          if (herUnder != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                context.tr(
+                  'Reem is about ${fmtInt(context, herUnder)} kcal under ${fmtInt(context, herPerson?.kcalMin ?? defaultHerKcalMin)}: add a snack or her carb side',
+                  'ريم ناقصها حوالي ${fmtInt(context, herUnder)} سعرة عن ${fmtInt(context, herPerson?.kcalMin ?? defaultHerKcalMin)}: زوّدي سناك أو النشويات بتاعتها',
+                ),
+                key: const ValueKey('her-kcal-hint'),
+                style: const TextStyle(fontSize: 12, color: AppColors.saffron),
+              ),
             ),
         ]),
       ),
@@ -890,7 +944,6 @@ class _ReviewDay extends StatelessWidget {
   }
 
   Future<void> _pickSwap(BuildContext context) async {
-    final loc = Localizations.localeOf(context).toLanguageTag();
     final others = [for (final e in state.dinners.entries) if (e.key != day) e];
     final picked = await showModalBottomSheet<DateTime>(
       context: context,
@@ -900,9 +953,9 @@ class _ReviewDay extends StatelessWidget {
           for (final e in others)
             ListTile(
               minTileHeight: 56,
-              title: Text(DateFormat('EEEE d MMM', loc).format(e.key)),
+              title: Text(fmtDate(c, 'EEEE d MMM', e.key)),
               subtitle: Text(dishById[e.value] == null ? '' : dishTitle(context, dishById[e.value]!)),
-              onTap: () => Navigator.pop(c, e.key),
+              onTap: () => popOnce(c, e.key),
             ),
         ]),
       ),
@@ -911,28 +964,14 @@ class _ReviewDay extends StatelessWidget {
   }
 
   Future<void> _pickReplacement(BuildContext context, Dish current) async {
-    final alts = state.deck!.alternativesFor(current.id, inUse: state.dinners.values.toSet());
-    final picked = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (c) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.7),
-          child: alts.isEmpty
-              ? Padding(padding: const EdgeInsets.all(24), child: Text(context.tr('No other dishes with this protein.', 'مفيش أطباق تانية بنفس البروتين.')))
-              : ListView(shrinkWrap: true, children: [
-                  for (final d in alts.take(30))
-                    ListTile(
-                      minTileHeight: 64,
-                      leading: DishPhoto(dishId: d.id, proteinType: d.proteinType, size: 48),
-                      title: Text(dishTitle(context, d), maxLines: 2, overflow: TextOverflow.ellipsis),
-                      subtitle: Text(d.activeMin == null ? '' : context.tr('${d.activeMin} min active', '${d.activeMin} دقيقة شغل فعلي')),
-                      onTap: () => Navigator.pop(c, d.id),
-                    ),
-                ]),
-        ),
-      ),
+    final inUse = state.dinners.values.toSet();
+    final same = state.deck!.alternativesFor(current.id, inUse: inUse);
+    final any = state.deck!.alternativesFor(current.id, inUse: inUse, anyProtein: true);
+    final picked = await showReplaceDinnerSheet(
+      context,
+      candidates: any,
+      suggested: {for (final d in same) d.id},
+      currentName: dishTitle(context, current),
     );
     if (picked != null) onReplace(picked);
   }
@@ -969,3 +1008,5 @@ class _BreakfastNote extends StatelessWidget {
     );
   }
 }
+
+

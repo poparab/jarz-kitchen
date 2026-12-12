@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/db/database.dart';
+import '../../core/l10n/fmt.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/tap_guard.dart';
+import '../planner/swipe/swipe_repository.dart' show swipeRepositoryProvider;
 import 'shop_aisles.dart';
 import 'shop_format.dart';
 import 'shop_repository.dart';
@@ -48,10 +52,40 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     final ui = ref.read(shopUiProvider);
     final r = await ref.read(shopRepositoryProvider).regenerate(week, includeBuffer: ui.buffer);
     if (!mounted) return;
+    final notes = r.notes.isEmpty ? '' : '. ${r.notes.join('. ')}';
+    if (r.inserted == 0 && r.updated == 0 && r.removed == 0) {
+      _snack('${context.tr('List is up to date', 'القائمة محدّثة')}$notes');
+      return;
+    }
     _snack(context.tr('Added ${r.inserted}, updated ${r.updated}, removed ${r.removed}',
-        'تمت إضافة ${r.inserted}، وتحديث ${r.updated}، وحذف ${r.removed}') +
-        (r.notes.isEmpty ? '' : '. ${r.notes.join('. ')}'));
+        'تمت إضافة ${r.inserted}، وتحديث ${r.updated}، وحذف ${r.removed}') + notes);
   }
+
+  final _buildGuard = OnceGuard();
+
+  /// Empty week: confirm the plan as it is (this builds the list and the prep sessions), or send
+  /// the user to plan the week first.
+  Future<void> _build(DateTime week) => _buildGuard.run(() async {
+        setState(() {});
+        final repo = ref.read(swipeRepositoryProvider);
+        final router = GoRouter.of(context);
+        final messenger = ScaffoldMessenger.of(context);
+        final needPlan = context.tr('Plan the week first', 'خطط الأسبوع الأول');
+        final done = context.tr('Week confirmed: the shopping list is built', 'الأسبوع اتأكد: قائمة التسوق اتبنت');
+        final buffer = ref.read(shopUiProvider).buffer;
+        try {
+          final entries = await repo.weekEntries(week);
+          if (!entries.any((e) => e.slot == 'dinner' && e.dishId != null)) {
+            messenger.showSnackBar(SnackBar(content: Text(needPlan)));
+            router.go('/plan');
+            return;
+          }
+          await repo.confirmCurrent(week, includeBuffer: buffer);
+          messenger.showSnackBar(SnackBar(content: Text(done)));
+        } finally {
+          if (mounted) setState(() {});
+        }
+      });
 
   Future<void> _share(String text) async {
     if (text.isEmpty) {
@@ -190,6 +224,31 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       );
     }
 
+    if (items.isEmpty) {
+      return Column(children: [
+        header,
+        Expanded(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpace.l),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.shopping_cart_outlined, size: 40),
+                const SizedBox(height: AppSpace.s),
+                Text(context.tr('Confirm the week to build the list', 'أكد الأسبوع علشان القائمة تتبني'), style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
+                const SizedBox(height: AppSpace.m),
+                FilledButton.icon(
+                  key: const ValueKey('build-list'),
+                  onPressed: _buildGuard.running ? null : () => _build(week),
+                  icon: const Icon(Icons.playlist_add_check),
+                  label: Text(context.tr('Build', 'ابني القائمة')),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ]);
+    }
+
     return LayoutBuilder(builder: (context, c) {
       if (c.maxWidth >= 840) {
         final colW = (c.maxWidth / 4).clamp(280.0, 520.0);
@@ -247,7 +306,7 @@ class _Header extends ConsumerWidget {
           IconButton(
               tooltip: context.tr('Previous week', 'الأسبوع السابق'), onPressed: () => weekN.shift(-1), icon: const Icon(Icons.chevron_left)),
           Expanded(
-            child: Text(rangeLabel(week),
+            child: Text('${fmtDate(context, 'EEE d MMM', week)} - ${fmtDate(context, 'EEE d MMM', week.add(const Duration(days: 6)))}',
                 textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
           ),
           IconButton(tooltip: context.tr('Next week', 'الأسبوع التالي'), onPressed: () => weekN.shift(1), icon: const Icon(Icons.chevron_right)),
@@ -288,13 +347,13 @@ class _Header extends ConsumerWidget {
               Expanded(
                 child: Text(
                   spend.pricedCount == 0
-                      ? context.tr('No prices yet. Tap an item to add what you paid.',
-                          'لسه مفيش أسعار. اضغط على الصنف مطولاً وسجّل اللي دفعته.')
+                      ? context.tr('Tick when bought. Use the menu (three dots) to add a price.',
+                          'علّم الصنف لما تشتريه. استخدم القائمة (النقط التلات) علشان تسجّل السعر.')
                       : context.tr(
-                          'This week ${spend.thisWeek.round()} EGP (${spend.pricedCount}/${spend.totalCount} priced)'
-                              '${spend.lastWeek > 0 ? ' | last week ${spend.lastWeek.round()} EGP (${delta >= 0 ? '+' : ''}${delta.round()})' : ''}',
-                          'هذا الأسبوع ${spend.thisWeek.round()} ج.م (${spend.pricedCount}/${spend.totalCount} مسعّر)'
-                              '${spend.lastWeek > 0 ? ' | الأسبوع الماضي ${spend.lastWeek.round()} ج.م (${delta >= 0 ? '+' : ''}${delta.round()})' : ''}'),
+                          'This week ${fmtInt(context, spend.thisWeek)} EGP (${spend.pricedCount}/${spend.totalCount} priced)'
+                              '${spend.lastWeek > 0 ? ' | last week ${fmtInt(context, spend.lastWeek)} EGP (${delta >= 0 ? '+' : ''}${fmtInt(context, delta)})' : ''}',
+                          'الأسبوع ده ${fmtInt(context, spend.thisWeek)} ج.م (${spend.pricedCount}/${spend.totalCount} مسعّر)'
+                              '${spend.lastWeek > 0 ? ' | الأسبوع اللي فات ${fmtInt(context, spend.lastWeek)} ج.م (${delta >= 0 ? '+' : ''}${fmtInt(context, delta)})' : ''}'),
                 ),
               ),
             ]),
@@ -350,7 +409,7 @@ class _ShopSection extends StatelessWidget {
         padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.m, AppSpace.s, AppSpace.s, 0),
         child: Row(children: [
           Expanded(
-            child: Text(context.tr('${shopLabelsEn[shop]}  ${shopShortAr[shop]}  ($left left)', '${shopLabelsAr[shop]}  ($left متبقي)'),
+            child: Text(context.tr('${shopLabelsEn[shop]}  (${fmtInt(context, left)} left)', '${shopLabelsAr[shop]}  (${fmtInt(context, left)} متبقي)'),
                 style: theme.textTheme.titleSmall),
           ),
           IconButton(tooltip: context.tr('Share ${shopLabelsEn[shop]} list', 'مشاركة قائمة ${shopLabelsAr[shop]}'), onPressed: onShare, icon: const Icon(Icons.ios_share)),
@@ -376,7 +435,7 @@ class _ShopSection extends StatelessWidget {
                 ),
               )
             : ListView.builder(
-                padding: const EdgeInsets.only(bottom: 96),
+                padding: const EdgeInsets.only(bottom: 128), // clear of the Add item button, so the last row's menu stays tappable
                 itemCount: rows.length,
                 itemBuilder: (_, k) {
                   final row = rows[k];
@@ -421,7 +480,7 @@ class _ShopSection extends StatelessWidget {
                           Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
                             if (q.isNotEmpty) Text(q, style: theme.textTheme.titleSmall),
                             if (i.priceEgp != null)
-                              Text(context.tr('${i.priceEgp!.round()} EGP', '${i.priceEgp!.round()} ج.م'), style: theme.textTheme.bodySmall),
+                              Text(context.tr('${fmtInt(context, i.priceEgp!)} EGP', '${fmtInt(context, i.priceEgp!)} ج.م'), style: theme.textTheme.bodySmall),
                           ]),
                           PopupMenuButton<String>(
                             tooltip: context.tr('Item options', 'خيارات الصنف'),
@@ -530,12 +589,12 @@ class _ItemDialogState extends State<_ItemDialog> {
         ]),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.tr('Cancel', 'إلغاء'))),
+        TextButton(onPressed: () => popOnce(context), child: Text(context.tr('Cancel', 'إلغاء'))),
         FilledButton(
           onPressed: () {
             final name = _name.text.trim();
             if (name.isEmpty) return;
-            Navigator.pop(
+            popOnce(
               context,
               _ItemForm(name, double.tryParse(_qty.text.trim().replaceAll(',', '.')), _unit.isEmpty ? null : _unit, _shop,
                   double.tryParse(_price.text.trim().replaceAll(',', '.'))),

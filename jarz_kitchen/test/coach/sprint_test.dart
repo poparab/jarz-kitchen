@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:jarz_kitchen/core/data/settings_repo.dart';
 import 'package:jarz_kitchen/core/db/database.dart';
 import 'package:jarz_kitchen/core/providers.dart';
@@ -12,6 +13,7 @@ import 'package:jarz_kitchen/features/coach/sprint_repository.dart';
 import 'package:jarz_kitchen/features/today/sprint_today_card.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting('ar'));
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final s01 = defaultSprintList.single;
 

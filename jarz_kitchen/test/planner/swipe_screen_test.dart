@@ -73,7 +73,7 @@ void main() {
     await tester.tap(find.text('Never'));
     await settle(tester);
     expect(deck.neverIds, {victim});
-    expect(find.textContaining('Never again'), findsOneWidget);
+    expect(find.textContaining('Never offer again'), findsOneWidget);
 
     await tester.tap(find.text('Undo').first);
     await settle(tester);

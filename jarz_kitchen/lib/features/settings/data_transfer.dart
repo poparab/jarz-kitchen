@@ -85,8 +85,10 @@ Future<void> savePersonTargets(
   int? fiberMin,
   double? goalKg,
   required List<String> exclusions,
+  String? name,
 }) =>
     (db.update(db.people)..where((p) => p.id.equals(id))).write(PeopleCompanion(
+      name: name == null || name.trim().isEmpty ? const Value.absent() : Value(name.trim()),
       kcalMin: Value(kcalMin),
       kcalMax: Value(kcalMax),
       proteinMinG: Value(proteinMin),

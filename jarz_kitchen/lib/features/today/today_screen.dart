@@ -2,14 +2,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
+import '../../core/clock.dart';
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/media/media.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/tap_guard.dart';
 import '../../core/widgets/person_chip.dart';
 import '../../core/sync/backend.dart';
 import '../auth/sign_in_panel.dart';
@@ -22,8 +23,12 @@ import '../track/track_screen.dart' show verdictColor, verdictLabelOf;
 import '../track/track_widgets.dart';
 import '../track/trend_math.dart';
 import '../cook/dish_status.dart';
+import '../cook/service_widgets.dart' show serviceText;
+import '../../core/l10n/fmt.dart' show fmtInt, fmtList, fmtTime;
 import '../planner/swipe/swipe_repository.dart';
 import '../planner/swipe/swipe_state.dart' show swipeRoute;
+import '../prep/prep_constants.dart';
+import '../prep/prep_summary.dart';
 import 'mise_cards.dart';
 import 'sprint_today_card.dart';
 import 'service_on_today.dart';
@@ -48,7 +53,8 @@ class TodayScreen extends ConsumerWidget {
     final person = ref.watch(_personProvider);
     final people = ref.watch(peopleProvider).value ?? const <Person>[];
     ref.watch(healthAutoSyncProvider);
-    final now = DateTime.now();
+    // One clock: the screen moves on at midnight, at 17:00, at 20:30 and on resume without a restart.
+    final now = ref.watch(clockProvider);
     final name = (person == him || person == her) ? PersonChip.localizedLabel(context, person) : personById(people, person)?.name;
     final isWeekend = now.weekday == DateTime.friday || now.weekday == DateTime.saturday;
 
@@ -66,7 +72,7 @@ class TodayScreen extends ConsumerWidget {
       BreakfastFeedbackCard(person: person),
       _WeighInCard(person: person),
       const SprintTodayCard(),
-      if (isWeekend) _PrepDayCard(weekday: now.weekday),
+      if (isWeekend && _prepDayCardDue(now)) _PrepDayCard(weekday: now.weekday),
       const _MealsCard(),
       const _TrainCard(),
       _StepsWaterCard(person: person),
@@ -90,6 +96,9 @@ class TodayScreen extends ConsumerWidget {
   }
 }
 
+/// Friday's prep card stays until the prep night is over; Saturday's until the evening.
+bool _prepDayCardDue(DateTime now) => now.weekday == DateTime.friday ? now.hour < 22 : now.hour < 21;
+
 // ------------------------------------------------------------------ plan next week
 
 /// Wednesday to Friday: time to plan the week that starts on the coming Friday (today on Friday).
@@ -102,7 +111,7 @@ class _PlanNextWeekCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final week = _comingFriday(DateTime.now());
+    final week = _comingFriday(ref.watch(clockProvider));
     if (ref.watch(confirmStampProvider(week)) != null) return const SizedBox.shrink();
     return SectionCard(
       title: context.tr('Plan next week', 'خطط الأسبوع الجاي'),
@@ -128,9 +137,8 @@ class _DinnerCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final entries = (ref.watch(planDayProvider(today())).value ?? const <PlanEntry>[]).where((e) => e.slot == 'dinner').toList();
-    final dishes = ref.watch(dishesByIdProvider).value ?? const <String, Dish>{};
-    final theme = Theme.of(context);
+    final today = ref.watch(todayProvider);
+    final entries = (ref.watch(planDayProvider(today)).value ?? const <PlanEntry>[]).where((e) => e.slot == 'dinner').toList();
     if (entries.isEmpty) {
       return SectionCard(
         title: context.tr('Tonight\'s dinner', 'عشاء النهارده'),
@@ -142,40 +150,85 @@ class _DinnerCard extends ConsumerWidget {
         ]),
       );
     }
-    final e = entries.first;
+    // Every dinner entry is shown and can be marked (an extra dinner or a reheat is not hidden).
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (var i = 0; i < entries.length; i++) _DinnerEntryCard(entry: entries[i], first: i == 0),
+    ]);
+  }
+}
+
+class _DinnerEntryCard extends ConsumerWidget {
+  const _DinnerEntryCard({required this.entry, required this.first});
+  final PlanEntry entry;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final e = entry;
+    final now = ref.watch(clockProvider);
+    final dishes = ref.watch(dishesByIdProvider).value ?? const <String, Dish>{};
+    final theme = Theme.of(context);
     final dish = e.dishId == null ? null : dishes[e.dishId];
     final title = dish != null ? dishTitle(context, dish) : (e.freeText ?? context.tr('Dinner', 'العشاء'));
+    final cardTitle = first ? context.tr('Tonight\'s dinner', 'عشاء النهارده') : context.tr('Also tonight', 'كمان النهارده');
     final tasks = dish == null
         ? const <PrepTask>[]
         : decodeList(dish.prepTasksJson, PrepTask.fromJson).where((t) => t.when == 'cook_day' || t.when == 'at_thaw').toList();
+    final guard = _statusGuard;
+    final menu = PopupMenuButton<String>(
+      tooltip: context.tr('Mark', 'علّم'),
+      onSelected: (s) => guard.run(() => setPlanStatus(ref.read(dbProvider), e.id, s)),
+      itemBuilder: (_) => [
+        // "Cooked" only after the Cook flow is done or when it is being corrected, never next to the Cook button.
+        if (e.status != 'planned') PopupMenuItem(value: 'cooked', child: Text(context.tr('We cooked it', 'طبخناه'))),
+        PopupMenuItem(value: 'eaten_out', child: Text(context.tr('Ate out', 'أكلنا برّه'))),
+        PopupMenuItem(value: 'skipped', child: Text(context.tr('Skipped', 'اتخطّى'))),
+        PopupMenuItem(value: 'planned', child: Text(context.tr('Back to planned', 'رجّعه للمخطط'))),
+      ],
+    );
+    // Cooked: one quiet row, no checklist and steps to scroll past.
+    if (e.status == 'cooked') {
+      return SectionCard(
+        title: cardTitle,
+        icon: Icons.dinner_dining,
+        trailing: menu,
+        child: Row(children: [
+          const Icon(Icons.check_circle, color: AppColors.herb),
+          const SizedBox(width: AppSpace.s),
+          Expanded(child: Text('${context.tr('Cooked', 'اتطبخ')}: $title', style: theme.textTheme.titleMedium)),
+          if (dish != null) TextButton(onPressed: () => context.push('/cook/${dish.id}'), child: Text(context.tr('Open recipe', 'افتح الوصفة'))),
+        ]),
+      );
+    }
     Widget who(String w, String fallback) {
-      final mine = tasks.where((t) => t.who == w).map((t) => t.title).toList();
+      final mine = tasks.where((t) => t.who == w).map((t) => serviceText(context, t.title, t.titleAr)).toList();
       final color = w == her ? AppColors.her : AppColors.him;
       return Padding(
         padding: const EdgeInsets.only(top: 4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.circle, size: 10, color: color),
           const SizedBox(width: 8),
-          Expanded(child: Text('${personLabelOf(context, w)}: ${mine.isEmpty ? fallback : mine.join(context.tr(', ', '، '))}')),
+          Expanded(child: Text('${personLabelOf(context, w)}: ${mine.isEmpty ? fallback : fmtList(context, mine)}')),
         ]),
       );
     }
 
-    final eitherTasks = tasks.where((t) => t.who == 'either').map((t) => t.title).toList();
+    final eitherTasks = tasks.where((t) => t.who == 'either').map((t) => serviceText(context, t.title, t.titleAr)).toList();
+    final cook = dish == null || dinnerPrimaryAction(status: e.status, now: now) != 'cook'
+        ? null
+        : SizedBox(
+            width: double.infinity,
+            height: 60,
+            child: FilledButton.icon(
+              onPressed: () => context.push('/cook/${dish.id}'),
+              icon: const Icon(Icons.local_fire_department),
+              label: Text(context.tr('Cook', 'اطبخ'), style: const TextStyle(fontSize: 18)),
+            ),
+          );
     return SectionCard(
-      title: context.tr('Tonight\'s dinner', 'عشاء النهارده'),
+      title: cardTitle,
       icon: Icons.dinner_dining,
-      trailing: PopupMenuButton<String>(
-        tooltip: context.tr('Mark', 'علّم'),
-        onSelected: (s) => setPlanStatus(ref.read(dbProvider), e.id, s),
-        itemBuilder: (_) => [
-          // "Cooked" only after the Cook flow is done or when it is being corrected, never next to the Cook button.
-          if (e.status != 'planned') PopupMenuItem(value: 'cooked', child: Text(context.tr('We cooked it', 'طبخناه'))),
-          PopupMenuItem(value: 'eaten_out', child: Text(context.tr('Ate out', 'أكلنا برّه'))),
-          PopupMenuItem(value: 'skipped', child: Text(context.tr('Skipped', 'اتخطّى'))),
-          PopupMenuItem(value: 'planned', child: Text(context.tr('Back to planned', 'رجّعه للمخطط'))),
-        ],
-      ),
+      trailing: menu,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           if (dish != null) Padding(padding: const EdgeInsetsDirectional.only(end: AppSpace.m), child: DishPhoto(dishId: dish.id, proteinType: dish.proteinType, size: 64)),
@@ -187,34 +240,36 @@ class _DinnerCard extends ConsumerWidget {
           if (e.status != 'planned') Chip(avatar: const Icon(Icons.check_circle_outline, size: 18), label: Text(switch (e.status) { 'cooked' => context.tr('Cooked', 'اتطبخ'), 'eaten_out' => context.tr('Ate out', 'أكلنا برّه'), _ => context.tr('Skipped', 'اتخطّى') }), visualDensity: VisualDensity.compact),
           if (e.carbDay) Chip(label: Text(context.tr('Carb side day', 'يوم النشويات')), visualDensity: VisualDensity.compact),
         ]),
-        const SizedBox(height: AppSpace.s),
-        who(her, eitherTasks.isEmpty ? context.tr('chop the salad veg and set out the protein', 'تقطّع خضار السلطة وتطلّع البروتين') : eitherTasks.join(context.tr(', ', '، '))),
-        who(him, context.tr('cook it', 'يطبخه')),
-        if (dish != null) DinnerServiceSection(dish: dish, day: dateOnly(e.day)),
-        if (dish != null) ...[
-          const SizedBox(height: AppSpace.m),
+        // The Cook button comes first: it is the one action, and it must not sit below the checklist.
+        if (cook != null) ...[const SizedBox(height: AppSpace.s), cook],
+        if (dish != null && cook == null) ...[
+          const SizedBox(height: AppSpace.s),
           SizedBox(
             width: double.infinity,
-            height: 60,
-            child: dinnerPrimaryAction(status: e.status, now: DateTime.now()) == 'cook'
-                ? FilledButton.icon(
-                    onPressed: () => context.push('/cook/${dish.id}'),
-                    icon: const Icon(Icons.local_fire_department),
-                    label: Text(context.tr('Cook', 'اطبخ'), style: const TextStyle(fontSize: 18)),
-                  )
-                : OutlinedButton.icon(
-                    onPressed: () => context.push('/cook/${dish.id}'),
-                    icon: const Icon(Icons.local_fire_department_outlined),
-                    label: Text(e.status == 'cooked' ? context.tr('Open recipe', 'افتح الوصفة') : context.tr('Cook', 'اطبخ'), style: const TextStyle(fontSize: 18)),
-                  ),
+            height: 56,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/cook/${dish.id}'),
+              icon: const Icon(Icons.local_fire_department_outlined),
+              label: Text(context.tr('Cook', 'اطبخ'), style: const TextStyle(fontSize: 18)),
+            ),
           ),
         ],
+        const SizedBox(height: AppSpace.s),
+        who(her, eitherTasks.isEmpty ? context.tr('chop the salad veg and set out the protein', 'تقطّع خضار السلطة وتطلّع البروتين') : fmtList(context, eitherTasks)),
+        who(him, context.tr('cook it', 'يطبخه')),
+        if (dish != null) DinnerServiceSection(dish: dish, day: dateOnly(e.day)),
       ]),
     );
   }
 }
 
+/// One status change at a time (a double tap on "We cooked it" must not run twice).
+final _statusGuard = OnceGuard();
+
 // ------------------------------------------------------------------ rate
+
+/// Marks last night's dinner cooked or skipped, and rates; one at a time per tap.
+final _rateGuard = OnceGuard();
 
 class _RateCard extends ConsumerWidget {
   const _RateCard({required this.person});
@@ -222,9 +277,10 @@ class _RateCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final now = DateTime.now();
-    final tonight = ref.watch(planDayProvider(today())).value ?? const <PlanEntry>[];
-    final lastNight = ref.watch(planDayProvider(today().subtract(const Duration(days: 1)))).value ?? const <PlanEntry>[];
+    final now = ref.watch(clockProvider);
+    final today = ref.watch(todayProvider);
+    final tonight = ref.watch(planDayProvider(today)).value ?? const <PlanEntry>[];
+    final lastNight = ref.watch(planDayProvider(today.subtract(const Duration(days: 1)))).value ?? const <PlanEntry>[];
     final ratings = ref.watch(ratingsProvider).value ?? const <Rating>[];
     final dishes = ref.watch(dishesByIdProvider).value ?? const <String, Dish>{};
 
@@ -235,50 +291,90 @@ class _RateCard extends ConsumerWidget {
       return null;
     }
 
-    Rating? ratedBy(PlanEntry e) {
+    Rating? ratedBy(PlanEntry e, String who) {
       for (final r in ratings) {
-        if (r.person == person && r.dishId == e.dishId && dateOnly(r.day) == dateOnly(e.day)) return r;
+        if (r.person == who && r.dishId == e.dishId && dateOnly(r.day) == dateOnly(e.day)) return r;
       }
       return null;
     }
 
-    // Tonight's dinner is ratable once cooked or after 20:00; otherwise last night's.
+    // Tonight's dinner is ratable once cooked or from 20:30. Last night's only when it was cooked; a
+    // dinner nobody marked asks "Did you cook it?" first (a rating for a dinner that never happened
+    // would skew what returns next month).
     final t = dinner(tonight);
     final l = dinner(lastNight);
     final tonightReady = t != null && tonightRatable(status: t.status, now: now);
     // Before cooking, Cook is the only primary action: no rating card competes with it.
     if (t != null && !tonightReady) return const SizedBox.shrink();
-    final candidates = <PlanEntry>[if (tonightReady) t, ?l];
-    final ratedAt = [for (final c in candidates) ratedBy(c)?.updatedAt];
+    final lastKind = l == null ? LastNightKind.none : lastNightKind(l.status);
+    final candidates = <PlanEntry>[if (tonightReady) t, if (l != null && lastKind != LastNightKind.none) l];
+    final ratedAt = [for (final c in candidates) ratedBy(c, person)?.updatedAt];
     final targetIdx = firstUnratedIndex(ratedAt);
+    final partner = partnerOf(person);
     if (targetIdx == null) {
-      // Everything is rated: confirm the dish rated most recently (the one the user just rated),
-      // never simply the first candidate (that was tonight's, which made the card name the wrong dish).
+      if (candidates.isEmpty) return const SizedBox.shrink();
+      // Everything is rated: confirm the dish rated most recently (the one the user just rated).
       final doneIdx = latestRatedIndex(ratedAt);
       final done = doneIdx == null ? null : candidates[doneIdx];
       final doneDish = done == null ? null : dishes[done.dishId];
-      final verdict = done == null ? '' : verdictLabelOf(context, ratedBy(done)?.verdict ?? '');
-      final doneTonight = done != null && dateOnly(done.day) == today();
+      final verdict = done == null ? '' : verdictLabelOf(context, ratedBy(done, person)?.verdict ?? '');
+      final doneTonight = done != null && dateOnly(done.day) == today;
+      final waiting = done != null && ratedBy(done, partner) == null;
+      final dishName = doneDish == null ? context.tr('dinner', 'العشاء') : dishTitle(context, doneDish);
       return SectionCard(
         title: doneTonight ? context.tr('Rate tonight\'s dinner', 'قيّم عشاء النهارده') : context.tr('Rate last night', 'قيّم عشاء إمبارح'),
         icon: Icons.thumbs_up_down_outlined,
         child: Text(done == null
             ? context.tr('No dinner was planned last night.', 'مكانش فيه عشاء متخطط إمبارح.')
-            : context.tr(
-                'Rated: ${doneDish == null ? 'dinner' : doneDish.name} ($verdict). Thank you.',
-                'تم التقييم: ${doneDish == null ? 'العشاء' : dishTitle(context, doneDish)} ($verdict). شكرًا.')),
+            : waiting
+                ? context.tr('Rated: $dishName ($verdict). Waiting for ${personLabelOf(context, partner)}.', 'تم التقييم: $dishName ($verdict). مستنيين ${personLabelOf(context, partner)}.')
+                : context.tr('Rated: $dishName ($verdict). Thank you.', 'تم التقييم: $dishName ($verdict). شكرًا.')),
       );
     }
-    final target = candidates[targetIdx];
-    final entry = target;
+    final entry = candidates[targetIdx];
     final dish = dishes[entry.dishId];
-    final isTonight = dateOnly(entry.day) == today();
+    final isTonight = dateOnly(entry.day) == today;
+    final dishName = dish != null ? dishTitle(context, dish) : context.tr('Dinner', 'العشاء');
+    if (!isTonight && lastNightKind(entry.status) == LastNightKind.askCooked) {
+      return SectionCard(
+        title: context.tr('Did you cook it?', 'طبختوه؟'),
+        icon: Icons.help_outline,
+        accent: AppColors.saffron,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(dishName, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 4),
+          Text(context.tr('Last night\'s dinner was never marked. Rating comes after.', 'عشاء إمبارح محدش علّمه. التقييم بييجي بعد كده.')),
+          const SizedBox(height: AppSpace.m),
+          Row(children: [
+            Expanded(
+              child: SizedBox(
+                height: 56,
+                child: FilledButton.tonal(
+                  onPressed: () => _rateGuard.run(() => setPlanStatus(ref.read(dbProvider), entry.id, 'cooked')),
+                  child: Text(context.tr('Yes, we cooked it', 'أيوه، طبخناه'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpace.s),
+            Expanded(
+              child: SizedBox(
+                height: 56,
+                child: OutlinedButton(
+                  onPressed: () => _rateGuard.run(() => setPlanStatus(ref.read(dbProvider), entry.id, 'skipped')),
+                  child: Text(context.tr('No', 'لأ'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ),
+          ]),
+        ]),
+      );
+    }
     return SectionCard(
       title: isTonight ? context.tr('Rate tonight\'s dinner', 'قيّم عشاء النهارده') : context.tr('Rate last night', 'قيّم عشاء إمبارح'),
       icon: Icons.thumbs_up_down_outlined,
       accent: AppColors.saffron,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(dish != null ? dishTitle(context, dish) : context.tr('Dinner', 'العشاء'), style: Theme.of(context).textTheme.titleLarge),
+        Text(dishName, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 4),
         Text(context.tr('Keep it, tweak it or drop it? This decides what returns next month.', 'نخليه ولا نعدّله ولا نشيله؟ ده اللي بيحدد إيه يرجع الشهر الجاي.')),
         const SizedBox(height: AppSpace.m),
@@ -289,14 +385,14 @@ class _RateCard extends ConsumerWidget {
                 height: 56,
                 child: FilledButton.tonal(
                   style: FilledButton.styleFrom(foregroundColor: verdictColor(v), side: BorderSide(color: verdictColor(v))),
-                  onPressed: () async {
+                  onPressed: () => _rateGuard.run(() async {
                     final db = ref.read(dbProvider);
                     if (v == 'drop' && await wouldDropDish(db, entry.dishId!, {person: v})) {
                       if (!context.mounted) return;
-                      if (!await confirmDropDialog(context, dish != null ? dishTitle(context, dish) : context.tr('This dish', 'الأكلة دي'))) return;
+                      if (!await confirmDropDialog(context, dishName)) return;
                     }
                     await saveRating(db, entry.dishId!, person, v, day: entry.day);
-                  },
+                  }),
                   child: Text(verdictLabelOf(context, v), style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
               ),
@@ -316,17 +412,20 @@ class _MoveBagCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tomorrow = today().add(const Duration(days: 1));
+    final tomorrow = ref.watch(todayProvider).add(const Duration(days: 1));
     final bags = ref.watch(frozenBagsForDayProvider(DateTime(tomorrow.year, tomorrow.month, tomorrow.day))).value ?? const <FreezerBag>[];
     if (bags.isEmpty) {
+      // Say it once, and only when there is a dinner tomorrow that would have wanted a bag.
+      final dinners = (ref.watch(planDayProvider(tomorrow)).value ?? const <PlanEntry>[]).where((e) => e.slot == 'dinner' && e.dishId != null && e.status == 'planned');
+      if (dinners.isEmpty) return const SizedBox.shrink();
       return SectionCard(
-        title: context.tr('Tomorrow\'s bag', 'كيس بكره'),
+        title: context.tr('Tomorrow\'s bag', 'كيس بُكرة'),
         icon: Icons.ac_unit,
-        child: Text(context.tr('Nothing to move from the freezer for tomorrow.', 'مفيش حاجة تتنقل من الفريزر لبكره.')),
+        child: Text(context.tr('Nothing in the freezer for tomorrow: buy fresh.', 'مفيش حاجة في الفريزر لبُكرة: اشتري طازة.')),
       );
     }
     return SectionCard(
-      title: context.tr('Move tomorrow\'s bag to the fridge', 'انقل كيس بكره للتلاجة'),
+      title: context.tr('Move tomorrow\'s bag to the fridge', 'انقل كيس بُكرة للتلاجة'),
       icon: Icons.ac_unit,
       accent: AppColors.him,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -355,6 +454,9 @@ class _MoveBagCard extends ConsumerWidget {
 
 // ------------------------------------------------------------------ weigh-in
 
+/// One weigh-in sheet at a time (a double tap opened two).
+final _weighGuard = OnceGuard();
+
 class _WeighInCard extends ConsumerWidget {
   const _WeighInCard({required this.person});
   final String person;
@@ -362,14 +464,15 @@ class _WeighInCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final weighIns = ref.watch(weighInsProvider(person)).value ?? const <WeighIn>[];
-    final nowD = today();
+    final nowD = ref.watch(todayProvider);
     final todays = weighIns.where((w) => dateOnly(w.day) == nowD).toList();
     final color = personColor(person);
     final db = ref.read(dbProvider);
     final messenger = ScaffoldMessenger.of(context);
 
-    Future<void> log(WeighIn? last) async {
-      final r = await askWeighIn(context, person, lastKg: last?.kg, lastWaist: last?.waistCm);
+    final startKg = personById(ref.watch(peopleProvider).value ?? const <Person>[], person)?.startKg;
+    Future<void> log(WeighIn? last) => _weighGuard.run(() async {
+      final r = await askWeighIn(context, person, lastKg: last?.kg, lastWaist: last?.waistCm, startKg: startKg);
       if (r == null || !context.mounted) return;
       final before = todays.isEmpty ? null : todays.first;
       await saveWeighIn(db, person, r.kg, waistCm: r.waist);
@@ -391,7 +494,7 @@ class _WeighInCard extends ConsumerWidget {
           },
         ),
       ));
-    }
+    });
 
     if (todays.isNotEmpty) {
       final w = todays.first;
@@ -408,7 +511,7 @@ class _WeighInCard extends ConsumerWidget {
         ),
       );
     }
-    final show = showWeighInCard(now: DateTime.now(), weighInDays: [for (final w in weighIns) w.day]);
+    final show = showWeighInCard(now: ref.watch(clockProvider), weighInDays: [for (final w in weighIns) w.day]);
     if (!show) return const SizedBox.shrink();
     final last = weighIns.isEmpty ? null : weighIns.last;
     return SectionCard(
@@ -437,23 +540,44 @@ class _WeighInCard extends ConsumerWidget {
 
 // ------------------------------------------------------------------ prep day
 
-class _PrepDayCard extends StatelessWidget {
+class _PrepDayCard extends ConsumerWidget {
   const _PrepDayCard({required this.weekday});
   final int weekday;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final friday = weekday == DateTime.friday;
+    final today = ref.watch(todayProvider);
+    final week = prepWeekStart(today);
+    final sum = ref.watch(prepSummaryProvider((fridayOfWeek: week, kind: friday ? 'friday' : 'saturday'))).value;
+    final dishes = ref.watch(dishesByIdProvider).value ?? const <String, Dish>{};
+    final tonight = (ref.watch(planDayProvider(today)).value ?? const <PlanEntry>[]).where((e) => e.slot == 'dinner' && e.dishId != null).firstOrNull;
+    final tonightDish = tonight == null ? null : dishes[tonight.dishId];
+    final String body;
+    if (sum == null) {
+      body = friday
+          ? context.tr('Shop, portion, marinate and freeze the week: about $fridayStartText to $fridayEndText.', 'شراء وتقسيم وتتبيل وتفريز الأسبوع: من $fridayStartText لحد $fridayEndText تقريبًا.')
+          : context.tr('Nothing to prep this morning.', 'مفيش تجهيز الصبح.');
+    } else if (sum.isEmpty) {
+      body = tonightDish == null
+          ? context.tr('No prep this morning.', 'مفيش تجهيز الصبح.')
+          : context.tr('No prep this morning. Chef\'s night: ${dishTitle(context, tonightDish)}.', 'مفيش تجهيز الصبح. ليلة الشيف: ${dishTitle(context, tonightDish)}.');
+    } else if (sum.past) {
+      body = context.tr('Past, not prepped: its jobs moved to the next session.', 'عدّى من غير تجهيز: شغله اتنقل للجلسة الجاية.');
+    } else if (sum.doneCount >= sum.taskCount) {
+      body = context.tr('Prep is done.', 'التجهيز خلص.');
+    } else {
+      final start = sum.startAt == null ? '' : context.tr(' Starts ${fmtTime(context, sum.startAt!)}.', ' بيبدأ ${fmtTime(context, sum.startAt!)}.');
+      final left = sum.taskCount - sum.doneCount;
+      body = '${prepSummaryText(context, sum, nounEn: sum.doneCount > 0 ? 'jobs, $left left' : 'jobs', nounAr: sum.doneCount > 0 ? 'شغلانة، فاضل $left' : 'شغلانة')}.$start'
+          '${friday ? context.tr(' Reem preps and packs, Abdelrahman cooks.', ' ريم بتجهّز وتعبّي وعبد الرحمن بيطبخ.') : ''}';
+    }
     return SectionCard(
-      title: friday ? context.tr('Prep night', 'ليلة التجهيز') : context.tr('Short prep, then chef\'s night', 'تجهيز خفيف وبعدين ليلة الشيف'),
+      title: friday ? context.tr('Prep night', 'ليلة التجهيز') : (sum != null && sum.isEmpty ? context.tr('Chef\'s night', 'ليلة الشيف') : context.tr('Short prep, then chef\'s night', 'تجهيز خفيف وبعدين ليلة الشيف')),
       icon: Icons.kitchen,
       onTap: () => context.push('/prep'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(friday
-            ? context.tr('Shop, portion, marinate and freeze the week: about 17:00 to 20:30. Reem preps and packs, Abdelrahman cooks.',
-                'شراء وتقسيم وتتبيل وتفريز الأسبوع: من 5 العصر لحد 8:30 تقريبًا. ريم بتجهّز وتعبّي وعبد الرحمن بيطبخ.')
-            : context.tr('About an hour: snacks, labneh, Sunday\'s office box. Then cook the dish worth cooking properly.',
-                'حوالي ساعة: سناكس ولبنة وبوكس مكتب الأحد. وبعدين اطبخ الأكلة اللي تستاهل.')),
+        Text(body),
         const SizedBox(height: AppSpace.s),
         SizedBox(
           width: double.infinity,
@@ -479,7 +603,7 @@ class _MealsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final entries = ref.watch(planDayProvider(today())).value ?? const <PlanEntry>[];
+    final entries = ref.watch(planDayProvider(ref.watch(todayProvider))).value ?? const <PlanEntry>[];
     final dishes = ref.watch(dishesByIdProvider).value ?? const <String, Dish>{};
     String label(PlanEntry e) => dishes[e.dishId] != null ? dishTitle(context, dishes[e.dishId]!) : (e.freeText ?? '');
     final rows = <(String, String, Dish?)>[];
@@ -506,7 +630,8 @@ class _MealsCard extends ConsumerWidget {
                   Padding(
                   padding: const EdgeInsetsDirectional.symmetric(vertical: 3),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    SizedBox(width: 92, child: Text(r.$1, style: const TextStyle(fontWeight: FontWeight.w600))),
+                    ConstrainedBox(constraints: const BoxConstraints(minWidth: 64, maxWidth: 120), child: Text(r.$1, style: const TextStyle(fontWeight: FontWeight.w600))),
+                    const SizedBox(width: 8),
                     Expanded(child: Text(r.$2)),
                   ]),
                 ),
@@ -522,7 +647,7 @@ class _TrainCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final now = DateTime.now();
+    final now = ref.watch(clockProvider);
     final schedule = ref.watch(scheduleProvider).value ?? TrainSchedule.defaults;
     final start = ref.watch(programStartProvider).value ?? kDefaultProgramStart;
     final ack = ref.watch(phaseAckProvider).value;
@@ -564,13 +689,12 @@ class _StepsWaterCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final metrics = ref.watch(metricsProvider(person)).value ?? const <DailyMetric>[];
     final byDay = <DateTime, int>{for (final m in metrics) if (m.steps != null) dateOnly(m.day): m.steps!};
-    final now = today();
+    final now = ref.watch(todayProvider);
     final steps = byDay[now] ?? 0;
     final tier = stepTier(averageSteps(byDay, now));
     final water = metrics.where((m) => dateOnly(m.day) == now).map((m) => m.waterL ?? 0).fold<double>(0, (a, b) => a + b);
     final color = personColor(person);
-    final nf = NumberFormat.decimalPattern();
-    Future<void> addWater(double l) => saveMetric(ref.read(dbProvider), person, now, waterL: double.parse((water + l).toStringAsFixed(2)));
+    Future<void> addWater(double l) => saveMetric(ref.read(dbProvider), person, now, addWaterL: l);
     return SectionCard(
       title: context.tr('Steps and water', 'الخطوات والمياه'),
       icon: Icons.directions_walk,
@@ -578,7 +702,7 @@ class _StepsWaterCard extends ConsumerWidget {
       onTap: () => context.go('/track'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(context.tr('${nf.format(steps)} / ${nf.format(tier.target)} steps', '${nf.format(steps)} / ${nf.format(tier.target)} خطوة'), style: Theme.of(context).textTheme.titleMedium)),
+          Expanded(child: Text(context.tr('${fmtInt(context, steps)} / ${fmtInt(context, tier.target)} steps', '${fmtInt(context, steps)} / ${fmtInt(context, tier.target)} خطوة'), style: Theme.of(context).textTheme.titleMedium)),
         ]),
         const SizedBox(height: 4),
         ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: (steps / tier.target).clamp(0.0, 1.0), minHeight: 8, color: color)),

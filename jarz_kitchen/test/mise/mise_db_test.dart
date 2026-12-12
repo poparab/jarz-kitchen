@@ -12,6 +12,7 @@ import 'package:jarz_kitchen/core/providers.dart';
 import 'package:jarz_kitchen/features/planner/plan_repository.dart';
 import 'package:jarz_kitchen/features/planner/rules/auto_plan.dart';
 import 'package:jarz_kitchen/features/prep/prep_list.dart';
+import 'package:jarz_kitchen/features/prep/prep_summary.dart';
 import 'package:jarz_kitchen/features/prep/prep_repository.dart';
 import 'package:jarz_kitchen/features/prep/prep_stock.dart';
 import 'package:jarz_kitchen/features/prep/scheduler.dart';
@@ -288,7 +289,7 @@ void main() {
         }
         final r = scheduleSession(tasks, config: SchedulerConfig(shopWalkMin: kind == 'midweek' ? 0 : 30));
         expect(r.unscheduled, isEmpty, reason: kind);
-        if (kind == 'midweek') expect(r.makespan, lessThanOrEqualTo(midweekCapMin));
+        if (kind == 'midweek') expect(overrunOf(kind, r), greaterThanOrEqualTo(0));
       }
     });
   });

@@ -206,6 +206,31 @@ class SwipeRepository {
   }) async {
     final fri = dateOnly(week);
     await writeWeek(fri, dinners: dinners, breakfasts: breakfasts, carbDays: carbDays, snacks: snacks);
+    return _finish(fri, dinners: dinners.length, breakfasts: breakfasts.length, neverIds: neverIds, includeBuffer: includeBuffer, reminders: reminders);
+  }
+
+  /// Confirms the week as it is in the plan (a drafted week): house sauces, shopping list, prep
+  /// sessions (only those not started yet) and the confirm stamp. The plan entries stay untouched.
+  Future<ConfirmResult> confirmCurrent(DateTime week, {bool includeBuffer = false, bool reminders = true}) async {
+    final fri = dateOnly(week);
+    final entries = await weekEntries(fri);
+    return _finish(
+      fri,
+      dinners: entries.where((e) => e.slot == 'dinner' && e.dishId != null).length,
+      breakfasts: entries.where((e) => e.slot == 'breakfast' && e.dishId != null).length,
+      includeBuffer: includeBuffer,
+      reminders: reminders,
+    );
+  }
+
+  Future<ConfirmResult> _finish(
+    DateTime fri, {
+    required int dinners,
+    required int breakfasts,
+    Set<String> neverIds = const {},
+    bool includeBuffer = false,
+    bool reminders = true,
+  }) async {
     await ensureHouseSet(fri);
     final lib = LibraryRepository(db);
     for (final id in neverIds) {
@@ -226,7 +251,7 @@ class SwipeRepository {
       built.add(kind);
     }
     await _stamp(fri);
-    return ConfirmResult(dinners.length, breakfasts.length, neverIds.length, built, kept);
+    return ConfirmResult(dinners, breakfasts, neverIds.length, built, kept);
   }
 }
 

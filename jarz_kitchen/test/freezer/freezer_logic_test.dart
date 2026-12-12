@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jarz_kitchen/features/prep/prep_constants.dart';
 import 'package:jarz_kitchen/core/db/database.dart';
 import 'package:jarz_kitchen/core/models/models.dart';
 import 'package:jarz_kitchen/features/freezer/freezer_logic.dart';
@@ -67,7 +68,7 @@ void main() {
       final mon = planStorage(proteinType: 'chicken', packedOn: fri, cookDay: DateTime(2026, 12, 14));
       expect(mon.location, 'freezer');
       expect(mon.status, 'frozen');
-      expect(mon.useBy, fri.add(const Duration(days: freezerDays)));
+      expect(mon.useBy, fri.add(const Duration(days: freezerShelfDays)));
       final sat = planStorage(proteinType: 'chicken', packedOn: fri, cookDay: DateTime(2026, 12, 12));
       expect(sat.location, 'fridge');
       expect(sat.useBy, DateTime(2026, 12, 13));

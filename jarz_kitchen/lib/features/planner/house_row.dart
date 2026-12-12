@@ -9,6 +9,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/tap_guard.dart';
 import '../library/library_repository.dart';
 import '../library/library_widgets.dart' show tlabel;
 import '../prep/prep_list.dart' show isAssembly;
@@ -63,12 +64,21 @@ class HouseSaucesRow extends ConsumerWidget {
               minTileHeight: 56,
               title: Text(name(c)),
               subtitle: Text(tlabelRole(ctx, c.role)),
-              onTap: () => Navigator.pop(ctx, c.id),
+              onTap: () => popOnce(ctx, c.id),
             ),
         ]),
       );
       if (chosen != null) await writeHouseSet(db, week, [...set, chosen]);
     }
+
+    final sauceIds = [for (final id in set) if (byId[id] != null && !isSpiceBlend(byId[id]!)) id];
+    final spiceIds = [for (final id in set) if (byId[id] != null && isSpiceBlend(byId[id]!)) id];
+    Widget chip(String id) => InputChip(
+          label: Text(name(byId[id]!)),
+          tooltip: context.tr('Tap to remove', 'اضغط للإزالة'),
+          onPressed: () => writeHouseSet(db, week, [for (final x in set) if (x != id) x]),
+          onDeleted: () => writeHouseSet(db, week, [for (final x in set) if (x != id) x]),
+        );
 
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 0),
@@ -76,17 +86,16 @@ class HouseSaucesRow extends ConsumerWidget {
         Text(context.tr('This week\'s house sauces', 'صوصات الأسبوع'), style: Theme.of(context).textTheme.labelLarge),
         const SizedBox(height: 4),
         Wrap(spacing: 8, runSpacing: 4, children: [
-          for (final id in set)
-            if (byId[id] != null)
-              InputChip(
-                label: Text(name(byId[id]!)),
-                tooltip: context.tr('Tap to remove', 'اضغط للإزالة'),
-                onPressed: () => writeHouseSet(db, week, [for (final x in set) if (x != id) x]),
-                onDeleted: () => writeHouseSet(db, week, [for (final x in set) if (x != id) x]),
-              ),
+          for (final id in sauceIds) chip(id),
           ActionChip(avatar: const Icon(Icons.add, size: 18), label: Text(context.tr('Add', 'ضيف')), onPressed: add),
           ActionChip(avatar: const Icon(Icons.auto_awesome, size: 18), label: Text(context.tr('Suggest', 'اقترح')), onPressed: suggest),
         ]),
+        if (spiceIds.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(context.tr('Spice blends', 'خلطات البهارات'), style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 4),
+          Wrap(spacing: 8, runSpacing: 4, children: [for (final id in spiceIds) chip(id)]),
+        ],
       ]),
     );
   }
@@ -96,7 +105,7 @@ String tlabelRole(BuildContext c, String role) => switch (role) {
       'sauce' => c.tr('Sauce', 'صوص'),
       'dressing' => c.tr('Dressing', 'دريسنج'),
       'pickle' => c.tr('Pickle', 'مخلل'),
-      'rub' => c.tr('Rub', 'تتبيلة جافة'),
+      'rub' => c.tr('Spice blend', 'خلطة بهارات'),
       _ => tlabel(c, role),
     };
 

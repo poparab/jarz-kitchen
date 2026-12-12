@@ -5,6 +5,7 @@ components(new) is called from mise_components.apply(); apply(dishes, comps) fro
 """
 import math
 from mise_components import LL
+from catalog import BY_KEY
 
 EGG_P = 6.3  # g protein per boiled egg (50 g, 12.6 g/100 g)
 EGG_K = 77.5  # kcal per boiled egg (50 g, 155 kcal/100 g)
@@ -78,16 +79,16 @@ SAL_REFS = [('salad', 'cmp-greens-kit', 150, 'Cut-fresh salad', 'سلطة طاز
 SAL_OWN = ('Salad (cut each morning, 2 min)', 'tomato 250; cucumber 200')
 NB_SALAD = ('Cut the tomato and cucumber for the salad (2 min)', 'قطّع الطماطم والخيار للسلطة (دقيقتين)')
 
-B('beef-burrito', 'بريتو لحمة وجبنة', 'Beef and cheese burrito', prot='beef', trad='Mexican', heat=1, carb=True, tags=['carb_day'],
+B('beef-burrito', 'بريتو لحمة وجبنة', 'Beef and cheese burrito', prot='beef', trad='Mexican', heat=1, carb=True, tags=['carb_day', 'beef', 'burrito'],
   mode='set_and_forget', app='electric_grill', wait=4, active=3, equip='Microwave + electric grill',
   own=[('Burrito', 'tortilla 210; mozzarella 90')], refs=[('base', 'cmp-burrito-beef-filling', 350, 'Rolled Friday, frozen', 'بتتلف الجمعة وتتجمّد'), ('sauce', 'cmp-shatta', 10, 'Extra heat', 'شطة زيادة')] + SAL_REFS,
   extra=[SAL_OWN], freezer=(True, 'Burritos · 2 · beef · date', 60),
   nb=[('Move 2 burritos from the freezer to the fridge', 'نقل 2 بريتو من الفريزر للتلاجة')],
-  fire=[(0, 'Microwave the burritos 1 min (unwrapped from foil)', 'سخّن البريتو في الميكروويف دقيقة (من غير الفويل)', 1, None, None), (1, 'Electric grill 3 min, turning once, until crisp and steaming', 'الشواية الكهربا 3 دقايق مع القلب مرة لحد ما تقرمش وتبقى سخنة', 3, 'Crisp the burritos', 74)],
-  her='Her burrito steaming hot all through (74 °C).', herAr='بريتو هي سخن جداً في النص (74 درجة).',
+  fire=[(0, 'Microwave the burritos 1 min (unwrapped from foil)', 'سخّن البريتو في الميكروويف دقيقة (من غير الفويل)', 1, None, None), (1, 'Electric grill 3 min, turning once, until crisp and steaming', 'الشواية الكهربا 3 دقايق مع القلب مرة لحد ما تقرمش وتبقى سخنة', 3, 'Crisp the burritos', 71)],
+  her='Her burrito steaming hot all through (the mince filling is safe at 71 °C).', herAr='بريتو هي سخن جداً في النص (حشوة اللحمة المفرومة آمنة عند 71 درجة).',
   fri=[('roll', 'Roll the burritos (cooled filling, cheese, tortilla), wrap in parchment, freeze flat', 'لفّ البريتو (حشوة باردة وجبنة وتورتيلا) ولفّه في ورق زبدة وجمّده مسطّح', 'her', 'friday', 'hands', 15)],
   summary='Friday-rolled, frozen burrito. Microwave 1 min then 3 min on the grill. Carb day.')
-B('chicken-burrito', 'بريتو فراخ وجبنة', 'Chicken and cheese burrito', prot='chicken', trad='Mexican', heat=1, carb=True, tags=['carb_day'],
+B('chicken-burrito', 'بريتو فراخ وجبنة', 'Chicken and cheese burrito', prot='chicken', trad='Mexican', heat=1, carb=True, tags=['carb_day', 'chicken', 'burrito'],
   mode='set_and_forget', app='electric_grill', wait=4, active=3, equip='Microwave + electric grill',
   own=[('Burrito', 'tortilla 210; cheddar 90')], refs=[('base', 'cmp-burrito-chicken-filling', 300, 'Rolled Friday, frozen', 'بتتلف الجمعة وتتجمّد'), ('sauce', 'cmp-shatta', 10, 'Extra heat', 'شطة زيادة')] + SAL_REFS,
   extra=[SAL_OWN], freezer=(True, 'Burritos · 2 · chicken · date', 60),
@@ -136,7 +137,7 @@ B('hawawshi', 'حواوشي على الشواية', 'Hawawshi on the electric gr
   her='Her hawawshi to 71 °C (mince); cut open to check.', herAr='حواوشي هي لحد 71 درجة (مفروم)؛ اقطعه وشوف.',
   fri=[('stuff', 'Stuff the saj bread with the raw hawawshi filling, press flat, wrap, freeze flat', 'احشي خبز الصاج بحشوة الحواوشي النية وافردها ولفّها وجمّدها مسطّحة', 'him', 'friday', 'hands', 20)],
   summary='Hawawshi stuffed on Friday, frozen, 8 min on the grill. Carb day.')
-B('hummus-shawarma', 'حمص وشاورما فراخ مع سلطة', 'Hummus and chicken shawarma plate with salad', prot='chicken', trad='Lebanese', heat=1,
+B('hummus-shawarma', 'حمص وشاورما فراخ مع سلطة', 'Hummus and chicken shawarma plate with salad', prot='chicken', trad='Lebanese', heat=1, tags=['office'],
   mode='grab', app='none', wait=0, active=2, equip=None,
   own=[], refs=[('side', 'cmp-hummus', 300, 'Weekly batch', 'دفعة الأسبوع'), ('protein', 'cmp-shawarma-chicken', 250, 'Cold or 1 min microwave', 'باردة أو دقيقة ميكروويف'), ('pickle', 'cmp-pickled-turnips', 60, None, None)] + SAL_REFS,
   extra=[SAL_OWN], freezer=(False, None, None), nb=[NB_SALAD],
@@ -149,7 +150,7 @@ B('gebna-toastie', 'توست جبنة وحلومي بالزعتر', "Gebna and h
   extra=[('Salad (cut each morning, 2 min)', 'cucumber 200')], freezer=(False, None, None), nb=[NB_SALAD],
   fire=[(0, "Fill the saj with the sliced gebna, halloumi, tomato and za'atar", 'احشي الصاج بشرايح الجبنة والحلومي والطماطم والزعتر', 1, None, None), (1, 'Electric grill 4 min until golden and the cheese melts', 'الشواية الكهربا 4 دقايق لحد ما يدهّب والجبنة تدوب', 4, 'Press the toastie')],
   her='Pasteurized cheeses only.', herAr='جبن مبستر بس.', fri=[], summary="Cheese toastie with za'atar on the grill. Carb day.")
-B('yogurt-bowl', 'زبادي تركي بالطحينة ودبس التمر والجوز (له بس)', 'Turkish yogurt bowl (him only)', prot='dairy', trad='Turkish', heat=0, tags=['him_only'], portions=2,
+B('yogurt-bowl', 'زبادي تركي بالطحينة ودبس التمر والجوز (له بس)', 'Turkish yogurt bowl (him only)', prot='dairy', trad='Turkish', heat=0, tags=['him_only', 'office'], portions=2,
   mode='grab', app='none', wait=0, active=2, equip=None,
   own=[('Bowl', 'greek-yogurt 400; tahini 30; date-molasses 30; walnuts 40')], refs=[], extra=[], freezer=(False, None, None), nb=[],
   fire=[(0, 'Spoon the yogurt into a bowl, swirl in the tahini and date molasses, scatter the chopped walnuts', 'حط الزبادي في طبق وقلّب فيه الطحينة ودبس التمر ورش الجوز المفروم', 2, None, None)],
@@ -186,7 +187,10 @@ def apply(dishes, comps, make_step):
         pull = [{'componentId': r['componentId'], 'text': comps[r['componentId']]['name'] + ' (%s %s)' % (r['qty'], r['unit']),
                  'textAr': comps[r['componentId']]['nameAr'] + ' (%s %s)' % (r['qty'], 'جم' if r['unit'] == 'g' else r['unit'])} for r in refs]
         for l in own:
-            pull.append({'text': '%s %s %s' % (l['name'], l.get('qty', ''), l.get('unit', '')), 'textAr': l['name']})
+            e = BY_KEY.get((l.get('ingredientId') or 'ing-')[4:])
+            q = l.get('qty')
+            q = '' if q is None else (round(q) if q >= 10 or q == int(q) else q)
+            pull.append({'text': ('%s %s %s' % (l['name'], q, l.get('unit', ''))).strip(), 'textAr': ('%s %s %s' % ((e['ar'] if e else None) or l['name'], q, _unit_ar(l.get('unit')))).strip()})
         fire = []
         for at, en, ar, m, lab, t in [tuple(x) + (None,) * (6 - len(x)) for x in sp['fire']]:
             s = {'atMin': at, 'text': en, 'textAr': ar}
@@ -217,7 +221,7 @@ def apply(dishes, comps, make_step):
         d = dict(id=did, name=sp['name'], nameAr=sp['ar'], mealType='breakfast', proteinType=sp['prot'], tradition=sp['trad'], heat=sp['heat'], difficulty='easy',
                  activeMin=sp['active'], totalMin=sp['active'] + sp['wait'], status='want_to_try', source='sprint01', sourceUrl=None, equipment=sp['equip'],
                  summary=sp['summary'], components=refs, ingredients=own, steps=steps, prepTasks=tasks, freezer=fz,
-                 safety={'note': 'Egg-free. Pasteurized cheese only; mince 71 C, cooked chicken 74 C, sogo\' 74 C; leftovers reheated steaming hot.'},
+                 safety=_safety(did),
                  splitNote=('Him only: one bowl + %d boiled eggs.' % HIM_EGGS) if sp.get('portions') == 2 else
                  ('One shared plate: her 1 portion; him 1 portion + %d boiled eggs and a double salad.' % HIM_EGGS),
                  carbSide=None, costNote=None, photoUrl=None, tags=['breakfast_v2', 'assembly'] + sp.get('tags', []), tweakNotes=None)
@@ -229,6 +233,33 @@ def apply(dishes, comps, make_step):
         dishes.append(d)
         n += 1
     return n
+
+
+# audit round 1 (W1-06, W1-30): one safety note per breakfast, and her target temperature on every cooked-meat plate
+SAFETY = {
+    'dish-bf-beef-burrito': (71, "Egg-free. Pasteurized cheese only; the beef mince filling reaches 71 C and the frozen burrito is reheated steaming hot."),
+    'dish-bf-chicken-burrito': (74, 'Egg-free. Pasteurized cheese only; the chicken filling reaches 74 C and the frozen burrito is reheated steaming hot.'),
+    'dish-bf-halloumi-sogo': (74, "Egg-free. Pasteurized halloumi only; the beef sogo' (no pork) to 74 C."),
+    'dish-bf-shakshuka-cup': (71, 'Egg-free. Pasteurized white cheese only; the mini kofta (mince) to 71 C.'),
+    'dish-bf-taameya': (None, 'Egg-free. Pasteurized white cheese only; the patties are cooked through from frozen, no raw centre.'),
+    'dish-bf-ful-gebna': (None, 'Egg-free. Pasteurized white cheese only; the ful is reheated steaming hot.'),
+    'dish-bf-hawawshi': (71, 'Egg-free. The beef mince filling reaches 71 C inside the bread.'),
+    'dish-bf-hummus-shawarma': (74, 'Egg-free. Cooked shawarma chicken is eaten within 3 days of cooking and reheated until steaming hot (74 C) for her.'),
+    'dish-bf-gebna-toastie': (None, 'Egg-free. Pasteurized cheeses only.'),
+    'dish-bf-yogurt-bowl': (None, 'Him only. Pasteurized yogurt.'),
+}
+
+
+def _safety(did):
+    t, note = SAFETY[did]
+    out = {'note': note}
+    if t:
+        out['herTargetTempC'] = t
+    return out
+
+
+def _unit_ar(u):
+    return {'g': 'جم', 'ml': 'مل', 'pc': 'حبة'}.get(u, '')
 
 
 def _scaled(qty, f, unit):

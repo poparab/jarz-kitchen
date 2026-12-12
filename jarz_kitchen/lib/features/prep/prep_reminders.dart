@@ -1,5 +1,6 @@
 // Reminder plans for prep sessions (pure) + the call into NotificationsService.
 import '../../core/notifications/notifications.dart';
+import '../../core/widgets/tap_guard.dart';
 import 'session_builder.dart';
 
 const marinadeFirstId = 1300;
@@ -70,3 +71,11 @@ Future<void> schedulePrepReminders({
     await n.scheduleAt(r.id, r.at, r.title, r.body, payload: 'prep');
   }
 }
+
+final _reminderGuards = <String, OnceGuard>{};
+
+/// Reminder (re)scheduling runs one pass at a time per [name] ('prep', 'thaw'): an app resume and a sync
+/// firing together would otherwise cancel and schedule the same ids twice over each other. A call made
+/// while a pass runs is ignored (that pass already reads the current plan).
+Future<void> guardedReminderRun(Future<void> Function() job, {String name = 'prep'}) =>
+    (_reminderGuards[name] ??= OnceGuard()).run(job);

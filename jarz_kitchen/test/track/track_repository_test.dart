@@ -35,6 +35,28 @@ void main() {
     expect(rows.single.systolic, 120);
   });
 
+  test('W3-04: three quick water taps add up to 0.75 L, and a steps write keeps the water', () async {
+    final day = DateTime(2026, 12, 4);
+    await Future.wait([
+      saveMetric(db, 'him', day, addWaterL: 0.25),
+      saveMetric(db, 'him', day, addWaterL: 0.25),
+      saveMetric(db, 'him', day, addWaterL: 0.25),
+      saveMetric(db, 'him', day, steps: 4000, source: 'health_connect'),
+    ]);
+    final row = (await db.select(db.dailyMetrics).get()).single;
+    expect(row.waterL, 0.75);
+    expect(row.steps, 4000);
+  });
+
+  test('W3-17: a verdict tap without a note keeps the tweak note', () async {
+    final day = DateTime(2026, 12, 7);
+    await saveRating(db, 'dish-a1', 'him', 'tweak', day: day, note: 'less salt');
+    await saveRating(db, 'dish-a1', 'him', 'keep', day: day);
+    final r = (await db.select(db.ratings).get()).single;
+    expect(r.verdict, 'keep');
+    expect(r.note, 'less salt');
+  });
+
   test('re-rating the same dish and day changes the verdict', () async {
     await saveRating(db, 'dish-a1', 'him', 'keep', day: DateTime(2026, 12, 7));
     await saveRating(db, 'dish-a1', 'him', 'tweak', day: DateTime(2026, 12, 7));

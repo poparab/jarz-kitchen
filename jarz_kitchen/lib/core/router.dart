@@ -3,14 +3,15 @@
 //
 //   /                      Today            (features/today)
 //   /plan                  Planner          (features/planner)
-//   /plan/swipe[?week=yyyy-mm-dd]  Swipe to plan the week (features/planner/swipe)
+//   /plan/week[?week=yyyy-mm-dd]   Swipe to plan the week (features/planner/swipe); /plan/swipe is an alias
+//   /plan/shopping         Shopping list (same screen as /shop)
 //   /kitchen               Kitchen hub      (features/kitchen)
 //   /library               Library          (features/library)
 //   /library/dish/:id      Dish detail
 //   /library/edit/:id      Dish editor      (id == 'new' for a new dish)
 //   /shop                  Shopping list    (features/shop)
 //   /cook/:dishId          Cook mode        (features/cook)
-//   /prep                  Prep session     (features/prep)
+//   /prep[?week=yyyy-mm-dd] Prep session of the week (features/prep)
 //   /freezer               Fridge & freezer (features/freezer)
 //   /prep-fridge           Prep fridge: stock of prepped components (features/prep)
 //   /train                 Train            (features/train)
@@ -61,16 +62,25 @@ final appRouter = GoRouter(
         StatefulShellBranch(routes: [GoRoute(path: '/track', builder: (c, s) => const TrackScreen())]),
       ],
     ),
-    GoRoute(
-      path: '/plan/swipe',
-      builder: (c, s) => SwipeScreen(week: DateTime.tryParse(s.uri.queryParameters['week'] ?? '')),
-    ),
+    // /plan/week and /plan/shopping are the addresses of the Plan sub-screens (reload and links
+    // land on them); /plan/swipe and /shop stay as aliases for old notifications and links.
+    for (final path in const ['/plan/week', '/plan/swipe'])
+      GoRoute(
+        path: path,
+        builder: (c, s) => SwipeScreen(week: DateTime.tryParse(s.uri.queryParameters['week'] ?? '')),
+      ),
     GoRoute(path: '/library', builder: (c, s) => const LibraryScreen()),
     GoRoute(path: '/library/dish/:id', builder: (c, s) => DishDetailScreen(id: s.pathParameters['id']!)),
     GoRoute(path: '/library/edit/:id', builder: (c, s) => DishEditScreen(id: s.pathParameters['id']!)),
-    GoRoute(path: '/shop', builder: (c, s) => const ShopScreen()),
+    for (final path in const ['/plan/shopping', '/shop']) GoRoute(path: path, builder: (c, s) => const ShopScreen()),
     GoRoute(path: '/cook/:dishId', builder: (c, s) => CookModeScreen(dishId: s.pathParameters['dishId']!)),
-    GoRoute(path: '/prep', builder: (c, s) => const PrepScreen()),
+    GoRoute(
+      path: '/prep',
+      builder: (c, s) {
+        final w = DateTime.tryParse(s.uri.queryParameters['week'] ?? '');
+        return PrepScreen(weekFriday: w == null ? null : DateTime(w.year, w.month, w.day));
+      },
+    ),
     GoRoute(path: '/freezer', builder: (c, s) => const FreezerScreen()),
     GoRoute(path: '/prep-fridge', builder: (c, s) => const PrepFridgeScreen()),
     GoRoute(

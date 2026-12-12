@@ -6,7 +6,7 @@
   "ingredients": [
    {
     "ingredientId": "ing-chicken-thigh-boneless",
-    "name": "cut in 3 cm chunks",
+    "name": "Chicken thighs, boneless skinless, cut in 3 cm chunks",
     "qty": 750,
     "unit": "g",
     "note": "500 g him / 250 g her",
@@ -220,15 +220,13 @@
    },
    {
     "id": "thaw",
-    "title": "Move bag to fridge, add lemon juice",
-    "titleAr": "انقل الكيس للتلاجة وأضف عصير الليمون",
-    "who": "her",
-    "when": "day_before",
+    "title": "Move the bag to the fridge and add 40 g lemon juice",
+    "titleAr": "انقل الكيس للتلاجة وضيف 40 جم عصير ليمون",
+    "who": "either",
+    "when": "at_thaw",
     "kind": "hands",
-    "minutes": 3,
-    "dependsOn": [
-     "mar"
-    ]
+    "minutes": 2,
+    "dependsOn": []
    },
    {
     "id": "salad",
@@ -248,16 +246,14 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": [
-     "thaw"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Chicken shish tawook | marinade without lemon | 500 g him / 250 g her | add 40 g lemon juice at thaw",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "herTargetTempC": 74,
@@ -515,9 +511,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 14,
-    "dependsOn": [
-     "mix"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -767,9 +761,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 16,
-    "dependsOn": [
-     "mix"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -794,7 +786,8 @@
    "anti-inflam-moderate",
    "protein-45g",
    "kebab"
-  ]
+  ],
+  "proteinType": "beef"
  },
  {
   "id": "dish-lib-main-004",
@@ -968,9 +961,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": [
-     "mix"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -1139,8 +1130,7 @@
     "text": "Heat the oven to 200 C. Lay the chicken skin-up on a tray and roast about 30 minutes.",
     "textAr": "سخّن الفرن على ٢٠٠ درجة. ضع الفراخ بالجلد لفوق في صينية واشويها حوالي ٣٠ دقيقة.",
     "minutes": 30,
-    "timerLabel": "Roast chicken",
-    "tempC": 200
+    "timerLabel": "Roast chicken"
    },
    {
     "text": "Spread the onions over the chicken for the final 8 minutes. The thickest piece must read 74 C.",
@@ -1183,9 +1173,7 @@
     "when": "day_before",
     "kind": "hands",
     "minutes": 2,
-    "dependsOn": [
-     "rub"
-    ]
+    "dependsOn": []
    },
    {
     "id": "roast",
@@ -1195,10 +1183,7 @@
     "when": "cook_day",
     "kind": "oven",
     "minutes": 40,
-    "dependsOn": [
-     "thaw",
-     "onion"
-    ]
+    "dependsOn": []
    },
    {
     "id": "salad",
@@ -1215,7 +1200,7 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Musakhan chicken | rubbed, no onions | 1.4 kg bone-in | onions in fridge",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 2
   },
   "safety": {
    "herTargetTempC": 74,
@@ -1468,16 +1453,14 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 10,
-    "dependsOn": [
-     "sauce"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
    "freezable": false,
    "acidAtThaw": false,
-   "labelNote": "Chickpea fatteh | sauce keeps 4 days in fridge",
-   "keepsDaysFridge": 4
+   "labelNote": "Chickpea fatteh | sauce keeps 4 days in fridge | eat within 3 days",
+   "keepsDaysFridge": 3
   },
   "safety": {
    "herTargetTempC": 74,
@@ -1494,7 +1477,8 @@
    "main",
    "anti-inflam-excellent",
    "protein-25g"
-  ]
+  ],
+  "proteinType": "chicken"
  },
  {
   "id": "dish-lib-main-007",
@@ -1632,8 +1616,7 @@
     "text": "Air-fry at 200 C in two batches, 8-9 minutes each, until golden and soft. Or roast on a tray at 220 C for 22 minutes.",
     "textAr": "قلّي بالإير فراير على ٢٠٠ درجة على دفعتين، ٨-٩ دقايق كل دفعة، حتى يصفرّ وينضج. أو اشويه في الفرن على ٢٢٠ لمدة ٢٢ دقيقة.",
     "minutes": 18,
-    "timerLabel": "Air-fry eggplant",
-    "tempC": 200
+    "timerLabel": "Air-fry eggplant"
    },
    {
     "text": "Boil the eggs 9 minutes so the yolks are fully set, then cool and halve.",
@@ -1686,8 +1669,7 @@
     "kind": "oven",
     "minutes": 25,
     "dependsOn": [
-     "slice",
-     "sauce"
+     "slice"
     ]
    }
   ],
@@ -2138,8 +2120,7 @@
     "text": "Meanwhile air-fry or roast the oiled eggplant at 200 C for 15 minutes until golden.",
     "textAr": "في نفس الوقت اقلِ أو اشوي الباذنجان بالزيت على ٢٠٠ درجة ١٥ دقيقة حتى يصفرّ.",
     "minutes": 15,
-    "timerLabel": "Eggplant",
-    "tempC": 200
+    "timerLabel": "Eggplant"
    },
    {
     "text": "Cook the cauliflower in a hot pan with oil, turmeric, allspice, chili flakes and salt for 5 minutes, stirring.",
@@ -2368,8 +2349,7 @@
     "text": "Heat the oven to 200 C or the air fryer to 190 C. Place the chicken skin-up with space between pieces.",
     "textAr": "سخّن الفرن على ٢٠٠ درجة أو الإير فراير على ١٩٠. ضع الفراخ بالجلد لفوق بينها مسافة.",
     "minutes": 2,
-    "timerLabel": "Preheat",
-    "tempC": 200
+    "timerLabel": "Preheat"
    },
    {
     "text": "Roast about 35 minutes until the skin is crisp and the thickest piece reads 74 C.",
@@ -2402,15 +2382,13 @@
    },
    {
     "id": "thaw",
-    "title": "Move bag to fridge, add lemon juice",
-    "titleAr": "انقل الكيس للتلاجة وأضف الليمون",
-    "who": "her",
-    "when": "day_before",
+    "title": "Move the bag to the fridge and add 40 g lemon juice",
+    "titleAr": "انقل الكيس للتلاجة وضيف 40 جم عصير ليمون",
+    "who": "either",
+    "when": "at_thaw",
     "kind": "hands",
-    "minutes": 3,
-    "dependsOn": [
-     "rub"
-    ]
+    "minutes": 2,
+    "dependsOn": []
    },
    {
     "id": "salad",
@@ -2430,16 +2408,14 @@
     "when": "cook_day",
     "kind": "oven",
     "minutes": 40,
-    "dependsOn": [
-     "thaw"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Za'atar chicken | rub without lemon | 1.4 kg bone-in | add 40 g lemon at thaw",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "herTargetTempC": 74,
@@ -2684,10 +2660,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 20,
-    "dependsOn": [
-     "roll",
-     "sauce"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -2721,7 +2694,7 @@
   "ingredients": [
    {
     "ingredientId": "ing-tilapia-fillet",
-    "name": "Tilapia fillet",
+    "name": "Tilapia (بلطي) fillet",
     "qty": 750,
     "unit": "g",
     "note": "بلطي (Nile tilapia)",
@@ -2898,9 +2871,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": [
-     "onions"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -3133,9 +3104,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 14,
-    "dependsOn": [
-     "mix"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -3171,9 +3140,9 @@
    {
     "ingredientId": "ing-lamb-shoulder",
     "name": "Lamb shoulder",
-    "qty": 750,
+    "qty": 1500,
     "unit": "g",
-    "note": "boneless cubes, 3 cm",
+    "note": "bone-in, about half is bone and fat; ask the butcher to cube it (about 750 g of meat)",
     "group": "Lamb"
    },
    {
@@ -3292,8 +3261,8 @@
     "textAr": "ركّب اللحم على الأسياخ واضغط المكعبات جنب بعض."
    },
    {
-    "text": "Grill on high heat, turning every 3 minutes, 12-14 minutes in total, until a probe reads 63 C for her. His can come off a minute earlier.",
-    "textAr": "اشوي على نار عالية مع التقليب كل ٣ دقايق، ١٢-١٤ دقيقة، حتى تصل ٦٣ درجة لحصتها، وحصته ممكن تطلع قبلها بدقيقة.",
+    "text": "Grill on high heat, turning every 3 minutes, 12-14 minutes in total, until a probe reads 63 C for her. His can come off a minute earlier (55-57 C); rest hers 3 minutes before serving.",
+    "textAr": "اشوي على نار عالية مع التقليب كل ٣ دقايق، ١٢-١٤ دقيقة، حتى تصل ٦٣ درجة لحصتها، وحصته ممكن تطلع قبلها بدقيقة وسيبي نصيبها يرتاح 3 دقايق قبل التقديم.",
     "minutes": 13,
     "timerLabel": "Grill lamb",
     "tempC": 63
@@ -3328,9 +3297,7 @@
     "when": "day_before",
     "kind": "hands",
     "minutes": 2,
-    "dependsOn": [
-     "mar"
-    ]
+    "dependsOn": []
    },
    {
     "id": "salad",
@@ -3350,9 +3317,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 16,
-    "dependsOn": [
-     "thaw"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -3363,9 +3328,12 @@
   },
   "safety": {
    "herTargetTempC": 63,
-   "note": "Whole cuts to 63 C plus 3 minutes rest for her; his can be rarer. Pull hers later."
+   "note": "Whole cuts to 63 C plus 3 minutes rest for her; his can be rarer. Pull hers later.",
+   "wholeCut": true,
+   "hisMinC": 55,
+   "hisMaxC": 57
   },
-  "splitNote": "500 g him / 250 g her",
+  "splitNote": "1.5 kg bone-in (about 750 g of meat): 500 g him / 250 g her",
   "carbSide": "Her bread is optional",
   "activeMin": 20,
   "totalMin": 30,
@@ -3386,7 +3354,7 @@
   "ingredients": [
    {
     "ingredientId": "ing-tilapia",
-    "name": "Whole tilapia (bolti)",
+    "name": "Whole tilapia (بلطي / bolti)",
     "qty": 1700,
     "unit": "g",
     "note": "بلطي — spice rub, no bran (ردة) coating",
@@ -3429,13 +3397,6 @@
     "unit": "g",
     "note": "grated",
     "group": "Rub"
-   },
-   {
-    "ingredientId": "ing-lemon-juice",
-    "name": "Lemon juice",
-    "qty": 40,
-    "unit": "g",
-    "group": "Add at thaw"
    },
    {
     "ingredientId": "ing-lemon",
@@ -3506,8 +3467,8 @@
   ],
   "steps": [
    {
-    "text": "Pat the fish dry and score each side three times. Rub with the spice mix inside and out and add the lemon juice.",
-    "textAr": "نشّف السمك وشرّطه ٣ شرطات على كل جنب، ودعكه بالتوابل من جوه وبره وأضف الليمون."
+    "text": "Pat the fish dry and score each side three times. Rub with the spice mix inside and out.",
+    "textAr": "نشّفي السمكة وشرّطيها 3 شرطات من كل ناحية. افركيها بخلطة التوابل من جوه ومن برا."
    },
    {
     "text": "Spread onion and lemon slices on a tray and lay the fish on top.",
@@ -3517,12 +3478,11 @@
     "text": "Roast at 200 C 28 minutes, until opaque to the bone and 63 C at the thickest point.",
     "textAr": "اشويه على ٢٠٠ درجة ٢٨ دقيقة حتى يبقى معتم للعظم وتصل ٦٣ درجة عند الأسمك.",
     "minutes": 28,
-    "timerLabel": "Roast fish",
-    "tempC": 200
+    "timerLabel": "Roast fish"
    },
    {
-    "text": "Cool 30 minutes and refrigerate within 1 hour; serve cold within 24 hours with salad and lemon wedges.",
-    "textAr": "برّده ٣٠ دقيقة وضعه في التلاجة خلال ساعة، وقدّمه بارداً في أقل من ٢٤ ساعة مع السلطة والليمون."
+    "text": "Her portion: eat it warm within 2 hours of roasting, or reheat it until steaming hot (74 C) the next day. His portion: cool 30 minutes, refrigerate within 1 hour and serve cold within 24 hours, with salad and lemon wedges.",
+    "textAr": "نصيب هي: تتاكل دافية خلال ساعتين من الشوي، أو تتسخّن لحد ما تطلّع بخار (74 درجة) تاني يوم. نصيبه: بردّيه 30 دقيقة وحطّيه في التلاجة خلال ساعة وقدّميه بارد خلال 24 ساعة مع السلطة وحتت الليمون."
    }
   ],
   "prepTasks": [
@@ -3538,8 +3498,8 @@
    },
    {
     "id": "roast",
-    "title": "Roast fish, cool, refrigerate",
-    "titleAr": "اشوي السمك وبرّده واحفظه في التلاجة",
+    "title": "Roast the fish; chill his portion, keep hers warm or reheat it",
+    "titleAr": "اشوي السمك؛ برّدي نصيبه وسيبي نصيبها دافي أو سخّنيه",
     "who": "him",
     "when": "friday",
     "kind": "oven",
@@ -3567,9 +3527,9 @@
   },
   "safety": {
    "herTargetTempC": 63,
-   "note": "Fish to 63 C and opaque for her. Cooked-then-chilled only, never raw or home-cured. Cool quickly and keep refrigerated."
+   "note": "Fish to 63 C and opaque for her. Her portion is eaten warm the day it is roasted, or reheated until steaming hot (74 C); only his portion is served cold, within 24 hours. Never raw or home-cured."
   },
-  "splitNote": "850 g fish each, about 2/3 him / 1/3 her",
+  "splitNote": "850 g fish each, about 2/3 him / 1/3 her. Her portion: eaten warm the day it is cooked, or reheated steaming hot.",
   "carbSide": "Her bread is optional",
   "activeMin": 15,
   "totalMin": 50,
@@ -3797,15 +3757,13 @@
    },
    {
     "id": "thaw",
-    "title": "Move bag to fridge, add lemon",
-    "titleAr": "انقل الكيس للتلاجة وأضف الليمون",
-    "who": "her",
-    "when": "day_before",
+    "title": "Move the bag to the fridge and add 45 g lemon juice",
+    "titleAr": "انقل الكيس للتلاجة وضيف 45 جم عصير ليمون",
+    "who": "either",
+    "when": "at_thaw",
     "kind": "hands",
-    "minutes": 3,
-    "dependsOn": [
-     "mar"
-    ]
+    "minutes": 2,
+    "dependsOn": []
    },
    {
     "id": "salad",
@@ -3825,16 +3783,14 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": [
-     "thaw"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Souvlaki chicken | marinade without lemon | 500 g him / 250 g her | add 45 g lemon at thaw",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "herTargetTempC": 74,
@@ -4033,15 +3989,13 @@
    },
    {
     "id": "thaw",
-    "title": "Move bag to fridge, add lemon",
-    "titleAr": "انقل الكيس للتلاجة وأضف الليمون",
-    "who": "her",
-    "when": "day_before",
+    "title": "Move the bag to the fridge and add 40 g lemon juice",
+    "titleAr": "انقل الكيس للتلاجة وضيف 40 جم عصير ليمون",
+    "who": "either",
+    "when": "at_thaw",
     "kind": "hands",
-    "minutes": 3,
-    "dependsOn": [
-     "mar"
-    ]
+    "minutes": 2,
+    "dependsOn": []
    },
    {
     "id": "salad",
@@ -4061,16 +4015,14 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": [
-     "thaw"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Greek chicken | marinade without lemon | 500 g him / 250 g her | add 40 g lemon at thaw",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "herTargetTempC": 74,
@@ -4329,9 +4281,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 16,
-    "dependsOn": [
-     "roll"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -4577,15 +4527,13 @@
    },
    {
     "id": "thaw",
-    "title": "Move bag to fridge, add lemon",
-    "titleAr": "انقل الكيس للتلاجة وأضف الليمون",
-    "who": "her",
-    "when": "day_before",
+    "title": "Move the bag to the fridge and add 40 g lemon juice",
+    "titleAr": "انقل الكيس للتلاجة وضيف 40 جم عصير ليمون",
+    "who": "either",
+    "when": "at_thaw",
     "kind": "hands",
-    "minutes": 3,
-    "dependsOn": [
-     "mar"
-    ]
+    "minutes": 2,
+    "dependsOn": []
    },
    {
     "id": "salad",
@@ -4605,16 +4553,14 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": [
-     "thaw"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Gyro chicken strips | marinade without lemon | 500 g him / 250 g her | add 40 g lemon at thaw",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "herTargetTempC": 74,
@@ -4764,6 +4710,13 @@
     "unit": "to_taste",
     "note": "to taste",
     "group": "Green salad"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Chili flakes (pul biber), to finish the bowls",
+    "qty": 3,
+    "unit": "g",
+    "group": "Soup"
    }
   ],
   "steps": [
@@ -4790,8 +4743,8 @@
     "tempC": 74
    },
    {
-    "text": "Return the chicken, add dill and oil, and serve with the green salad.",
-    "textAr": "رجّع الفراخ وضيف الشبت والزيت وقدّمها مع السلطة الخضراء."
+    "text": "Return the chicken, add dill and oil, finish each bowl with a pinch of chili flakes and serve with the green salad.",
+    "textAr": "رجّعي الفراخ وضيفي الشبت والزيت ورشّي شوية شطة مجروشة على كل طبق وقدّميها مع السلطة الخضراء."
    }
   ],
   "prepTasks": [
@@ -4813,9 +4766,7 @@
     "when": "cook_day",
     "kind": "hands",
     "minutes": 12,
-    "dependsOn": [
-     "stock"
-    ]
+    "dependsOn": []
    },
    {
     "id": "cook",
@@ -4825,9 +4776,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 10,
-    "dependsOn": [
-     "stock"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -4845,7 +4794,7 @@
   "activeMin": 12,
   "totalMin": 35,
   "difficulty": "medium",
-  "heat": 0,
+  "heat": 2,
   "tags": [
    "library-v5",
    "main",
@@ -5029,9 +4978,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 12,
-    "dependsOn": [
-     "mix"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -5239,8 +5186,7 @@
     "text": "Toss eggplant with oil and salt and air-fry at 200 C for 15 minutes until golden.",
     "textAr": "قلّب الباذنجان مع الزيت والملح واقلِه في الإير فراير ٢٠٠ درجة ١٥ دقيقة حتى يصفرّ.",
     "minutes": 15,
-    "timerLabel": "Eggplant bed",
-    "tempC": 200
+    "timerLabel": "Eggplant bed"
    },
    {
     "text": "Simmer the canned tomatoes with paste, garlic, salt and chili flakes for 10 minutes.",
@@ -5283,15 +5229,13 @@
    },
    {
     "id": "thaw",
-    "title": "Move bag to fridge, add lemon",
-    "titleAr": "انقل الكيس للتلاجة وأضف الليمون",
-    "who": "her",
-    "when": "day_before",
+    "title": "Move the bag to the fridge and add 30 g lemon juice",
+    "titleAr": "انقل الكيس للتلاجة وضيف 30 جم عصير ليمون",
+    "who": "either",
+    "when": "at_thaw",
     "kind": "hands",
-    "minutes": 3,
-    "dependsOn": [
-     "mar"
-    ]
+    "minutes": 2,
+    "dependsOn": []
    },
    {
     "id": "slice",
@@ -5312,7 +5256,6 @@
     "kind": "oven",
     "minutes": 22,
     "dependsOn": [
-     "thaw",
      "slice"
     ]
    }
@@ -5321,7 +5264,7 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Iskender chicken | marinade without lemon | 500 g him / 250 g her | add 30 g lemon at thaw",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "herTargetTempC": 74,
@@ -5339,7 +5282,8 @@
    "anti-inflam-moderate",
    "protein-48g",
    "oven"
-  ]
+  ],
+  "proteinType": "chicken"
  },
  {
   "id": "dish-lib-main-041",
@@ -5509,8 +5453,7 @@
     "text": "Cover with foil and bake at 180 C for 45 minutes, then uncover for 10 minutes. The filling must reach 71 C.",
     "textAr": "غطّي بالألومنيوم واخبز على ١٨٠ درجة ٤٥ دقيقة ثم اكشفها ١٠ دقايق حتى تصل الحشوة ٧١ درجة.",
     "minutes": 55,
-    "timerLabel": "Bake peppers",
-    "tempC": 180
+    "timerLabel": "Bake peppers"
    },
    {
     "text": "Serve with yogurt and a lemony romaine salad.",
@@ -5548,9 +5491,7 @@
     "when": "saturday",
     "kind": "oven",
     "minutes": 65,
-    "dependsOn": [
-     "sauce"
-    ]
+    "dependsOn": []
    },
    {
     "id": "salad",
@@ -5577,7 +5518,7 @@
   "carbSide": "Cauliflower replaces rice",
   "activeMin": 35,
   "totalMin": 80,
-  "difficulty": "hard",
+  "difficulty": "medium",
   "heat": 1,
   "tags": [
    "library-v5",
@@ -5760,8 +5701,7 @@
     "text": "Roast at 160 C for 4 hours covered, then uncover 30 minutes to colour. Meat is tender at 90 C; it must pass 63 C for her.",
     "textAr": "اشوي على ١٦٠ درجة ٤ ساعات مغطى ثم اكشفه ٣٠ دقيقة ليتحمّر. اللحم ينضج تماماً على ٩٠ درجة، وأقل حد لحصتها ٦٣ درجة.",
     "minutes": 270,
-    "timerLabel": "Slow roast",
-    "tempC": 160
+    "timerLabel": "Slow roast"
    },
    {
     "text": "Add whole peppers to the tray for the last 25 minutes.",
@@ -5825,7 +5765,7 @@
   "carbSide": "Her bread is optional",
   "activeMin": 25,
   "totalMin": 330,
-  "difficulty": "hard",
+  "difficulty": "medium",
   "heat": 1,
   "tags": [
    "library-v5",
@@ -5844,9 +5784,9 @@
    {
     "ingredientId": "ing-lamb-shoulder",
     "name": "Lamb shoulder",
-    "qty": 750,
+    "qty": 1500,
     "unit": "g",
-    "note": "boneless cubes, 3 cm",
+    "note": "bone-in, about half is bone and fat; ask the butcher to cube it (about 750 g of meat)",
     "group": "Braised lamb"
    },
    {
@@ -6030,8 +5970,7 @@
     "text": "Char the whole eggplants over a flame or at 250 C, turning, 20 minutes, until collapsed. Peel, drain, and mash.",
     "textAr": "اشوي الباذنجان كامل على النار أو الفرن ٢٥٠ درجة ٢٠ دقيقة مع التقليب حتى يتهرّى، وقشّره وصفّيه وهرسه.",
     "minutes": 20,
-    "timerLabel": "Char eggplant",
-    "tempC": 250
+    "timerLabel": "Char eggplant"
    },
    {
     "text": "Cook the purée with butter and milk over low heat 5 minutes, stir in parmesan, lemon and salt until silky.",
@@ -6098,11 +6037,11 @@
    "herTargetTempC": 63,
    "note": "Braised lamb is far above 63 C when tender; reheat leftovers until steaming. Pasteurized parmesan only."
   },
-  "splitNote": "500 g him / 250 g her",
+  "splitNote": "1.5 kg bone-in (about 750 g of meat): 500 g him / 250 g her",
   "carbSide": "None; purée is the base",
   "activeMin": 30,
-  "totalMin": 100,
-  "difficulty": "hard",
+  "totalMin": 105,
+  "difficulty": "medium",
   "heat": 1,
   "tags": [
    "library-v5",
@@ -6340,8 +6279,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Chicken tagine | cooked in sauce | reheat steaming",
-   "keepsDaysFridge": 4
+   "labelNote": "Chicken tagine | cooked in sauce | reheat steaming | eat within 3 days",
+   "keepsDaysFridge": 3
   },
   "safety": {
    "herTargetTempC": 74,
@@ -6631,10 +6570,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 20,
-    "dependsOn": [
-     "roll",
-     "sauce"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -6668,10 +6604,10 @@
   "ingredients": [
    {
     "ingredientId": "ing-sea-bass-fillet",
-    "name": "or دنيس fillets",
+    "name": "Sea bass (قاروص) fillets, skin-on",
     "qty": 750,
     "unit": "g",
-    "note": "قاروص (sea bass)",
+    "note": "or sea bream (دنيس) fillets",
     "group": "Fish"
    },
    {
@@ -6855,9 +6791,7 @@
     "when": "cook_day",
     "kind": "hands",
     "minutes": 5,
-    "dependsOn": [
-     "blend"
-    ],
+    "dependsOn": [],
     "maxWaitMin": 45
    },
    {
@@ -7284,8 +7218,7 @@
     "text": "Roast at 160 C for 3.5 hours, then uncover for 30 minutes. Tender at about 90 C, never below 63 C for her.",
     "textAr": "اشويه على ١٦٠ درجة ٣ ساعات ونصف ثم اكشفه ٣٠ دقيقة. ينضج على ٩٠ درجة تقريباً وأقل حد لحصتها ٦٣ درجة.",
     "minutes": 240,
-    "timerLabel": "Roast lamb",
-    "tempC": 160
+    "timerLabel": "Roast lamb"
    },
    {
     "text": "Rest 20 minutes and pull apart.",
@@ -7347,7 +7280,7 @@
   "carbSide": "Her bread is optional",
   "activeMin": 20,
   "totalMin": 270,
-  "difficulty": "hard",
+  "difficulty": "easy",
   "heat": 1,
   "tags": [
    "library-v5",
@@ -7555,8 +7488,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Chicken in onion sauce | no eggs | reheat steaming, add fresh eggs",
-   "keepsDaysFridge": 4
+   "labelNote": "Chicken in onion sauce | no eggs | reheat steaming, add fresh eggs | eat within 3 days",
+   "keepsDaysFridge": 3
   },
   "safety": {
    "herTargetTempC": 74,
@@ -7755,8 +7688,7 @@
     "text": "Return the veal, cover and braise in a 160 C oven for 2 hours until the meat is tender and well over 63 C.",
     "textAr": "رجّع العجل وغطّي واطبخه في فرن ١٦٠ درجة ساعتين حتى ينضج وتتجاوز حرارته ٦٣ درجة.",
     "minutes": 120,
-    "timerLabel": "Braise veal",
-    "tempC": 160
+    "timerLabel": "Braise veal"
    },
    {
     "text": "Mix parsley, lemon zest and garlic for the gremolata.",
@@ -7828,7 +7760,7 @@
   "carbSide": "Her bread or rice is optional",
   "activeMin": 30,
   "totalMin": 165,
-  "difficulty": "hard",
+  "difficulty": "medium",
   "heat": 1,
   "tags": [
    "library-v5",
@@ -7945,8 +7877,8 @@
     "timerLabel": "Temper steak"
    },
    {
-    "text": "Sear in a very hot pan with the oil, 2-3 minutes per side for him, until a probe reads 55 C. Hers goes back for 2 more minutes to reach 63 C.",
-    "textAr": "حمّره في طاسة ساخنة جداً بالزيت ٢-٣ دقايق على كل وش لحصته حتى ٥٥ درجة، وحصتها ترجع ٢ دقيقة أخرى لتصل ٦٣ درجة.",
+    "text": "Sear in a very hot pan with the oil, 2-3 minutes per side for him, until a probe reads 55 C. Hers goes back for 2 more minutes to reach 63 C, then rests 3 minutes.",
+    "textAr": "حمّره في طاسة ساخنة جداً بالزيت ٢-٣ دقايق على كل وش لحصته حتى ٥٥ درجة، وحصتها ترجع ٢ دقيقة أخرى لتصل ٦٣ درجة وبعدين تستريح 3 دقايق.",
     "minutes": 6,
     "timerLabel": "Sear steak",
     "tempC": 63
@@ -8004,7 +7936,10 @@
   },
   "safety": {
    "herTargetTempC": 63,
-   "note": "Hers to 63 C plus 3 minutes rest; his can be 55 C for medium-rare. Pasteurized parmesan only."
+   "note": "Hers to 63 C plus 3 minutes rest; his can be 55 C for medium-rare. Pasteurized parmesan only.",
+   "wholeCut": true,
+   "hisMinC": 55,
+   "hisMaxC": 57
   },
   "splitNote": "500 g him / 250 g her",
   "carbSide": "Her bread is optional",
@@ -8203,8 +8138,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Cacciatore | chicken in sauce | reheat steaming",
-   "keepsDaysFridge": 4
+   "labelNote": "Cacciatore | chicken in sauce | reheat steaming | eat within 3 days",
+   "keepsDaysFridge": 3
   },
   "safety": {
    "herTargetTempC": 74,
@@ -8322,8 +8257,8 @@
     "timerLabel": "Balsamic reduction"
    },
    {
-    "text": "Salt and pepper the steak. Sear in a very hot pan, 2-3 minutes per side for him. Hers is cooked to 63 C.",
-    "textAr": "ملّح وفلفل الستيك وحمّره في طاسة ساخنة جداً ٢-٣ دقايق على كل وش لحصته، وحصتها حتى ٦٣ درجة.",
+    "text": "Salt and pepper the steak. Sear in a very hot pan, 2-3 minutes per side for him. Hers is cooked to 63 C, then rests 3 minutes.",
+    "textAr": "ملّح وفلفل الستيك وحمّره في طاسة ساخنة جداً ٢-٣ دقايق على كل وش لحصته، وحصتها حتى ٦٣ درجة ونصيبها يتسوّى لحد 63 درجة ويرتاح 3 دقايق.",
     "minutes": 6,
     "timerLabel": "Sear steak",
     "tempC": 63
@@ -8371,7 +8306,10 @@
   },
   "safety": {
    "herTargetTempC": 63,
-   "note": "Hers to 63 C plus 3 minutes rest; his can be rarer. Pasteurized mozzarella only."
+   "note": "Hers to 63 C plus 3 minutes rest; his can be rarer. Pasteurized mozzarella only.",
+   "wholeCut": true,
+   "hisMinC": 55,
+   "hisMaxC": 57
   },
   "splitNote": "500 g him / 250 g her",
   "carbSide": "Her bread is optional",
@@ -8393,7 +8331,7 @@
   "ingredients": [
    {
     "ingredientId": "ing-tilapia-fillet",
-    "name": "Tilapia fillet",
+    "name": "Tilapia (بلطي) fillet",
     "qty": 250,
     "unit": "g",
     "note": "بلطي (Nile tilapia), 3 cm pieces",
@@ -8580,7 +8518,6 @@
     "kind": "burner",
     "minutes": 12,
     "dependsOn": [
-     "broth",
      "prep"
     ]
    }
@@ -8749,8 +8686,7 @@
     "text": "Toss the eggplant with oil and salt. Air-fry at 200 C in batches, 12 minutes each, until golden.",
     "textAr": "قلّب الباذنجان بالزيت والملح واقلِه في الإير فراير على ٢٠٠ درجة على دفعات ١٢ دقيقة حتى يصفرّ.",
     "minutes": 24,
-    "timerLabel": "Air-fry eggplant",
-    "tempC": 200
+    "timerLabel": "Air-fry eggplant"
    },
    {
     "text": "Simmer the onion, garlic, paste, tomatoes, chili and salt 12 minutes into a thick sauce.",
@@ -8766,8 +8702,7 @@
     "text": "Bake at 180 C for 20 minutes until bubbling, rest 10 minutes.",
     "textAr": "اخبز على ١٨٠ درجة ٢٠ دقيقة حتى يغلي ثم اتركه ١٠ دقايق.",
     "minutes": 20,
-    "timerLabel": "Bake parmigiana",
-    "tempC": 180
+    "timerLabel": "Bake parmigiana"
    },
    {
     "text": "Serve with sliced warm chicken breast for protein and the romaine salad.",
@@ -8804,7 +8739,6 @@
     "kind": "oven",
     "minutes": 35,
     "dependsOn": [
-     "sauce",
      "slice"
     ]
    },
@@ -8816,9 +8750,7 @@
     "when": "cook_day",
     "kind": "oven",
     "minutes": 30,
-    "dependsOn": [
-     "assemble"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -8835,7 +8767,7 @@
   "carbSide": "None; eggplant is the base",
   "activeMin": 35,
   "totalMin": 80,
-  "difficulty": "hard",
+  "difficulty": "medium",
   "heat": 1,
   "tags": [
    "library-v5",
@@ -8844,7 +8776,8 @@
    "protein-22g",
    "oven",
    "passive"
-  ]
+  ],
+  "proteinType": "veg"
  },
  {
   "id": "dish-lib-main-069",
@@ -8978,16 +8911,15 @@
     "text": "Heat the oven to 200 C. Salt and pepper the racks and sear fat-side down in a hot pan with oil 3 minutes.",
     "textAr": "سخّن الفرن على ٢٠٠ درجة. ملّح وفلفل الريش وحمّرها بالدهن لتحت في طاسة ساخنة بالزيت ٣ دقايق.",
     "minutes": 3,
-    "timerLabel": "Sear racks",
-    "tempC": 200
+    "timerLabel": "Sear racks"
    },
    {
     "text": "Brush with the dijon, then press on the parsley-garlic crust.",
     "textAr": "ادهنها بالدايجون ثم اضغط عليها خليط البقدونس والتوم."
    },
    {
-    "text": "Roast on the tray with the tomatoes 18-22 minutes; take his out at 55 C and hers at 63 C.",
-    "textAr": "اشويها مع الطماطم ١٨-٢٢ دقيقة، وحصته تخرج عند ٥٥ درجة وحصتها عند ٦٣ درجة.",
+    "text": "Roast on the tray with the tomatoes 18-22 minutes; take his out at 55 C and hers at 63 C; rest hers 3 minutes.",
+    "textAr": "اشويها مع الطماطم ١٨-٢٢ دقيقة، وحصته تخرج عند ٥٥ درجة وحصتها عند ٦٣ درجة وسيبي نصيبها يرتاح 3 دقايق.",
     "minutes": 20,
     "timerLabel": "Roast lamb",
     "tempC": 63
@@ -9030,9 +8962,7 @@
     "when": "day_before",
     "kind": "hands",
     "minutes": 2,
-    "dependsOn": [
-     "mar"
-    ]
+    "dependsOn": []
    },
    {
     "id": "cook",
@@ -9042,9 +8972,7 @@
     "when": "cook_day",
     "kind": "oven",
     "minutes": 30,
-    "dependsOn": [
-     "thaw"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -9055,7 +8983,10 @@
   },
   "safety": {
    "herTargetTempC": 63,
-   "note": "Hers to 63 C plus rest; his can be medium-rare. Carve her portion from the end chops or cook it a little longer."
+   "note": "Hers to 63 C plus rest; his can be medium-rare. Carve her portion from the end chops or cook it a little longer.",
+   "wholeCut": true,
+   "hisMinC": 55,
+   "hisMaxC": 57
   },
   "splitNote": "Racks 1.5 kg bone-in: 2-3 chops her / 4-5 him",
   "carbSide": "Her bread is optional",
@@ -9078,10 +9009,10 @@
   "ingredients": [
    {
     "ingredientId": "ing-sea-bass-fillet",
-    "name": "or دنيس",
+    "name": "Sea bass (قاروص) fillets, skin-on",
     "qty": 750,
     "unit": "g",
-    "note": "قاروص (sea bass)",
+    "note": "or sea bream (دنيس) fillets",
     "group": "Fish"
    },
    {
@@ -9283,9 +9214,7 @@
     "when": "cook_day",
     "kind": "burner",
     "minutes": 12,
-    "dependsOn": [
-     "batch"
-    ]
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -9486,8 +9415,7 @@
     "kind": "burner",
     "minutes": 10,
     "dependsOn": [
-     "prep",
-     "mash"
+     "prep"
     ]
    }
   ],
@@ -9621,8 +9549,8 @@
     "timerLabel": "Render fat"
    },
    {
-    "text": "Flip and cook 3-4 minutes more until 74 C for her; his can stop at 63 C.",
-    "textAr": "اقلبه ٣-٤ دقايق حتى ٧٤ درجة لحصتها، وحصته ممكن ٦٣ درجة.",
+    "text": "Flip and cook 3-4 minutes more until the thickest part reads 74 C, for both plates.",
+    "textAr": "اقلبيها واطبخيها 3-4 دقايق كمان لحد ما أسمك جزء يوصل 74 درجة للاتنين.",
     "minutes": 4,
     "timerLabel": "Finish duck",
     "tempC": 74
@@ -9631,8 +9559,7 @@
     "text": "Roast the tomatoes alongside at 200 C 12 minutes with the oil. Simmer the balsamic until syrupy.",
     "textAr": "اشوي الطماطم بالزيت على ٢٠٠ درجة ١٢ دقيقة واغلي البلسمك حتى يتقل.",
     "minutes": 12,
-    "timerLabel": "Tomatoes",
-    "tempC": 200
+    "timerLabel": "Tomatoes"
    },
    {
     "text": "Rest 5 minutes, slice, and serve over the dressed arugula with the balsamic.",
@@ -9677,11 +9604,11 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Duck breasts | unseasoned | occasional treat",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 2
   },
   "safety": {
    "herTargetTempC": 74,
-   "note": "Poultry rule: hers to 74 C. His can be pink at 63 C. Pour off rendered fat to keep calories down."
+   "note": "Duck is poultry: 74 °C at the thickest part for both plates. Pour off the rendered fat to keep calories down."
   },
   "splitNote": "500 g him / 250 g her",
   "carbSide": "Her bread is optional",
@@ -9694,7 +9621,8 @@
    "main",
    "anti-inflam-moderate",
    "protein-45g"
-  ]
+  ],
+  "proteinType": "chicken"
  },
  {
   "id": "dish-lib-main-075",
@@ -9703,7 +9631,7 @@
   "ingredients": [
    {
     "ingredientId": "ing-tilapia-fillet",
-    "name": "Tilapia fillet",
+    "name": "Tilapia (بلطي) fillet",
     "qty": 750,
     "unit": "g",
     "note": "بلطي (Nile tilapia) or موسى (sole)",
@@ -9775,6 +9703,13 @@
     "unit": "g",
     "group": "Salad",
     "finisher": true
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Chili flakes (pul biber)",
+    "qty": 2,
+    "unit": "g",
+    "group": "Pan and sauce"
    }
   ],
   "steps": [
@@ -9796,8 +9731,8 @@
     "timerLabel": "Brown butter"
    },
    {
-    "text": "Add the lemon and parsley, pour over the fish and serve with the arugula.",
-    "textAr": "ضيف الليمون والبقدونس وصبّها على السمك وقدّمه مع الجرجير."
+    "text": "Add the lemon, parsley and the chili flakes, pour over the fish and serve with the arugula.",
+    "textAr": "ضيفي الليمون والبقدونس والشطة المجروشة وصبّيها على السمك وقدّميه مع الجرجير."
    }
   ],
   "prepTasks": [
@@ -9839,7 +9774,7 @@
   "activeMin": 12,
   "totalMin": 20,
   "difficulty": "easy",
-  "heat": 0,
+  "heat": 1,
   "tags": [
    "library-v5",
    "main",

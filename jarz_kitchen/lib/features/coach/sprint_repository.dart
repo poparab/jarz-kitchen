@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/data/settings_repo.dart';
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
+import '../../core/serial_queue.dart';
 import '../library/library_repository.dart' show peopleProvider;
 import '../track/track_repository.dart' show weighInsProvider;
 import 'sprint.dart';
@@ -21,11 +22,13 @@ Future<void> saveSprints(AppDatabase db, List<Sprint> list) {
   return setSetting(db, sprintListKey, encodeSprintList(sorted));
 }
 
-/// Adds [s] (or replaces the sprint with the same id).
-Future<void> addSprint(AppDatabase db, Sprint s) async {
-  final list = await loadSprints(db);
-  await saveSprints(db, [for (final x in list) if (x.id != s.id) x, s]);
-}
+final _sprintQueue = SerialQueue();
+
+/// Adds [s] (or replaces the sprint with the same id). Runs one at a time, so two quick adds both land.
+Future<void> addSprint(AppDatabase db, Sprint s) => _sprintQueue.run(() async {
+      final list = await loadSprints(db);
+      await saveSprints(db, [for (final x in list) if (x.id != s.id) x, s]);
+    });
 
 Future<SprintReview> computeSprintReview(AppDatabase db, Sprint sprint, {DateTime? now}) async {
   final all = await loadSprints(db);

@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/database.dart';
 import '../../../core/providers.dart';
+import '../../../core/rules/portions.dart' show maxCarbDays;
 import '../../shop/shop_repository.dart' show shopUiProvider;
 import '../rules/auto_plan.dart';
+export '../../../core/rules/portions.dart' show maxCarbDays;
 import 'swipe_deck.dart';
 import 'swipe_repository.dart';
 
@@ -73,8 +75,6 @@ class SwipeState {
         version: version + 1,
       );
 }
-
-const maxCarbDays = 3;
 
 int carbDayCountOf(SwipeState s) {
   final days = <DateTime>{
@@ -197,6 +197,11 @@ class SwipeController extends Notifier<SwipeState> {
     state = state.copy(snacks: {...state.snacks, day: snackId});
   }
 
+  /// Takes the snack of [day] out again (the Undo of a review Fix).
+  void clearSnack(DateTime day) {
+    state = state.copy(snacks: {...state.snacks}..remove(day));
+  }
+
   Future<ConfirmResult> confirm() async {
     final s = state;
     final res = await ref.read(swipeRepositoryProvider).confirm(
@@ -218,5 +223,5 @@ final swipeControllerProvider = NotifierProvider<SwipeController, SwipeState>(Sw
 /// Used by the planner screen to open the swipe flow on the viewed week.
 String swipeRoute(DateTime week) {
   final w = dateOnly(week);
-  return '/plan/swipe?week=${w.year.toString().padLeft(4, '0')}-${w.month.toString().padLeft(2, '0')}-${w.day.toString().padLeft(2, '0')}';
+  return '/plan/week?week=${w.year.toString().padLeft(4, '0')}-${w.month.toString().padLeft(2, '0')}-${w.day.toString().padLeft(2, '0')}';
 }

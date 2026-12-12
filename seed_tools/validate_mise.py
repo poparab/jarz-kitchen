@@ -69,7 +69,7 @@ def run(data, ings, err, check_lines, violates):
         if fd is not None and not (isinstance(fd, int) and 7 <= fd <= 365):
             err('%s: freezerDays %r' % (o, fd))
         p = c.get('prep') or {}
-        if set(p) != {'activeMin', 'passiveMin', 'resource', 'who', 'finishSteps', 'container', 'containerAr'}:
+        if set(p) - {'session'} != {'activeMin', 'passiveMin', 'resource', 'who', 'finishSteps', 'container', 'containerAr'}:
             err('%s: prep keys %s' % (o, sorted(p)))
         else:
             if p['resource'] not in RESOURCES or p['who'] not in WHO:

@@ -1,11 +1,15 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/data/settings_repo.dart';
 import '../../core/db/database.dart';
 import '../../core/models/models.dart';
 import '../../core/notifications/notifications.dart';
 import '../../core/providers.dart';
 import 'freezer_logic.dart';
+
+/// Settings key holding the day a bag was thawed.
+String thawedKey(String bagId) => 'freezer.thawed.$bagId';
 
 class FreezerRepository {
   final AppDatabase db;
@@ -57,18 +61,34 @@ class FreezerRepository {
   Future<void> _upd(String id, FreezerBagsCompanion c) =>
       (db.update(db.freezerBags)..where((b) => b.id.equals(id))).write(c.copyWith(updatedAt: Value(DateTime.now())));
 
-  Future<void> moveToFridge(String id) =>
-      _upd(id, const FreezerBagsCompanion(location: Value('fridge'), status: Value('thawing')));
+  /// Takes a bag out of the freezer to thaw: it goes to the fridge with a short thaw use-by (never refrozen)
+  /// The thaw day is kept under [thawedKey] for the card.
+  Future<void> moveToFridge(String id, {DateTime? now}) async {
+    final bag = await byId(id);
+    final day = dateOnly(now ?? DateTime.now());
+    await _upd(
+      id,
+      FreezerBagsCompanion(
+        location: const Value('fridge'),
+        status: const Value('thawing'),
+        useBy: bag == null ? const Value.absent() : Value(thawedUseBy(bag, day)),
+      ),
+    );
+    await setSetting(db, thawedKey(id), day.toIso8601String());
+  }
 
   Future<void> markUsed(String id) => _upd(id, const FreezerBagsCompanion(status: Value('used')));
 
   /// A dinner of [dishId] was cooked on [day]: its freezer/fridge bag(s) are used up.
-  Future<int> markUsedForCooked(String dishId, DateTime day) async {
+  Future<int> markUsedForCooked(String dishId, DateTime day) async => (await markUsedForCookedIds(dishId, day)).length;
+
+  /// Same, returning the ids of the bags used (so undoing the cook can give exactly those back).
+  Future<List<String>> markUsedForCookedIds(String dishId, DateTime day) async {
     final ids = bagsUsedByCooking(await all(), dishId, day);
     for (final id in ids) {
       await markUsed(id);
     }
-    return ids.length;
+    return ids;
   }
 
   /// Cooked was undone: the latest used bag of that dish goes back to thawing/frozen.

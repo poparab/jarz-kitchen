@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import '../l10n/person_names.dart';
 import '../theme/app_theme.dart';
 
 /// Colour + label for a person id ('him' | 'her'). Anything else shows as neutral.
@@ -24,8 +25,7 @@ class PersonChip extends StatelessWidget {
 
   /// Localized label for the current app language.
   static String localizedLabel(BuildContext context, String person) => switch (person) {
-        'him' => context.tr('Abdelrahman', 'عبد الرحمن'),
-        'her' => context.tr('Reem', 'ريم'),
+        'him' || 'her' => personLabelById(context, person),
         'either' => context.tr('Either', 'أي واحد'),
         _ => person,
       };

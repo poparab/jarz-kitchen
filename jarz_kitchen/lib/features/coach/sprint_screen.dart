@@ -7,10 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/clock.dart';
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/tap_guard.dart';
 import '../track/track_repository.dart';
 import '../track/track_widgets.dart';
 import '../track/trend_math.dart';
@@ -23,6 +25,12 @@ String sprintStatusLabel(BuildContext c, SprintStatus s) => switch (s) {
       SprintStatus.ended => c.tr('Ended', 'انتهى'),
       SprintStatus.next => c.tr('Next', 'الجاي'),
     };
+
+/// "Sprint 01" shown in the app language ("سبرنت 01"); custom names stay as typed.
+String sprintName(BuildContext c, Sprint s) {
+  final m = RegExp(r'^Sprint (\d+)$').firstMatch(s.name);
+  return m == null ? s.name : c.tr(s.name, 'سبرنت ${m.group(1)}');
+}
 
 String _range(BuildContext c, Sprint s) => '${fmtDate(c, 'd MMM y', s.start)} - ${fmtDate(c, 'd MMM y', s.end)}';
 
@@ -55,7 +63,7 @@ class _ReviewBody extends ConsumerWidget {
     final hasNext = all.any((s) => s.start.isAfter(r.sprint.end));
     final saved = (ref.watch(sprintNotesProvider).value ?? const <CoachNote>[]).any((n) => n.id == 'coach-sprint-${r.sprint.id}');
     return ListView(padding: const EdgeInsets.all(AppSpace.m), children: [
-      Text(r.sprint.name, style: tt.headlineSmall),
+      Text(sprintName(context, r.sprint), style: tt.headlineSmall),
       Text('${_range(context, r.sprint)} · ${sprintStatusLabel(context, r.status)}', style: tt.bodyMedium),
       if (r.sprint.notes.trim().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(r.sprint.notes)),
       const SizedBox(height: AppSpace.s),
@@ -131,7 +139,7 @@ class _PersonCard extends ConsumerWidget {
       final db = ref.read(dbProvider);
       final last = (await ref.read(weighInsProvider(person).future)).lastOrNull;
       if (!context.mounted) return;
-      final res = await askWeighIn(context, person, lastKg: last?.kg, lastWaist: last?.waistCm);
+      final res = await askWeighIn(context, person, lastKg: last?.kg, lastWaist: last?.waistCm, startKg: s.startKg);
       if (res == null) return;
       await saveWeighIn(db, person, res.kg, waistCm: res.waist);
     }
@@ -152,7 +160,7 @@ class _PersonCard extends ConsumerWidget {
         if (s.goalKg != null) line(context.tr('Goal', 'الهدف'), '${kg(s.goalKg!)}${s.goalProgress == null ? '' : ' · ${(s.goalProgress! * 100).round()}%'}'),
         if (s.goalProgress != null) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: LinearProgressIndicator(value: s.goalProgress, color: color, minHeight: 8, borderRadius: BorderRadius.circular(4))),
         if (pts.length >= 2) SizedBox(height: 150, child: Directionality(textDirection: TextDirection.ltr, child: _MiniChart(points: pts, goal: s.goalKg, color: color))),
-        if (s.needsWeighIn && !DateTime.now().isAfter(sprint.end.add(const Duration(days: sprintEndGraceDays))))
+        if (s.needsWeighIn && !ref.watch(clockProvider).isAfter(sprint.end.add(const Duration(days: sprintEndGraceDays))))
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.s),
             child: SizedBox(
@@ -244,8 +252,8 @@ class _MealsCard extends StatelessWidget {
               )),
               const SizedBox(height: 4),
               Text(context.tr(
-                'Protein (dinners dated ${fmtDate(context, 'd MMM', r.sprint.start)} to ${fmtDate(context, 'd MMM', r.sprint.end)} only): ${p['chicken']} chicken, ${p['red_meat']} red meat, ${p['seafood']} seafood. ${r.weeksOnRhythm} of ${r.weeks} week(s) hit the 3 / 2 / 2 rhythm.',
-                'البروتين (العشا في التواريخ دي بس: ${fmtDate(context, 'd MMM', r.sprint.start)} لحد ${fmtDate(context, 'd MMM', r.sprint.end)}): ${p['chicken']} فراخ، ${p['red_meat']} لحمة، ${p['seafood']} بحري. ${r.weeksOnRhythm} من ${r.weeks} أسبوع حققوا إيقاع 3 / 2 / 2.',
+                'Protein (dinners dated ${fmtDate(context, 'd MMM', r.sprint.start)} to ${fmtDate(context, 'd MMM', r.sprint.end)} only): ${p['chicken']} chicken, ${p['red_meat']} red meat, ${p['seafood']} seafood. ${r.weeksOnRhythm} of ${r.rhythmWeeks} full week(s) hit the 3 / 2 / 2 rhythm.',
+                'البروتين (العشا في التواريخ دي بس: ${fmtDate(context, 'd MMM', r.sprint.start)} لحد ${fmtDate(context, 'd MMM', r.sprint.end)}): ${p['chicken']} فراخ، ${p['red_meat']} لحمة، ${p['seafood']} بحري. ${r.weeksOnRhythm} من ${r.rhythmWeeks} أسبوع كامل حققوا إيقاع 3 / 2 / 2.',
               )),
             ]),
     );
@@ -379,7 +387,11 @@ class _SprintFormScreenState extends ConsumerState<SprintFormScreen> {
 
   double? _num(TextEditingController c) => double.tryParse(c.text.trim().replaceAll(',', '.'));
 
-  Future<void> _save() async {
+  final _once = OnceGuard();
+
+  Future<void> _save() => _once.run(_saveOnce);
+
+  Future<void> _saveOnce() async {
     final db = ref.read(dbProvider);
     final all = await loadSprints(db);
     final name = _name.text.trim().isEmpty ? 'Sprint ${all.length + 1}' : _name.text.trim();
@@ -391,8 +403,8 @@ class _SprintFormScreenState extends ConsumerState<SprintFormScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('The end must be after the start.', 'النهاية لازم تبقى بعد البداية.'))));
       return;
     }
-    await saveSprints(db, [...all, Sprint(id: id, name: name, start: _start, end: _end, goalHimKg: _num(_him), goalHerKg: _num(_her), notes: _notes.text.trim())]);
-    if (mounted) context.pop();
+    await addSprint(db, Sprint(id: id, name: name, start: _start, end: _end, goalHimKg: _num(_him), goalHerKg: _num(_her), notes: _notes.text.trim()));
+    if (mounted && ModalRoute.of(context)?.isCurrent == true) context.pop();
   }
 
   @override
@@ -433,7 +445,7 @@ class _SprintFormScreenState extends ConsumerState<SprintFormScreen> {
               const SizedBox(height: AppSpace.s),
               TextField(controller: _notes, maxLines: 3, decoration: InputDecoration(labelText: context.tr('Notes', 'ملاحظات'), border: const OutlineInputBorder())),
               const SizedBox(height: AppSpace.m),
-              SizedBox(height: 56, child: FilledButton.icon(icon: const Icon(Icons.check), label: Text(context.tr('Start sprint', 'ابدأ السبرنت')), onPressed: _save)),
+              SizedBox(height: 56, child: FilledButton.icon(icon: const Icon(Icons.check), label: Text(context.tr('Start sprint', 'ابدأ السبرنت')), onPressed: _once.running ? null : () async { await _save(); if (mounted) setState(() {}); })),
             ]),
     );
   }

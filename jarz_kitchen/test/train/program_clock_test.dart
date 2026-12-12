@@ -19,16 +19,22 @@ void main() {
     expect((c.day, c.week, c.month, c.phase), (1, 1, 1, TrainPhase.home));
   });
 
-  test('last home day (day 28) is week 4, still home; day 29 starts month 2 = gym + swim', () {
-    final d28 = programClock(start, DateTime(2026, 10, 12));
-    expect((d28.day, d28.week, d28.month, d28.phase), (28, 4, 1, TrainPhase.home));
+  test('the home month runs to the 14th of the next month (anniversary); the 15th starts month 2 = gym + swim', () {
     final d29 = programClock(start, DateTime(2026, 10, 13));
-    expect((d29.day, d29.week, d29.month, d29.phase), (29, 5, 2, TrainPhase.gymSwim));
+    expect((d29.day, d29.week, d29.month, d29.phase), (29, 5, 1, TrainPhase.home));
+    final d30 = programClock(start, DateTime(2026, 10, 14));
+    expect((d30.day, d30.month, d30.phase), (30, 1, TrainPhase.home));
+    final m2 = programClock(start, DateTime(2026, 10, 15));
+    expect((m2.day, m2.week, m2.month, m2.phase), (31, 5, 2, TrainPhase.gymSwim));
   });
 
-  test('12 Dec 2026 is sprint day 89 (week 13, month 4, gym + swim)', () {
+  test('12 Dec 2026 is week 13 month 3; 15 Dec is week 14 month 4 (W3-11)', () {
     final c = programClock(start, DateTime(2026, 12, 12));
-    expect((c.day, c.week, c.phase), (89, 13, TrainPhase.gymSwim));
+    expect((c.day, c.week, c.month, c.phase), (89, 13, 3, TrainPhase.gymSwim));
+    final d = programClock(start, DateTime(2026, 12, 15));
+    expect((d.week, d.month), (14, 4));
+    // Sprint 02 starts on the 16th: the start is still the first sprint's, so the week keeps counting.
+    expect(programClock(start, DateTime(2026, 12, 16)).week, 14);
     expect(programClock(start, DateTime(2026, 12, 11)).day, 88);
   });
 
