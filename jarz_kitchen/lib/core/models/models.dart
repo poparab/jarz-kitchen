@@ -146,7 +146,11 @@ class FireStep implements JsonModel {
   final int? minutes;
   final String? timerLabel;
   final int? tempC;
-  const FireStep({this.atMin = 0, required this.text, this.textAr, this.minutes, this.timerLabel, this.tempC});
+
+  /// The component this step makes (e.g. air-fry the eggplant for the baba ghanoug). When a batch of
+  /// that component is in stock, the step is replaced by "from the fridge" on the cook screens.
+  final String? makesComponentId;
+  const FireStep({this.atMin = 0, required this.text, this.textAr, this.minutes, this.timerLabel, this.tempC, this.makesComponentId});
   factory FireStep.fromJson(Map<String, dynamic> j) => FireStep(
         atMin: _i(j['atMin']) ?? 0,
         text: j['text'] as String? ?? '',
@@ -154,6 +158,7 @@ class FireStep implements JsonModel {
         minutes: _i(j['minutes']),
         timerLabel: j['timerLabel'] as String?,
         tempC: _i(j['tempC']),
+        makesComponentId: j['makes'] as String?,
       );
   @override
   Map<String, dynamic> toJson() => {
@@ -163,6 +168,7 @@ class FireStep implements JsonModel {
         if (minutes != null) 'minutes': minutes,
         if (timerLabel != null) 'timerLabel': timerLabel,
         if (tempC != null) 'tempC': tempC,
+        if (makesComponentId != null) 'makes': makesComponentId,
       };
 }
 
@@ -329,13 +335,17 @@ class CookStep implements JsonModel {
   final int? minutes;
   final String? timerLabel;
   final int? tempC;
-  const CookStep({required this.text, this.textAr, this.minutes, this.timerLabel, this.tempC});
+
+  /// Component this step makes; see [FireStep.makesComponentId].
+  final String? makesComponentId;
+  const CookStep({required this.text, this.textAr, this.minutes, this.timerLabel, this.tempC, this.makesComponentId});
   factory CookStep.fromJson(Map<String, dynamic> j) => CookStep(
         text: j['text'] as String? ?? '',
         textAr: j['textAr'] as String?,
         minutes: _i(j['minutes']),
         timerLabel: j['timerLabel'] as String?,
         tempC: _i(j['tempC']),
+        makesComponentId: j['makes'] as String?,
       );
   @override
   Map<String, dynamic> toJson() => {
@@ -344,6 +354,7 @@ class CookStep implements JsonModel {
         if (minutes != null) 'minutes': minutes,
         if (timerLabel != null) 'timerLabel': timerLabel,
         if (tempC != null) 'tempC': tempC,
+        if (makesComponentId != null) 'makes': makesComponentId,
       };
 }
 
@@ -422,15 +433,30 @@ class FreezerInfo implements JsonModel {
 class SafetyInfo implements JsonModel {
   final int? herTargetTempC;
   final String? note;
-  const SafetyInfo({this.herTargetTempC, this.note});
-  factory SafetyInfo.fromJson(Map<String, dynamic> j) =>
-      SafetyInfo(herTargetTempC: _i(j['herTargetTempC']), note: j['note'] as String?);
+
+  /// Whole beef / lamb cut: his plate comes off earlier than hers (null = decide from the dish).
+  final bool? wholeCut;
+
+  /// His pull temperature (a single value or the min-max range), whole cuts only.
+  final int? hisMinC;
+  final int? hisMaxC;
+  const SafetyInfo({this.herTargetTempC, this.note, this.wholeCut, this.hisMinC, this.hisMaxC});
+  factory SafetyInfo.fromJson(Map<String, dynamic> j) => SafetyInfo(
+        herTargetTempC: _i(j['herTargetTempC']),
+        note: j['note'] as String?,
+        wholeCut: j['wholeCut'] as bool?,
+        hisMinC: _i(j['hisMinC']),
+        hisMaxC: _i(j['hisMaxC']),
+      );
   static SafetyInfo parse(String? json) =>
       (json == null || json.isEmpty) ? const SafetyInfo() : SafetyInfo.fromJson(Map<String, dynamic>.from(jsonDecode(json) as Map));
   @override
   Map<String, dynamic> toJson() => {
         if (herTargetTempC != null) 'herTargetTempC': herTargetTempC,
         if (note != null) 'note': note,
+        if (wholeCut != null) 'wholeCut': wholeCut,
+        if (hisMinC != null) 'hisMinC': hisMinC,
+        if (hisMaxC != null) 'hisMaxC': hisMaxC,
       };
 }
 
@@ -445,6 +471,10 @@ class ScheduledTask implements JsonModel {
   final String? resource; // oven | burner1 | burner2 | ... | null
   final int startMin; // minutes from session start
   final int endMin;
+
+  /// A passive wait that keeps going after the session ends (pickle, brine, marinate, set): it
+  /// does not count toward the session length or finish time.
+  final bool after;
   const ScheduledTask({
     required this.key,
     required this.dishId,
@@ -455,6 +485,7 @@ class ScheduledTask implements JsonModel {
     this.resource,
     required this.startMin,
     required this.endMin,
+    this.after = false,
   });
   factory ScheduledTask.fromJson(Map<String, dynamic> j) => ScheduledTask(
         key: j['key'] as String? ?? '',
@@ -466,6 +497,7 @@ class ScheduledTask implements JsonModel {
         resource: j['resource'] as String?,
         startMin: _i(j['startMin']) ?? 0,
         endMin: _i(j['endMin']) ?? 0,
+        after: j['after'] == true,
       );
   @override
   Map<String, dynamic> toJson() => {
@@ -478,6 +510,7 @@ class ScheduledTask implements JsonModel {
         if (resource != null) 'resource': resource,
         'startMin': startMin,
         'endMin': endMin,
+        if (after) 'after': true,
       };
 }
 

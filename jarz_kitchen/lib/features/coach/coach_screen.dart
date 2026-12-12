@@ -53,9 +53,9 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
       appBar: AppBar(title: Text(context.tr('Coach', 'المدرب'))),
       body: ListView(padding: const EdgeInsets.all(AppSpace.m), children: [
         Row(children: [
-          IconButton(tooltip: context.tr('Previous week', 'الأسبوع اللي فات'), onPressed: () => setState(() => _week = _week.subtract(const Duration(days: 7))), icon: const Icon(Icons.chevron_left)),
-          Expanded(child: Text(context.tr('${fmt.format(_week)} to ${fmt.format(_week.add(const Duration(days: 6)))}', '${fmt.format(_week)} إلى ${fmt.format(_week.add(const Duration(days: 6)))}'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium)),
-          IconButton(tooltip: context.tr('Next week', 'الأسبوع الجاي'), onPressed: () => setState(() => _week = _week.add(const Duration(days: 7))), icon: const Icon(Icons.chevron_right)),
+          IconButton(tooltip: context.tr('Previous week', 'الأسبوع اللي فات'), onPressed: () => setState(() => _week = DateTime(_week.year, _week.month, _week.day - 7)), icon: const Icon(Icons.chevron_left)),
+          Expanded(child: Text(context.tr('${fmt.format(_week)} to ${fmt.format(DateTime(_week.year, _week.month, _week.day + 6))}', '${fmt.format(_week)} إلى ${fmt.format(DateTime(_week.year, _week.month, _week.day + 6))}'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium)),
+          IconButton(tooltip: context.tr('Next week', 'الأسبوع الجاي'), onPressed: () => setState(() => _week = DateTime(_week.year, _week.month, _week.day + 7)), icon: const Icon(Icons.chevron_right)),
         ]),
         review.when(
           loading: () => const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),

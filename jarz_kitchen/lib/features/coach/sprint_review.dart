@@ -258,7 +258,7 @@ SprintReview buildSprintReview({
       weeks++;
       if (r.protein['chicken']! >= 3 && r.protein['red_meat']! >= 2 && r.protein['seafood']! >= 2) onRhythm++;
     }
-    week = week.add(const Duration(days: 7));
+    week = DateTime(week.year, week.month, week.day + 7); // calendar days: no DST drift
   }
 
   final dishById = {for (final d in dishes) d.id: d};

@@ -65,7 +65,7 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
       ],
       if (card.fire.isNotEmpty) ...[
         _head(context, context.tr('Fire', 'شغّل'), Icons.local_fire_department),
-        for (final f in card.fire) _fireTile(context, f),
+        for (final f in widget.cd.fire) _fireTile(context, f),
       ],
       if (card.finish.isNotEmpty || widget.cd.finishes.isNotEmpty) ...[
         _head(context, context.tr('Finish', 'اللمسة الأخيرة'), Icons.auto_awesome),

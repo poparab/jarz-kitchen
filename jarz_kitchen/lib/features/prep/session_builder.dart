@@ -144,34 +144,47 @@ List<SessionTask> buildSessionTasks({
       }
       final terminals = prepIds.where((i) => !used.contains(i)).toList()..sort();
       final dependsOn = [for (final t in terminals) merged['${dish.dishId}:$t'] ?? t];
-      // One tick for "do the last hands step + pack + label" when it is a single task of the same
-      // person (Reem). The tick keeps the pack key, so ticking it still creates the bag.
-      if (terminals.length == 1 && !merged.containsKey('${dish.dishId}:${terminals.first}')) {
-        final idx = out.indexWhere((e) => e.dishId == dish.dishId && e.task.id == terminals.first);
-        final t = idx < 0 ? null : out[idx].task;
-        if (t != null && t.kind == 'hands' && (t.who == 'her' || t.who == 'either')) {
-          out.removeAt(idx);
-          for (var k = 0; k < out.length; k++) {
-            final o = out[k];
-            if (o.dishId == dish.dishId && o.task.dependsOn.contains(t.id)) {
-              out[k] = SessionTask(o.dishId, _rewire(o.task, t.id, id), rank: o.rank);
-            }
-          }
-          merged['${dish.dishId}:${t.id}'] = id;
-          out.add(SessionTask(
-            dish.dishId,
-            PrepTask(
-              id: id,
-              title: '${t.title} + pack & label',
-              titleAr: '${t.titleAr ?? t.title} + تعبئة وتسمية',
-              who: t.who,
-              kind: 'hands',
-              minutes: t.minutes + _packMin,
-              dependsOn: t.dependsOn,
-            ),
-          ));
-          continue;
+      // One tick for "do the last hands step + pack + label" when one of the dish's last hands
+      // tasks (a task nothing else in the session waits for) is Reem's or "either". The tick keeps
+      // the pack key, so ticking it still creates the bag. When the dish has no Reem task at that
+      // point (his coat-and-bag step is the last one), Pack & label stays Reem's own task.
+      PrepTask? mergeInto;
+      var mergeAt = -1;
+      for (final tid in terminals) {
+        if (merged.containsKey('${dish.dishId}:$tid')) continue;
+        final idx = out.indexWhere((e) => e.dishId == dish.dishId && e.task.id == tid);
+        if (idx < 0) continue;
+        final t = out[idx].task;
+        if (t.kind == 'hands' && (t.who == 'her' || t.who == 'either')) {
+          mergeInto = t;
+          mergeAt = idx;
+          break;
         }
+      }
+      if (mergeInto != null) {
+        final t = mergeInto;
+        out.removeAt(mergeAt);
+        for (var k = 0; k < out.length; k++) {
+          final o = out[k];
+          if (o.dishId == dish.dishId && o.task.dependsOn.contains(t.id)) {
+            out[k] = SessionTask(o.dishId, _rewire(o.task, t.id, id), rank: o.rank);
+          }
+        }
+        merged['${dish.dishId}:${t.id}'] = id;
+        out.add(SessionTask(
+          dish.dishId,
+          PrepTask(
+            id: id,
+            title: '${t.title} + pack & label',
+            titleAr: '${t.titleAr ?? t.title} + تعبئة وتسمية',
+            who: t.who,
+            kind: 'hands',
+            minutes: t.minutes + _packMin,
+            // The other last tasks of the dish still finish before the bag is packed.
+            dependsOn: [...t.dependsOn, for (final d in dependsOn) if (d != t.id && d != id) d],
+          ),
+        ));
+        continue;
       }
       out.add(SessionTask(
         dish.dishId,

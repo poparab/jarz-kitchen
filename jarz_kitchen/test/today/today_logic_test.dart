@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jarz_kitchen/features/today/today_logic.dart';
+import 'package:jarz_kitchen/features/train/train_models.dart';
 
 void main() {
+  trainTodayTests();
   group('trainForWeekday', () {
     test('map keyed by day names', () {
       const j = '{"mon":"Home A","wed":"Home B","fri":"rest","sat":{"mode":"swim","name":"Swim"}}';
@@ -97,5 +99,32 @@ void dinnerActionTests() {
     expect(greetingFor(18), 'Good evening');
     expect(greetingFor(22), 'Good evening');
     expect(dayPartFor(0), 'morning');
+  });
+}
+
+void trainTodayTests() {
+  group('trainTodayPlan (same clock + schedule as the Train tab)', () {
+    final start = DateTime(2026, 9, 15);
+    final mon = DateTime(2026, 12, 14);
+    final sun = DateTime(2026, 12, 13);
+
+    test('month 2 with the untouched home default asks for swim days', () {
+      final p = trainTodayPlan(TrainSchedule.defaults, programClock(start, mon), mon);
+      expect(p.kind, TrainTodayKind.setSwimDays);
+      expect(p.week, 13);
+    });
+    test('acknowledged phase falls back to the schedule', () {
+      expect(trainTodayPlan(TrainSchedule.defaults, programClock(start, sun), sun, phaseAck: 'gymSwim').mode, 'home');
+    });
+    test('a swim day shows the session, other days are rest', () {
+      const sch = TrainSchedule(swimDays: [1, 4]);
+      expect(trainTodayPlan(sch, programClock(start, mon), mon).mode, 'swim');
+      expect(trainTodayPlan(sch, programClock(start, sun), sun).kind, TrainTodayKind.rest);
+    });
+    test('month 1 with the default schedule shows the home session', () {
+      final d = DateTime(2026, 9, 22); // Tuesday
+      final p = trainTodayPlan(TrainSchedule.defaults, programClock(start, d), d);
+      expect((p.kind, p.mode), (TrainTodayKind.session, 'home'));
+    });
   });
 }

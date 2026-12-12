@@ -38,6 +38,9 @@ class PersonChip extends StatelessWidget {
       decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(20)),
       child: Text(
         localizedLabel(context, person),
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.white),
       ),
     );

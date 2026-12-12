@@ -9,6 +9,7 @@ import '../freezer/freezer_repository.dart';
 import '../prep/prep_stock.dart';
 import '../track/track_repository.dart' show ratingId;
 import 'dish_status.dart';
+import 'from_fridge.dart';
 
 /// verdict: keep | tweak | drop
 class PersonVerdict {
@@ -40,7 +41,12 @@ class CookDish {
   /// componentId -> the batch the dish pulls from (oldest use-by first), when one is in stock.
   final Map<String, PrepBatch> batches;
   const CookDish(this.dish, this.lines, {this.card = const ServiceCard(), this.finishes = const [], this.batches = const {}});
-  List<CookStep> get steps => decodeList(dish.stepsJson, CookStep.fromJson);
+
+  /// The recipe steps; a step that makes a component already in stock reads "from the fridge".
+  List<CookStep> get steps => stepsWithStock(decodeList(dish.stepsJson, CookStep.fromJson), card, batches.containsKey);
+
+  /// The fire list with the same in-stock replacement.
+  List<FireStep> get fire => fireWithStock(card, batches.containsKey);
 }
 
 final cookRepositoryProvider = Provider<CookRepository>((ref) => CookRepository(ref.watch(dbProvider)));

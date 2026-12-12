@@ -177,6 +177,11 @@ class PlannedBatch {
   final int firstNeedDay;
   final int lastNeedDay;
   final List<String> forDishes;
+
+  /// Why this is a second (later) batch of the same component in the week: the first batch's shelf
+  /// life does not reach this batch's dinners. Null for the first batch.
+  final String? why;
+  final String? whyAr;
   const PlannedBatch({
     required this.key,
     required this.componentId,
@@ -201,6 +206,8 @@ class PlannedBatch {
     required this.firstNeedDay,
     required this.lastNeedDay,
     this.forDishes = const [],
+    this.why,
+    this.whyAr,
   });
 
   int get totalMin => activeMin + passiveMin;
@@ -246,6 +253,8 @@ class PlannedBatch {
         'firstNeedDay': firstNeedDay,
         'lastNeedDay': lastNeedDay,
         'forDishes': forDishes,
+        if (why != null) 'why': why,
+        if (whyAr != null) 'whyAr': whyAr,
       };
 
   factory PlannedBatch.fromJson(Map<String, dynamic> j) => PlannedBatch(
@@ -272,6 +281,8 @@ class PlannedBatch {
         firstNeedDay: (j['firstNeedDay'] as num?)?.round() ?? 0,
         lastNeedDay: (j['lastNeedDay'] as num?)?.round() ?? 0,
         forDishes: (j['forDishes'] as List?)?.map((e) => e.toString()).toList() ?? const [],
+        why: j['why'] as String?,
+        whyAr: j['whyAr'] as String?,
       );
 }
 
@@ -371,6 +382,9 @@ class _Acc {
   }
 }
 
+String _sessionLabel(String s) => switch (s) { 'friday' => 'Friday', 'saturday' => 'Saturday', _ => 'mid-week' };
+String _sessionLabelAr(String s) => switch (s) { 'friday' => 'الجمعة', 'saturday' => 'السبت', _ => 'منتصف الأسبوع' };
+
 final _rawName = RegExp(r'\braw\b|kofta|kebab|mince|minced');
 
 /// Raw, freezable marinade / minced-meat components (contract section 5): fridge 2 d at most, so they
@@ -445,6 +459,7 @@ PrepList buildPrepList({
     final raw = isRawComponent(c);
     final rawLimit = math.min(c.fridgeDays, 2);
     final rawLeft = <(MiseNeed, int, double)>[];
+    final open = <(MiseNeed, int, double)>[];
     for (final n in list) {
       final d = dayIndex(weekStart, n.day);
       var qty = n.qty;
@@ -463,10 +478,29 @@ PrepList buildPrepList({
         rawLeft.add((n, d, qty));
         continue;
       }
-      // 2. fridge session (Friday, then Saturday, then mid-week)
+      open.add((n, d, qty));
+    }
+    // A freezable component needed both inside and beyond what the Friday fridge batch reaches is
+    // cooked ONCE on Friday: the needs within reach come from the fridge portion, the later ones
+    // from a frozen portion made in the same Friday session (thaw as needed). It is not re-made on
+    // Saturday or mid-week.
+    final splitFreeze = c.freezable &&
+        !avoid.contains('$cid@friday') &&
+        open.any((e) => e.$2 <= c.fridgeDays) &&
+        open.any((e) => e.$2 > c.fridgeDays && e.$2 <= c.freezerShelfDays);
+    if (splitFreeze) {
+      final acc = accs.putIfAbsent('friday~frozen', () => _Acc('friday', true));
+      for (final e in open.where((e) => e.$2 > c.fridgeDays && e.$2 <= c.freezerShelfDays).toList()) {
+        acc.add(e.$1, e.$2, e.$3);
+        open.remove(e);
+      }
+    }
+    for (final (n, d, qty) in open) {
+      // 2. fridge session (Friday, then mid-week, then Saturday: the short Saturday is the last
+      // resort, the Tuesday session is where fresh second batches belong)
       String? chosen;
       for (final respectAvoid in avoid.isEmpty ? const [false] : const [true, false]) {
-        for (final s in sessionKinds) {
+        for (final s in const ['friday', 'midweek', 'saturday']) {
           final si = sessionIdx[s]!;
           if (respectAvoid && avoid.contains('$cid@$s')) continue;
           if (si <= d && d - si <= c.fridgeDays) {
@@ -493,7 +527,10 @@ PrepList buildPrepList({
         acc.add(e.$1, e.$2, e.$3);
       }
     }
-    for (final a in accs.values) {
+    final ordered = accs.values.toList()..sort((a, b) => sessionIdx[a.session]!.compareTo(sessionIdx[b.session]!));
+    for (var ai = 0; ai < ordered.length; ai++) {
+      final a = ordered[ai];
+      final first = ai == 0 || ordered.first.session == a.session ? null : ordered.first;
       final need = a.qty;
       final qty = need * buffer;
       final y = c.yieldQty;
@@ -525,6 +562,12 @@ PrepList buildPrepList({
         firstNeedDay: a.first,
         lastNeedDay: a.last,
         forDishes: a.dishes,
+        why: first == null
+            ? null
+            : 'Second batch: the ${_sessionLabel(first.session)} batch keeps ${c.fridgeDays} days and does not reach day ${a.first} of the week.',
+        whyAr: first == null
+            ? null
+            : 'دفعة تانية: دفعة ${_sessionLabelAr(first.session)} بتعيش ${c.fridgeDays} أيام ومش بتوصل لباقي الأسبوع.',
       ));
     }
   }
@@ -588,7 +631,7 @@ List<SessionTask> miseSessionTasks(PrepList list, String session) {
           PrepTask(id: b.taskId, title: title, titleAr: titleAr, who: b.who == 'him' ? 'him' : 'her', kind: 'passive', minutes: math.max(1, b.totalMin)),
           rank: rank,
         ));
-        terminals.add(b.taskId);
+        // A long wait (brine, pickle) continues after the session: labelling does not wait for it.
       default:
         out.add(SessionTask(
           'component',
@@ -610,7 +653,8 @@ List<SessionTask> miseSessionTasks(PrepList list, String session) {
             ),
             rank: rank,
           ));
-          terminals.add(rest);
+          // The rest runs on after the session; the jars are labelled once the hands work is done.
+          terminals.add(b.taskId);
         } else {
           terminals.add(b.taskId);
         }

@@ -1,6 +1,8 @@
 // Pure helpers for the Today screen (unit-tested in test/today/).
 import 'dart:convert';
 
+import '../train/train_models.dart' show ProgramClock, TrainPhase, TrainSchedule;
+
 class TrainToday {
   final String label;
   final String? mode; // home | gym | swim | walk
@@ -131,3 +133,25 @@ bool tonightRatable({required String status, required DateTime now}) =>
 /// The one primary action for tonight's dinner: 'cook' until it is cooked (or 20:30 passes), then 'rate'.
 String dinnerPrimaryAction({required String status, required DateTime now}) =>
     tonightRatable(status: status, now: now) ? 'rate' : 'cook';
+
+
+/// What the Today "Training" card shows, from the SAME inputs the Train tab uses: the weekly schedule
+/// (`train.schedule`, with its default when unset) and the programme clock (`train.programStart`).
+enum TrainTodayKind { session, rest, setSwimDays }
+
+class TrainTodayPlan {
+  final TrainTodayKind kind;
+  final String? mode; // home | gym | swim for a session
+  final int week;
+  final int month;
+  const TrainTodayPlan(this.kind, this.mode, this.week, this.month);
+}
+
+/// From month 2 a schedule with no swim or gym day is the untouched month-1 default: ask for swim
+/// days instead of pretending today is a home session (the Train tab shows the same prompt).
+TrainTodayPlan trainTodayPlan(TrainSchedule schedule, ProgramClock clock, DateTime now, {String? phaseAck}) {
+  final stale = clock.phase == TrainPhase.gymSwim && phaseAck != 'gymSwim' && schedule.swimDays.isEmpty && schedule.gymDays.isEmpty;
+  if (stale) return TrainTodayPlan(TrainTodayKind.setSwimDays, null, clock.week, clock.month);
+  final mode = schedule.modeFor(now.weekday);
+  return TrainTodayPlan(mode == null ? TrainTodayKind.rest : TrainTodayKind.session, mode, clock.week, clock.month);
+}

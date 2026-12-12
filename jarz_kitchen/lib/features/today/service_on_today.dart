@@ -13,6 +13,7 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../cook/doneness.dart';
+import '../cook/from_fridge.dart';
 import '../cook/service_widgets.dart';
 import '../planner/rules/breakfast_rules.dart' show isHimOnly;
 import '../prep/prep_stock.dart' show prepBatchesProvider, stockForPull;
@@ -58,6 +59,8 @@ class DinnerServiceSection extends ConsumerWidget {
     final ticks = decodeTicks(ref.watch(settingProvider(key)).value);
     final finish = [for (final f in card.finish) f.of(ar)].where((s) => s.trim().isNotEmpty).toList();
     final stock = ref.watch(prepBatchesProvider).value ?? const <PrepBatch>[];
+    // Same stock lookup as the checklist below: a make-step of an in-stock component reads "from the fridge".
+    final fire = fireWithStock(card, (id) => stockForPull(stock, id, day) != null);
 
     Future<void> toggle(int i, bool on) {
       final next = {...ticks};
@@ -88,16 +91,16 @@ class DinnerServiceSection extends ConsumerWidget {
         ServiceHeading(text: context.tr('Finish', 'اللمسة الأخيرة'), icon: Icons.auto_awesome, compact: true),
         FinishList(lines: finish, fontSize: 16),
       ],
-      if (card.fire.isNotEmpty)
+      if (fire.isNotEmpty)
         Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
             tilePadding: EdgeInsets.zero,
             childrenPadding: EdgeInsetsDirectional.only(bottom: AppSpace.s),
             leading: const Icon(Icons.local_fire_department, color: AppColors.ember),
-            title: Text(context.tr('Steps (${card.fire.length})', 'الخطوات (${card.fire.length})'), style: Theme.of(context).textTheme.titleMedium),
+            title: Text(context.tr('Steps (${fire.length})', 'الخطوات (${fire.length})'), style: Theme.of(context).textTheme.titleMedium),
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
-            children: [for (final f in card.fire) FireStepTile(step: f, compact: true)],
+            children: [for (final f in fire) FireStepTile(step: f, compact: true)],
           ),
         ),
     ]);

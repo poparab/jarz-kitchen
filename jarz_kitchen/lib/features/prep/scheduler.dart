@@ -66,6 +66,15 @@ const _attentionWords = [
   'sear', 'grill', 'stir', 'flip', 'turn', 'fry', 'saut', 'whisk', 'baste', 'toss', 'watch', 'char', 'brown', 'blend', 'skewer',
 ];
 
+/// Passive wait that runs past the end of the session (marked by the scheduler; older saved
+/// timelines are recognised by a wait of 4 h or more).
+bool continuesAfterSession(ScheduledTask t) => t.after || (t.kind == 'passive' && t.endMin - t.startMin >= 240);
+
+/// Session length: when the last hands-on or appliance task ends. Waits that continue after the
+/// session (pickle rests, marinating) do not count.
+int sessionLengthMin(Iterable<ScheduledTask> tasks) =>
+    tasks.where((e) => !continuesAfterSession(e)).fold<int>(0, (m, e) => e.endMin > m ? e.endMin : m);
+
 /// Minutes a person is needed for an appliance task (oven/burner).
 int attentionMinutes(String kind, String title, int minutes, {int base = 5}) {
   if (kind == 'hands') return minutes;
@@ -217,6 +226,8 @@ ScheduleResult scheduleSession(List<SessionTask> input, {SchedulerConfig config 
             kind: 'passive',
             startMin: t,
             endMin: t + mins,
+            // Nothing waits for it: it keeps going after the session (fridge, pickle, marinate).
+            after: dependents[k]!.isEmpty,
           );
         case 'oven':
         case 'burner':
@@ -290,7 +301,7 @@ ScheduleResult scheduleSession(List<SessionTask> input, {SchedulerConfig config 
     final c = a.startMin.compareTo(b.startMin);
     return c != 0 ? c : a.key.compareTo(b.key);
   });
-  final makespan = out.fold<int>(0, (m, e) => e.endMin > m ? e.endMin : m);
+  final makespan = sessionLengthMin(out);
   return ScheduleResult(
     tasks: out,
     makespan: makespan,

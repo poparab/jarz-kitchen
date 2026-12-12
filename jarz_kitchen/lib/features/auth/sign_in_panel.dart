@@ -123,7 +123,7 @@ class _SignInPanelState extends ConsumerState<SignInPanel> {
                   backgroundColor: acc == HouseholdAccount.abdelrahman ? AppColors.him : AppColors.her,
                 ),
                 onPressed: () => _choose(acc),
-                child: Text(accountName(context, acc), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700), textAlign: TextAlign.center),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(accountName(context, acc), maxLines: 1, softWrap: false, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700), textAlign: TextAlign.center)),
               ),
             ),
             if (acc == HouseholdAccount.abdelrahman) const SizedBox(width: AppSpace.s),

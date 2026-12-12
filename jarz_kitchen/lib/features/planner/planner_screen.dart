@@ -106,7 +106,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(left <= 0
           ? context.tr('Protein covered for that day.', 'البروتين كمل لليوم ده.')
-          : context.tr('Added. Still $left g short: tap Fix again for the next step.', 'اتضاف. لسه ناقص $left جم: دوس صلّح تاني.')),
+          : context.tr('Added. Still $left g short: no single snack in the library covers it. Tap Fix again to swap the dinner.', 'اتضاف. لسه ناقص $left جم: مفيش سناك لوحده يغطيها. دوس صلّح تاني نبدّل العشا.')),
     ));
   }
 

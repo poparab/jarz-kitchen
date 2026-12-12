@@ -31,8 +31,11 @@ void main() {
     final keys = tasks.map((e) => e.key).toSet();
     expect(keys, contains('mon:mix'));
     expect(keys, isNot(contains('mon:dayb'))); // Monday dinner has no weekend day-before work
-    expect(keys, contains('sat:dayb'));
-    expect(keys, contains('sun:dayb'));
+    // Saturday's dinner has two last tasks of Reem's (rub, day-before salting): the pack rides on one
+    expect(keys, isNot(contains('sat:dayb')));
+    final satPack = tasks.firstWhere((e) => e.key == 'sat:pack-20261212').task;
+    expect(satPack.title, 'Salt the fish + pack & label');
+    expect(satPack.dependsOn, contains('rub'));
     expect(keys, isNot(contains('mon:cook')));
     expect(keys, isNot(contains('mon:sauce')));
     expect(keys, contains('session:greens'));
@@ -49,14 +52,36 @@ void main() {
     expect(tasks.firstWhere((e) => e.key == 'mon:rest').task.dependsOn, [pack.id]);
   });
 
-  test('pack is not merged when the dish has two final hands tasks or a different person does them', () {
+  test('pack merges into one of Reem\'s last hands tasks; his last task or a lone pack stays separate', () {
+    // two final tasks of hers: the pack rides on one of them and still waits for the other
     final two = [
       const PrepTask(id: 'a', title: 'A', who: 'her', minutes: 5),
       const PrepTask(id: 'b', title: 'B', who: 'her', minutes: 5),
     ];
     final tasks = buildSessionTasks(kind: 'friday', sessionDay: fri, planned: [pd('mon', mon, two)]);
-    expect(tasks.map((e) => e.key), containsAll(['mon:a', 'mon:b', 'mon:pack-20261214']));
-    expect(tasks.firstWhere((e) => e.key == 'mon:pack-20261214').task.dependsOn, ['a', 'b']);
+    final keys = tasks.map((e) => e.key).toList();
+    expect(keys.where((k) => k.startsWith('mon:')).length, 2);
+    final pack = tasks.firstWhere((e) => e.key == 'mon:pack-20261214').task;
+    expect(pack.title, 'A + pack & label');
+    expect(pack.dependsOn, ['b']);
+    expect(pack.minutes, 5 + 8);
+    // "either" counts as Reem's
+    final either = [const PrepTask(id: 'e', title: 'Portion', who: 'either', minutes: 6)];
+    final te = buildSessionTasks(kind: 'friday', sessionDay: fri, planned: [pd('mon', mon, either)]);
+    expect(te.map((e) => e.key), isNot(contains('mon:e')));
+    expect(te.firstWhere((e) => e.key == 'mon:pack-20261214').task.title, 'Portion + pack & label');
+    // Reem's task first, then his coat-and-bag step as the last one: no Reem task is last, so the pack
+    // is Reem's own task after his step
+    final chain = [
+      const PrepTask(id: 'mix', title: 'Mix', who: 'her', minutes: 5),
+      const PrepTask(id: 'bag', title: 'Coat and bag', who: 'him', minutes: 8, dependsOn: ['mix']),
+    ];
+    final tc = buildSessionTasks(kind: 'friday', sessionDay: fri, planned: [pd('mon', mon, chain)]);
+    expect(tc.map((e) => e.key), containsAll(['mon:mix', 'mon:bag', 'mon:pack-20261214']));
+    final lone = tc.firstWhere((e) => e.key == 'mon:pack-20261214').task;
+    expect(lone.title, startsWith('Pack & label'));
+    expect(lone.dependsOn, ['bag']);
+    // his only task: the pack is the only Reem task, kept separate
     final him = [const PrepTask(id: 'slice', title: 'Slice', who: 'him', minutes: 15)];
     final t2 = buildSessionTasks(kind: 'friday', sessionDay: fri, planned: [pd('mon', mon, him)]);
     expect(t2.map((e) => e.key), containsAll(['mon:slice', 'mon:pack-20261214']));

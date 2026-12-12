@@ -208,7 +208,7 @@ class _MiniChart extends StatelessWidget {
             showTitles: true,
             reservedSize: 24,
             interval: xStep,
-            getTitlesWidget: (v, m) => !showDayLabel(v, maxX, xStep) ? const SizedBox.shrink() : SideTitleWidget(meta: m, child: Text(fmtDate(context, 'd MMM', origin.add(Duration(days: v.round()))), style: const TextStyle(fontSize: 10))),
+            getTitlesWidget: (v, m) => !showDayLabel(v, maxX, xStep) ? const SizedBox.shrink() : SideTitleWidget(meta: m, child: Text(fmtDate(context, 'd MMM', DateTime(origin.year, origin.month, origin.day + v.round())), style: const TextStyle(fontSize: 10))),
           ),
         ),
       ),
@@ -240,8 +240,8 @@ class _MealsCard extends StatelessWidget {
               )),
               const SizedBox(height: 4),
               Text(context.tr(
-                'Protein: ${p['chicken']} chicken, ${p['red_meat']} red meat, ${p['seafood']} seafood. ${r.weeksOnRhythm} of ${r.weeks} week(s) hit the 3 / 2 / 2 rhythm.',
-                'البروتين: ${p['chicken']} فراخ، ${p['red_meat']} لحمة، ${p['seafood']} بحري. ${r.weeksOnRhythm} من ${r.weeks} أسبوع حققوا إيقاع 3 / 2 / 2.',
+                'Protein (dinners dated ${fmtDate(context, 'd MMM', r.sprint.start)} to ${fmtDate(context, 'd MMM', r.sprint.end)} only): ${p['chicken']} chicken, ${p['red_meat']} red meat, ${p['seafood']} seafood. ${r.weeksOnRhythm} of ${r.weeks} week(s) hit the 3 / 2 / 2 rhythm.',
+                'البروتين (العشا في التواريخ دي بس: ${fmtDate(context, 'd MMM', r.sprint.start)} لحد ${fmtDate(context, 'd MMM', r.sprint.end)}): ${p['chicken']} فراخ، ${p['red_meat']} لحمة، ${p['seafood']} بحري. ${r.weeksOnRhythm} من ${r.weeks} أسبوع حققوا إيقاع 3 / 2 / 2.',
               )),
             ]),
     );
@@ -307,6 +307,8 @@ class _SprintFormScreenState extends ConsumerState<SprintFormScreen> {
   late DateTime _start;
   late DateTime _end;
   bool _ready = false;
+  String _basisHim = '';
+  String _basisHer = '';
 
   @override
   void dispose() {
@@ -332,7 +334,15 @@ class _SprintFormScreenState extends ConsumerState<SprintFormScreen> {
     double? startOf(String id) => ppl.where((p) => p.id == id).firstOrNull?.startKg;
     final d = nextSprintDefaults(prev, all,
         latestHimKg: await latest(him), latestHerKg: await latest(her), startHimKg: startOf(him), startHerKg: startOf(her));
+    final lh = await latest(him), lr = await latest(her);
+    String basis(double? lat, double? start, double step) {
+      final b = lat ?? start;
+      if (b == null) return '';
+      return context.tr('${fmtNum(b)} kg ${lat != null ? 'latest weigh-in' : 'start weight'} - ${fmtNum(step)} kg', '${fmtNum(b)} كجم ${lat != null ? 'آخر وزن' : 'وزن البداية'} - ${fmtNum(step)} كجم');
+    }
     if (!mounted) return;
+    _basisHim = basis(lh, startOf(him), 13);
+    _basisHer = basis(lr, startOf(her), 3);
     setState(() {
       _name.text = d.name;
       _start = d.start;
@@ -408,13 +418,13 @@ class _SprintFormScreenState extends ConsumerState<SprintFormScreen> {
               TextField(
                 controller: _him,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: context.tr('Abdelrahman goal (kg)', 'هدف عبد الرحمن (كجم)'), border: const OutlineInputBorder()),
+                decoration: InputDecoration(labelText: context.tr('Abdelrahman goal for ${_name.text} (kg)', 'هدف عبد الرحمن في ${_name.text} (كجم)'), helperText: _basisHim.isEmpty ? null : _basisHim, border: const OutlineInputBorder()),
               ),
               const SizedBox(height: AppSpace.s),
               TextField(
                 controller: _her,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: context.tr('Reem goal (kg)', 'هدف ريم (كجم)'), border: const OutlineInputBorder()),
+                decoration: InputDecoration(labelText: context.tr('Reem goal for ${_name.text} (kg)', 'هدف ريم في ${_name.text} (كجم)'), helperText: _basisHer.isEmpty ? null : _basisHer, border: const OutlineInputBorder()),
               ),
               const SizedBox(height: AppSpace.s),
               TextField(controller: _notes, maxLines: 3, decoration: InputDecoration(labelText: context.tr('Notes', 'ملاحظات'), border: const OutlineInputBorder())),

@@ -105,10 +105,6 @@
     "textAr": "قطّع الطماطم والخيار والبصل مكعبات صغيرة وضيف البقدونس وتبّلهم بـ 40 جم من الصوص قبل التقديم على طول."
    },
    {
-    "text": "Loosen with a spoon of ice water if it has set.",
-    "textAr": "فكّها بملعقة مية متلجة لو تقلت."
-   },
-   {
     "text": "Serve with the roasted onions and peppers and lemon wedges.",
     "textAr": "قدّم مع البصل والفلفل المشوي وحتت الليمون."
    }
@@ -401,7 +397,10 @@
   },
   "safety": {
    "note": "His medallions 54–56 °C. Hers go to 63 °C plus a 3 min rest.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true,
+   "hisMinC": 54,
+   "hisMaxC": 56
   },
   "splitNote": "Him: two-thirds of the medallions. Her: one-third.",
   "carbSide": "Carb night option (him): 200 g baby potatoes boiled Friday, smashed and air-fried 15 min.",
@@ -1819,7 +1818,8 @@
     "text": "Air-fry the whole eggplant at 200 °C for 25 min if the baba ghanoug is not made yet",
     "textAr": "اشوي الباذنجان كله في القلاية 200 درجة 25 دقيقة لو البابا غنوج لسه مش جاهز",
     "minutes": 25,
-    "timerLabel": "Eggplant"
+    "timerLabel": "Eggplant",
+    "makes": "cmp-baba-ghanoug"
    },
    {
     "text": "Electric grill on max 6 min; onions, tomatoes and peppers on first",
@@ -1844,10 +1844,6 @@
    {
     "text": "Dice the tomato, cucumber and onion small, add the parsley, and dress with 40 g of the dressing just before serving.",
     "textAr": "قطّع الطماطم والخيار والبصل مكعبات صغيرة وضيف البقدونس وتبّلهم بـ 40 جم من الصوص قبل التقديم على طول."
-   },
-   {
-    "text": "Loosen with a spoon of ice water if it has set.",
-    "textAr": "فكّها بملعقة مية متلجة لو تقلت."
    },
    {
     "text": "Plate with the grilled veg, baba ghanoug, tahini and the baladi salad.",
@@ -1893,8 +1889,11 @@
    "keepsDaysFridge": 1
   },
   "safety": {
-   "note": "His chops 60 °C. Hers go to 63 °C plus a 3 min rest.",
-   "herTargetTempC": 63
+   "note": "His chops 56–58 °C (pink). Hers go to 63 °C plus a 3 min rest.",
+   "herTargetTempC": 63,
+   "wholeCut": true,
+   "hisMinC": 56,
+   "hisMaxC": 58
   },
   "splitNote": "Him: ≈1 kg of chops (bone-in). Her: ≈500 g.",
   "carbSide": "Carb night option (him): 150 g cooked basmati.",
@@ -1948,6 +1947,7 @@
      "atMin": 0,
      "text": "Air-fry the whole eggplant at 200 °C for 25 min if the baba ghanoug is not made yet",
      "textAr": "اشوي الباذنجان كله في القلاية 200 درجة 25 دقيقة لو البابا غنوج لسه مش جاهز",
+     "makes": "cmp-baba-ghanoug",
      "minutes": 25,
      "timerLabel": "Eggplant"
     },
@@ -2867,7 +2867,8 @@
   },
   "safety": {
    "note": "Thin strips cooked through, no pink left on her plate.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": false
   },
   "splitNote": "Him: two-thirds. Her: one-third.",
   "carbSide": "Carb night option (him): 150 g cooked basmati.",
@@ -3646,7 +3647,8 @@
   },
   "safety": {
    "note": "Fork-tender far past 71 °C; reheated portions must be steaming hot all through.",
-   "herTargetTempC": 74
+   "herTargetTempC": 74,
+   "wholeCut": false
   },
   "splitNote": "Per dinner: him ≈315 g cooked beef, her ≈160 g. Him ≈900–950 kcal and 85 g protein with the fat removed.",
   "carbSide": "Carb night option (him): 150 g cooked basmati or 200 g sweet potato wedges. Her: a warm white tortilla or saj (check there's no bran).",
@@ -29627,10 +29629,6 @@
     "tempC": 71
    },
    {
-    "text": "Loosen with a spoon of ice water if it has set.",
-    "textAr": "فكّها بملعقة مية متلجة لو تقلت."
-   },
-   {
     "text": "Serve the kofta over the tomato-onion salad and spoon the tahini over.",
     "textAr": "قدّم الكفتة فوق سلطة الطماطم والبصل واسكب الطحينة فوقها."
    }
@@ -29683,7 +29681,8 @@
   },
   "safety": {
    "note": "Mince to 71 °C for her; no bread, so keep the mix cold while shaping.",
-   "herTargetTempC": 71
+   "herTargetTempC": 71,
+   "wholeCut": false
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
   "carbSide": "No pita. Optional measured carb night: 150 g cooked legumes.",
@@ -29918,10 +29917,6 @@
     "tempC": 63
    },
    {
-    "text": "Loosen with a spoon of ice water if it has set.",
-    "textAr": "فكّها بملعقة مية متلجة لو تقلت."
-   },
-   {
     "text": "Grate 3 g garlic into the 50 g of dressing you use and stir.",
     "textAr": "اشرش 3 جم ثوم في الـ 50 جم صوص اللي هتستخدمهم وقلّب."
    }
@@ -30117,10 +30112,6 @@
    {
     "text": "Squeeze a little lemon over the top just before serving.",
     "textAr": "اعصر شوية ليمون فوقه قبل التقديم."
-   },
-   {
-    "text": "Loosen with a spoon of ice water if it has set.",
-    "textAr": "فكّها بملعقة مية متلجة لو تقلت."
    },
    {
     "text": "Toss the cut veg and herbs with 50 g of the dressing; add the toasted pumpkin seeds at the last second for crunch.",
@@ -30704,7 +30695,8 @@
   },
   "safety": {
    "note": "Mince to 71 °C for her.",
-   "herTargetTempC": 71
+   "herTargetTempC": 71,
+   "wholeCut": false
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
   "carbSide": "No flatbread. Optional carb night: 150 g cooked legumes.",
@@ -31196,7 +31188,8 @@
   },
   "safety": {
    "note": "Mince to 71 °C for her.",
-   "herTargetTempC": 71
+   "herTargetTempC": 71,
+   "wholeCut": false
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
   "carbSide": "No rice or flatbread. Optional carb night: 150 g saffron basmati.",
@@ -31383,10 +31376,11 @@
     "tempC": 56
    },
    {
-    "text": "Rest all steaks 3 min; slice against the grain",
-    "textAr": "سيّب الستيك 3 دقايق؛ وقطّعه عكس الألياف",
+    "text": "Hers to 63 °C, then rest all steaks 3 min; slice against the grain",
+    "textAr": "بتاعت هي لحد 63 درجة، وبعدين سيّب الستيك 3 دقايق؛ وقطّعه عكس الألياف",
     "minutes": 3,
-    "timerLabel": "Rest"
+    "timerLabel": "Rest",
+    "tempC": 63
    },
    {
     "text": "Chop 20 g parsley and 2 g fresh oregano very fine and stir into the base; rest 5 min.",
@@ -31445,7 +31439,10 @@
   },
   "safety": {
    "note": "Her steak to 63 °C then rest 3 min; his can be pulled rarer.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true,
+   "hisMinC": 54,
+   "hisMaxC": 56
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
   "carbSide": "No bread. Optional carb night: 200 g raw weight roasted potato.",
@@ -31515,10 +31512,11 @@
     },
     {
      "atMin": 12,
-     "text": "Rest all steaks 3 min; slice against the grain",
-     "textAr": "سيّب الستيك 3 دقايق؛ وقطّعه عكس الألياف",
+     "text": "Hers to 63 °C, then rest all steaks 3 min; slice against the grain",
+     "textAr": "بتاعت هي لحد 63 درجة، وبعدين سيّب الستيك 3 دقايق؛ وقطّعه عكس الألياف",
      "minutes": 3,
-     "timerLabel": "Rest"
+     "timerLabel": "Rest",
+     "tempC": 63
     }
    ],
    "finish": [
@@ -31884,7 +31882,8 @@
   },
   "safety": {
    "note": "Her skewers to 63 °C then rest 3 min. Tenderloin replaces the traditional heart.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
   "carbSide": "Skip potato and corn; optional 150 g cooked legumes.",
@@ -32502,7 +32501,8 @@
   },
   "safety": {
    "note": "Thin slices cook through fast; her portion to 63 °C. Mirin and rice wine replaced with rice vinegar and a little sweetener, no alcohol.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": false
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
   "carbSide": "No rice; lettuce wrap.",
@@ -33811,7 +33811,8 @@
   },
   "safety": {
    "note": "Her steak to 63 °C plus 3 min rest; marinate no longer than 8 h or the citrus turns the meat mushy.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
   "carbSide": "No tortillas; optional 150 g cooked beans.",
@@ -34263,7 +34264,8 @@
   },
   "safety": {
    "note": "Her chops to 63 °C plus 3 min rest; his can be rarer.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true
   },
   "splitNote": "Him: two-thirds of the chops and a double salad. Her: one-third.",
   "carbSide": "No couscous; optional 150 g cooked legumes.",
@@ -34502,7 +34504,8 @@
   },
   "safety": {
    "note": "Her chops to 63 °C plus 3 min rest.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true
   },
   "splitNote": "Him: two-thirds of the chops and a double salad. Her: one-third.",
   "carbSide": "No couscous; optional 150 g cooked legumes.",
@@ -34726,7 +34729,8 @@
   },
   "safety": {
    "note": "Her steak to 63 °C plus 3 min rest. Oyster sauce replaced by dark soy; shallot only, no green onion.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
   "carbSide": "No sticky rice.",
@@ -35199,7 +35203,8 @@
   },
   "safety": {
    "note": "Her steak to 63 °C plus 3 min rest. Picanha swapped for tenderloin; no farofa.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "wholeCut": true
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
   "carbSide": "No farofa or rice; optional 200 g raw weight roasted potato.",

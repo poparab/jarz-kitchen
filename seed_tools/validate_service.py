@@ -5,7 +5,10 @@
   3. fire steps in ascending atMin order (equal is fine);
   4. a finish line that repeats a component's finish step is allowed ONLY once (the service card copies
      each component's finishSteps, so a hand-written line with the same text is a duplicate);
-  5. in the derived `steps` list, a step that says "salt ... N min" / "marinate" must not come after
+  5. (run_doneness) the dish's safety temperatures agree with its fire steps: whole beef/lamb cut = her step at her
+     target and a step inside his range; any other dish = one target for both; a fire step that "makes" a component
+     names a component the dish uses;
+  6. in the derived `steps` list, a step that says "salt ... N min" / "marinate" must not come after
      the fire steps that use the same food (cucumber/onion salting before the pan).
 """
 import re
@@ -20,6 +23,7 @@ def _n(s):
 
 
 def run(dishes, comps_by_id, err):
+    run_doneness(dishes, err)
     for d in dishes:
         sv = d.get('service') or {}
         if not sv:
@@ -61,3 +65,74 @@ def run(dishes, comps_by_id, err):
         for i, s in enumerate(steps):
             if i >= nfire and _SALT.search(s.get('text') or '') and not (s.get('text') or '').lower().startswith('drain') and nfire:
                 err('%s: step %d ("%s") needs a wait but comes after the cooking steps; move it to the start of fire' % (o, i, (s.get('text') or '')[:50]))
+
+
+_HIS = re.compile(r'\b(his|hers|him|her)\b', re.I)
+_RED = ('beef', 'lamb', 'veal', 'red', 'mutton')
+
+
+def run_doneness(dishes, err):
+    """Dish safety temperatures vs the temperatures its fire steps and derived steps state."""
+    for d in dishes:
+        sv = d.get('service') or {}
+        if not sv or not (sv.get('fire') or []) or d.get('mealType') != 'dinner':
+            continue
+        o = 'dish ' + d['id']
+        sf = d.get('safety') or {}
+        her = sf.get('herTargetTempC')
+        red = any(k in (d.get('proteinType') or '').lower() for k in _RED)
+        fire = sv.get('fire') or []
+        # temps that are doneness probes (oven/air-fryer temperatures are 100+)
+        probes = [(i, f['tempC']) for i, f in enumerate(fire) if f.get('tempC') is not None and f['tempC'] <= 90]
+        if red and 'wholeCut' not in sf:
+            err(o + ': red-meat dish with a service card has no safety.wholeCut')
+            continue
+        whole = bool(sf.get('wholeCut'))
+        if whole:
+            if her != 63:
+                err('%s: whole cut but her target is %s, not 63' % (o, her))
+            if not any(t == her for _, t in probes):
+                err('%s: whole cut: no fire step at her %s C' % (o, her))
+            lo, hi = sf.get('hisMinC'), sf.get('hisMaxC')
+            if lo is not None:
+                if not any(lo <= t <= (hi if hi is not None else lo) for _, t in probes):
+                    err('%s: whole cut: no fire step inside his %s-%s C' % (o, lo, hi))
+            else:
+                if not any(_HIS.search(f['text']) for f in fire):
+                    err('%s: whole cut: the fire steps never say what is different for him' % o)
+            for _, t in probes:
+                if t != her and not (lo is not None and lo <= t <= (hi if hi is not None else lo)):
+                    err('%s: fire step probe %s C matches neither hers (%s) nor his (%s-%s)' % (o, t, her, lo, hi))
+            if (sf.get('note') or '') and lo is not None:
+                his_note = re.search(r'His [^.]*?(\d{2})(?:\s*[–-]\s*(\d{2}))?\s*°', sf['note'])
+                if his_note:
+                    a = int(his_note.group(1)); b = int(his_note.group(2) or a)
+                    if (a, b) != (lo, hi if hi is not None else lo):
+                        err('%s: safety note says his %s-%s C but hisMinC/hisMaxC are %s-%s' % (o, a, b, lo, hi))
+        else:
+            for _, t in probes:
+                if her is None or t != her:
+                    err('%s: one-target dish: fire step at %s C but her target is %s' % (o, t, her))
+        # make-steps
+        refs = {r.get('componentId') for r in d.get('components') or []}
+        for f in fire:
+            mk = f.get('makes')
+            if mk and mk not in refs:
+                err('%s: fire step makes %s which the dish does not use' % (o, mk))
+
+
+if __name__ == '__main__':
+    import json
+    import os
+    import sys
+    seed = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'jarz_kitchen', 'assets', 'seed')
+    with open(os.path.join(seed, 'dishes.json'), encoding='utf-8') as fh:
+        _dishes = json.load(fh)
+    with open(os.path.join(seed, 'components.json'), encoding='utf-8') as fh:
+        _comps = {c['id']: c for c in json.load(fh)}
+    _errs = []
+    run(_dishes, _comps, _errs.append)
+    for e in _errs:
+        print('ERROR', e)
+    print('service checks:', 'FAILED (%d)' % len(_errs) if _errs else 'OK', '| dishes', len(_dishes))
+    sys.exit(1 if _errs else 0)

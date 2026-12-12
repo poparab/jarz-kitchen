@@ -30,8 +30,8 @@ const snackReserveProteinG = {'him': 25.0, 'her': 15.0};
 /// Grams of protein a person's planned day is short of their minimum, counting each planned
 /// slot with that person's plate (skipped slots don't count). When no snack is planned yet, one
 /// protein snack ([snackReserveProteinG]) is assumed. Null when the day is not short, the person
-/// has no minimum, or the day lacks a planned breakfast or dinner (incomplete days aren't judged).
-double? proteinShortfall(Iterable<PlanEntry> dayEntries, Map<String, Dish> dishById, Person person) {
+/// has no minimum (pass [assumeSnack] false to measure the gap with no snack counted at all), or the day lacks a planned breakfast or dinner (incomplete days aren't judged).
+double? proteinShortfall(Iterable<PlanEntry> dayEntries, Map<String, Dish> dishById, Person person, {bool assumeSnack = true}) {
   final min = person.proteinMinG;
   if (min == null) return null;
   final live = [for (final e in dayEntries) if (e.status != 'skipped' && e.dishId != null && dishById[e.dishId] != null) e];
@@ -43,7 +43,7 @@ double? proteinShortfall(Iterable<PlanEntry> dayEntries, Map<String, Dish> dishB
     if (!isHim && isHimOnly(d)) continue;
     total += isHim ? himPlate(d).proteinG : herPlate(d).proteinG;
   }
-  if (!live.any((e) => e.slot == 'snack')) total += snackReserveProteinG[person.id] ?? 15;
+  if (assumeSnack && !live.any((e) => e.slot == 'snack')) total += snackReserveProteinG[person.id] ?? 15;
   final short = min - total;
   return short > 0.5 ? short : null;
 }

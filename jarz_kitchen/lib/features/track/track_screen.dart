@@ -44,7 +44,7 @@ class TrackScreen extends ConsumerWidget {
             Center(
               child: SegmentedButton<String>(
                 segments: [
-                  ButtonSegment(value: him, label: Text(context.tr('Abdelrahman', 'عبد الرحمن')), icon: const Icon(Icons.person)),
+                  ButtonSegment(value: him, label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.tr('Abdelrahman', 'عبد الرحمن'), maxLines: 1, softWrap: false)), icon: const Icon(Icons.person)),
                   ButtonSegment(value: her, label: Text(context.tr('Reem', 'ريم')), icon: const Icon(Icons.person_outline)),
                 ],
                 selected: {person},
@@ -271,7 +271,7 @@ class _WeightChart extends StatelessWidget {
             interval: xStep,
             getTitlesWidget: (v, meta) => !showDayLabel(v, maxX, xStep) ? const SizedBox.shrink() : SideTitleWidget(
               meta: meta,
-              child: Text(fmtDate(context, 'd MMM', origin.add(Duration(days: v.round()))), style: const TextStyle(fontSize: 10)),
+              child: Text(fmtDate(context, 'd MMM', DateTime(origin.year, origin.month, origin.day + v.round())), style: const TextStyle(fontSize: 10)),
             ),
           ),
         ),

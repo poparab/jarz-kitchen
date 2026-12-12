@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
@@ -268,7 +269,7 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
       if (b != null) _showBatch(context, b, s, done[t.key] ?? false, () => toggle(t.key), stock: stockById['pb-${s.id}-${b.key}']);
     }
 
-    final makespan = tasks.fold<int>(0, (m, t) => t.endMin > m ? t.endMin : m);
+    final makespan = sessionLengthMin(tasks);
     final window = windowMinutes(s.kind);
     final over = makespan - window;
     final nowMin = _now.difference(start).inMinutes;
@@ -341,7 +342,26 @@ int prepTimerMinutes(ScheduledTask t) {
 }
 
 /// A task with a wait part (marinate, rest, roast, chill, simmer): not hands-on and longer than 0 min.
-bool hasWaitPart(ScheduledTask t) => t.kind != 'hands' && t.endMin - t.startMin > 0;
+bool hasWaitPart(ScheduledTask t) => t.kind != 'hands' && t.endMin - t.startMin > 0 && !continuesAfterSession(t);
+
+/// "rests 3 days - ready Tue" for a wait that continues after the session (pickle, brine, marinate).
+String restReadyText(BuildContext context, ScheduledTask t, DateTime start) {
+  final ar = context.isArabic;
+  final m = t.endMin - t.startMin;
+  final ready = start.add(Duration(minutes: t.endMin));
+  final loc = Localizations.localeOf(context).toLanguageTag();
+  final day = DateFormat('EEE', loc).format(ready);
+  final String len;
+  if (m >= 1440) {
+    final d = (m / 1440).round();
+    len = ar ? '$d ${d <= 2 ? (d == 1 ? 'يوم' : 'يومين') : 'أيام'}' : '$d day${d == 1 ? '' : 's'}';
+  } else if (m >= 60) {
+    len = ar ? '${(m / 60).round()} ساعة' : '${(m / 60).round()} h';
+  } else {
+    len = ar ? '$m د' : '$m min';
+  }
+  return ar ? 'بتستوي $len في التلاجة - جاهز $day' : 'rests $len in the fridge - ready $day';
+}
 
 String _clock(DateTime start, int min) => DateFormat.Hm().format(start.add(Duration(minutes: min)));
 
@@ -476,7 +496,8 @@ class _Gantt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final end = tasks.fold<int>(60, (m, t) => t.endMin > m ? t.endMin : m) + 15;
+    final sessionEnd = tasks.where((t) => !continuesAfterSession(t)).fold<int>(60, (m, t) => t.endMin > m ? t.endMin : m);
+    final end = sessionEnd + 15;
     final width = end * pxPerMin;
 
     final him = <_Block>[], her = <_Block>[], app = <_Block>[];
@@ -487,7 +508,7 @@ class _Gantt extends StatelessWidget {
         if (t.kind != 'passive') {
           him.add(_Block(t, t.startMin, t.startMin + attentionOf(t), prefix: context.tr('Start: ', 'ابدأ: ')));
         }
-        app.add(_Block(t, t.startMin, t.endMin));
+        app.add(_Block(t, t.startMin, continuesAfterSession(t) ? math.min(t.endMin, sessionEnd) : t.endMin));
       }
     }
 
@@ -671,7 +692,9 @@ class _TaskTile extends StatelessWidget {
                   style: TextStyle(fontSize: 16, decoration: done ? TextDecoration.lineThrough : null),
                 ),
                 Text(
-                  '${_clock(start, task.startMin)}-${_clock(start, task.endMin)}  (${task.endMin - task.startMin} ${ar ? 'د' : 'min'})$res',
+                  continuesAfterSession(task)
+                      ? '${_clock(start, task.startMin)}  ${restReadyText(context, task, start)}'
+                      : '${_clock(start, task.startMin)}-${_clock(start, task.endMin)}  (${task.endMin - task.startMin} ${ar ? 'د' : 'min'})$res',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 // The timer sits under the title so the title keeps the full width.
@@ -764,7 +787,9 @@ class _Agenda extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(_ttl(context, t), style: TextStyle(fontSize: 16, decoration: isDone ? TextDecoration.lineThrough : null)),
                   Text(
-                    '${whoName(t)} - $dur ${ar ? 'د' : 'min'}${kn.isEmpty ? '' : ' - $kn'}',
+                    continuesAfterSession(t)
+                        ? '${whoName(t)} - ${restReadyText(context, t, start)}'
+                        : '${whoName(t)} - $dur ${ar ? 'د' : 'min'}${kn.isEmpty ? '' : ' - $kn'}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ]),
@@ -942,6 +967,11 @@ void _showBatch(BuildContext context, PlannedBatch b, PrepSession s, bool done, 
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.s),
             child: Text(ctx.tr('For: ${b.forDishes.join(', ')}', 'لـ: ${b.forDishes.join('، ')}')),
+          ),
+        if (b.why != null)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.xs),
+            child: Text(ar && b.whyAr != null ? b.whyAr! : b.why!, style: Theme.of(ctx).textTheme.bodySmall),
           ),
         const SizedBox(height: AppSpace.m),
         Text(ctx.tr('Ingredients (scaled)', 'المكونات (بعد التكبير)'), style: Theme.of(ctx).textTheme.titleMedium),

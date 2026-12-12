@@ -73,19 +73,44 @@ ProteinFix? planProteinFix({
   final before = proteinShortfall(dayEntries, byId, person);
   if (before == null) return null;
   final forHer = personId != 'him';
+  double snackP(Dish d) => forHer ? herPlate(d).proteinG : himPlate(d).proteinG;
 
-  // 1. a snack, when the day has none yet
-  final hasSnack = dayEntries.any((e) => e.slot == 'snack' && e.status != 'skipped' && e.dishId != null);
-  if (!hasSnack) {
-    final ranked = rankProteinSnacks(dishes, allowed: allowed, forHer: forHer);
-    if (ranked.isNotEmpty) {
-      final best = ranked.first;
-      final after = proteinShortfall([...dayEntries, _fake(d0, 'snack', best.id)], byId, person) ?? 0.0;
-      return ProteinFix(day: d0, personId: personId, snack: best, remainingShortG: after);
+  // 1. a snack that CLOSES the gap for this person. The warning assumes a reserve snack
+  // (25 g him / 15 g her), so the real gap is measured with no snack counted; a snack is only
+  // useful if this person's plate of it (her 1 portion, him 2) covers that whole gap. Picking
+  // by protein per kcal alone chose snacks below the reserve and made the gap grow.
+  final snackEntries = [for (final e in dayEntries) if (e.slot == 'snack' && e.status != 'skipped' && e.dishId != null) e];
+  final dayNoSnack = [for (final e in dayEntries) if (!snackEntries.contains(e)) e];
+  final gap = proteinShortfall(dayNoSnack, byId, person, assumeSnack: false);
+  final currentSnackP = snackEntries.fold<double>(0, (t, e) => t + (byId[e.dishId] == null ? 0 : snackP(byId[e.dishId]!)));
+  final ranked = rankProteinSnacks(dishes, allowed: allowed, forHer: forHer);
+  if (gap != null && ranked.isNotEmpty) {
+    final closers = [for (final d in ranked) if (snackP(d) >= gap - 0.5) d];
+    if (closers.isNotEmpty && (snackEntries.isEmpty || currentSnackP < gap - 0.5)) {
+      final best = closers.first; // best protein per kcal among those that close it
+      return ProteinFix(day: d0, personId: personId, snack: best, remainingShortG: (gap - snackP(best)).clamp(0, double.infinity).toDouble());
+    }
+    if (snackEntries.isEmpty) {
+      // no single snack closes it: a higher-protein dinner swap if that does better, else the strongest snack as a first step
+      final strongest = ([...ranked]..sort((a, b) => snackP(b).compareTo(snackP(a)))).first;
+      final after = (gap - snackP(strongest)).clamp(0, double.infinity).toDouble();
+      final swap = _bestSwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer);
+      if (swap != null && swap.remainingShortG < after - 0.5) return swap;
+      return ProteinFix(day: d0, personId: personId, snack: strongest, remainingShortG: after);
     }
   }
 
   // 2. a higher-protein dinner of the same protein type
+  return _bestSwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer);
+}
+
+/// The dinner swap that leaves this person least short. With [snackAssumed] the comparison counts
+/// that snack on top (the "swap, then snack" plan), otherwise the day as planned.
+ProteinFix? _bestSwap(DateTime d0, String personId, Person person, List<PlanEntry> dayEntries, List<PlanEntry> weekEntries,
+    Map<String, Dish> byId, List<Dish> dishes, bool Function(Dish)? allowed, bool forHer, {Dish? snackAssumed}) {
+  final base = snackAssumed == null ? dayEntries : [...dayEntries, _fake(d0, 'snack', snackAssumed.id)];
+  final before = proteinShortfall(base, byId, person);
+  if (before == null) return null;
   final cur = dayEntries.where((e) => e.slot == 'dinner' && e.status == 'planned' && e.dishId != null).firstOrNull;
   final curDish = cur == null ? null : byId[cur.dishId];
   if (cur == null || curDish == null) return null;
@@ -99,7 +124,7 @@ ProteinFix? planProteinFix({
     if (!_okStatus.contains(d.status) || !(allowed?.call(d) ?? true)) continue;
     if (weeknight && !(d.difficulty == 'easy' && (d.activeMin ?? 0) <= 20)) continue;
     if (plateP(d) < plateP(curDish) + 3) continue;
-    final swapped = [for (final e in dayEntries) if (e.id != cur.id) e, _fake(d0, 'dinner', d.id)];
+    final swapped = [for (final e in base) if (e.id != cur.id) e, _fake(d0, 'dinner', d.id)];
     final after = proteinShortfall(swapped, byId, person) ?? 0.0;
     if (after < before - 0.5 && after < bestAfter) {
       bestAfter = after;

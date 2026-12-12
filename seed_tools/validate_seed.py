@@ -156,11 +156,11 @@ def main():
                 if dep not in tids:
                     err('%s: prepTask %s depends on unknown %s' % (o, t['id'], dep))
         for s in d['steps']:
-            if set(s) - {'text', 'textAr', 'minutes', 'timerLabel', 'tempC'}:
+            if set(s) - {'text', 'textAr', 'minutes', 'timerLabel', 'tempC', 'makes'}:
                 err('%s: bad step keys %s' % (o, set(s)))
         if set(d['freezer']) - {'freezable', 'acidAtThaw', 'labelNote', 'keepsDaysFridge'}:
             err(o + ': bad freezer keys')
-        if set(d['safety']) - {'herTargetTempC', 'note'}:
+        if set(d['safety']) - {'herTargetTempC', 'note', 'wholeCut', 'hisMinC', 'hisMaxC'}:
             err(o + ': bad safety keys')
         if d['source'] == 'sprint01' and d['mealType'] == 'dinner' and d['kcalPerPortion'] is None:
             err(o + ': no nutrition')

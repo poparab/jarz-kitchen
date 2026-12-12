@@ -36,14 +36,48 @@ void main() {
     expect(rankProteinSnacks(dishes, allowed: (d) => d.id != 'snRolls').first.id, 'snYog');
   });
 
-  test('the day is short: first fix adds the snack and says what is still missing', () {
+  test('the day is short and no snack closes the gap: a same-protein dinner swap does', () {
     final byId = {for (final d in dishes) d.id: d};
     final before = proteinShortfall(base, byId, people.first)!;
     expect(before, closeTo(15, 0.01)); // 60 + 70 + the assumed 25 g snack = 155 of 170
     final fix = planProteinFix(day: mon, personId: 'him', weekEntries: base, dishes: dishes, people: people)!;
-    expect(fix.isSnack, isTrue);
-    expect(fix.snack!.id, 'snRolls');
-    expect(fix.remainingShortG, closeTo(170 - (60 + 70 + 25.4), 0.01));
+    expect(fix.isSnack, isFalse);
+    expect(fix.swapTo!.id, 'd1');
+    expect(fix.remainingShortG, 0);
+  });
+
+  group('snack fix closes the person\'s own gap (her 1x, him 2x)', () {
+    final lib = [
+      withNums(mk('bfH', mealType: 'breakfast', protein: 'eggs'), 400, 25),
+      withNums(mk('dnH', protein: 'chicken'), 450, 28),
+      withNums(mk('snRolls', mealType: 'snack'), 72, 12.7),
+      withNums(mk('snBig', mealType: 'snack'), 180, 40),
+    ];
+    final byId = {for (final d in lib) d.id: d};
+    final day = [entry(mon, 'breakfast', 'bfH'), entry(mon, 'dinner', 'dnH')];
+
+    for (final who in ['her', 'him']) {
+      test(who, () {
+        final p = people.firstWhere((x) => x.id == who);
+        final short = proteinShortfall(day, byId, p)!;
+        expect(short, greaterThan(10)); // her ~22 g, him ~39 g
+        final fix = planProteinFix(day: mon, personId: who, weekEntries: day, dishes: lib, people: people)!;
+        expect(fix.isSnack, isTrue);
+        expect(fix.snack!.id, 'snBig'); // the 12.7 g roll-ups cannot cover her gap
+        expect(fix.remainingShortG, 0);
+        expect(proteinShortfall([...day, entry(mon, 'snack', fix.snack!.id)], byId, p), isNull);
+      });
+    }
+
+    test('weak snacks only: the fix reports the honest remaining gap', () {
+      final weak = [lib[0], lib[1], lib[2]];
+      final p = people.firstWhere((x) => x.id == 'her');
+      final fix = planProteinFix(day: mon, personId: 'her', weekEntries: day, dishes: weak, people: people)!;
+      expect(fix.snack!.id, 'snRolls');
+      expect(fix.remainingShortG, closeTo(90 - (25 + 28) - 12.7, 0.01));
+      expect(fix.remainingShortG, greaterThan(0));
+      expect(p.id, 'her');
+    });
   });
 
   test('second fix (snack already there) swaps the dinner for a higher-protein same-protein dish', () {

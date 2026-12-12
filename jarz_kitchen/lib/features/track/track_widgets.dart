@@ -220,7 +220,7 @@ class _KeypadSheetState extends State<_KeypadSheet> {
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.m, 0, AppSpace.m, AppSpace.m),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
+          Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSpace.s),
           for (var i = 0; i < widget.fields.length; i++)
             Padding(
@@ -232,17 +232,22 @@ class _KeypadSheetState extends State<_KeypadSheet> {
                   _fresh = true;
                 }),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: 10),
+                  // Fixed height: the row must not change size when the value or a backspace changes,
+                  // or the keys move under the finger.
+                  height: 60,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: i == _focus ? color : cs.outlineVariant, width: i == _focus ? 2 : 1),
                   ),
                   child: Row(children: [
-                    Expanded(child: Text(widget.fields[i].label + (widget.fields[i].optional ? context.tr(' (optional)', ' (اختياري)') : ''))),
+                    Expanded(child: Text(widget.fields[i].label + (widget.fields[i].optional ? context.tr(' (optional)', ' (اختياري)') : ''), maxLines: 1, overflow: TextOverflow.ellipsis)),
                     Text(_text[i].isEmpty ? '-' : _text[i],
-                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
+                        maxLines: 1,
+                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.2)),
                     const SizedBox(width: 6),
-                    Text(widget.fields[i].unit),
+                    Text(widget.fields[i].unit, maxLines: 1),
                   ]),
                 ),
               ),

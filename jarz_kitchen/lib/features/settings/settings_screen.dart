@@ -345,6 +345,17 @@ String exclusionLabel(BuildContext c, String key) {
   String cap(String t) => t.isEmpty ? t : t[0].toUpperCase() + t.substring(1);
   String name(String raw) => raw.replaceAll('_', ' ').trim().toLowerCase();
   String ar(String n) => _exAr[n] ?? n;
+  // Rule tags that are not a plain "no X": say what they cover.
+  switch (key) {
+    case 'unavailable':
+      return c.tr('Not sold nearby: capers, scallions', 'مش موجود قريب: كبر، بصل أخضر');
+    case 'her_excluded':
+      return c.tr('Her dislikes: molokhia, okra, mushrooms', 'مش بتحبهم: ملوخية، بامية، مشروم');
+    case 'high_mercury':
+      return c.tr('High-mercury fish', 'سمك زئبقه عالي');
+    case 'raw_fish':
+      return c.tr('Raw fish', 'سمك نيّ');
+  }
   if (key.startsWith('allergen:')) {
     final n = name(key.substring(9));
     return c.isArabic ? '${ar(n)} (حساسية)' : '${cap(n)} (allergy)';

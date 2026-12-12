@@ -81,7 +81,7 @@ class WeeklyReview {
 
 bool _inWeek(DateTime d, DateTime start) {
   final x = DateTime(d.year, d.month, d.day);
-  return !x.isBefore(start) && x.isBefore(start.add(const Duration(days: 7)));
+  return !x.isBefore(start) && x.isBefore(DateTime(start.year, start.month, start.day + 7));
 }
 
 String proteinGroup(String? type) {

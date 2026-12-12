@@ -216,7 +216,7 @@ SAFETY = {
     'A6': (71, 'Mince to 71 °C.'),
     'A7': (74, 'Chicken to 74 °C at the bone.'),
     'B1': (None, 'Shrimp opaque, fish flaking; calamari 90 sec only. Fish is low-mercury (sea bass/tilapia).'),
-    'B2': (63, 'His chops 60 °C. Hers go to 63 °C plus a 3 min rest.'),
+    'B2': (63, 'His chops 56–58 °C (pink). Hers go to 63 °C plus a 3 min rest.'),
     'B3': (74, 'Chicken to 74 °C.'),
     'B4': (63, 'Fish to 63 °C and flaking.'),
     'B5': (63, 'Thin strips cooked through, no pink left on her plate.'),

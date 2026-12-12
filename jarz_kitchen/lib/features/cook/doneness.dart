@@ -6,24 +6,48 @@ class Doneness {
   final int herTempC;
   final String text;
   final bool wholeCut; // beef/lamb whole cut: his can come off earlier
-  const Doneness(this.herTempC, this.text, this.wholeCut);
+
+  /// His pull temperature range for a whole cut (null when the dish does not state one).
+  final int? hisMinC;
+  final int? hisMaxC;
+  const Doneness(this.herTempC, this.text, this.wholeCut, {this.hisMinC, this.hisMaxC});
+
+  /// "56-58" / "54" or null.
+  String? get hisRange {
+    final lo = hisMinC, hi = hisMaxC;
+    if (lo == null && hi == null) return null;
+    if (lo == null || hi == null || lo == hi) return '${lo ?? hi}';
+    return '$lo-$hi';
+  }
 
   /// The card text in English or Arabic.
   String textFor({bool arabic = false}) {
     if (!arabic) return text;
-    return wholeCut
-        ? 'اسحب طبقها عند $herTempC °م؛ طبقه ممكن يطلع قبل كده.'
-        : 'اطهِ لحد $herTempC °م من جوه، نفس الشيء للاتنين.';
+    if (!wholeCut) return 'اطهِ لحد $herTempC °م من جوه، نفس الشيء للاتنين.';
+    final his = hisRange;
+    return his == null
+        ? 'اسحب طبقها عند $herTempC °م مع 3 دقايق راحة؛ طبقه ممكن يطلع قبل كده.'
+        : 'طبقه: $his °م. اسحب طبقها لاحقاً عند $herTempC °م مع 3 دقايق راحة.';
   }
 }
 
-/// Whole beef/lamb cut (steak, tenderloin, chops), not mince/kebab/kofta.
+final _mincedName = RegExp(r'\b(kofta|kafta|kefta|mince|minced|ground|burger|meatball|meatballs|koobideh|adana)\b');
+
+// Notes that say the meat is braised / sliced thin / cooked through: no separate "his" pull.
+final _cookedThrough = RegExp(r'braise|well (past|above|over)|far above|thin|strips|cooked through|no pink|boil|tender|pull-apart|reheat');
+
+/// Whole beef/lamb cut (steak, tenderloin, chops), not mince, braise or thin strips. The seed states
+/// it with `safety.wholeCut`; older rows are decided from the protein, her 63 degree target and the note.
 bool isWholeRedMeatCut(Dish d) {
   final p = (d.proteinType ?? '').toLowerCase();
   final red = p.contains('beef') || p.contains('lamb') || p.contains('veal') || p.contains('red') || p.contains('mutton');
   if (!red) return false;
-  final hay = '${d.name} ${d.tagsJson}'.toLowerCase();
-  return !RegExp(r'kebab|kofta|kafta|mince|minced|ground|burger|meatball|kabab').hasMatch(hay);
+  final s = SafetyInfo.parse(d.safetyJson);
+  if (s.wholeCut != null) return s.wholeCut!;
+  if (_mincedName.hasMatch(d.name.toLowerCase())) return false;
+  final her = s.herTargetTempC;
+  if (her != null && her != 63) return false; // mince 71, pulled beef 74
+  return !_cookedThrough.hasMatch((s.note ?? '').toLowerCase());
 }
 
 Doneness? donenessFor(Dish d) {
@@ -31,10 +55,13 @@ Doneness? donenessFor(Dish d) {
   final t = s.herTargetTempC;
   if (t == null) return null;
   final whole = isWholeRedMeatCut(d);
-  final text = whole
-      ? "Pull hers at $t °C; his can come off earlier."
-      : "Cook to $t °C inside, same for both.";
-  return Doneness(t, text, whole);
+  if (!whole) return Doneness(t, 'Cook to $t °C inside, same for both.', false);
+  final probe = Doneness(t, '', true, hisMinC: s.hisMinC, hisMaxC: s.hisMaxC);
+  final his = probe.hisRange;
+  final text = his == null
+      ? 'Pull hers at $t °C plus a 3 min rest; his can come off earlier.'
+      : 'His: $his °C. Pull hers later, at $t °C plus a 3 min rest.';
+  return Doneness(t, text, true, hisMinC: s.hisMinC, hisMaxC: s.hisMaxC);
 }
 
 enum VoiceCommand { next, back, repeat, startTimer }

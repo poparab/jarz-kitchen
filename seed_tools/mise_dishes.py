@@ -10,8 +10,30 @@ from mise_components import LL
 SPEC = {}
 
 
-def f(at, en, ar, m=None, lab=None, t=None):
-    return (at, en, ar, m, lab, t)
+def f(at, en, ar, m=None, lab=None, t=None, mk=None):
+    """One fire step. mk = id of the component this step makes (hidden/replaced by "from the fridge" when a batch is in stock)."""
+    return (at, en, ar, m, lab, t, mk)
+
+
+# Whole beef / lamb cuts: his plate comes off earlier than hers (safety.wholeCut). Value = his pull range in C
+# (min, max) as the steps state it, or None when the steps only say "his earlier". Every other red-meat assembly
+# (mince, thin strips, pulled beef) is written with wholeCut False so the Cook card says "same for both".
+WHOLE_CUT = {
+    'dish-a2': (54, 56),
+    'dish-b2': (56, 58),
+    'dish-scout-chimichurri-steak': (54, 56),
+    'dish-scout-carne-asada': None,
+    'dish-scout-chermoula-lamb-chops': None,
+    'dish-scout-ras-el-hanout-lamb': None,
+    'dish-scout-crying-tiger-beef': None,
+    'dish-scout-churrasco-na-brasa': None,
+    'dish-scout-anticuchos-de-lomo': None,
+}
+RED = ('beef', 'lamb', 'veal', 'red', 'mutton')
+
+# Components whose finish step is a storage-recovery note ("loosen it if it has set"): it stays in the
+# service Finish list (once) but is not a numbered step of the dish recipe.
+NOTE_ONLY_FINISH = {'cmp-tahini-lemon'}
 
 
 def D(did, *, half=(), prot, refs, fire, her, drop=(), dropi=(), add=(), tasks=(), keep=('thaw', 'setout', 'cook'), active=None, tags=(), finish=(), own=None):
@@ -106,7 +128,7 @@ D('b2', prot=('Lamb chops (ريش), bone-in, 1.5 kg, in kababgy marinade', 'ري
   refs=[('marinade', 'cmp-kababgy-lamb-marinade', 155, 'Overnight, up to 24 h', 'ليلة كاملة، لحد 24 ساعة'), ('side', 'cmp-baba-ghanoug', 640, None, None),
         ('salad', 'cmp-salata-baladi', 40, None, None), ('sauce', 'cmp-tahini-lemon', 60, None, None)],
   tasks=[T('marinate', 'Coat the chops in the kababgy marinade, fridge (up to 24 h)', 'غطّي الريش بتتبيلة الكبابجي في التلاجة (لحد 24 ساعة)', 'him', 'friday', 'hands', 10)],
-  fire=[f(0, 'Air-fry the whole eggplant at 200 °C for 25 min if the baba ghanoug is not made yet', 'اشوي الباذنجان كله في القلاية 200 درجة 25 دقيقة لو البابا غنوج لسه مش جاهز', 25, 'Eggplant'),
+  fire=[f(0, 'Air-fry the whole eggplant at 200 °C for 25 min if the baba ghanoug is not made yet', 'اشوي الباذنجان كله في القلاية 200 درجة 25 دقيقة لو البابا غنوج لسه مش جاهز', 25, 'Eggplant', mk='cmp-baba-ghanoug'),
         f(4, 'Electric grill on max 6 min; onions, tomatoes and peppers on first', 'الشواية الكهربا على أعلى درجة 6 دقايق؛ البصل والطماطم والفلفل الأول', 6, 'Grill veg'),
         f(10, 'Wipe off excess marinade, salt the chops, grill 3-4 min per side: his pink at 56-58 °C', 'امسح التتبيلة الزيادة وملّح الريش واشويها من 3 لـ 4 دقايق على كل وش: بتاعك وردي عند 56-58 درجة', 8, 'Grill the chops', 57),
         f(18, 'Hers 1-2 min more per side to 63 °C; rest everything 5 min', 'بتاعت هي دقيقة لدقيقتين زيادة على كل وش لحد 63 درجة؛ سيّب كله 5 دقايق', 5, 'Rest the chops', 63)],
@@ -259,7 +281,7 @@ S('chimichurri-steak', prot=('Beef tenderloin steaks, 750 g, salted 20 min ahead
   tasks=[T('portion', 'Portion the tenderloin into steaks and bag; freeze flat', 'قسّم التندرلوين ستيك وكيّسه وجمّده مسطّح', 'him', 'friday', 'hands', 10)],
   fire=[f(0, 'Steaks out 20 min ahead and salted; heavy pan smoking hot', 'طلّع الستيك قبلها بـ 20 دقيقة وملّحه؛ مقلاة تقيلة تدخّن', 4, 'Heat the pan'),
         f(4, 'Sear 3-4 min per side for medium-rare (his 54-56 °C); hers 5 min per side to 63 °C', 'حمّر من 3 لـ 4 دقايق على كل وش ميديوم رير (بتاعك 54-56 درجة)؛ وبتاعت هي 5 دقايق على كل وش لحد 63 درجة', 8, 'Sear the steaks', 56),
-        f(12, 'Rest all steaks 3 min; slice against the grain', 'سيّب الستيك 3 دقايق؛ وقطّعه عكس الألياف', 3, 'Rest')],
+        f(12, 'Hers to 63 °C, then rest all steaks 3 min; slice against the grain', 'بتاعت هي لحد 63 درجة، وبعدين سيّب الستيك 3 دقايق؛ وقطّعه عكس الألياف', 3, 'Rest', 63)],
   her=('Her steak to 63 °C plus rest.', 'ستيك هي لحد 63 درجة مع الراحة.'), active=15)
 
 S('pollo-a-la-brasa', prot=('Chicken thighs, boneless skinless, 750 g, in brasa marinade (thawed)', 'فخاد فراخ بدون عضم وجلد 750 جم في تتبيلة براسا (متفلّجة)'),
@@ -484,8 +506,11 @@ def apply(dishes, comps, nutrition, make_step):
             amt = ' (%s %s)' % (round(r['qty']), r['unit']) if 'qty' in r else ''
             pull.append({'componentId': c['id'], 'text': c['name'] + amt, 'textAr': (c['nameAr'] or c['name']) + (' (%s %s)' % (round(r['qty']), 'جم' if r['unit'] == 'g' else 'مل') if 'qty' in r and r['unit'] in ('g', 'ml') else '')})
         fire = []
-        for at, en, ar, m, lab, t in sp['fire']:
+        for at, en, ar, m, lab, t, mk in sp['fire']:
             s = {'atMin': at, 'text': en, 'textAr': ar}
+            if mk:
+                assert mk in {r['componentId'] for r in refs}, (did, mk)
+                s['makes'] = mk
             if m:
                 s['minutes'] = m
             if lab:
@@ -505,12 +530,21 @@ def apply(dishes, comps, nutrition, make_step):
         steps = []
         for s in fire:
             st = {'text': s['text'], 'textAr': s['textAr']}
-            for k in ('minutes', 'timerLabel', 'tempC'):
+            for k in ('minutes', 'timerLabel', 'tempC', 'makes'):
                 if k in s:
                     st[k] = s[k]
             steps.append(st)
         for s in finish:
+            if s.get('componentId') in NOTE_ONLY_FINISH:
+                continue
             steps.append({'text': s['text'], 'textAr': s['textAr']})
+        # ---- doneness: whole cuts get his own pull temperature, everything else one target for both
+        if any(k in (d.get('proteinType') or '').lower() for k in RED):
+            sf = d.setdefault('safety', {})
+            whole = did in WHOLE_CUT
+            sf['wholeCut'] = whole
+            if whole and WHOLE_CUT[did]:
+                sf['hisMinC'], sf['hisMaxC'] = WHOLE_CUT[did]
         d['steps'] = steps
         if active:
             d['activeMin'] = active

@@ -63,16 +63,20 @@ void main() {
       expect(l.flags, isEmpty);
     });
 
-    test('3-day sauce: Friday, then Saturday, then mid-week', () {
+    test('3-day sauce that cannot be frozen: Friday, then the mid-week session (labelled why), Saturday last', () {
       final l = plan(
         [need('herb', 0, 50), need('herb', 4, 50), need('herb', 6, 50)],
         [comp('herb', keeps: 3)],
       );
-      expect(l.batches.map((b) => b.session).toList(), ['friday', 'saturday', 'midweek']);
-      // day 4 is 3 days after Saturday -> Saturday; day 6 needs mid-week (Tuesday)
+      // day 4 and day 6 are both within 3 days of the Tuesday session: one second batch, not two
+      expect(l.batches.map((b) => b.session).toList(), ['friday', 'midweek']);
       expect(l.forSession('friday').single.lastNeedDay, 0);
-      expect(l.forSession('saturday').single.firstNeedDay, 4);
-      expect(l.forSession('midweek').single.firstNeedDay, 6);
+      expect(l.forSession('friday').single.why, isNull);
+      expect(l.forSession('midweek').single.firstNeedDay, 4);
+      expect(l.forSession('midweek').single.why, contains('Second batch'));
+      // Saturday stays the fallback when the mid-week session cannot reach the need (Monday, 1-day sauce)
+      final sat = plan([need('herb', 0, 50), need('herb', 3, 50)], [comp('herb', keeps: 2)]);
+      expect(sat.batches.map((b) => b.session).toList(), ['friday', 'saturday']);
     });
 
     test('a need after Saturday-reach goes to mid-week', () {

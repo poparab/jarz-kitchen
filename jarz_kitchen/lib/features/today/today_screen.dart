@@ -14,6 +14,9 @@ import '../../core/widgets/person_chip.dart';
 import '../../core/sync/backend.dart';
 import '../auth/sign_in_panel.dart';
 import '../track/health_sync.dart';
+import '../train/train_models.dart';
+import '../train/train_i18n.dart' show modeLabelTr;
+import '../train/train_repository.dart' show scheduleProvider, programStartProvider, phaseAckProvider;
 import '../track/track_repository.dart';
 import '../track/track_screen.dart' show verdictColor, verdictLabelOf;
 import '../track/track_widgets.dart';
@@ -513,36 +516,39 @@ class _MealsCard extends ConsumerWidget {
 
 // ------------------------------------------------------------------ training
 
-String _trainLabel(BuildContext c, String label) => switch (label) {
-      'Swim' => c.tr('Swim', 'سباحة'),
-      'Gym session' => c.tr('Gym session', 'تمرين جيم'),
-      'Home workout' => c.tr('Home workout', 'تمرين في البيت'),
-      _ => label,
-    };
-
 class _TrainCard extends ConsumerWidget {
   const _TrainCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final raw = ref.watch(settingProvider('train.schedule'));
-    final json = raw.value;
-    final t = trainForWeekday(json, DateTime.now().weekday);
-    final has = json != null && json.trim().isNotEmpty;
-    final icon = switch (t?.mode) { 'swim' => Icons.pool, 'gym' => Icons.fitness_center, 'walk' => Icons.directions_walk, _ => Icons.home_work_outlined };
+    final now = DateTime.now();
+    final schedule = ref.watch(scheduleProvider).value ?? TrainSchedule.defaults;
+    final start = ref.watch(programStartProvider).value ?? kDefaultProgramStart;
+    final ack = ref.watch(phaseAckProvider).value;
+    final plan = trainTodayPlan(schedule, programClock(start, now), now, phaseAck: ack);
+    final icon = switch (plan.mode) { 'swim' => Icons.pool, 'gym' => Icons.fitness_center, _ => plan.kind == TrainTodayKind.rest ? Icons.self_improvement : Icons.home_work_outlined };
+    final wk = context.tr('Week ${plan.week} · month ${plan.month}', 'الأسبوع ${plan.week} · الشهر ${plan.month}');
+    final (String title, String? sub, String button) = switch (plan.kind) {
+      TrainTodayKind.session => (modeLabelTr(context, plan.mode!), wk, context.tr('Open', 'افتح')),
+      TrainTodayKind.rest => (context.tr('Rest day. A walk still counts.', 'يوم راحة. والمشي بيحتسب برضه.'), wk, context.tr('Train', 'التمرين')),
+      TrainTodayKind.setSwimDays => (context.tr('Month 2: set your swim days', 'الشهر التاني: حدد أيام السباحة'), wk, context.tr('Set swim days', 'حدد أيام السباحة')),
+    };
     return SectionCard(
       title: context.tr('Training', 'التمرين'),
       icon: icon,
       onTap: () => context.go('/train'),
-      child: t != null
-          ? Row(children: [
-              Expanded(child: Text(_trainLabel(context, t.label), style: Theme.of(context).textTheme.titleLarge)),
-              FilledButton(onPressed: () => context.go('/train'), child: Text(context.tr('Open', 'افتح'))),
-            ])
-          : Row(children: [
-              Expanded(child: Text(has ? context.tr('Rest day. A walk still counts.', 'يوم راحة. والمشي بيحتسب برضه.') : context.tr('No training schedule yet. Pick your days on the Train tab.', 'لسه مفيش جدول تمرين. اختار أيامك من تبويب التمرين.'))),
-              OutlinedButton(onPressed: () => context.go('/train'), child: Text(context.tr('Train', 'التمرين'))),
-            ]),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: plan.kind == TrainTodayKind.session ? Theme.of(context).textTheme.titleLarge : Theme.of(context).textTheme.bodyLarge),
+            if (sub != null) Text(sub, style: Theme.of(context).textTheme.bodySmall),
+          ]),
+        ),
+        const SizedBox(width: AppSpace.s),
+        plan.kind == TrainTodayKind.session
+            ? FilledButton(onPressed: () => context.go('/train'), child: Text(button))
+            : OutlinedButton(onPressed: () => context.go('/train'), child: Text(button)),
+      ]),
     );
   }
 }
