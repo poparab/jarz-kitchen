@@ -58,7 +58,8 @@ jobs:
           part="${{ matrix.part }}"
           case "$part" in
             sim-*) flutter test --exclude-tags screenshots --timeout 30m "test/audit/week_invariants_${part#sim-}_test.dart" ;;
-            rest-*) flutter test --exclude-tags screenshots --total-shards 4 --shard-index "${part#rest-}" $(ls -d test/*/ | grep -v '^test/audit/$') ;;
+            # whole files per part (tests inside a file may share setup), every 4th file by sorted name
+            rest-*) flutter test --exclude-tags screenshots $(find test -name '*_test.dart' -not -path 'test/audit/*' -not -path 'test/screenshots/*' | sort | awk -v n="${part#rest-}" 'NR % 4 == n') ;;
           esac
 
   walkthrough:
