@@ -80,6 +80,29 @@ Future<LoadedFonts> loadWalkthroughFonts() async {
   final notes = <String>[];
   var roboto = false, icons = false, arabic = false;
   final dir = findMaterialFonts();
+  if (dir == null && !Platform.isWindows) {
+    // no SDK material_fonts: Roboto from the system (Debian package fonts-roboto) still gives real text
+    final files = <File>[];
+    final sys = Directory('/usr/share/fonts');
+    if (sys.existsSync()) {
+      try {
+        for (final f in sys.listSync(recursive: true, followLinks: false)) {
+          if (f is File && RegExp(r'^Roboto-[A-Za-z]+\.ttf$').hasMatch(f.uri.pathSegments.last)) files.add(f);
+        }
+      } on FileSystemException {
+        // unreadable folder
+      }
+    }
+    if (files.isNotEmpty) {
+      final r = FontLoader('Roboto');
+      for (final f in files) {
+        r.addFont(_bytes(f));
+      }
+      await r.load();
+      roboto = true;
+      notes.add('Roboto from the system fonts (${files.length} files); the Material icon font still needs the SDK cache');
+    }
+  }
   if (dir == null) {
     notes.add('Flutter material_fonts folder not found: text will render in the test font (boxes)');
   } else {

@@ -27,6 +27,10 @@ void main() {
     for (final n in fonts.notes) {
       stdout.writeln('FONTS: $n');
     }
+    // never produce box text: without Roboto and the icon font every screenshot would be useless
+    if (!fonts.roboto || !fonts.icons) {
+      throw StateError('Roboto / MaterialIcons not found (${fonts.notes.join('; ')}). Run `flutter precache --universal`.');
+    }
   });
 
   testWidgets('walkthrough screenshots', (t) async {

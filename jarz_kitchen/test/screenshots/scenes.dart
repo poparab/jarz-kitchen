@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jarz_kitchen/core/data/settings_repo.dart';
 import 'package:jarz_kitchen/features/planner/plan_repository.dart';
+import 'package:jarz_kitchen/features/planner/swipe/swipe_state.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:jarz_kitchen/core/db/database.dart';
 import 'package:jarz_kitchen/core/models/models.dart';
@@ -104,6 +105,9 @@ Future<void> sceneThursday(Walk w) async {
   await w.go('/plan');
   await w.step('02-plan-empty', () async {});
   await w.go('/plan/week?week=2026-12-18');
+  // the screen seeds its deck from the phone's clock; restart it with a fixed seed so every run (CI and local) gets
+  // the same cards and the same "Let the app choose" week
+  await w.act(() => w.container.read(swipeControllerProvider.notifier).open(friday, seed: 11));
   await w.step('03-swipe-dinner-card', () async {});
 
   // "Let the app choose" fills every step; walk on to the review
@@ -151,6 +155,7 @@ Future<void> sceneThursday(Walk w) async {
     });
     await w.go('/plan');
     if (w.hasExact('Update')) await w.tapText('Update');
+    await w.scrollTop();
   }, expect: ['Confirmed']);
 }
 
@@ -444,6 +449,7 @@ Future<void> sceneWeekly(Walk w) async {
   await w.go('/coach');
   await w.step('53-coach-review-this-week', () async {});
   await w.step('54-sprint-review-top', () async {
+    await w.reveal('Sprint 01');
     await w.tapContaining('Sprint 01');
   });
   await w.step('55-sprint-review-dishes', () async {
