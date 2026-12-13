@@ -3,13 +3,13 @@
 // the rules that must always hold. Violations are collected per rule with concrete examples, so one run
 // shows every failing rule instead of stopping at the first.
 //
-// Run: bash tool/check.sh test test/audit/week_invariants_test.dart
-// Optional: AUDIT_REPORT_JSON=<path> writes every rule's examples as JSON (used for the audit report).
+// Run: bash tool/check.sh test test/audit/week_invariants_a_test.dart (and _b, _c)
+// Optional: AUDIT_REPORT_JSON=<path> writes every rule's examples as JSON to <path>.part<N>.json per slice (used for the audit report).
 //
 // A rule listed in [knownFailing] is skipped (with its reason) so the suite stays green while the bug is
 // open; delete the entry when the bug is fixed and the rule then guards it for good.
-@Timeout(Duration(minutes: 40))
-library;
+// Shared body of the three week_invariants_{a,b,c}_test.dart files: each runs every rule over its own slice
+// (index % parts == part) of the generated weeks; the slices together are the full set.
 
 import 'dart:async';
 import 'dart:convert';
@@ -1031,7 +1031,7 @@ Map<String, List<String>> cookFindings(Dish d) {
 // ---------------------------------------------------------------------------------------------
 // Test
 // ---------------------------------------------------------------------------------------------
-void main() {
+void runWeekInvariants({required int part, required int parts, required int minWeeks}) {
   final sw = Stopwatch()..start();
   var weekCount = 0;
 
@@ -1045,7 +1045,10 @@ void main() {
     ings = {for (final i in await db.select(db.ingredients).get()) i.id: i};
     people = await db.select(db.people).get();
 
-    final weeks = await timed('generate', generateWeeks);
+    final allWeeks = await timed('generate', generateWeeks);
+    final weeks = [for (var i = 0; i < allWeeks.length; i++) if (i % parts == part) allWeeks[i]];
+    // ignore: avoid_print
+    print('slice ${part + 1}/$parts: ${weeks.length} of ${allWeeks.length} generated weeks');
     final dishWeeks = <String, Set<String>>{};
     for (final wc in weeks) {
       weekNames.add(wc.name);
@@ -1073,8 +1076,9 @@ void main() {
     }
     final path = Platform.environment['AUDIT_REPORT_JSON'];
     if (path != null && path.isNotEmpty) {
-      File(path).writeAsStringSync(jsonEncode({
+      File('$path.part$part.json').writeAsStringSync(jsonEncode({
         'weeks': weekCount,
+        'part': part,
         'seconds': sw.elapsed.inSeconds,
         'phaseMs': phaseMs,
         'groups': {for (final g in weekGroups.values.toSet()) g: weekGroups.values.where((x) => x == g).length},
@@ -1100,8 +1104,8 @@ void main() {
     await db.close();
   });
 
-  test('simulates at least 300 weeks', () {
-    expect(weekCount, greaterThanOrEqualTo(300));
+  test('simulates at least $minWeeks weeks (slice ${part + 1} of $parts)', () {
+    expect(weekCount, greaterThanOrEqualTo(minWeeks));
     expect(weekNames.toSet().length, weekNames.length, reason: 'week names are unique');
   });
 
