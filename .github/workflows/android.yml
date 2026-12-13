@@ -135,6 +135,8 @@ jobs:
 
   apk:
     name: Build APK
+    # releases only: the Run workflow button, or [release] in the commit message
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
@@ -204,6 +206,8 @@ jobs:
 
   distribute:
     name: Distribute (after tests pass)
+    # releases only: the Run workflow button, or [release] in the commit message
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]') }}
     needs: [test, apk, web]
     runs-on: ubuntu-latest
     timeout-minutes: 15
