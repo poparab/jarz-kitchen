@@ -16,6 +16,7 @@ import '../prep/at_thaw.dart' show AtThawItem, atThawItemsProvider;
 import '../freezer/freezer_logic.dart' show hasBagFor;
 import '../freezer/freezer_repository.dart' show freezerBagsProvider;
 import '../prep/prep_constants.dart';
+import '../prep/prep_list.dart' show FitNote;
 import '../prep/prep_repository.dart';
 import '../prep/prep_summary.dart';
 import '../prep/prep_stock.dart';
@@ -32,6 +33,8 @@ class UseFirstCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final all = ref.watch(prepBatchesProvider).value ?? const <PrepBatch>[];
     final due = useFirstBatches(all, ref.watch(clockProvider));
+    final cn = ref.watch(componentNamesProvider);
+    String nm(PrepBatch b) => jarName(b, cn.en, cn.ar, context.isArabic);
     if (due.isEmpty) return const SizedBox.shrink();
     return SectionCard(
       title: context.tr('Use first', 'استخدم الأول'),
@@ -43,7 +46,7 @@ class UseFirstCard extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: Text(context.tr('${b.name}: ${b.qtyLeft.round()} ${b.unit} left, use by ${fmtDate(context, 'EEE d', b.useBy)}',
-                '${b.name}: فاضل ${fmtQty(context, b.qtyLeft.round(), b.unit)}، قبل ${fmtDate(context, 'EEE d', b.useBy)}')),
+                '${nm(b)}: فاضل ${fmtQty(context, b.qtyLeft.round(), b.unit)}، قبل ${fmtDate(context, 'EEE d', b.useBy)}')),
           ),
       ]),
     );
@@ -58,6 +61,9 @@ String prepSummaryText(BuildContext context, PrepSummary s, {required String nou
       : context.tr('about ${s.handsMin} min', 'حوالي ${s.handsMin} دقيقة');
   return context.tr('${s.taskCount} $nounEn, $min', '${s.taskCount} $nounAr، $min');
 }
+
+/// The Prep route for the session of the week of [week] (`/prep?week=2026-12-18`).
+String prepRouteFor(DateTime week) => '/prep?week=${week.year}-${week.month.toString().padLeft(2, '0')}-${week.day.toString().padLeft(2, '0')}';
 
 /// Whether Today shows the mid-week prep card (R3-B1). On the mid-week day itself: when the session has jobs.
 /// Later in the week (every session past): only as "catch-up", and only when a session left work undone
@@ -81,15 +87,17 @@ class MidweekPrepCard extends ConsumerWidget {
     final onDay = sessionDayOf(week, 'midweek', idx) == today;
     if (!onDay && !catchUp) return const SizedBox.shrink();
     final sum = ref.watch(prepSummaryProvider((fridayOfWeek: week, kind: 'midweek'))).value;
-    final ahead = ref.watch(upcomingDinnersProvider(week)).value ?? false;
+    final ahead = ref.watch(catchUpDinnersAheadProvider(week)).value ?? false;
     if (!showMidweekPrepCard(onMidweekDay: onDay, lateWindow: catchUp, sum: sum, dinnersAhead: ahead)) return const SizedBox.shrink();
     if (sum == null) return const SizedBox.shrink();
     final over = sum.handsMin > midweekHandsCapMin;
+    // R4-U2: open the week this card counts (on Thursday the Prep screen would otherwise open next week)
+    final prepRoute = prepRouteFor(week);
     return SectionCard(
       title: catchUp ? context.tr('Prep catch-up today', 'تحضير تعويضي النهارده') : context.tr('Mid-week prep tonight', 'تحضير منتصف الأسبوع الليلة'),
       icon: Icons.soup_kitchen_outlined,
       accent: AppColors.ember,
-      onTap: () => context.push('/prep'),
+      onTap: () => context.push(prepRoute),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(prepSummaryText(context, sum, nounEn: 'to make', nounAr: 'للتحضير') +
             (sum.startAt == null ? '' : context.tr(' Starts ${fmtTime(context, sum.startAt!)}.', ' بيبدأ ${fmtTime(context, sum.startAt!)}.'))),
@@ -98,7 +106,7 @@ class MidweekPrepCard extends ConsumerWidget {
           Text(context.tr('More than the usual $midweekHandsCapMin min tonight; the Prep screen names the jobs.', 'أكتر من $midweekHandsCapMin دقيقة المعتادة الليلة؛ شاشة التحضير بتسمّي الشغل.')),
         ],
         const SizedBox(height: AppSpace.s),
-        FilledButton.tonal(onPressed: () => context.push('/prep'), child: Text(context.tr('Open the session', 'افتح الجلسة'))),
+        FilledButton.tonal(onPressed: () => context.push(prepRoute), child: Text(context.tr('Open the session', 'افتح الجلسة'))),
       ]),
     );
   }
@@ -167,7 +175,7 @@ class NightBeforeCard extends ConsumerWidget {
       final d = dishes[e.dishId];
       if (d == null) continue;
       final compIds = {for (final r in decodeList(d.componentsJson, DishComponentRef.fromJson)) r.componentId};
-      final stocked = bags.any((b) => b.dishId == d.id && b.status == 'frozen') || batches.any((b) => compIds.contains(b.componentId) && b.qtyLeft > 0);
+      final stocked = bags.any((b) => b.dishId == d.id && b.status == 'frozen' && !b.deleted) || batches.any((b) => compIds.contains(b.componentId) && b.qtyLeft > 0 && b.location == 'freezer' && b.status == 'active'); // R4-U4: only something that is really in the freezer
       final eggs = ref.watch(boiledEggsMadeProvider(tomorrow)).value ?? false;
       steps.addAll([
         for (final s in nightBeforeSteps(ServiceCard.parse(d.serviceJson).nightBefore, hasFrozenStock: stocked))
@@ -182,6 +190,36 @@ class NightBeforeCard extends ConsumerWidget {
       accent: AppColors.him,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (final s in steps) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(s.of(context.isArabic), style: const TextStyle(fontSize: 17))),
+      ]),
+    );
+  }
+}
+
+/// R3-U6: tonight's soak for tomorrow's prep session ("Thursday night: soak 400 g dried fava beans"), from the evening on.
+final soakTonightProvider = FutureProvider.autoDispose.family<List<FitNote>, DateTime>((ref, night) async {
+  ref.watch(prepPlanTickProvider(prepWeekStart(addDays(night, 1))));
+  return PrepRepository(ref.watch(dbProvider)).soakNotesForNight(night);
+});
+
+class SoakTonightCard extends ConsumerWidget {
+  const SoakTonightCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(clockProvider).hour < eveningHour) return const SizedBox.shrink();
+    final notes = ref.watch(soakTonightProvider(ref.watch(todayProvider))).value ?? const <FitNote>[];
+    if (notes.isEmpty) return const SizedBox.shrink();
+    return SectionCard(
+      title: context.tr('Tonight, for tomorrow\'s prep', 'الليلة، لتحضير بكره'),
+      icon: Icons.water_drop_outlined,
+      accent: AppColors.him,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final n in notes)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text('${context.isArabic && (n.nameAr ?? '').isNotEmpty ? n.nameAr! : n.name} (${n.minutes} ${context.tr('min', 'د')})',
+                key: const Key('soak-tonight'), style: const TextStyle(fontSize: 17)),
+          ),
       ]),
     );
   }

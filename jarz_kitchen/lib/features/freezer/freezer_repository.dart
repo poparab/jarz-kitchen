@@ -9,8 +9,9 @@ import '../../core/providers.dart';
 import '../planner/rules/auto_plan.dart' show planClock;
 import '../prep/at_thaw.dart';
 import '../prep/prep_constants.dart' show freezerShelfDays;
-import '../prep/prep_list.dart' show MiseComponent;
-import '../prep/prep_reminders.dart' show guardedReminderRun;
+import '../prep/prep_list.dart' show MiseComponent, PrepList;
+import '../prep/prep_repository.dart' show PrepRepository;
+import '../prep/prep_reminders.dart' show guardedReminderRun, planSoakReminders, soakFirstId, soakLastId;
 import 'freezer_logic.dart';
 
 /// Settings key holding the day a bag was thawed.
@@ -19,8 +20,12 @@ String thawedKey(String bagId) => 'freezer.thawed.$bagId';
 /// Note on a raw seafood bag whose dinner went: it keeps 1 day in the fridge, so it is frozen today.
 const freezeTodayNote = 'Freeze it today: raw seafood keeps 1 day in the fridge';
 
-/// Settings key holding the cook day a bag had when a plan edit turned it into a spare (R3-A1).
-String spareFromKey(String bagId) => 'freezer.spareFrom.$bagId';
+/// Settings key holding the cook day a bag had when a plan edit turned it into a spare (R3-A1). A shared key
+/// (`plan.spareFrom.*`, see `isSharedSettingKey`): the other phone sees the spare's origin and re-links it too (R4-B4).
+String spareFromKey(String bagId) => 'plan.spareFrom.$bagId';
+
+/// The key before round 4 (this phone only): still read, never written.
+String _legacySpareFromKey(String bagId) => 'freezer.spareFrom.$bagId';
 
 class FreezerRepository {
   final AppDatabase db;
@@ -97,7 +102,7 @@ class FreezerRepository {
     final spareFrom = <String, DateTime>{};
     for (final b in bags) {
       if (!b.emergencyBuffer) continue;
-      final v = await getSetting(db, spareFromKey(b.id));
+      final v = await getSetting(db, spareFromKey(b.id)) ?? await getSetting(db, _legacySpareFromKey(b.id));
       final d = v == null ? null : DateTime.tryParse(v);
       if (d != null) spareFrom[b.id] = dateOnly(d);
     }
@@ -123,7 +128,7 @@ class FreezerRepository {
               cookDay: const Value(null),
               label: Value(label),
               useBy: rawFridge && (b.useBy == null || b.useBy!.isAfter(oneDay)) ? Value(oneDay) : const Value.absent(),
-              atThaw: rawFridge ? const Value(freezeTodayNote) : const Value.absent(),
+              atThaw: rawFridge ? Value(oneDay.isBefore(dateOnly(today ?? planClock())) ? pastUseByNote : freezeTodayNote) : const Value.absent(),
             ));
         // remember the day it belonged to, so the dinner coming back takes it again (R3-A1)
         final from = f.spareFromDay ?? b.cookDay;
@@ -155,7 +160,7 @@ class FreezerRepository {
           emergencyBuffer: f.fromSpare ? const Value(false) : const Value.absent(),
         ),
       );
-      if (f.fromSpare) await removeSetting(db, spareFromKey(b.id));
+      if (f.fromSpare) await _clearSpareFrom(b.id);
     }
     return fixes.length;
   }
@@ -165,6 +170,8 @@ class FreezerRepository {
   Future<void> freezeNow(String id, {DateTime? now}) async {
     final day = dateOnly(now ?? DateTime.now());
     final bag = await byId(id);
+    // R4-B7: only a raw seafood spare that is still within its use-by goes to the freezer
+    if (bag != null && isRawSeafood(bag.protein) && rawSeafoodAction(bag, day) != RawSeafoodAction.freeze) return;
     await _upd(
         id,
         FreezerBagsCompanion(
@@ -175,7 +182,16 @@ class FreezerRepository {
         ));
   }
 
-  Future<void> markUsed(String id) => _upd(id, const FreezerBagsCompanion(status: Value('used')));
+  /// The spare's origin is only needed while the bag is a spare: it goes when the bag is used, discarded, deleted or re-linked.
+  Future<void> _clearSpareFrom(String id) async {
+    await removeSetting(db, spareFromKey(id));
+    await removeSetting(db, _legacySpareFromKey(id));
+  }
+
+  Future<void> markUsed(String id) async {
+    await _upd(id, const FreezerBagsCompanion(status: Value('used')));
+    await _clearSpareFrom(id);
+  }
 
   /// A dinner of [dishId] was cooked on [day]: its freezer/fridge bag(s) are used up.
   Future<int> markUsedForCooked(String dishId, DateTime day) async => (await markUsedForCookedIds(dishId, day)).length;
@@ -195,7 +211,10 @@ class FreezerRepository {
     if (id != null) await restore(id);
   }
 
-  Future<void> discard(String id) => _upd(id, const FreezerBagsCompanion(status: Value('discarded')));
+  Future<void> discard(String id) async {
+    await _upd(id, const FreezerBagsCompanion(status: Value('discarded')));
+    await _clearSpareFrom(id);
+  }
 
   Future<void> restore(String id) async {
     final b = await byId(id);
@@ -206,7 +225,10 @@ class FreezerRepository {
 
   Future<void> setBuffer(String id, bool on) => _upd(id, FreezerBagsCompanion(emergencyBuffer: Value(on)));
 
-  Future<void> softDelete(String id) => _upd(id, const FreezerBagsCompanion(deleted: Value(true)));
+  Future<void> softDelete(String id) async {
+    await _upd(id, const FreezerBagsCompanion(deleted: Value(true)));
+    await _clearSpareFrom(id);
+  }
 
   Future<void> edit(
     String id, {
@@ -278,6 +300,19 @@ Future<void> scheduleThawReminders(AppDatabase db, {DateTime? now}) async {
   for (final r in planBreakfastReminders(stepsByMorning, t)) {
     await n.scheduleAt(r.id, r.at, r.title, r.body, payload: 'breakfast');
   }
+  // R3-U6: the 21:00 "soak the beans" reminder the night before a session that starts with a soak
+  await n.cancelRange(soakFirstId, soakLastId);
+  final prepRepo = PrepRepository(db);
+  final cache = <DateTime, PrepList>{};
+  final soaks = <DateTime, List<String>>{};
+  for (var i = 0; i <= reminderNightsAhead; i++) {
+    final night = DateTime(t.year, t.month, t.day + i);
+    final notes = await prepRepo.soakNotesForNight(night, cache: cache);
+    if (notes.isNotEmpty) soaks[night] = [for (final x in notes) x.name];
+  }
+  for (final r in planSoakReminders(soaks, t)) {
+    await n.scheduleAt(r.id, r.at, r.title, r.body, payload: 'prep');
+  }
 }
 
 /// The at-thaw text of the night-before reminder, per bag: the bag's own note, minus the cook-day items (the
@@ -344,6 +379,11 @@ final bagArabicProvider = FutureProvider.autoDispose.family<BagArabic, FreezerBa
   if (bag.cookDay != null && (bag.atThaw ?? '').isNotEmpty) {
     final items = await atThawItemsForDish(db, dish, bag.cookDay!);
     note = atThawItemsNote(items, arabic: true);
+  }
+  // R4-U5: no at-thaw items, so the bag's note is the dish's storage note: its Arabic version
+  if ((note == null || note.isEmpty) && (bag.atThaw ?? '').isNotEmpty) {
+    final fz = FreezerInfo.parse(dish.freezerJson);
+    if ((fz.labelNoteAr ?? '').isNotEmpty && fz.labelNote != null && bag.atThaw!.startsWith(fz.labelNote!.split(' · ').first)) note = fz.labelNoteAr;
   }
   return BagArabic(title, note);
 });

@@ -70,7 +70,10 @@ class _PickerState extends ConsumerState<_Picker> {
     }).toList()
       ..sort((a, b) => (ratings[b.id] ?? 0).compareTo(ratings[a.id] ?? 0) != 0 ? (ratings[b.id] ?? 0).compareTo(ratings[a.id] ?? 0) : a.name.compareTo(b.name));
 
-    final others = widget.weekEntries.where((e) => !(e.day == widget.day && e.slot == widget.slot)).toList();
+    // R4-U6: the entry being replaced is left out by calendar day, and so is any other row of that slot on the
+    // same day, so the dish already in the slot is not counted next to its own replacement ("planned 2 times")
+    final pickDay = DateTime(widget.day.year, widget.day.month, widget.day.day);
+    final others = widget.weekEntries.where((e) => !(DateTime(e.day.year, e.day.month, e.day.day) == pickDay && e.slot == widget.slot)).toList();
     final before = widget.slot == 'dinner' ? checkWeek(widget.weekEntries, dishes, swimDays: widget.swimDays).map((i) => '${i.code}|${i.message}').toSet() : <String>{};
 
     List<RuleIssue> issuesFor(Dish d) {
@@ -164,7 +167,7 @@ class _PickerState extends ConsumerState<_Picker> {
                     title: Text(dishTitle(context, d)),
                     subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text([if (d.proteinType != null) tlabel(context, d.proteinType!), tlabel(context, d.difficulty), if (d.activeMin != null) context.tr('${d.activeMin} min', '${d.activeMin} دقيقة')].join(' · ')),
-                      if (worst != null) Text(issueText(context, worst), style: TextStyle(color: severityColor(worst.severity), fontSize: 12, fontWeight: FontWeight.w600)),
+                      if (worst != null) Text(pickerIssueText(context, worst), style: TextStyle(color: severityColor(worst.severity), fontSize: 12, fontWeight: FontWeight.w600)),
                       if (hint != null) Text('${hint.ok ? '✓ ' : ''}${hint.text}', style: TextStyle(color: hint.ok ? AppColors.herb : Colors.orange.shade800, fontSize: 12)),
                     ]),
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -179,6 +182,18 @@ class _PickerState extends ConsumerState<_Picker> {
       ),
     ]);
   }
+}
+
+/// The warning line of a dish in the picker. A repeat is worded for the choice being made: the dish is on the plan
+/// once now, and picking it again would be the Nth time (R4-U6: "planned 2 times" read as if it already were).
+String pickerIssueText(BuildContext context, RuleIssue i) {
+  if (i.code == 'repeat') {
+    final n = int.tryParse(RegExp(r'planned (\d+) times').firstMatch(i.message)?.group(1) ?? '');
+    if (n != null) {
+      return context.tr('Already on the plan this week: this would be time $n', 'موجود في خطة الأسبوع: دي هتبقى المرة رقم $n');
+    }
+  }
+  return issueText(context, i);
 }
 
 String _ord(int n) => switch (n) { 1 => '1st', 2 => '2nd', 3 => '3rd', _ => '${n}th' };

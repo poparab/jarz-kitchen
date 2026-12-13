@@ -1,5 +1,6 @@
 // Service info on Today: the dinner's her-plate line, fridge checklist, finish lines and steps, and
 // the breakfast rows with their appliance/minutes subtitle and bottom sheet.
+import '../../core/service_card_of.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -68,7 +69,7 @@ class DinnerServiceSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final card = ServiceCard.parse(dish.serviceJson);
+    final card = serviceCardOf(dish, cookDay: day);
     final ar = context.isArabic;
     final her = herPlateLines(context, dish, card);
     final key = pullTicksKey(day, dish.id);
@@ -91,6 +92,7 @@ class DinnerServiceSection extends ConsumerWidget {
             final item = card.pull[i];
             final id = item.componentId;
             final need = pullNeedFor(item: item, dish: dish, components: components, cookDay: day, plannedOnCookDay: true);
+            if (need == PullNeed.inBag) return const SizedBox.shrink(); // the marinade is on the protein already (R3-U9)
             final line = pullStockLine(context, item, id == null ? null : stockForPull(stock, id, day, needQty: needQty[id]), need: need, needQty: id == null ? null : needQty[id]);
             return PullTile(
               text: serviceText(context, item.text, item.textAr),
@@ -148,7 +150,7 @@ class BreakfastRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = ServiceCard.parse(dish.serviceJson);
+    final card = serviceCardOf(dish);
     final sub = breakfastSubtitle(context, card);
     return InkWell(
       onTap: () => card.isEmpty ? context.push('/library/dish/${dish.id}') : showBreakfastSheet(context, dish),
@@ -192,7 +194,7 @@ class _BreakfastSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = ServiceCard.parse(dish.serviceJson);
+    final card = serviceCardOf(dish);
     final ar = context.isArabic;
     final hasAppliance = (card.appliance ?? '').isNotEmpty && card.appliance != 'none';
     final finish = [for (final f in card.finish) f.of(ar)].where((s) => s.trim().isNotEmpty).toList();

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
@@ -10,8 +11,10 @@ import 'package:jarz_kitchen/core/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:jarz_kitchen/core/data/seeder.dart';
 import 'package:jarz_kitchen/core/db/database.dart';
 import 'package:jarz_kitchen/core/providers.dart';
+import 'package:jarz_kitchen/core/serial_queue.dart';
 import 'package:jarz_kitchen/features/library/dish_detail_screen.dart';
 import 'package:jarz_kitchen/features/library/dish_edit_screen.dart';
 
@@ -40,6 +43,7 @@ void main() {
       GoRoute(path: '/', builder: (c, s) => const Scaffold(body: Text('home'))),
       GoRoute(path: '/library/dish/:id', builder: (c, s) => DishDetailScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/library/edit/:id', builder: (c, s) => DishEditScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: '/library', builder: (c, s) => const Scaffold(body: Text('library page'))),
       GoRoute(path: '/cook/:id', builder: (c, s) => const Scaffold(body: Text('cook'))),
     ]);
     return ProviderScope(
@@ -227,6 +231,130 @@ void main() {
     await settle(t);
     row = await t.runAsync(() => (db.select(db.dishes)..where((d) => d.id.equals('d1'))).getSingle());
     expect(row!.deleted, isFalse);
+    await dispose(t);
+  });
+
+  testWidgets('R4-B1: a dish page opened by its address (empty stack) can Save and Delete without a pop error', (t) async {
+    SerialQueue.resetAll();
+    t.view.physicalSize = const Size(800, 2400);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    // Save on the editor opened directly: goes to the dish page
+    await t.pumpWidget(app('/library/edit/d1'));
+    await settle(t);
+    expect(router.canPop(), isFalse);
+    await t.tap(find.text('Save'));
+    await settle(t);
+    expect(t.takeException(), isNull);
+    expect(find.text('Cook now'), findsOneWidget, reason: 'after Save the dish page opens');
+    await dispose(t);
+    // Delete on the dish page opened directly: goes to the library
+    await t.pumpWidget(app('/library/dish/d1'));
+    await settle(t);
+    expect(router.canPop(), isFalse);
+    await t.tap(find.byType(PopupMenuButton<String>));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Delete'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(OutlinedButton, 'Delete'));
+    await settle(t);
+    expect(t.takeException(), isNull);
+    expect(find.text('library page'), findsOneWidget);
+    await dispose(t);
+  });
+
+  testWidgets('R4-B2/B3: editing keeps every field the editor does not show; Arabic goes with an edited English text', (t) async {
+    SerialQueue.resetAll();
+    t.view.physicalSize = const Size(800, 3200);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.runAsync(() => (db.update(db.dishes)..where((d) => d.id.equals('d1'))).write(DishesCompanion(
+          safetyJson: Value(jsonEncode({'herTargetTempC': 63, 'note': 'rest 3 min', 'wholeCut': true, 'hisMinC': 52, 'hisMaxC': 54, 'futureField': {'a': 1}})),
+          freezerJson: Value(jsonEncode({'freezable': true, 'acidAtThaw': false, 'keepsDaysFridge': 2, 'futureFreezer': 'x'})),
+          ingredientsJson: Value(jsonEncode([
+            {'ingredientId': 'i1', 'name': 'Chicken thigh', 'nameAr': 'فراخ ورك', 'qty': 750, 'unit': 'g', 'futureLine': 7},
+            {'name': 'Salt', 'nameAr': 'ملح', 'qty': 5, 'unit': 'g'},
+          ])),
+          stepsJson: Value(jsonEncode([
+            {'text': 'Sear 6 min', 'textAr': 'حمّر 6 دقايق', 'minutes': 6, 'timerLabel': 'Sear', 'timerLabelAr': 'تحمير', 'makes': 'cmp-x', 'futureStep': true},
+            {'text': 'Rest', 'textAr': 'ريّح'},
+          ])),
+          prepTasksJson: Value(jsonEncode([
+            {'id': 't1', 'title': 'Marinate 10 min', 'titleAr': 'متّل 10 دقايق', 'who': 'him', 'when': 'friday', 'kind': 'hands', 'minutes': 10, 'futureTask': 1},
+          ])),
+        )));
+    final before = (await t.runAsync(() => (db.select(db.dishes)..where((d) => d.id.equals('d1'))).getSingle()))!;
+    await t.pumpWidget(app('/library/dish/d1'));
+    await settle(t);
+    unawaited(router.push('/library/edit/d1'));
+    await settle(t);
+    // 1. a plain save changes nothing in the JSON the editor does not own
+    await t.tap(find.text('Save'));
+    await settle(t);
+    var after = (await t.runAsync(() => (db.select(db.dishes)..where((d) => d.id.equals('d1'))).getSingle()))!;
+    Map<String, dynamic> m(String j) => Map<String, dynamic>.from(jsonDecode(j) as Map);
+    List<Map<String, dynamic>> l(String j) => [for (final x in jsonDecode(j) as List) Map<String, dynamic>.from(x as Map)];
+    expect(m(after.safetyJson), m(before.safetyJson));
+    expect(m(after.freezerJson), m(before.freezerJson));
+    expect(l(after.ingredientsJson), l(before.ingredientsJson));
+    expect(l(after.stepsJson), l(before.stepsJson));
+    expect(l(after.prepTasksJson), l(before.prepTasksJson));
+    // 2. edit the English of the first line, step and task: their Arabic goes, the other rows keep theirs
+    unawaited(router.push('/library/edit/d1'));
+    await settle(t);
+    Finder field(String text) => find.widgetWithText(TextField, text);
+    await t.enterText(field('Chicken thigh'), 'Chicken breast');
+    await t.enterText(field('Sear 6 min'), 'Sear 8 min');
+    await t.enterText(field('Marinate 10 min'), 'Marinate 20 min');
+    await t.pump();
+    await t.ensureVisible(find.text('Save'));
+    await t.tap(find.text('Save'));
+    await settle(t);
+    after = (await t.runAsync(() => (db.select(db.dishes)..where((d) => d.id.equals('d1'))).getSingle()))!;
+    final ing = l(after.ingredientsJson), st = l(after.stepsJson), tk = l(after.prepTasksJson);
+    expect(ing[0]['name'], 'Chicken breast');
+    expect(ing[0].containsKey('nameAr'), isFalse, reason: 'stale Arabic "فراخ ورك" kept for a changed ingredient');
+    expect(ing[0]['futureLine'], 7);
+    expect(ing[1]['nameAr'], 'ملح');
+    expect(st[0]['text'], 'Sear 8 min');
+    expect(st[0].containsKey('textAr'), isFalse);
+    expect(st[0].containsKey('timerLabelAr'), isFalse);
+    expect(st[0]['makes'], 'cmp-x');
+    expect(st[0]['futureStep'], true);
+    expect(st[1]['textAr'], 'ريّح');
+    expect(tk[0]['title'], 'Marinate 20 min');
+    expect(tk[0].containsKey('titleAr'), isFalse);
+    expect(tk[0]['futureTask'], 1);
+    expect(m(after.safetyJson), m(before.safetyJson));
+    await dispose(t);
+  });
+
+  testWidgets('R4-B2: a real seed steak saved unchanged keeps wholeCut and his pull temperature', (t) async {
+    SerialQueue.resetAll();
+    t.view.physicalSize = const Size(800, 3200);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.runAsync(() async {
+      await db.close();
+      db = memDb();
+      await seedIfEmpty(db, loader: (f) async => File('assets/seed/$f').readAsString());
+    });
+    final rows = (await t.runAsync(() => db.select(db.dishes).get()))!;
+    final steak = rows.firstWhere((d) => d.safetyJson.contains('hisMinC') && d.safetyJson.contains('wholeCut'));
+    await t.pumpWidget(app('/library/dish/${steak.id}'));
+    await settle(t);
+    unawaited(router.push('/library/edit/${steak.id}'));
+    await settle(t);
+    await t.tap(find.text('Save'));
+    await settle(t);
+    final after = (await t.runAsync(() => (db.select(db.dishes)..where((d) => d.id.equals(steak.id))).getSingle()))!;
+    Map<String, dynamic> m(String j) => Map<String, dynamic>.from(jsonDecode(j) as Map);
+    expect(m(after.safetyJson), m(steak.safetyJson), reason: steak.name);
+    expect(m(after.freezerJson), m(steak.freezerJson));
+    expect(jsonDecode(after.ingredientsJson), jsonDecode(steak.ingredientsJson));
+    expect(jsonDecode(after.stepsJson), jsonDecode(steak.stepsJson));
+    expect(jsonDecode(after.prepTasksJson), jsonDecode(steak.prepTasksJson));
+    expect(jsonDecode(after.componentsJson), jsonDecode(steak.componentsJson));
     await dispose(t);
   });
 }

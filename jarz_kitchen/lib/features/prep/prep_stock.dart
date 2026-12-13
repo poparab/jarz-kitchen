@@ -1,7 +1,7 @@
 // Stock of prepped components ("Prep fridge"): providers, FIFO use, and the cooked-dinner hook.
 import 'dart:convert';
 
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide Component;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/data/settings_repo.dart';
@@ -10,6 +10,7 @@ import '../../core/models/models.dart';
 import '../../core/serial_queue.dart';
 import '../../core/providers.dart';
 import '../freezer/freezer_repository.dart';
+import '../library/library_repository.dart' show componentsProvider;
 import 'prep_constants.dart';
 import 'prep_list.dart';
 
@@ -247,3 +248,21 @@ FreezerBag labelBagFor({
       atThaw: atThaw,
       emergencyBuffer: false,
     );
+
+/// The name of a prepped jar in the language of the screen (R4-U5): the component's Arabic name when it has one and the
+/// jar still carries the component's own name (a jar named for a variant keeps its own name).
+String jarName(PrepBatch b, Map<String, String> comps, Map<String, String> compsAr, bool arabic) {
+  if (!arabic) return b.name;
+  final ar = compsAr[b.componentId];
+  final en = comps[b.componentId];
+  if (ar == null || ar.isEmpty || en == null) return b.name;
+  if (b.name == en) return ar;
+  if (b.name.startsWith(en)) return '$ar${b.name.substring(en.length)}';
+  return b.name;
+}
+
+/// component id -> English and Arabic names, for [jarName].
+final componentNamesProvider = Provider<({Map<String, String> en, Map<String, String> ar})>((ref) {
+  final rows = ref.watch(componentsProvider).value ?? const <Component>[];
+  return (en: {for (final c in rows) c.id: c.name}, ar: {for (final c in rows) if (c.nameAr != null) c.id: c.nameAr!});
+});

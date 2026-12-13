@@ -288,6 +288,10 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
   }
 }
 
+class _AddedAfterHeader {
+  const _AddedAfterHeader();
+}
+
 class _Header extends ConsumerWidget {
   final DateTime week;
   final ShopUi ui;
@@ -400,11 +404,17 @@ class _ShopSection extends StatelessWidget {
     final left = all.where((i) => !i.checked).length;
     final theme = Theme.of(context);
     // The grocery shop is long (50+ items): group it by aisle with a header per group.
-    final List<Object> rows = shop == 'grocery'
-        ? [
-            for (final g in groupByAisle(shown, lookup)) ...[g.$1, ...g.$2],
-          ]
-        : [...shown];
+    // R3-U3: what the plan needed after the shopping started sits in its own group at the top.
+    final late = [for (final i in shown) if (isAddedAfterShopping(i)) i];
+    final rest = [for (final i in shown) if (!isAddedAfterShopping(i)) i];
+    final List<Object> rows = [
+      if (late.isNotEmpty) ...[const _AddedAfterHeader(), ...late],
+      ...(shop == 'grocery'
+          ? [
+              for (final g in groupByAisle(rest, lookup)) ...[g.$1, ...g.$2],
+            ]
+          : rest),
+    ];
     return Column(children: [
       Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.m, AppSpace.s, AppSpace.s, 0),
@@ -440,6 +450,14 @@ class _ShopSection extends StatelessWidget {
                 itemCount: rows.length,
                 itemBuilder: (_, k) {
                   final row = rows[k];
+                  if (row is _AddedAfterHeader) {
+                    return Padding(
+                      key: const Key('shop-added-after'),
+                      padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.m, AppSpace.m, AppSpace.m, AppSpace.xs),
+                      child: Text(context.tr('ADDED AFTER SHOPPING', 'اتضاف بعد الشراء'),
+                          style: theme.textTheme.labelLarge?.copyWith(color: AppColors.saffron, letterSpacing: 0.6, fontWeight: FontWeight.w800)),
+                    );
+                  }
                   if (row is Aisle) {
                     return Padding(
                       padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.m, AppSpace.m, AppSpace.m, AppSpace.xs),
@@ -474,7 +492,7 @@ class _ShopSection extends StatelessWidget {
                                         color: i.checked ? theme.disabledColor : null)),
                                 if (sub != null && sub.isNotEmpty)
                                   Text(sub, style: theme.textTheme.bodySmall),
-                                if ((i.note ?? '').isNotEmpty) Text(i.note!, style: theme.textTheme.bodySmall),
+                                if ((i.note ?? '').isNotEmpty && !isAddedAfterShopping(i)) Text(i.note!, style: theme.textTheme.bodySmall),
                               ]),
                             ),
                           ),

@@ -467,6 +467,29 @@ def rule_step_timer_text(ctx, err):
                 err('dish %s: step timer %s min does not match its text: %s' % (d['id'], st.get('minutes'), (st.get('text') or '')[:90]))
 
 
+# ---------------------------------------------------------------- component_cook_min (R3-U9)
+_AIRFRY = re.compile(r'\b(?:air-fry|air fry|roast|bake)\b[^.;]{0,60}?(\d+)\s*min', re.I)
+_WAITY = re.compile(r'marinat|soak|chill|rest\b|overnight|brine|ferment|cool', re.I)
+
+
+def rule_component_cook_min(ctx, err):
+    """A component whose recipe says "air-fry N min" is an N-minute appliance task: prep active + passive minutes
+    must not run more than 10 min past it (the batch task and the step said 41 and 25 min for the baba ghanoug)."""
+    for c in ctx['comps'].values():
+        p = c.get('prep') or {}
+        if p.get('resource') not in ('oven', 'burner'):
+            continue
+        text = ' '.join(st.get('text') or '' for st in c.get('steps') or [])
+        if _WAITY.search(text):
+            continue
+        ms = [int(m.group(1)) for m in _AIRFRY.finditer(text)]
+        if not ms:
+            continue
+        total = p.get('activeMin', 0) + p.get('passiveMin', 0)
+        if total > max(ms) + 10:
+            err('component %s: the recipe cooks %s min but the batch task runs %s min (prep active + passive)' % (c['id'], max(ms), total))
+
+
 # ---------------------------------------------------------------- variant_tags
 def rule_variant_tags(ctx, err):
     groups = {}
@@ -671,11 +694,73 @@ def rule_freeze_months(ctx, err):
                     err('component %s: text says freezes %s months but freezerDays is %s' % (c['id'], m.group(1), fd))
 
 
+# ---------------------------------------------------------------- R4 rules
+_DEV_PAREN = re.compile(r'\((?:[^()]*\b(?:setout task|the \w+ task|this task|seed|validator|the app does|app handles)\b[^()]*)\)|\([^()]*(?:مهمة التجهيز|مهمة ال\w+ بتعمل)[^()]*\)', re.I)
+
+
+def rule_no_dev_notes(ctx, err):
+    """Step, task and component text is for the cook: no parenthetical notes aimed at developers ("(the setout task does this ...)")."""
+    for d in ctx['dishes']:
+        for i, st in enumerate(d.get('steps') or []):
+            for f in ('text', 'textAr'):
+                m = _DEV_PAREN.search(st.get(f) or '')
+                if m:
+                    err('dish %s: step %d %s has developer wording %r' % (d['id'], i + 1, f, m.group(0)))
+        for t in d.get('prepTasks') or []:
+            m = _DEV_PAREN.search(t.get('title') or '')
+            if m:
+                err('dish %s: task %s has developer wording %r' % (d['id'], t['id'], m.group(0)))
+    for c in ctx['comps'].values():
+        for st in c.get('steps') or []:
+            m = _DEV_PAREN.search(st.get('text') or '')
+            if m:
+                err('component %s: developer wording %r' % (c['id'], m.group(0)))
+
+
+def rule_component_name_ar(ctx, err):
+    """Every component used in prep has an Arabic name with Arabic letters (jar lists and Use first show it, R4-U5)."""
+    for c in ctx['comps'].values():
+        ar = c.get('nameAr') or ''
+        if not _has_ar(ar):
+            err('component %s: no Arabic name' % c['id'])
+
+
+def rule_label_note_ar(ctx, err):
+    """A bag's thaw/storage note built from the standard pieces has an Arabic version without English words (R4-U5)."""
+    import label_notes_ar
+    for d in ctx['dishes']:
+        fz = d.get('freezer') or {}
+        note = fz.get('labelNote')
+        if not note or not label_notes_ar.TEMPLATED.search(note):
+            continue
+        ar = fz.get('labelNoteAr') or ''
+        if not _has_ar(ar):
+            err('dish %s: freezer note %r has no Arabic version (labelNoteAr)' % (d['id'], note))
+        elif re.search(r'[A-Za-z]{3,}', ar):
+            err('dish %s: labelNoteAr has English words: %r' % (d['id'], ar))
+
+
+def rule_arabic_dish_spelling(ctx, err):
+    """One Arabic spelling per dish name and no Persian letters (ک ی) in Arabic names (R4-U5)."""
+    names = {}
+    for d in ctx['dishes']:
+        ar = d.get('nameAr') or ''
+        if re.search('[\u06a9\u06cc]', ar):
+            err('dish %s: nameAr has a Persian letter: %r' % (d['id'], ar))
+        for l in (d.get('steps') or []):
+            if re.search('[\u06a9\u06cc]', l.get('textAr') or ''):
+                err('dish %s: a step has a Persian letter' % d['id'])
+    for c in ctx['comps'].values():
+        if re.search('[\u06a9\u06cc]', c.get('nameAr') or ''):
+            err('component %s: nameAr has a Persian letter: %r' % (c['id'], c['nameAr']))
+
+
 RULES = [rule_acid_freezer, rule_protein_qty, rule_keep_days, rule_substitutions, rule_protein_type, rule_her_temp, rule_shelf_life,
          rule_finish_hardcoded, rule_step_at_thaw, rule_one_window, rule_step_vs_ingredient, rule_fish_names, rule_temp_c, rule_cooked_in_bowl,
          rule_whole_cut, rule_breakfast_light, rule_arabic_text, rule_step_order, rule_passive_min, rule_session_components, rule_timers, rule_step_timer_text,
-         rule_variant_tags, rule_total_min, rule_depends_on,
-         rule_acid_split, rule_marinate_window, rule_marinate_session, rule_garlic_oil, rule_fish_acid, rule_short_window, rule_thaw_arabic, rule_freeze_months]
+         rule_component_cook_min, rule_variant_tags, rule_total_min, rule_depends_on,
+         rule_acid_split, rule_marinate_window, rule_marinate_session, rule_garlic_oil, rule_fish_acid, rule_short_window, rule_thaw_arabic, rule_freeze_months,
+         rule_no_dev_notes, rule_component_name_ar, rule_label_note_ar, rule_arabic_dish_spelling]
 
 
 def run(data, ings, err):

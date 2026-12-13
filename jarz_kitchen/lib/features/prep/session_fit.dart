@@ -8,9 +8,12 @@
 // jobs so the screen can say what to move.
 import 'dart:math' as math;
 
+import '../../core/providers.dart' show dateOnly;
+import '../../core/models/models.dart' show PrepTask;
 import 'prep_constants.dart' show midweekHandsCapMin;
+import 'prep_repository.dart' show sessionDayOf;
 import 'prep_list.dart';
-import 'prep_summary.dart' show overrunOf;
+import 'prep_summary.dart' show overrunOf, summarizeSession;
 import 'scheduler.dart';
 import 'session_builder.dart';
 
@@ -84,6 +87,162 @@ List<SessionTask> catchUpTasks({required List<PastSession> past, required List<P
   return out;
 }
 
+
+/// Result of fitting the work a session carries (top-ups, catch-up) into its window (R3-U4).
+class CarryFit {
+  final PrepList list;
+  final List<SessionTask> extra;
+
+  /// Work that fitted nowhere: named in the session header with its minutes ("too much for Tuesday").
+  final List<FitNote> tooMuch;
+
+  /// Batches moved to a later real session to keep this one inside its cap.
+  final List<FitNote> moved;
+  const CarryFit(this.list, this.extra, this.tooMuch, this.moved);
+}
+
+class _Cand {
+  final String name;
+  final String? nameAr;
+  final int cls; // 0 sauce/jar, 1 raw marinade, 2 catch-up dish task
+  final String? componentId;
+  final String? taskKey;
+  final int gain;
+  final int over;
+  final int minutes;
+  _Cand(this.name, this.nameAr, this.cls, this.componentId, this.taskKey, this.gain, this.over, this.minutes);
+}
+
+/// Puts the session [kind] (the one that carries top-ups and past sessions' work) through the same cap as the
+/// planner: while it overruns, the best-fitting component batch or catch-up task leaves it. A batch goes to the
+/// earliest later session that is not past, can still keep it until its first use and has room; otherwise it is
+/// named in [CarryFit.tooMuch]. Dish tasks of the session itself stay (they are the session).
+CarryFit fitCarry({
+  required String kind,
+  required DateTime weekStart,
+  required int midweekIndex,
+  required List<PlannedDish> planned,
+  required PrepList list,
+  required List<SessionTask> extra,
+  required Map<String, MiseComponent> components,
+  required DateTime today,
+  int burners = 4,
+}) {
+  final cap = midweekCapFor(planned, DateTime(weekStart.year, weekStart.month, weekStart.day + midweekIndex));
+  DateTime dayOf(String k) => sessionDayOf(weekStart, k, midweekIndex);
+  ScheduleResult run(String k, PrepList l, List<SessionTask> e) =>
+      scheduleWeekSession(kind: k, sessionDay: dayOf(k), planned: planned, list: l, burners: burners, extra: k == kind ? e : const []);
+  int over(String k, PrepList l, List<SessionTask> e) => overrunOf(k, run(k, l, e), capMin: cap);
+  int hands(String k, PrepList l, List<SessionTask> e) => summarizeSession(run(k, l, e).tasks).handsMin;
+
+  PrepList without(PrepList l, String id) => PrepList(
+        [for (final b in l.batches) if (!(b.componentId == id && b.session == kind && !b.atThaw)) b],
+        l.flags,
+        moved: l.moved,
+        hints: l.hints,
+      );
+
+  var cur = list;
+  var ex = extra;
+  final tooMuch = <FitNote>[];
+  final moved = <FitNote>[];
+  // what was dropped, to put back whatever still fits once the big jobs are gone
+  final dropped = <(_Cand, List<PlannedBatch>, SessionTask?)>[];
+  var o = over(kind, cur, ex);
+  var guard = 0;
+  while (o > 0 && guard++ < 40) {
+    final base = hands(kind, cur, ex);
+    final cands = <_Cand>[];
+    for (final id in {for (final b in cur.forSession(kind)) b.componentId}) {
+      final b = cur.forSession(kind).firstWhere((x) => x.componentId == id);
+      final t = without(cur, id);
+      final tr = over(kind, t, ex);
+      final cut = base - hands(kind, t, ex);
+      final raw = components[id] != null && isRawComponent(components[id]!);
+      cands.add(_Cand(b.name, b.nameAr, raw ? 1 : 0, id, null, cut, tr, cut > 0 ? cut : b.totalMin));
+    }
+    for (final t in ex) {
+      final e2 = [for (final x in ex) if (x.key != t.key) x];
+      final tr = over(kind, cur, e2);
+      final cut = base - hands(kind, cur, e2);
+      cands.add(_Cand(t.task.title, t.task.titleAr, 2, null, t.key, cut, tr, cut > 0 ? cut : t.task.minutes));
+    }
+    cands.removeWhere((c) => c.over >= o);
+    if (cands.isEmpty) break;
+    // the least important work that clears the overrun on its own (smallest first); else the one that helps most
+    final clearing = cands.where((c) => c.over == 0).toList()..sort((a, b) => a.cls != b.cls ? a.cls.compareTo(b.cls) : a.gain.compareTo(b.gain));
+    final pick = clearing.isNotEmpty
+        ? clearing.first
+        : (cands.toList()..sort((a, b) => a.cls != b.cls ? a.cls.compareTo(b.cls) : b.gain.compareTo(a.gain))).first;
+    if (pick.componentId != null) {
+      final group = cur.forSession(kind).where((b) => b.componentId == pick.componentId).toList();
+      String? target;
+      for (final k in sessionKinds) {
+        final kd = dayOf(k);
+        if (k == kind || !kd.isAfter(dayOf(kind)) || kd.isBefore(dateOnly(today))) continue;
+        final lateTo = consumerSessionIndex(planned, components)[pick.componentId];
+        if (lateTo != null && sessionKinds.indexOf(k) > lateTo) continue;
+        final okAll = group.every((b) {
+          final idx = dayIndex(weekStart, kd);
+          if (idx > b.firstNeedDay) return false;
+          return idx + b.shelfDays(dayOf(b.session)) >= b.lastNeedDay;
+        });
+        if (!okAll) continue;
+        final moved0 = PrepList([for (final b in cur.batches) (group.contains(b) ? b.copyWith(session: k) : b)], cur.flags, moved: cur.moved, hints: cur.hints);
+        if (over(k, moved0, const []) > over(k, cur, const [])) continue;
+        target = k;
+        break;
+      }
+      if (target != null) {
+        cur = PrepList([for (final b in cur.batches) (group.contains(b) ? b.copyWith(session: target) : b)], cur.flags, moved: cur.moved, hints: cur.hints);
+        moved.add(FitNote(name: pick.name, nameAr: pick.nameAr, from: kind, to: target, minutes: pick.minutes));
+      } else {
+        cur = without(cur, pick.componentId!);
+        dropped.add((pick, group, null));
+      }
+    } else {
+      final t = ex.firstWhere((x) => x.key == pick.taskKey);
+      ex = [for (final x in ex) if (x.key != pick.taskKey) x];
+      dropped.add((pick, const [], t));
+    }
+    o = over(kind, cur, ex);
+  }
+  // Put back the most important dropped work that still fits (dish tasks, then raw marinades, then jars).
+  dropped.sort((a, b) => a.$1.cls != b.$1.cls ? b.$1.cls.compareTo(a.$1.cls) : b.$1.minutes.compareTo(a.$1.minutes));
+  for (final d in List.of(dropped)) {
+    final trialList = d.$3 != null ? cur : PrepList([...cur.batches, ...d.$2], cur.flags, moved: cur.moved, hints: cur.hints);
+    final trialEx = d.$3 != null ? [...ex, d.$3!] : ex;
+    if (over(kind, trialList, trialEx) == 0) {
+      cur = trialList;
+      ex = trialEx;
+      dropped.remove(d);
+    }
+  }
+  for (final d in dropped) {
+    tooMuch.add(FitNote(name: d.$1.name, nameAr: d.$1.nameAr, from: kind, minutes: d.$1.minutes));
+  }
+  tooMuch.sort((a, b) => b.minutes.compareTo(a.minutes));
+  return CarryFit(cur, ex, tooMuch, moved);
+}
+
+/// The fitter's "moved" notes, re-read against the final list: a note stays only while the batch it names really
+/// sits in a different session than where the first plan put it, and it says where it is now (R3-U4).
+List<FitNote> reconcileMoved(List<FitNote> notes, PrepList finalList, List<FitNote> carried) {
+  final out = <FitNote>[];
+  for (final m in notes) {
+    final now = finalList.batches.where((b) => b.name == m.name && !b.frozen && !b.atThaw && !b.isTopUp).toList();
+    if (now.isEmpty) continue;
+    final to = now.first.session;
+    if (to == m.from) continue;
+    out.add(FitNote(name: m.name, nameAr: m.nameAr, from: m.from, to: to, minutes: m.minutes));
+  }
+  for (final c in carried) {
+    out.removeWhere((m) => m.name == c.name);
+    out.add(c);
+  }
+  return out;
+}
+
 class _Eval {
   final Map<String, ScheduleResult> results;
   final int overrun;
@@ -128,19 +287,28 @@ List<FitNote> overrunHints(String kind, ScheduleResult r, PrepList list, List<Pl
   return jobs.take(math.min(take, jobs.length)).toList();
 }
 
-/// Dish tasks that coat or season the protein with a marinade or rub made as a component.
-const _consumerTaskIds = {'marinate', 'mar', 'coat', 'rub', 'rubfish'};
+/// A dish task of a session that works the protein with a marinade or rub (coat, knead, slice and coat, thread, brine,
+/// season, shape, bag with ...). Read from the task's own text, not from a list of task ids (R4-B5): thaw, set-out,
+/// cook and chop-the-salad tasks do not use the jar.
+final _consumerTask = RegExp(r'\b(coat|coats|rub|rubs|marinat\w*|knead\w*|mix|season\w*|brine|dry-brine|thread|skewer\w*|slice|shape|cube|bag|portion|toss)\b', caseSensitive: false);
+final _notConsumer = RegExp(r'\b(move|take out|set out|chop|fire dinner|make breakfast|pull|thaw)\b', caseSensitive: false);
+
+bool taskUsesProteinJar(PrepTask t) {
+  if (sessionKinds.indexOf(t.when) < 0) return false;
+  if (_notConsumer.hasMatch(t.title)) return false;
+  return _consumerTask.hasMatch(t.title) || _consumerTask.hasMatch(t.id);
+}
 
 /// component id -> index (in [sessionKinds]) of the earliest session whose dish task uses it (R3-U1). A batch of
 /// that component has to be made in this session or an earlier one: "coat the chops in the kababgy marinade" on
-/// Friday cannot wait for a marinade made on Saturday.
+/// Friday cannot wait for a marinade made on Saturday. A dish task consumes a component when the component is one
+/// of the dish's marinade or rub components and the task works the protein with it (R4-B5).
 Map<String, int> consumerSessionIndex(List<PlannedDish> planned, Map<String, MiseComponent> components) {
   final out = <String, int>{};
   for (final p in planned) {
     for (final t in p.tasks) {
-      if (!_consumerTaskIds.contains(t.id)) continue;
+      if (!taskUsesProteinJar(t)) continue;
       final idx = sessionKinds.indexOf(t.when);
-      if (idx < 0) continue;
       for (final c in p.componentIds) {
         final role = components[c]?.role;
         if (role != 'marinade' && role != 'rub') continue;

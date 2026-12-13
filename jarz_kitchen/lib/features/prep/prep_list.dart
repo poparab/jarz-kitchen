@@ -161,6 +161,9 @@ class PlannedBatch {
   final int activeMin;
   final int passiveMin;
 
+  /// Minutes of soaking done the night before the session (0 = none); see [ComponentPrep.soakBefore].
+  final int soakMin;
+
   /// hands | burner | oven | passive
   final String resource;
 
@@ -209,6 +212,7 @@ class PlannedBatch {
     this.steps = const [],
     required this.activeMin,
     this.passiveMin = 0,
+    this.soakMin = 0,
     this.resource = 'hands',
     this.who = 'either',
     this.container,
@@ -243,6 +247,7 @@ class PlannedBatch {
         steps: steps,
         activeMin: activeMin ?? this.activeMin,
         passiveMin: passiveMin ?? this.passiveMin,
+        soakMin: soakMin,
         resource: resource,
         who: who,
         container: container,
@@ -282,6 +287,7 @@ class PlannedBatch {
       steps: steps,
       activeMin: activeMin,
       passiveMin: passiveMin,
+      soakMin: soakMin,
       resource: resource,
       who: who,
       container: container,
@@ -331,6 +337,7 @@ class PlannedBatch {
         'steps': steps.map((e) => e.toJson()).toList(),
         'activeMin': activeMin,
         'passiveMin': passiveMin,
+        if (soakMin > 0) 'soakMin': soakMin,
         'resource': resource,
         'who': who,
         if (container != null) 'container': container,
@@ -362,6 +369,7 @@ class PlannedBatch {
         steps: (j['steps'] as List?)?.whereType<Map>().map((m) => BiText.fromJson(Map<String, dynamic>.from(m))).toList() ?? const [],
         activeMin: (j['activeMin'] as num?)?.round() ?? 10,
         passiveMin: (j['passiveMin'] as num?)?.round() ?? 0,
+        soakMin: (j['soakMin'] as num?)?.round() ?? 0,
         resource: j['resource'] as String? ?? 'hands',
         who: j['who'] as String? ?? 'either',
         container: j['container'] as String?,
@@ -702,7 +710,8 @@ PrepList buildPrepList({
         lines: lines,
         steps: componentOnlySteps(c.role, c.steps),
         activeMin: scaledActiveMin(p.activeMin, scale),
-        passiveMin: p.passiveMin,
+        passiveMin: p.soakBefore ? 0 : p.passiveMin,
+        soakMin: p.soakBefore ? p.passiveMin : 0,
         resource: resource,
         who: (resource == 'burner' || resource == 'oven') ? 'him' : p.who,
         container: p.container,
@@ -713,10 +722,10 @@ PrepList buildPrepList({
         forDishes: a.dishes,
         why: first == null
             ? null
-            : 'Fresh batch: the ${_sessionLabel(first.session)} jar keeps ${c.fridgeDays} days, not to ${_dayName(a.first)}.',
+            : 'Fresh batch: ${_sessionLabel(first.session)} jar lasts ${c.fridgeDays} days, not until ${_dayName(a.first)}.',
         whyAr: first == null
             ? null
-            : 'دفعة طازجة: ${_sessionLabelAr(first.session)} بتعيش ${c.fridgeDays} أيام ومش لحد ${_dayNameAr(a.first)}.',
+            : 'دفعة طازجة: دفعة ${_sessionLabelAr(first.session)} بتعيش ${c.fridgeDays} أيام، مش لحد ${_dayNameAr(a.first)}.',
         // A marinade that cannot be made in advance (the fridge life or the dish's marinate window ends
         // before the dinner) is mixed on the cook day: no task in any session, shopping still counts.
         // A batch the window fitter moved to another session stays a real task.
@@ -937,7 +946,13 @@ class MiseSnapshot {
   final List<PlannedBatch> atThaw;
   /// The mid-week hands-on cap this session was built with (45 min minus that night's dinner).
   final int? capMin;
-  const MiseSnapshot(this.batches, this.flags, {this.moved = const [], this.hints = const [], this.atThaw = const [], this.capMin});
+
+  /// Soak jobs of the night before this session ("Thursday night: soak 400 g dried fava beans").
+  final List<FitNote> nightBefore;
+
+  /// Work that fitted in no session ("too much for Tuesday"), with its minutes.
+  final List<FitNote> tooMuch;
+  const MiseSnapshot(this.batches, this.flags, {this.moved = const [], this.hints = const [], this.atThaw = const [], this.capMin, this.tooMuch = const [], this.nightBefore = const []});
   static const empty = MiseSnapshot([], []);
 
   Map<String, PlannedBatch> get byTaskKey => {for (final b in batches) b.taskKey: b};
@@ -958,6 +973,8 @@ class MiseSnapshot {
         if (hints.isNotEmpty) 'hints': hints.map((e) => e.toJson()).toList(),
         if (atThaw.isNotEmpty) 'atThaw': atThaw.map((e) => e.toJson()).toList(),
         if (capMin != null) 'capMin': capMin,
+        if (tooMuch.isNotEmpty) 'tooMuch': tooMuch.map((e) => e.toJson()).toList(),
+        if (nightBefore.isNotEmpty) 'nightBefore': nightBefore.map((e) => e.toJson()).toList(),
       });
 
   static List<T> _list<T>(Object? raw, T Function(Map<String, dynamic>) f) =>
@@ -975,6 +992,8 @@ class MiseSnapshot {
         hints: _list(raw['hints'], FitNote.fromJson),
         atThaw: _list(raw['atThaw'], PlannedBatch.fromJson),
         capMin: (raw['capMin'] as num?)?.round(),
+        tooMuch: _list(raw['tooMuch'], FitNote.fromJson),
+        nightBefore: _list(raw['nightBefore'], FitNote.fromJson),
       );
     } catch (_) {
       return empty;
@@ -1028,3 +1047,57 @@ List<MiseNeed> needsFromPlan({
 
 bool isAssembly(Dish d) => decodeStrings(d.tagsJson).map((e) => e.toLowerCase()).contains('assembly');
 bool isReheatOk(Dish d) => decodeStrings(d.tagsJson).map((e) => e.toLowerCase()).contains('reheat_ok');
+
+// ------------------------------------------------------------------ night-before soak (R3-U6)
+
+/// Minutes of the "soak the beans" job the night before a session.
+const soakTaskMin = 5;
+
+const _weekdayEn = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const _weekdayAr = ['الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت', 'الحد'];
+
+/// The night-before soak jobs of [session] ("Thursday night: soak 400 g dried fava beans (8 h)"): one per component
+/// whose batch soaks before the session ([PlannedBatch.soakMin] > 0), quantity from its soaked ingredient line
+/// (scaled to the batch, split-freeze parts and top-ups added). The note's [FitNote.minutes] is the hands time
+/// ([soakTaskMin]); [FitNote.from] is the session.
+List<FitNote> nightBeforeSoaks(PrepList list, String session, DateTime sessionDay, {Map<String, String> namesAr = const {}}) {
+  final night = DateTime(sessionDay.year, sessionDay.month, sessionDay.day - 1);
+  final out = <FitNote>[];
+  final byComp = <String, List<PlannedBatch>>{};
+  for (final b in list.batches) {
+    if (b.session == session && !b.atThaw && b.soakMin > 0) (byComp[b.componentId] ??= []).add(b);
+  }
+  for (final e in byComp.entries) {
+    final bs = e.value;
+    final soak = <String, (IngredientLine, double)>{};
+    for (final b in bs) {
+      for (final l in b.lines) {
+        if (l.qty == null || l.unit != 'g' || !RegExp('soak', caseSensitive: false).hasMatch(l.note ?? '')) continue;
+        final k = l.ingredientId ?? l.name;
+        soak[k] = (l, (soak[k]?.$2 ?? 0) + l.qty!);
+      }
+    }
+    if (soak.isEmpty) continue;
+    final hours = (bs.first.soakMin / 60).round();
+    final parts = <String>[], partsAr = <String>[];
+    for (final s in soak.values) {
+      final l = s.$1;
+      final q = s.$2.round();
+      final dry = RegExp(r'\bdry\b|dried', caseSensitive: false).hasMatch(l.name);
+      var n = l.name.replaceAll(RegExp(r'\s*\(.*?\)'), '').trim().toLowerCase();
+      if (dry && !n.contains('dried')) n = 'dried $n';
+      parts.add('$q g $n');
+      final ar = l.nameIn(true, namesAr);
+      partsAr.add('$q جم $ar');
+    }
+    final day = _weekdayEn[night.weekday - 1];
+    final dayAr = _weekdayAr[night.weekday - 1];
+    out.add(FitNote(
+      name: '$day night: soak ${parts.join(' and ')} (about $hours h)',
+      nameAr: 'ليلة $dayAr: انقع ${partsAr.join(' و')} (حوالي $hours ساعات)',
+      from: session,
+      minutes: soakTaskMin,
+    ));
+  }
+  return out;
+}

@@ -163,7 +163,7 @@ def main():
         for f in (d.get('service') or {}).get('fire', []):
             if f.get('timerLabel') and not f.get('timerLabelAr'):
                 err('%s: fire timer %r has no timerLabelAr' % (o, f['timerLabel']))
-        if set(d['freezer']) - {'freezable', 'acidAtThaw', 'labelNote', 'keepsDaysFridge'}:
+        if set(d['freezer']) - {'freezable', 'acidAtThaw', 'labelNote', 'labelNoteAr', 'keepsDaysFridge'}:
             err(o + ': bad freezer keys')
         if set(d['safety']) - {'herTargetTempC', 'note', 'wholeCut', 'hisMinC', 'hisMaxC'}:
             err(o + ': bad safety keys')

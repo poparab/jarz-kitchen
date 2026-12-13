@@ -149,6 +149,9 @@ Future<List<double?>?> showKeypadSheet(
 }) {
   return showModalBottomSheet<List<double?>>(
     context: context,
+    // R3-U9: on the app's own (root) navigator, so the sheet is above the whole shell, bottom bar included, from
+    // its first frame; on the tab's navigator it slid up under the bar for about a second before it settled.
+    useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => _KeypadSheet(title: title, fields: fields, color: color, saveLabel: saveLabel),

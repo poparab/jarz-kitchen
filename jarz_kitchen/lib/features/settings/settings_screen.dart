@@ -174,7 +174,7 @@ class _DeviceCard extends ConsumerWidget {
     final person = ref.watch(settingValueProvider('device.person')).value;
     return _Section(context.tr('This phone belongs to', 'التليفون ده بتاع'), icon: Icons.phone_android, [
       SegmentedButton<String>(
-        segments: [ButtonSegment(value: 'him', label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.tr('Abdelrahman', 'عبد الرحمن'), maxLines: 1, softWrap: false))), ButtonSegment(value: 'her', label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.tr('Reem', 'ريم'), maxLines: 1, softWrap: false)))],
+        segments: [ButtonSegment(value: 'him', label: FittedBox(fit: BoxFit.scaleDown, child: Text(personLabelById(context, 'him'), maxLines: 1, softWrap: false))), ButtonSegment(value: 'her', label: FittedBox(fit: BoxFit.scaleDown, child: Text(personLabelById(context, 'her'), maxLines: 1, softWrap: false)))],
         emptySelectionAllowed: true,
         selected: {if (person == 'him' || person == 'her') person!},
         onSelectionChanged: (s) {
@@ -235,10 +235,10 @@ class _PeopleCard extends ConsumerWidget {
           title: Text(_pName(context, p)),
           subtitle: Text(context.tr(
               '${_range(context, p.kcalMin, p.kcalMax, 'kcal')} · protein ${_range(context, p.proteinMinG, p.proteinMaxG, 'g')} · fiber ${p.fiberMinG ?? '?'} g+'
-                  '${p.goalKg == null ? '' : ' · goal ${p.goalKg!.toStringAsFixed(0)} kg'}'
+                  '${p.goalKg == null ? '' : ' · long-term goal ${p.goalKg!.toStringAsFixed(0)} kg'}'
                   '\nAvoids: ${_exList(context, p.exclusionsJson, ', ')}',
               '${_range(context, p.kcalMin, p.kcalMax, 'سعرة')} · بروتين ${_range(context, p.proteinMinG, p.proteinMaxG, 'جم')} · ألياف ${p.fiberMinG ?? '?'} جم+'
-                  '${p.goalKg == null ? '' : ' · الهدف ${p.goalKg!.toStringAsFixed(0)} كجم'}'
+                  '${p.goalKg == null ? '' : ' · الهدف البعيد ${p.goalKg!.toStringAsFixed(0)} كجم'}'
                   '\nيتجنّب: ${_exList(context, p.exclusionsJson, '، ')}')),
           isThreeLine: true,
           trailing: const Icon(Icons.edit_outlined),
@@ -269,7 +269,7 @@ class _PeopleCard extends ConsumerWidget {
             TextField(controller: nameC, decoration: InputDecoration(labelText: context.tr('Name', 'الاسم'))),
             num2(kMin, context.tr('kcal min', 'أقل سعرات'), kMax, context.tr('kcal max', 'أعلى سعرات')),
             num2(pMin, context.tr('Protein min (g)', 'أقل بروتين (جم)'), pMax, context.tr('Protein max (g)', 'أعلى بروتين (جم)')),
-            num2(fib, context.tr('Fiber min (g)', 'أقل ألياف (جم)'), goal, context.tr('Goal weight (kg)', 'الوزن المستهدف (كجم)')),
+            num2(fib, context.tr('Fiber min (g)', 'أقل ألياف (جم)'), goal, context.tr('Long-term goal weight (kg)', 'الوزن المستهدف البعيد (كجم)')),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: Padding(
@@ -389,7 +389,7 @@ String _exList(BuildContext c, String json, String sep) {
 // ------------------------------------------------------------------ backend
 
 String _who(BuildContext c, String? person) =>
-    person == 'him' ? c.tr('Abdelrahman', 'عبد الرحمن') : (person == 'her' ? c.tr('Reem', 'ريم') : c.tr('you', 'حضرتك'));
+    person == 'him' || person == 'her' ? personLabelById(c, person!) : c.tr('you', 'حضرتك');
 
 class _BackendCard extends ConsumerStatefulWidget {
   const _BackendCard();

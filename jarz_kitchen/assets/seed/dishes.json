@@ -415,7 +415,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Tenderloin medallions · salted · 750 g · him 2/3, her 1/3 · Saturday dinner: uncovered in the fridge; any other day: frozen flat",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "ميدالية تندرلوين · متمّلح · 750 جم · هو ثلثين، هي ثلث · عشا السبت: مكشوف في التلاجة؛ أي يوم تاني: متجمد مسطّح"
   },
   "safety": {
    "note": "His medallions 54–56 °C. Hers go to 63 °C plus a 3 min rest.",
@@ -677,7 +678,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Tawook cubes in yogurt marinade (no lemon) · 750 g · him 2/3, her 1/3 · add 30 g lemon juice at thaw, up to 24 h in the lemon",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "مكعبات شيش طاووق في تتبيلة الزبادي (من غير ليمون) · 750 جم · هو ثلثين، هي ثلث · ضيف 30 جم عصير ليمون وقت الفك، لحد 24 ساعة في الليمون"
   },
   "safety": {
    "note": "Chicken to 74 °C.",
@@ -952,7 +954,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Peeled shrimp · plain, frozen · 750 g · him 2/3, her 1/3"
+   "labelNote": "Peeled shrimp · plain, frozen · 750 g · him 2/3, her 1/3",
+   "labelNoteAr": "جمبري مقشّر · سادة، متجمد · 750 جم · هو ثلثين، هي ثلث"
   },
   "safety": {
    "note": "Shrimp fully opaque, no grey center."
@@ -1199,7 +1202,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Peri-peri thighs · 1.4 kg · him 2/3, her 1/3 · add 30 g lemon juice at thaw"
+   "labelNote": "Peri-peri thighs · 1.4 kg · him 2/3, her 1/3 · add 30 g lemon juice at thaw",
+   "labelNoteAr": "وراك بيري بيري · 1.4 كجم · هو ثلثين، هي ثلث · ضيف 30 جم عصير ليمون وقت الفك"
   },
   "safety": {
    "note": "Chicken to 74 °C at the bone (80 °C is more tender).",
@@ -1487,7 +1491,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Adana logs · 6 × 125 g · him 4, her 2"
+   "labelNote": "Adana logs · 6 × 125 g · him 4, her 2",
+   "labelNoteAr": "أصابع أضنة · 6 × 125 جم · هو 4، هي 2"
   },
   "safety": {
    "note": "Mince to 71 °C.",
@@ -1596,7 +1601,7 @@
  {
   "id": "dish-a7",
   "name": "Pollo a la brasa with aji verde",
-  "nameAr": "فراخ بولو آ لا برازا مع صوص أخي فيردي",
+  "nameAr": "فراخ بولو آ لا براسا مع صوص أخي فيردي",
   "mealType": "dinner",
   "proteinType": "chicken",
   "tradition": "Peruvian",
@@ -1758,13 +1763,14 @@
     "dependsOn": [
      "setout"
     ],
-    "titleAr": "اطبخ العشا: فراخ بولو آ لا برازا مع صوص أخي فيردي"
+    "titleAr": "اطبخ العشا: فراخ بولو آ لا براسا مع صوص أخي فيردي"
    }
   ],
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Brasa leg quarters · 1.4 kg · him 2, her 1 · add 30 g lime juice at thaw"
+   "labelNote": "Brasa leg quarters · 1.4 kg · him 2, her 1 · add 30 g lime juice at thaw",
+   "labelNoteAr": "أوراك براسا · 1.4 كجم · هو 2، هي 1 · ضيف 30 جم عصير ليمون أخضر وقت الفك"
   },
   "safety": {
    "note": "Chicken to 74 °C at the bone. Pasteurized parmesan in the aji verde.",
@@ -1800,7 +1806,7 @@
     {
      "componentId": "cmp-brasa-marinade",
      "text": "Pollo a la brasa marinade (100 g)",
-     "textAr": "تتبيلة بولو لا براسا (100 جم)"
+     "textAr": "تتبيلة بولو آ لا براسا (100 جم)"
     },
     {
      "componentId": "cmp-aji-verde",
@@ -2013,7 +2019,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Lamb chops · 1.5 kg bone-in · him 2/3, her 1/3 · Saturday dinner: marinated overnight in the fridge, up to 24 h; any other day: frozen plain, marinade mixed at thaw",
-   "keepsDaysFridge": 1
+   "keepsDaysFridge": 1,
+   "labelNoteAr": "ريش ضاني · 1.5 كجم بالعضم · هو ثلثين، هي ثلث · عشا السبت: متتبّل ليلة في التلاجة، لحد 24 ساعة؛ أي يوم تاني: متجمد سادة والتتبيلة بتتخلط وقت الفك"
   },
   "safety": {
    "note": "His chops 56–58 °C (pink). Hers go to 63 °C plus a 3 min rest.",
@@ -2545,7 +2552,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Joojeh in saffron marinade (no lemon) · 750 g · him 2/3, her 1/3 · add 30 g lemon juice at thaw, up to 24 h in the lemon",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "جوجه في تتبيلة الزعفران (من غير ليمون) · 750 جم · هو ثلثين، هي ثلث · ضيف 30 جم عصير ليمون وقت الفك، لحد 24 ساعة في الليمون"
   },
   "safety": {
    "note": "Chicken to 74 °C.",
@@ -2832,7 +2840,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Sea bass + chermoula (no lemon) · 750 g · him 2/3, her 1/3 · squeeze 25 g lemon juice over the cooked fish at the table"
+   "labelNote": "Sea bass + chermoula (no lemon) · 750 g · him 2/3, her 1/3 · squeeze 25 g lemon juice over the cooked fish at the table",
+   "labelNoteAr": "قاروص مع الشرمولة (من غير ليمون) · 750 جم · هو ثلثين، هي ثلث · اعصر 25 جم ليمون على السمك المطبوخ على السفرة"
   },
   "safety": {
    "note": "Fish to 63 °C and flaking.",
@@ -3074,7 +3083,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Bulgogi beef · 750 g sliced · him 2/3, her 1/3"
+   "labelNote": "Bulgogi beef · 750 g sliced · him 2/3, her 1/3",
+   "labelNoteAr": "لحمة بولجوجي · 750 جم شرائح · هو ثلثين، هي ثلث"
   },
   "safety": {
    "note": "Thin strips cooked through, no pink left on her plate.",
@@ -3326,7 +3336,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Tandoori thighs · 1.4 kg · him 2/3, her 1/3 · add 25 g lemon juice at thaw"
+   "labelNote": "Tandoori thighs · 1.4 kg · him 2/3, her 1/3 · add 25 g lemon juice at thaw",
+   "labelNoteAr": "وراك تندوري · 1.4 كجم · هو ثلثين، هي ثلث · ضيف 25 جم عصير ليمون وقت الفك"
   },
   "safety": {
    "note": "Chicken to 74 °C at the bone.",
@@ -3566,7 +3577,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Yakitori pieces, salted · 750 g · him 2/3, her 1/3"
+   "labelNote": "Yakitori pieces, salted · 750 g · him 2/3, her 1/3",
+   "labelNoteAr": "قطع ياكيتوري متبّلة بالملح · 750 جم · هو ثلثين، هي ثلث"
   },
   "safety": {
    "note": "Chicken to 74 °C.",
@@ -4498,7 +4510,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Egg muffins · 12",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "مافن البيض · 12"
   },
   "safety": {
    "note": "Eggs fully set for her; pasteurized dairy only."
@@ -5930,7 +5943,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Lamb kofta fingers | uncooked on skewers | 500 g him / 250 g her",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "أصابع كفتة ضاني · نيّة على أسياخ · 500 جم له / 250 جم لها"
   },
   "safety": {
    "herTargetTempC": 71,
@@ -6198,7 +6212,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Syrian kafta | uncooked on skewers | 500 g him / 250 g her",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "كفتة سورية · نيّة على أسياخ · 500 جم له / 250 جم لها"
   },
   "safety": {
    "herTargetTempC": 71,
@@ -6415,7 +6430,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Aleppo lamb kebab | uncooked on skewers | 500 g him / 250 g her",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "كباب حلبي ضاني · نيّة على أسياخ · 500 جم له / 250 جم لها"
   },
   "safety": {
    "herTargetTempC": 71,
@@ -8727,7 +8743,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Beef kofta | uncooked on skewers | 500 g him / 250 g her",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "كفتة بقري · نيّة على أسياخ · 500 جم له / 250 جم لها"
   },
   "safety": {
    "herTargetTempC": 71,
@@ -10744,7 +10761,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Adana lamb | uncooked on skewers | 500 g him / 250 g her",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "أضنة ضاني · نيّة على أسياخ · 500 جم له / 250 جم لها"
   },
   "safety": {
    "herTargetTempC": 71,
@@ -14361,7 +14379,7 @@
   "name": "Cioppino-style seafood stew",
   "nameAr": "يخنة مأكولات بحرية على طريقة تشيبينو",
   "mealType": "dinner",
-  "proteinType": "seafood",
+  "proteinType": "mixed",
   "tradition": "Italian-American",
   "heat": 2,
   "difficulty": "medium",
@@ -15095,7 +15113,7 @@
   "name": "Ratatouille + protein side",
   "nameAr": "راتاتوي مع سمك مشوي",
   "mealType": "dinner",
-  "proteinType": "fish",
+  "proteinType": "mixed",
   "tradition": "French",
   "heat": 1,
   "difficulty": "medium",
@@ -17870,8 +17888,8 @@
   ],
   "steps": [
    {
-    "text": "Take the meat out 20 min early; pat dry and salt generously. (the setout task does this while the pan heats)",
-    "textAr": "طلّعي اللحمة من التلاجة قبلها بـ20 دقيقة وجفّفيها وملّحيها (مهمة التجهيز بتعمل ده وانتي بتسخني الطاسة)."
+    "text": "Take the meat out 20 min early; pat dry and salt generously.",
+    "textAr": "طلّعي اللحمة من التلاجة قبلها بـ20 دقيقة وجفّفيها وملّحيها."
    },
    {
     "text": "Stir the chimichurri and rest 15 min so the garlic mellows.",
@@ -18088,8 +18106,8 @@
   ],
   "steps": [
    {
-    "text": "Take the meat out 20 min early; pat dry and salt generously. (the setout task does this while the pan heats)",
-    "textAr": "طلّعي اللحمة من التلاجة قبلها بـ20 دقيقة وجفّفيها وملّحيها (مهمة التجهيز بتعمل ده وانتي بتسخني الطاسة)."
+    "text": "Take the meat out 20 min early; pat dry and salt generously.",
+    "textAr": "طلّعي اللحمة من التلاجة قبلها بـ20 دقيقة وجفّفيها وملّحيها."
    },
    {
     "text": "Stir the chimichurri and rest 15 min so the garlic mellows.",
@@ -24330,8 +24348,8 @@
   ],
   "steps": [
    {
-    "text": "Take meat out 20 min early; pat dry, season. (the setout task does this while the pan heats)",
-    "textAr": "طلّعي اللحمة قبلها بـ20 دقيقة وجفّفي وتبّلي (مهمة التجهيز بتعمل ده وانتي بتسخني الطاسة)."
+    "text": "Take meat out 20 min early; pat dry, season.",
+    "textAr": "طلّعي اللحمة قبلها بـ20 دقيقة وجفّفي وتبّلي."
    },
    {
     "text": "Mix the herb sauce and let it sit 10 min.",
@@ -30203,7 +30221,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Kofta logs on skewers · 750 g · him 2/3, her 1/3"
+   "labelNote": "Kofta logs on skewers · 750 g · him 2/3, her 1/3",
+   "labelNoteAr": "أصابع كفتة على أسياخ · 750 جم · هو ثلثين، هي ثلث"
   },
   "safety": {
    "note": "Mince to 71 °C for her; no bread, so keep the mix cold while shaping.",
@@ -30503,7 +30522,8 @@
   "freezer": {
    "freezable": false,
    "acidAtThaw": false,
-   "labelNote": "Butterflied sea bass · 1.7 kg · him 2/3, her 1/3"
+   "labelNote": "Butterflied sea bass · 1.7 kg · him 2/3, her 1/3",
+   "labelNoteAr": "قاروص مفتوح · 1.7 كجم · هو ثلثين، هي ثلث"
   },
   "safety": {
    "note": "Fish to 63 °C and fully opaque for her. Sea bass is low in mercury. Check for stray bones.",
@@ -30736,7 +30756,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Chicken in yogurt marinade (no lemon) · 750 g · him 2/3, her 1/3 · add 40 g lemon juice at thaw (up to 24 h in the lemon)"
+   "labelNote": "Chicken in yogurt marinade (no lemon) · 750 g · him 2/3, her 1/3 · add 40 g lemon juice at thaw (up to 24 h in the lemon)",
+   "labelNoteAr": "فراخ في تتبيلة زبادي (من غير ليمون) · 750 جم · هو ثلثين، هي ثلث · ضيف 40 جم عصير ليمون وقت الفك (لحد 24 ساعة في الليمون)"
   },
   "safety": {
    "note": "Chicken to 74 °C for both; pasteurized yogurt only.",
@@ -31008,7 +31029,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Tavuk sis cubes · 750 g · him 2/3, her 1/3 · add vinegar at thaw"
+   "labelNote": "Tavuk sis cubes · 750 g · him 2/3, her 1/3 · add vinegar at thaw",
+   "labelNoteAr": "مكعبات طاووق سيش · 750 جم · هو ثلثين، هي ثلث · ضيف الخل وقت الفك"
   },
   "safety": {
    "note": "Chicken to 74 °C for both.",
@@ -31300,7 +31322,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Adana logs on skewers · 750 g · him 2/3, her 1/3"
+   "labelNote": "Adana logs on skewers · 750 g · him 2/3, her 1/3",
+   "labelNoteAr": "أصابع أضنة على أسياخ · 750 جم · هو ثلثين، هي ثلث"
   },
   "safety": {
    "note": "Mince to 71 °C for her.",
@@ -31415,7 +31438,7 @@
  {
   "id": "dish-scout-joojeh-kabab",
   "name": "Saffron joojeh kabab with mast-o-khiar and Shirazi salad",
-  "nameAr": "جوجه کباب",
+  "nameAr": "جوجه كباب",
   "mealType": "dinner",
   "proteinType": "chicken",
   "tradition": "Persian",
@@ -31426,7 +31449,7 @@
   "source": "scout",
   "sourceUrl": "https://urbanfarmandkitchen.com/joojeh-kabob-persian-saffron-chicken-kabab-recipe/",
   "equipment": "Electric grill",
-  "summary": "Chicken in a saffron, onion and yogurt marinade with a little lemon, grilled golden, plus cucumber-yogurt and a chopped Shirazi salad. Native name: جوجه کباب (Joojeh Kabab).",
+  "summary": "Chicken in a saffron, onion and yogurt marinade with a little lemon, grilled golden, plus cucumber-yogurt and a chopped Shirazi salad. Native name: جوجه كباب (Joojeh Kabab).",
   "ingredients": [
    {
     "ingredientId": "ing-chicken-breast",
@@ -31555,13 +31578,14 @@
     "dependsOn": [
      "setout"
     ],
-    "titleAr": "اطبخ العشا: جوجه کباب"
+    "titleAr": "اطبخ العشا: جوجه كباب"
    }
   ],
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Joojeh in saffron yogurt (no lemon) · 750 g · him 2/3, her 1/3 · add 30 g lemon juice at thaw (up to 24 h in the lemon)"
+   "labelNote": "Joojeh in saffron yogurt (no lemon) · 750 g · him 2/3, her 1/3 · add 30 g lemon juice at thaw (up to 24 h in the lemon)",
+   "labelNoteAr": "جوجه في زبادي بالزعفران (من غير ليمون) · 750 جم · هو ثلثين، هي ثلث · ضيف 30 جم عصير ليمون وقت الفك (لحد 24 ساعة في الليمون)"
   },
   "safety": {
    "note": "Chicken to 74 °C for both.",
@@ -31691,7 +31715,7 @@
  {
   "id": "dish-scout-kabab-koobideh",
   "name": "Kabab koobideh with saffron butter, charred tomatoes and mast-o-khiar",
-  "nameAr": "کباب کوبیده",
+  "nameAr": "كباب كوبيدة",
   "mealType": "dinner",
   "proteinType": "beef",
   "tradition": "Persian",
@@ -31702,7 +31726,7 @@
   "source": "scout",
   "sourceUrl": "https://urbanfarmandkitchen.com/kabob-koobideh-persian-beef-kebab-recipe/",
   "equipment": "Electric grill",
-  "summary": "Finely kneaded beef and lamb kebab on wide skewers, basted with saffron butter and served with charred tomatoes, sumac onion and cucumber yogurt. Native name: کباب کوبیده (Kabab Koobideh).",
+  "summary": "Finely kneaded beef and lamb kebab on wide skewers, basted with saffron butter and served with charred tomatoes, sumac onion and cucumber yogurt. Native name: كباب كوبيدة (Kabab Koobideh).",
   "ingredients": [
    {
     "ingredientId": "ing-beef-mince",
@@ -31838,13 +31862,14 @@
     "dependsOn": [
      "setout"
     ],
-    "titleAr": "اطبخ العشا: کباب کوبیده"
+    "titleAr": "اطبخ العشا: كباب كوبيدة"
    }
   ],
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Koobideh logs on skewers · 750 g · him 2/3, her 1/3"
+   "labelNote": "Koobideh logs on skewers · 750 g · him 2/3, her 1/3",
+   "labelNoteAr": "أصابع كوبيدة على أسياخ · 750 جم · هو ثلثين، هي ثلث"
   },
   "safety": {
    "note": "Mince to 71 °C for her.",
@@ -32111,7 +32136,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Tenderloin steaks, plain · 750 g · him 2/3, her 1/3"
+   "labelNote": "Tenderloin steaks, plain · 750 g · him 2/3, her 1/3",
+   "labelNoteAr": "ستيك تندرلوين سادة · 750 جم · هو ثلثين، هي ثلث"
   },
   "safety": {
    "note": "Her steak to 63 °C then rest 3 min; his can be pulled rarer.",
@@ -32355,7 +32381,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Thighs in brasa marinade · 750 g · him 2/3, her 1/3 · add 30 g lime juice at thaw"
+   "labelNote": "Thighs in brasa marinade · 750 g · him 2/3, her 1/3 · add 30 g lime juice at thaw",
+   "labelNoteAr": "وراك في تتبيلة براسا · 750 جم · هو ثلثين، هي ثلث · ضيف 30 جم عصير ليمون أخضر وقت الفك"
   },
   "safety": {
    "note": "Chicken to 74 °C for both; pasteurized parmesan only in the aji verde.",
@@ -32409,7 +32436,7 @@
     {
      "componentId": "cmp-brasa-marinade",
      "text": "Pollo a la brasa marinade (76 g)",
-     "textAr": "تتبيلة بولو لا براسا (76 جم)"
+     "textAr": "تتبيلة بولو آ لا براسا (76 جم)"
     },
     {
      "componentId": "cmp-aji-verde",
@@ -32593,7 +32620,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Anticucho cubes · 750 g · him 2/3, her 1/3 · add vinegar at thaw"
+   "labelNote": "Anticucho cubes · 750 g · him 2/3, her 1/3 · add vinegar at thaw",
+   "labelNoteAr": "مكعبات أنتيكوتشو · 750 جم · هو ثلثين، هي ثلث · ضيف الخل وقت الفك"
   },
   "safety": {
    "note": "Her skewers to 63 °C then rest 3 min. Tenderloin replaces the traditional heart.",
@@ -32825,7 +32853,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Piri-piri thighs · 750 g · him 2/3, her 1/3 · add lemon at thaw"
+   "labelNote": "Piri-piri thighs · 750 g · him 2/3, her 1/3 · add lemon at thaw",
+   "labelNoteAr": "وراك بيري بيري · 750 جم · هو ثلثين، هي ثلث · ضيف الليمون وقت الفك"
   },
   "safety": {
    "note": "Chicken to 74 °C for both.",
@@ -33252,7 +33281,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Bulgogi beef slices · 750 g · him 2/3, her 1/3"
+   "labelNote": "Bulgogi beef slices · 750 g · him 2/3, her 1/3",
+   "labelNoteAr": "شرائح لحمة بولجوجي · 750 جم · هو ثلثين، هي ثلث"
   },
   "safety": {
    "note": "Thin slices cook through fast; her portion to 63 °C, then rest 3 min. Mirin and rice wine replaced with rice vinegar and a little sweetener, no alcohol.",
@@ -33500,7 +33530,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Dry-brined wings · 1.4 kg · him 2/3, her 1/3 · Saturday or Sunday dinner: uncovered in the fridge; any other day: frozen flat",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "أجنحة متمّلحة جاف · 1.4 كجم · هو ثلثين، هي ثلث · عشا السبت أو الأحد: مكشوف في التلاجة؛ أي يوم تاني: متجمد مسطّح"
   },
   "safety": {
    "note": "Chicken to 74 °C for both; sake soak dropped (alcohol).",
@@ -33719,7 +33750,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Thigh skewers · 750 g · him 2/3, her 1/3"
+   "labelNote": "Thigh skewers · 750 g · him 2/3, her 1/3",
+   "labelNoteAr": "أسياخ وراك فراخ · 750 جم · هو ثلثين، هي ثلث"
   },
   "safety": {
    "note": "Chicken to 74 °C for both. No alcohol in the tare; no scallion skewers.",
@@ -34207,7 +34239,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Tandoori thighs · 750 g · him 2/3, her 1/3 · add lemon at thaw"
+   "labelNote": "Tandoori thighs · 750 g · him 2/3, her 1/3 · add lemon at thaw",
+   "labelNoteAr": "وراك تندوري · 750 جم · هو ثلثين، هي ثلث · ضيف الليمون وقت الفك"
   },
   "safety": {
    "note": "Chicken to 74 °C for both; pasteurized yogurt only.",
@@ -34447,7 +34480,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Pollo asado thighs · 750 g · him 2/3, her 1/3 · add orange juice, lime juice and vinegar at thaw (up to 24 h in the citrus)"
+   "labelNote": "Pollo asado thighs · 750 g · him 2/3, her 1/3 · add orange juice, lime juice and vinegar at thaw (up to 24 h in the citrus)",
+   "labelNoteAr": "وراك بوجو أسادو · 750 جم · هو ثلثين، هي ثلث · ضيف عصير البرتقال والليمون الأخضر والخل وقت الفك (لحد 24 ساعة في الحمضيات)"
   },
   "safety": {
    "note": "Chicken to 74 °C for both.",
@@ -34689,7 +34723,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Steaks in the spice paste, frozen flat · 750 g · him 2/3, her 1/3 · add the citrus 2-4 h before cooking (cook-day afternoon), not at thaw"
+   "labelNote": "Steaks in the spice paste, frozen flat · 750 g · him 2/3, her 1/3 · add the citrus 2-4 h before cooking (cook-day afternoon), not at thaw",
+   "labelNoteAr": "ستيك في معجون التوابل، متجمد مسطّح · 750 جم · هو ثلثين، هي ثلث · ضيف الحمضيات قبل الطبخ بساعتين لـ 4 ساعات (عصر يوم الطبخ)، مش وقت الفك"
   },
   "safety": {
    "note": "Her steak to 63 °C plus 3 min rest; marinate 2 to 4 h at most or the citrus turns the meat mushy.",
@@ -34949,7 +34984,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Mtsvadi cubes in pomegranate-onion paste · 750 g · him 2/3, her 1/3 · add pomegranate juice at thaw"
+   "labelNote": "Mtsvadi cubes in pomegranate-onion paste · 750 g · him 2/3, her 1/3 · add pomegranate juice at thaw",
+   "labelNoteAr": "مكعبات مسفادي في معجون الرمان والبصل · 750 جم · هو ثلثين، هي ثلث · ضيف عصير الرمان وقت الفك"
   },
   "safety": {
    "note": "Chicken to 74 °C for both.",
@@ -35203,7 +35239,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Chermoula chops · 1.5 kg bone-in · him 2/3, her 1/3 · add lemon at thaw"
+   "labelNote": "Chermoula chops · 1.5 kg bone-in · him 2/3, her 1/3 · add lemon at thaw",
+   "labelNoteAr": "ريش بالشرمولة · 1.5 كجم بالعضم · هو ثلثين، هي ثلث · ضيف الليمون وقت الفك"
   },
   "safety": {
    "note": "Her chops to 63 °C plus 3 min rest; his can be rarer.",
@@ -35465,7 +35502,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Ras el hanout chops · 1.5 kg bone-in · him 2/3, her 1/3"
+   "labelNote": "Ras el hanout chops · 1.5 kg bone-in · him 2/3, her 1/3",
+   "labelNoteAr": "ريش براس الحانوت · 1.5 كجم بالعضم · هو ثلثين، هي ثلث"
   },
   "safety": {
    "note": "Her chops to 63 °C plus 3 min rest.",
@@ -35707,7 +35745,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Crying tiger steaks · 750 g · him 2/3, her 1/3 · add lime to the sauce on the day"
+   "labelNote": "Crying tiger steaks · 750 g · him 2/3, her 1/3 · add lime to the sauce on the day",
+   "labelNoteAr": "ستيك النمر الباكي · 750 جم · هو ثلثين، هي ثلث · ضيف الليمون الأخضر للصوص يوم الطبخ"
   },
   "safety": {
    "note": "Her steak to 63 °C plus 3 min rest. Oyster sauce replaced by dark soy; shallot only, no green onion.",
@@ -35933,7 +35972,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Gai yang thighs · 750 g · him 2/3, her 1/3 · add lime at thaw"
+   "labelNote": "Gai yang thighs · 750 g · him 2/3, her 1/3 · add lime at thaw",
+   "labelNoteAr": "وراك جاي يانج · 750 جم · هو ثلثين، هي ثلث · ضيف الليمون الأخضر وقت الفك"
   },
   "safety": {
    "note": "Chicken to 74 °C for both. Lemongrass is not in the pantry, so lime and ginger carry the brightness.",
@@ -36213,7 +36253,8 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Churrasco steaks plain · 750 g · him 2/3, her 1/3"
+   "labelNote": "Churrasco steaks plain · 750 g · him 2/3, her 1/3",
+   "labelNoteAr": "ستيك شوراسكو سادة · 750 جم · هو ثلثين، هي ثلث"
   },
   "safety": {
    "note": "Her steak to 63 °C plus 3 min rest. Picanha swapped for tenderloin; no farofa.",
@@ -36726,7 +36767,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Burritos · 2 · beef",
-   "keepsDaysFridge": 1
+   "keepsDaysFridge": 1,
+   "labelNoteAr": "بوريتو · 2 · لحمة"
   },
   "safety": {
    "note": "Egg-free. Pasteurized cheese only; the beef mince filling reaches 71 C and the frozen burrito is reheated steaming hot.",
@@ -36988,7 +37030,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Burritos · 2 · chicken",
-   "keepsDaysFridge": 1
+   "keepsDaysFridge": 1,
+   "labelNoteAr": "بوريتو · 2 · فراخ"
   },
   "safety": {
    "note": "Egg-free. Pasteurized cheese only; the chicken filling reaches 74 C and the frozen burrito is reheated steaming hot.",
@@ -37499,7 +37542,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Mini kofta · 16 · raw",
-   "keepsDaysFridge": 1
+   "keepsDaysFridge": 1,
+   "labelNoteAr": "كفتة صغيرة · 16 · نيّ"
   },
   "safety": {
    "note": "Egg-free. Pasteurized white cheese only; the mini kofta (mince) to 71 C.",
@@ -37762,7 +37806,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Ta'meya patties · 24 · raw",
-   "keepsDaysFridge": 1
+   "keepsDaysFridge": 1,
+   "labelNoteAr": "أقراص الطعمية · 24 · نيّ"
   },
   "safety": {
    "note": "Egg-free. Pasteurized white cheese only; the patties are cooked through from frozen, no raw centre."
@@ -38222,7 +38267,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Hawawshi · 2 · raw in bread",
-   "keepsDaysFridge": 1
+   "keepsDaysFridge": 1,
+   "labelNoteAr": "حواوشي · 2 · نيّ في العيش"
   },
   "safety": {
    "note": "Egg-free. The beef mince filling reaches 71 C inside the bread.",

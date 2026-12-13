@@ -69,7 +69,7 @@ def run(data, ings, err, check_lines, violates):
         if fd is not None and not (isinstance(fd, int) and 7 <= fd <= 365):
             err('%s: freezerDays %r' % (o, fd))
         p = c.get('prep') or {}
-        if set(p) - {'session'} != {'activeMin', 'passiveMin', 'resource', 'who', 'finishSteps', 'container', 'containerAr'}:
+        if set(p) - {'session', 'soakBefore'} != {'activeMin', 'passiveMin', 'resource', 'who', 'finishSteps', 'container', 'containerAr'}:
             err('%s: prep keys %s' % (o, sorted(p)))
         else:
             if p['resource'] not in RESOURCES or p['who'] not in WHO:
@@ -78,6 +78,8 @@ def run(data, ings, err, check_lines, violates):
                 err('%s: prep minutes' % o)
             if not p['container'] or not p['containerAr']:
                 err('%s: container text' % o)
+            if p.get('soakBefore') and (p['passiveMin'] < 240 or not any('soak' in (l.get('note') or '').lower() for l in c['ingredients'])):
+                err('%s: soakBefore needs a soak of 4 h or more in passiveMin and a "soaked" ingredient note' % o)
             for fs in p['finishSteps']:
                 if not fs.get('text') or not fs.get('textAr'):
                     err('%s: finishStep without Arabic' % o)

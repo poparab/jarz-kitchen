@@ -7,6 +7,7 @@
 //   1300–1399 marinade heads-up · 1400–1499 prep session · 1500–1599 training
 //   1600–1699 cook timers · 1700–1799 weekly review / planning
 //   1800–1899 breakfast night-before (1800 + nights from today, 7 nights ahead)
+//   1900–1929 soak the night before a prep session (21:00)
 //
 // Tap navigation: payloads are app routes ("/track") or short tags ("freezer:<id>", "prep",
 // "breakfast"); main.dart maps them with routeForPayload (payload_routes.dart) for [onTap] and

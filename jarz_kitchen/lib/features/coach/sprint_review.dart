@@ -112,14 +112,15 @@ class SprintReview {
   final Map<String, int> workouts;
   final Map<String, int> swims;
 
-  String toPlainText({String Function(DateTime)? fmt}) {
+  String toPlainText({String Function(DateTime)? fmt, Map<String, String> names = const {}}) {
     String f(DateTime d) => fmt != null ? fmt(d) : '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
     String kg(double v) => '${v > 0 ? '+' : ''}${v.toStringAsFixed(1)} kg';
     final l = <String>['${sprint.name}: ${f(sprint.start)} to ${f(sprint.end)}'];
     if (dataStartsLate && dataStart != null) l.add('The app has data from ${f(dataStart!)}; earlier weeks were tracked outside the app.');
     for (final p in ['him', 'her']) {
       final s = people[p]!;
-      final who = p == 'him' ? 'Abdelrahman' : 'Reem';
+      final stored = (names[p] ?? '').trim();
+      final who = stored.isNotEmpty && stored != 'Him' && stored != 'Her' ? stored : (p == 'him' ? 'Abdelrahman' : 'Reem');
       if (s.latestKg == null) {
         l.add('$who: no weigh-in in this sprint.');
         continue;

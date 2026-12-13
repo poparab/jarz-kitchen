@@ -73,10 +73,15 @@ class PrepSummary {
 
 bool _isShopWalk(ScheduledTask t) => t.key.startsWith('session:shop');
 
+/// THE count of a session's tasks (R4-B6): the jobs a person can do and tick. Passive rows (rest, set, brine: never
+/// listed in Next up) and the Friday shop walk are not counted. The Prep header, Next up, [PrepSummary], Today's
+/// cards and the catch-up rule all read this one definition.
+List<ScheduledTask> countedTasks(List<ScheduledTask> tasks) => [for (final t in tasks) if (t.kind != 'passive' && !_isShopWalk(t)) t];
+
 /// The summary of scheduled [tasks] starting at [start].
 PrepSummary summarizeSession(List<ScheduledTask> tasks, {DateTime? start}) {
-  final real = [for (final t in tasks) if (!_isShopWalk(t)) t];
-  final hands = real.fold<int>(0, (m, t) => m + attentionOf(t));
+  final real = countedTasks(tasks);
+  final hands = tasks.where((t) => !_isShopWalk(t)).fold<int>(0, (m, t) => m + attentionOf(t));
   final span = sessionLengthMin(tasks);
   return PrepSummary(
     taskCount: real.length,
@@ -127,7 +132,7 @@ final prepSummaryProvider = StreamProvider.autoDispose.family<PrepSummary?, Prep
       final tasks = decodeList(row.timelineJson, ScheduledTask.fromJson);
       final done = decodeDone(row.doneJson);
       final start = row.startAt ?? sessionStartFor(week, k.kind, midweek, today);
-      return summarizeSession(tasks, start: start).copyWith(past: past, catchUp: catchUp, doneCount: tasks.where((t) => done[t.key] ?? false).length);
+      return summarizeSession(tasks, start: start).copyWith(past: past, catchUp: catchUp, doneCount: countedTasks(tasks).where((t) => done[t.key] ?? false).length);
     }
     final live = await repo.liveSession(week, k.kind);
     return summarizeSession(live.result.tasks, start: sessionStartFor(week, k.kind, midweek, today)).copyWith(built: false, past: past, catchUp: catchUp);

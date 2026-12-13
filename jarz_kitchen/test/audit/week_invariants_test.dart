@@ -8,7 +8,7 @@
 //
 // A rule listed in [knownFailing] is skipped (with its reason) so the suite stays green while the bug is
 // open; delete the entry when the bug is fixed and the rule then guards it for good.
-@Timeout(Duration(minutes: 10))
+@Timeout(Duration(minutes: 40))
 library;
 
 import 'dart:async';
@@ -45,7 +45,7 @@ import 'package:jarz_kitchen/features/prep/prep_summary.dart';
 import 'package:jarz_kitchen/features/prep/prep_stock.dart';
 import 'package:jarz_kitchen/features/prep/session_builder.dart';
 import 'package:jarz_kitchen/features/planner/rules/fridge_life.dart' show fridgeLifeOk;
-import 'package:jarz_kitchen/features/prep/session_fit.dart' show consumerSessionIndex;
+import 'package:jarz_kitchen/features/prep/session_fit.dart' show consumerSessionIndex, midweekCapFor;
 import 'package:jarz_kitchen/features/shop/shop_aisles.dart';
 import 'package:jarz_kitchen/features/planner/plan_repository.dart';
 import 'package:jarz_kitchen/features/prep/dish_status_service.dart';
@@ -56,6 +56,7 @@ import 'package:jarz_kitchen/features/shop/shopping_generator.dart';
 // Rules: id -> (severity, title). Order = report order.
 // ---------------------------------------------------------------------------------------------
 const rules = <String, (String, String)>{
+  'midweek_over_cap_after_edit': ('P2', 'After a plan edit the session that carries the work runs over its cap with sauce or catch-up work still in it (R3-U4)'),
   // components
   'component_used_before_made': ('P2', 'A dish task coats with a marinade or rub that a later session makes (R3-U1)'),
   'raw_seafood_fridge_over_1_day': ('P1', 'Raw seafood is packed in the fridge for a dinner more than 1 day after it was packed (R3-U2)'),
@@ -478,6 +479,26 @@ Future<void> _checkSessions(String w, WeekCase wc, List<PlannedDish> planned, Pr
       }
     }
   });
+  // R4-B5: the same rule read straight from the dishes' own tasks (no shared helper, no id list): any session task
+  // that coats / kneads / threads / brines a dish with a marinade or rub component
+  final work = RegExp(r'\b(coat|rub|marinat\w*|knead\w*|thread|brine|skewer\w*|slice)\b', caseSensitive: false);
+  for (final p in inLife) {
+    final dish = dishes[p.dishId];
+    if (dish == null) continue;
+    for (final t in decodeList(dish.prepTasksJson, PrepTask.fromJson)) {
+      final idx = sessionKinds.indexOf(t.when);
+      if (idx < 0 || !work.hasMatch(t.title)) continue;
+      for (final r in decodeList(dish.componentsJson, DishComponentRef.fromJson)) {
+        final role = comps[r.componentId]?.role;
+        if (role != 'marinade' && role != 'rub') continue;
+        for (final b in list.batches.where((b) => b.componentId == r.componentId && !b.frozen && !b.atThaw)) {
+          if (sessionKinds.indexOf(b.session) > idx) {
+            fail('component_used_before_made', w, '${dish.name}: "${t.title}" (${t.when}) uses ${b.name}, made in ${b.session}');
+          }
+        }
+      }
+    }
+  }
   for (final k in sessionKinds) {
     final day = sessionDayOf(friday, k, mi);
     final tasks = [...buildSessionTasks(kind: k, sessionDay: day, planned: planned), ...miseSessionTasks(list, k)];
@@ -893,6 +914,10 @@ void _checkProtein(String w, WeekCase wc, List<PlanEntry> entries) {
     }
     if (!offered) {
       fail('protein_fix_none', w, '${issue.message.split('. ').first} (${wc.name})');
+    } else if (!cleared && (day.weekday == DateTime.friday || day.weekday == DateTime.saturday)) {
+      // R4-U6: Friday's cook-fresh dinner and Saturday's chef's night are never swapped by the Fix, so a shortfall there
+      // may stay after the snacks; the screens say to add a snack by hand. The Fix must not have swapped them.
+      if (last != null && last.startsWith('swap')) fail('protein_fix_not_clearing', w, 'the Fix swapped a locked Friday/Saturday dinner: $last');
     } else if (!cleared) {
       fail('protein_fix_not_clearing', w, '${issue.message.split('. ').first}; last fix: $last');
     }
@@ -1184,7 +1209,10 @@ Future<void> _checkLivePaths(String w, WeekCase wc) async {
       final floor = (b.unit == 'g' || b.unit == 'ml') ? 5.0 : 0.5;
       if (short > floor && short >= b.needQty * 0.1 && left > 0) {
         final offered = live.list.batches.any((x) => x.isTopUp && x.componentId == b.componentId && x.frozen == b.frozen);
-        if (!offered) fail('topup_missing', w, '${b.name}: ${left.round()} ${b.unit} made, ${b.needQty.round()} needed, no top-up offered in $eff');
+        // R4-U4: a top-up the session has no room for is named on the "too much for ..." line (or moved to a later session)
+        final named = live.tooMuch.any((n) => b.name.contains(n.name) || n.name.contains(b.name));
+        final movedOn = live.list.moved.any((n) => b.name.contains(n.name) || n.name.contains(b.name));
+        if (!offered && !named && !movedOn) fail('topup_missing', w, '${b.name}: ${left.round()} ${b.unit} made, ${b.needQty.round()} needed, no top-up offered in $eff');
       }
     }
   }
@@ -1238,5 +1266,35 @@ Future<void> _checkLivePaths(String w, WeekCase wc) async {
         if (!b.atThaw && sessionDayOf(friday, b.session, mi).isBefore(late) && !(b.session == eff && isCatchUpSession(friday, eff, mi, late))) b.name
     ];
     if (lost.isNotEmpty) fail('midweek_start_batch_in_past_session', w, '${lost.length} batch(es) stay in a past session on Wednesday: ${lost.take(3).join(', ')}');
+  }
+
+  // ---- C. a plan edit after the Friday tick: the carrying session stays inside its cap (R3-U4)
+  await _loadPlan(wc);
+  final repoC = PrepRepository(db, clock: () => friday);
+  final friC = await repoC.buildAndSave(weekStart: friday, kind: 'friday', reminders: false, now: friday.subtract(const Duration(days: 1)));
+  await _tickAll(repoC, friC);
+  final plannedIds = wc.dinners.values.toSet();
+  final fresh = [
+    for (final d in dishes.values)
+      if (d.mealType == 'dinner' && d.status == 'active' && !plannedIds.contains(d.id) && decodeList(d.componentsJson, DishComponentRef.fromJson).isNotEmpty) d
+  ];
+  if (fresh.length >= 2) {
+    await PlanRepository(db).setSlot(dayOf(5), 'dinner', fresh[0].id);
+    await insertEntry(6, 'dinner', fresh[1].id);
+    final nowC = sessionDayOf(friday, 'midweek', mi);
+    final effC = effectiveNextKind(friday, mi, nowC);
+    if (effC != null && effC != 'friday') {
+      final live = await repoC.liveSession(friday, effC, now: nowC);
+      final cap = midweekCapFor(live.planned, sessionDayOf(friday, 'midweek', mi));
+      final over = overrunOf(effC, live.result, capMin: cap);
+      if (over > 0 && live.result.tasks.any((t) => t.key.startsWith('component:') && t.key != 'component:cmp-labels')) {
+        fail('midweek_over_cap_after_edit', w, '$effC runs $over min over its cap ($cap) after a swap and an added dinner, with ${live.result.tasks.where((t) => t.key.startsWith('component:')).length} sauce tasks in it');
+      }
+      // the banner is read from the final list: every "moved away" note names a batch that is not in the list
+      final snapNames = live.list.forSession(effC).map((b) => b.name).toSet();
+      for (final m in live.list.moved) {
+        if (m.from == effC && m.to != effC && snapNames.contains(m.name)) fail('midweek_over_cap_after_edit', w, '"${m.name}" is said to move from $effC to ${m.to} but is still in the $effC list');
+      }
+    }
   }
 }

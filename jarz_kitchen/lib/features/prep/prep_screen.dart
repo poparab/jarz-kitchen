@@ -468,7 +468,7 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
 const _prepTimerPrefix = 'Prep: ';
 
 /// The tasks "Next up" can list, and so the tasks "N of M done" counts: passive rows (rest, set, brine) are left out.
-List<ScheduledTask> progressTasks(List<ScheduledTask> tasks) => [for (final t in tasks) if (t.kind != 'passive') t];
+List<ScheduledTask> progressTasks(List<ScheduledTask> tasks) => countedTasks(tasks);
 
 /// Label of a prep timer; also how a task finds its own running timer.
 String prepTimerLabel(String title) => '$_prepTimerPrefix$title';
@@ -578,6 +578,16 @@ class _Summary extends StatelessWidget {
     ].join(' ');
   }
 
+  /// R3-U4: work the session could not take inside its cap, named with minutes (it is not in the task list).
+  String _tooMuchText(BuildContext context) {
+    final ar = context.isArabic;
+    final names = fmtList(context, [for (final m in mise.tooMuch) '${_name(context, m)} (${m.minutes} ${context.tr('min', 'د')})']);
+    final day = _sessionName(context, kind);
+    return ar
+        ? 'أكتر من اللي يلحق في $day، مش في القائمة: $names. اعملها قبل ما تحتاجها أو عدّي عنها.'
+        : 'Too much for ${_sessionName(context, kind)}, not in this list: $names. Make it before you need it or skip it.';
+  }
+
   /// Why this session holds a second batch of something already made earlier in the week, and which
   /// marinades are mixed on the cook day instead of in a prep session.
   List<String> _reasonLines(BuildContext context) {
@@ -653,6 +663,16 @@ class _Summary extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: AppSpace.xs),
               child: Text(_movedText(context), style: theme.textTheme.bodyMedium),
+            ),
+          for (final n in mise.nightBefore)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.xs),
+              child: Text('${_name(context, n)} (${n.minutes} ${context.tr('min', 'د')})', key: const Key('prep-night-before'), style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+            ),
+          if (mise.tooMuch.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.xs),
+              child: Text(_tooMuchText(context), key: const Key('prep-too-much'), style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
             ),
           for (final line in _reasonLines(context))
             Padding(
@@ -776,9 +796,9 @@ class _Gantt extends StatelessWidget {
                   const SizedBox(width: _labelW),
                   SizedBox(width: width, height: 20, child: Stack(children: ticks)),
                 ]),
-                lane(context.tr('Abdelrahman', 'عبد الرحمن'), AppColors.him, him),
+                lane(personLabelById(context, 'him'), AppColors.him, him),
                 const Divider(height: 8),
-                lane(context.tr('Reem', 'ريم'), AppColors.her, her),
+                lane(personLabelById(context, 'her'), AppColors.her, her),
                 const Divider(height: 8),
                 lane(context.tr('Waiting', 'استنى'), Colors.brown, app, appliances: true),
               ]),
@@ -961,8 +981,8 @@ class _Agenda extends StatelessWidget {
     final ar = context.isArabic;
     final rows = [...tasks]..sort((a, b) => a.startMin != b.startMin ? a.startMin.compareTo(b.startMin) : a.key.compareTo(b.key));
     String whoName(ScheduledTask t) => switch (t.who) {
-          'her' => context.tr('Reem', 'ريم'),
-          _ => context.tr('Abdelrahman', 'عبد الرحمن'),
+          'her' => personLabelById(context, 'her'),
+          _ => personLabelById(context, 'him'),
         };
     String kindName(ScheduledTask t) => switch (t.kind) {
           'oven' => context.tr('oven', 'الفرن'),
@@ -1032,7 +1052,7 @@ class _NextUp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget section(String label, String who) {
-      final mine = progressTasks(tasks).where((t) => t.who == who && !(done[t.key] ?? false)).toList()
+      final mine = tasks.where((t) => t.kind != 'passive').where((t) => t.who == who && !(done[t.key] ?? false)).toList()
         ..sort((a, b) => a.startMin.compareTo(b.startMin));
       return Card(
         child: Padding(
@@ -1049,7 +1069,7 @@ class _NextUp extends StatelessWidget {
       );
     }
 
-    return Column(children: [section(context.tr('Abdelrahman', 'عبد الرحمن'), 'him'), const SizedBox(height: AppSpace.s), section(context.tr('Reem', 'ريم'), 'her')]);
+    return Column(children: [section(personLabelById(context, 'him'), 'him'), const SizedBox(height: AppSpace.s), section(personLabelById(context, 'her'), 'her')]);
   }
 }
 
@@ -1091,7 +1111,7 @@ class _ByDish extends StatelessWidget {
         Card(
           child: ExpansionTile(
             title: Text(id == 'session' ? context.tr('Whole session', 'الجلسة كلها') : id == 'component' ? context.tr('Weekly mise (sauces, pickles, rubs)', 'تجهيزات الأسبوع (صوصات ومخللات وتتبيلات)') : (names[id] ?? id)),
-            subtitle: Text(context.tr('${groups[id]!.where((t) => done[t.key] ?? false).length} of ${groups[id]!.length} done', 'تم ${groups[id]!.where((t) => done[t.key] ?? false).length} من ${groups[id]!.length}')),
+            subtitle: Text(context.tr('${countedTasks(groups[id]!).where((t) => done[t.key] ?? false).length} of ${countedTasks(groups[id]!).length} done', 'تم ${countedTasks(groups[id]!).where((t) => done[t.key] ?? false).length} من ${countedTasks(groups[id]!).length}')), // R4-U1: the same count as the header
             children: [
               for (final t in groups[id]!)
                 _TaskTile(task: t, done: done[t.key] ?? false, start: start, onTap: () => onTap(t.key), onInfo: batches.containsKey(t.key) ? () => onInfo(t) : null, onTimer: onTimer, timerRunning: timerRunning(t)),

@@ -95,6 +95,9 @@ class Need {
   final double? qty; // null = "some" (no quantity known)
   final String unit; // '' when unknown
   final String shop;
+
+  /// Needed only after the shopping was (partly) done: stored with [addedAfterShoppingNote] (R3-U3).
+  final bool after;
   const Need({
     required this.key,
     this.ingredientId,
@@ -103,8 +106,18 @@ class Need {
     this.qty,
     required this.unit,
     required this.shop,
+    this.after = false,
   });
+
+  Need copyWith({double? qty, bool? after}) =>
+      Need(key: key, ingredientId: ingredientId, name: name, nameAr: nameAr, qty: qty ?? this.qty, unit: unit, shop: shop, after: after ?? this.after);
 }
+
+/// The note stored on a shopping row that was added after the week's shopping started; the Shop screen shows these
+/// in their own "Added after shopping" group.
+const addedAfterShoppingNote = 'added-after-shopping';
+
+bool isAddedAfterShopping(ShoppingItem i) => i.note == addedAfterShoppingNote;
 
 class GeneratedList {
   final List<Need> needs;
@@ -374,25 +387,57 @@ class MergePlan {
 }
 
 /// Manual items are never touched; ticked generated items are kept even if no longer needed.
+///
+/// R3-U3: once any generated row is ticked (the shopping started), what the plan needs beyond it is a separate
+/// row marked [addedAfterShoppingNote]: a new ingredient is inserted marked, and when an already bought row's
+/// need grew, only the difference becomes a marked row (the bought row keeps what was bought, nothing is bought twice).
 MergePlan planMerge(List<ShoppingItem> existing, List<Need> needs) {
-  final generated = <String, ShoppingItem>{};
-  for (final i in existing.where((i) => !i.deleted && !i.manual)) {
-    generated.putIfAbsent(itemKey(i.ingredientId, i.name, i.unit), () => i);
+  final rows = [for (final i in existing) if (!i.deleted && !i.manual) i];
+  final started = rows.any((i) => i.checked);
+  final base = <String, ShoppingItem>{};
+  final delta = <String, ShoppingItem>{};
+  for (final i in rows) {
+    final k = itemKey(i.ingredientId, i.name, i.unit);
+    if (isAddedAfterShopping(i)) {
+      delta.putIfAbsent(k, () => i);
+    } else {
+      base.putIfAbsent(k, () => i);
+    }
   }
   final insert = <Need>[];
   final update = <String, Need>{};
   final matched = <String>{};
   for (final n in needs) {
-    final hit = generated[n.key];
-    if (hit == null) {
-      insert.add(n);
+    final b = base[n.key];
+    final d = delta[n.key];
+    if (b == null && d == null) {
+      insert.add(started ? n.copyWith(after: true) : n);
+      continue;
+    }
+    if (b == null) {
+      // only the marked row is left (the base row was removed): it carries the whole need
+      update[d!.id] = n.copyWith(after: true);
+      matched.add(d.id);
+      continue;
+    }
+    matched.add(b.id);
+    final bought = b.checked && n.qty != null && b.qty != null && n.qty! > b.qty! + (n.unit == 'g' || n.unit == 'ml' ? 5 : 0.5);
+    if (!bought) {
+      update[b.id] = n;
+      if (d != null) matched.remove(d.id); // folded back into the base row, dropped below
+      continue;
+    }
+    // bought already: the base row keeps what was bought; the rest is a marked row
+    final rest = n.qty! - b.qty!;
+    if (d != null) {
+      update[d.id] = n.copyWith(qty: rest, after: true);
+      matched.add(d.id);
     } else {
-      update[hit.id] = n;
-      matched.add(hit.id);
+      insert.add(n.copyWith(qty: rest, after: true));
     }
   }
   final delete = [
-    for (final i in existing.where((i) => !i.deleted && !i.manual))
+    for (final i in rows)
       if (!matched.contains(i.id) && !i.checked) i.id,
   ];
   return MergePlan(insert, update, delete);

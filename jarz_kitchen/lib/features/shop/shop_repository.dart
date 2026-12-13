@@ -112,6 +112,7 @@ class ShopRepository {
               ingredientId: Value(n.ingredientId),
               qty: Value(n.qty),
               unit: Value(n.unit.isEmpty ? null : n.unit),
+              note: Value(n.after ? addedAfterShoppingNote : null),
               updatedAt: Value(now),
             ));
       }
@@ -120,6 +121,7 @@ class ShopRepository {
           qty: Value(e.value.qty),
           unit: Value(e.value.unit.isEmpty ? null : e.value.unit),
           shop: Value(e.value.shop),
+          note: Value(e.value.after ? addedAfterShoppingNote : null),
           updatedAt: Value(now),
         ));
       }

@@ -28,6 +28,24 @@ DateTime _d(DateTime d) => DateTime(d.year, d.month, d.day);
 /// Raw fish, shrimp and seafood: 1 day in the fridge, whatever a dish note says (trying-to-conceive food safety, R3-U2).
 bool isRawSeafood(String? proteinType) => const {'fish', 'shrimp', 'seafood'}.contains((proteinType ?? '').toLowerCase());
 
+/// What the card offers for a raw seafood bag that is not in the freezer (R4-B7).
+enum RawSeafoodAction { none, freeze, discard }
+
+/// Raw seafood outside the freezer: past its use-by it is binned, never frozen; one that still has a dinner (a cook day)
+/// is cooked, not frozen; only a spare (no dinner needs it) that is still within its use-by is frozen today.
+RawSeafoodAction rawSeafoodAction(FreezerBag bag, DateTime today) {
+  if (bag.deleted || !bagIsActive(bag) || !isRawSeafood(bag.protein)) return RawSeafoodAction.none;
+  if (bag.location == 'freezer' && bag.status == 'frozen') return RawSeafoodAction.none;
+  final t = DateTime(today.year, today.month, today.day);
+  final by = bag.useBy == null ? null : DateTime(bag.useBy!.year, bag.useBy!.month, bag.useBy!.day);
+  if (by != null && by.isBefore(t)) return RawSeafoodAction.discard;
+  if (bag.cookDay != null) return RawSeafoodAction.none;
+  return RawSeafoodAction.freeze;
+}
+
+/// Note on a raw seafood spare that is already past its use-by.
+const pastUseByNote = 'Past its use-by: discard';
+
 int fridgeShelfDays(String? proteinType, {int? keepsDaysFridge}) {
   if (isRawSeafood(proteinType)) return 1;
   if (keepsDaysFridge != null && keepsDaysFridge > 0) return keepsDaysFridge;
@@ -442,7 +460,8 @@ List<BagFix> planBagFixes(
     }
     // 2) any other spare of the same dish for a dinner still without a bag
     for (final day in [...open[dish]!]..sort()) {
-      final any = mine.where((b) => !spent.contains(b.id) && bagServesDay(b, day, today));
+      // R4-B11: only a dinner of the spare's own prep week (a spare never silently becomes a dinner weeks away)
+      final any = mine.where((b) => !spent.contains(b.id) && bagServesDay(b, day, today) && daysBetweenDates(_d(spareFrom[b.id]!), day).abs() <= 6);
       if (any.isNotEmpty) link(any.first, day);
     }
   }

@@ -69,6 +69,9 @@ ProteinFix? planProteinFix({
   required List<Person> people,
   bool Function(Dish)? allowed,
   bool sameTypeOnly = false,
+
+  /// The auto-plan draws its own Friday and Saturday dinners with this function; the Fix a person taps never does (R4-U6).
+  bool allowFriSat = false,
 }) {
   final d0 = dateOnly(day);
   final person = people.where((p) => p.id == personId).firstOrNull;
@@ -99,14 +102,14 @@ ProteinFix? planProteinFix({
       // no single snack closes it: a higher-protein dinner swap if that does better, else the strongest snack as a first step
       final strongest = ([...ranked]..sort((a, b) => snackP(b).compareTo(snackP(a)))).first;
       final after = (gap - snackP(strongest)).clamp(0, double.infinity).toDouble();
-      final swap = _anySwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer, sameTypeOnly);
+      final swap = _anySwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer, sameTypeOnly, allowFriSat);
       if (swap != null && swap.remainingShortG < after - 0.5) return swap;
       return ProteinFix(day: d0, personId: personId, snack: strongest, remainingShortG: after);
     }
   }
 
   // 2. a higher-protein dinner: the same protein type first, then (unless [sameTypeOnly]) any type
-  final swap = _anySwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer, sameTypeOnly);
+  final swap = _anySwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer, sameTypeOnly, allowFriSat);
   if (swap != null) return swap;
 
   // 3. nothing else helps: a stronger snack than the one already planned
@@ -130,24 +133,30 @@ ProteinFix? planProteinFixAvoiding({
   required Set<String> avoid,
   bool Function(Dish)? allowed,
   bool sameTypeOnly = false,
+  bool allowFriSat = false,
 }) {
   ProteinFix? plan(bool Function(Dish)? a) => planProteinFix(
-      day: day, personId: personId, weekEntries: weekEntries, dishes: dishes, people: people, allowed: a, sameTypeOnly: sameTypeOnly);
+      day: day, personId: personId, weekEntries: weekEntries, dishes: dishes, people: people, allowed: a, sameTypeOnly: sameTypeOnly, allowFriSat: allowFriSat);
   if (avoid.isEmpty) return plan(allowed);
-  return plan((d) => !avoid.contains(d.id) && (allowed?.call(d) ?? true)) ?? plan(allowed);
+  final first = plan((d) => !avoid.contains(d.id) && (allowed?.call(d) ?? true));
+  if (first != null && first.remainingShortG <= 0.5) return first;
+  // R4-B9: a partial fix (still short) gives way to one that last week's dishes make possible and that leaves less short
+  final second = plan(allowed);
+  if (first == null) return second;
+  return second != null && second.remainingShortG < first.remainingShortG - 0.5 ? second : first;
 }
 
 ProteinFix? _anySwap(DateTime d0, String personId, Person person, List<PlanEntry> dayEntries, List<PlanEntry> weekEntries,
-    Map<String, Dish> byId, List<Dish> dishes, bool Function(Dish)? allowed, bool forHer, bool sameTypeOnly) {
-  final same = _bestSwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer);
+    Map<String, Dish> byId, List<Dish> dishes, bool Function(Dish)? allowed, bool forHer, bool sameTypeOnly, bool allowFriSat) {
+  final same = _bestSwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer, allowFriSat: allowFriSat);
   if (same != null || sameTypeOnly) return same;
-  return _bestSwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer, anyType: true);
+  return _bestSwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer, anyType: true, allowFriSat: allowFriSat);
 }
 
 /// The dinner swap that leaves this person least short. With [snackAssumed] the comparison counts
 /// that snack on top (the "swap, then snack" plan), otherwise the day as planned.
 ProteinFix? _bestSwap(DateTime d0, String personId, Person person, List<PlanEntry> dayEntries, List<PlanEntry> weekEntries,
-    Map<String, Dish> byId, List<Dish> dishes, bool Function(Dish)? allowed, bool forHer, {Dish? snackAssumed, bool anyType = false}) {
+    Map<String, Dish> byId, List<Dish> dishes, bool Function(Dish)? allowed, bool forHer, {Dish? snackAssumed, bool anyType = false, bool allowFriSat = false}) {
   final base = snackAssumed == null ? dayEntries : [...dayEntries, _fake(d0, 'snack', snackAssumed.id)];
   final before = proteinShortfall(base, byId, person);
   if (before == null) return null;
@@ -155,14 +164,16 @@ ProteinFix? _bestSwap(DateTime d0, String personId, Person person, List<PlanEntr
   final curDish = cur == null ? null : byId[cur.dishId];
   if (cur == null || curDish == null) return null;
   final used = {for (final e in weekEntries) if (e.slot == 'dinner' && e.dishId != null && !e.deleted) e.dishId!};
-  final weeknight = d0.weekday != DateTime.friday && d0.weekday != DateTime.saturday;
+  // R4-U6: Friday's dinner cooks itself during the prep and Saturday is chef's night: the fix never swaps either
+  final friSat = d0.weekday == DateTime.friday || d0.weekday == DateTime.saturday;
+  if (friSat && !allowFriSat) return null;
   double plateP(Dish d) => forHer ? herPlate(d).proteinG : himPlate(d).proteinG;
   ProteinFix? bestFix;
   var bestAfter = before;
   for (final d in dishes) {
     if (d.mealType != 'dinner' || (!anyType && d.proteinType != curDish.proteinType) || used.contains(d.id)) continue;
     if (!_okStatus.contains(d.status) || !(allowed?.call(d) ?? true)) continue;
-    if (weeknight && !(d.difficulty == 'easy' && (d.activeMin ?? 0) <= 20)) continue;
+    if (!friSat && !(d.difficulty == 'easy' && (d.activeMin ?? 0) <= 20)) continue;
     if (plateP(d) < plateP(curDish) + 3) continue;
     final swapped = [for (final e in base) if (e.id != cur.id) e, _fake(d0, 'dinner', d.id)];
     final after = proteinShortfall(swapped, byId, person) ?? 0.0;

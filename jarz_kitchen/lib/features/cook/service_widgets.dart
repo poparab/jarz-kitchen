@@ -1,5 +1,6 @@
 // Shared pieces of a dish's service card (Pull -> Fire -> Finish + her plate), used by Cook mode
 // and by the Today screen so there is exactly one rendering.
+import '../../core/service_card_of.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -12,7 +13,7 @@ import '../../core/l10n/fmt.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart' show dateOnly;
-import '../prep/at_thaw.dart' show atThawComponentIds;
+import '../prep/at_thaw.dart' show atThawComponentIds, marinadeIsInBag;
 import '../track/track_widgets.dart' show personLabelOf;
 import '../prep/prep_list.dart' show MiseComponent;
 import 'cook_timer.dart';
@@ -47,11 +48,12 @@ IconData serviceApplianceIcon(String? a) => switch (a) {
     };
 
 /// Why a pull item may have no prepped batch (W3-01): only [fromPrep] is a real shortage.
-enum PullNeed { fromPrep, atThaw, makeFresh, madeTonight, notPlanned }
+enum PullNeed { fromPrep, atThaw, makeFresh, madeTonight, notPlanned, inBag }
 
 /// Decides what a pull line expects from stock.
 /// - [PullNeed.notPlanned]: the dish is not on the plan for [cookDay] (opened from the Library), so
 ///   there is no stock plan to check against.
+/// - [PullNeed.inBag]: the marinade is already on the protein in its bag (frozen or fridged with it): no jar to pull.
 /// - [PullNeed.atThaw]: the item is a marinade mixed on the cook day (at-thaw rule).
 /// - [PullNeed.makeFresh]: one of the dish's own steps makes the component on the cook day.
 /// - otherwise [PullNeed.fromPrep]: it should be a prepped batch in the fridge.
@@ -65,9 +67,11 @@ PullNeed pullNeedFor({
   final id = item.componentId;
   if (id == null) return PullNeed.fromPrep;
   if (!plannedOnCookDay) return PullNeed.notPlanned;
+  final comp = components[id];
+  if (comp != null && marinadeIsInBag(dish: dish, c: comp, cookDay: cookDay)) return PullNeed.inBag;
   // One at-thaw rule for Prep, Today and Cook (prep/at_thaw.dart).
   if (atThawComponentIds(dish: dish, components: components, cookDay: dateOnly(cookDay)).contains(id)) return PullNeed.atThaw;
-  final card = ServiceCard.parse(dish.serviceJson);
+  final card = serviceCardOf(dish);
   final makes = card.fire.any((f) => f.makesComponentId == id) ||
       decodeList(dish.stepsJson, CookStep.fromJson).any((s) => s.makesComponentId == id);
   if (makes) return PullNeed.makeFresh;
@@ -99,7 +103,7 @@ String timerLabelText(BuildContext c, {String? label, String? labelAr, required 
       PullNeed.atThaw => (text: c.tr('Mixed when the protein thaws', 'بتتخلط وقت فك البروتين'), missing: false),
       PullNeed.makeFresh => (text: c.tr('Made fresh while cooking', 'بتتعمل طازة وانت بتطبخ'), missing: false),
       PullNeed.madeTonight => (text: c.tr('Made in tonight\'s prep (tick it in Prep when it is made)', 'بتتعمل في تحضير الليلة (علّمها في التحضير لما تخلص)'), missing: false),
-      PullNeed.notPlanned => null,
+      PullNeed.notPlanned || PullNeed.inBag => null,
     };
   }
   // Latin digits and Arabic unit words in both languages (fmtDate / fmtQty), never a mix of digit systems.

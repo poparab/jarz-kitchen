@@ -1,6 +1,6 @@
 // Pure formatting: quantities, share text (English / Arabic), spend summary.
 import '../../core/db/database.dart';
-import 'shopping_generator.dart' show normName;
+import 'shopping_generator.dart' show normName, isAddedAfterShopping;
 import '../../core/providers.dart' show addDays;
 
 const shopLabelsEn = {
@@ -71,6 +71,11 @@ String rangeLabel(DateTime weekStart) {
 String? arabicNameFor(ShoppingItem i, Map<String, String> namesAr) =>
     (i.ingredientId != null ? namesAr[i.ingredientId] : null) ?? namesAr['n:${normName(i.name)}'];
 
+String _noteText(ShoppingItem i, bool ar) {
+  if (isAddedAfterShopping(i)) return ar ? ' (اتضاف بعد الشراء)' : ' (added after shopping)';
+  return (i.note ?? '').isEmpty ? '' : ' (${i.note})';
+}
+
 /// WhatsApp-ready text for one shop. Unchecked items only (what is still to buy).
 String buildShareText({
   required String shop,
@@ -88,13 +93,13 @@ String buildShareText({
     for (final i in list) {
       final name = arabicNameFor(i, namesAr) ?? i.name;
       final q = formatQty(i.qty, i.unit, arabic: true);
-      b.writeln('\u200F• $name${q.isEmpty ? '' : ' - $q'}${(i.note ?? '').isEmpty ? '' : ' (${i.note})'}');
+      b.writeln('\u200F• $name${q.isEmpty ? '' : ' - $q'}${_noteText(i, true)}');
     }
   } else {
     b.writeln('${shopLabelsEn[shop] ?? shop} - shopping list (${weekLabel(weekStart)})');
     for (final i in list) {
       final q = formatQty(i.qty, i.unit);
-      b.writeln('- ${i.name}${q.isEmpty ? '' : ': $q'}${(i.note ?? '').isEmpty ? '' : ' (${i.note})'}');
+      b.writeln('- ${i.name}${q.isEmpty ? '' : ': $q'}${_noteText(i, false)}');
     }
   }
   return b.toString().trimRight();

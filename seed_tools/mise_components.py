@@ -65,6 +65,11 @@ def _finish(comp, **kw):
     ce, ca = CONT[cont] if isinstance(cont, str) else cont
     c['prep'] = {'activeMin': act, 'passiveMin': pas, 'resource': res, 'who': who,
                  'finishSteps': ST(kw.get('fsteps', [])), 'container': ce, 'containerAr': ca}
+    if kw.get('soak'):
+        # passiveMin is a soak done the night BEFORE the session (dried beans): no rest row after the hands work,
+        # a "night before" task of the session instead (R3-U6)
+        assert pas >= 240, (c['id'], pas)
+        c['prep']['soakBefore'] = True
     c['freezerDays'] = kw.get('frz') if c['freezable'] else None
     c['yieldUnit'] = kw.get('yu', 'g')
     c['yieldQty'] = kw.get('yld') or round(_sum_yield(c['ingredients']))
@@ -237,7 +242,7 @@ def existing():
         fin='lemon-juice 10', fsteps=[('Squeeze a little lemon over the top just before serving.', 'اعصر شوية ليمون فوقه قبل التقديم.')])
     fix('cmp-brasa-marinade', keeps=4, frz=60, yld=76, cont='bag', notes='Garlic in oil, no acid: 4 days fridge or freeze flat; add 30 g lime juice at thaw.')
     fix('cmp-kababgy-lamb-marinade', keeps=2, yld=155)
-    fix('cmp-baba-ghanoug', keeps=2, yld=640, prep=(10, 30, 'oven', 'either'), notes='Roasted eggplant dip; short life, make it Friday for Saturday chef\'s night.')
+    fix('cmp-baba-ghanoug', keeps=2, yld=640, prep=(5, 20, 'oven', 'either'), notes='Roasted eggplant dip; short life, make it Friday for Saturday chef\'s night.')
     fix('cmp-alexandrian-soup-base', keeps=4, frz=90, yld=2000, yu='ml', prep=(20, 25, 'burner', 'him'), cont='tub')
     fix('cmp-joojeh-marinade', keeps=3, frz=60, cont='bag', yld=201, drop=['ing-lemon-juice'],
         steps=[('Bloom the saffron in hot water.', 'فتّح الزعفران في مية سخنة.'),

@@ -40,7 +40,7 @@ def components(new):
         [('Soak the dry fava beans overnight, drain well.', 'انقع الفول الناشف ليلة وصفّيه كويس.'),
          ('Grind coarse in a food processor with the herbs, onion, garlic and spices; no water, no baking soda needed for the air fryer.', 'اطحنه خشن في محضّر الطعام مع الأعشاب والبصل والثوم والتوابل؛ من غير مية.'),
          ('Shape 24 patties, freeze flat on a tray, then bag. Fridge 2 days raw, freezer 60 days. Cook straight from frozen.', 'شكّل 24 قرص وجمّدهم مسطّحين على صينية وبعدين كيّسهم. التلاجة يومين وني، الفريزر 60 يوم. اطبخهم على طول من الفريزر.')],
-        frz=60, yld=900, prep=(25, 480, 'hands', 'her'), cont='bag', notes='Raw patties go into the air fryer frozen: 190 C, 10 min.')
+        frz=60, yld=900, prep=(25, 480, 'hands', 'her'), soak=True, cont='bag', notes='Raw patties go into the air fryer frozen: 190 C, 10 min.')
     new('cmp-burrito-beef-filling', 'Burrito beef filling', 'حشوة بريتو لحمة', 'base', 4,
         'beef-mince 500; onion 100; garlic 8; cumin 4; smoked-paprika 4; tomato-paste 20; bell-pepper 100; olive-oil 10; salt 5',
         [('Soften the onion and pepper in the oil 5 min, add garlic and spices 1 min.', 'سوّي البصل والفلفل في الزيت 5 دقايق وضيف الثوم والتوابل دقيقة.'),

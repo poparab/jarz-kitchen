@@ -361,6 +361,17 @@ String stripMoveClause(String text) {
   return rest.isEmpty ? '' : rest[0].toUpperCase() + rest.substring(1);
 }
 
+/// True when the marinade [c] of [dish] goes into the bag ON the protein (made on prep day, frozen or fridged with it):
+/// a freezable marinade of a freezable dish whose whole mixing does not move to the cook day. Its jar is not pulled
+/// at cook time (only its held-back acid is added at thaw), so the pull list leaves it out (R3-U9).
+bool marinadeIsInBag({required Dish dish, required MiseComponent c, required DateTime cookDay, DateTime? sessionDay}) {
+  if (c.role != 'marinade' || !c.freezable || !FreezerInfo.parse(dish.freezerJson).freezable) return false;
+  final day = dateOnly(cookDay);
+  final session = dateOnly(sessionDay ?? prepWeekStart(cookDay));
+  final windowPassed = decodeList(dish.prepTasksJson, PrepTask.fromJson).any((t) => pastWindow(t, day, session));
+  return !needIsAtThaw(c, _daysBetween(day, session), windowPassed: windowPassed);
+}
+
 /// Component ids of [dish] that are mixed or finished at thaw on [cookDay] (the pull list shows them as
 /// "mixed when the protein thaws", never as a missing prepped batch).
 Set<String> atThawComponentIds({

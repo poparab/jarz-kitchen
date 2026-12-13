@@ -1,4 +1,5 @@
 // Planner extras: "This week's house sauces" chips and the breakfast flags line.
+import '../../core/l10n/person_names.dart' show personLabelById;
 import 'package:drift/drift.dart' show BooleanExpressionOperators;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -133,8 +134,8 @@ class BreakfastFlagsRow extends ConsumerWidget {
             const SizedBox(width: 6),
             Expanded(
               child: Text(f.startsWith('egg:')
-                  ? context.tr('${f.substring(4)} has egg and Reem limits eggs.', '${f.substring(4)} فيه بيض وريم بتقلل البيض.')
-                  : context.tr('${f.substring(8)} is for Abdelrahman only, not a shared breakfast.', '${f.substring(8)} لعبد الرحمن بس، مش فطار مشترك.')),
+                  ? context.tr('${f.substring(4)} has egg and ${personLabelById(context, 'her')} limits eggs.', '${f.substring(4)} فيه بيض و${personLabelById(context, 'her')} بتقلل البيض.')
+                  : context.tr('${f.substring(8)} is for ${personLabelById(context, 'him')} only, not a shared breakfast.', '${f.substring(8)} لـ${personLabelById(context, 'him')} بس، مش فطار مشترك.')),
             ),
           ]),
       ]),

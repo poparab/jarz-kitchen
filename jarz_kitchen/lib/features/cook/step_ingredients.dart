@@ -128,8 +128,20 @@ String stepTextFor(CookStep step, {required bool arabic}) =>
 /// step names; when the step names neither, each card says its group, so nobody adds the salad's
 /// share to the kofta. Repeats within one group are merged.
 List<IngredientLine> stepQuantityLines(String stepText, List<IngredientLine> rawLines) {
-  final matched = matchStepIngredients(stepText, rawLines);
+  final matched = [...matchStepIngredients(stepText, rawLines)];
   final hay = ' ${_normText(stepText)} ';
+  // R4-U3: a step that works "the meat" / "the steaks" names the protein by its kind, not by the line's own name;
+  // and a step that names a recipe group ("stir the chimichurri") needs every line of that group.
+  if (RegExp(r' (meat|steaks?|beef|lamb|chicken|fish|fillets?|shrimp|protein|chops|kebabs?|kofta|wings|thighs?|skewers) ').hasMatch(hay)) {
+    final protein = rawLines.where((l) => (l.group ?? '').trim().toLowerCase() == 'protein' && (l.qty ?? 0) >= 300).toList()
+      ..sort((a, b) => (b.qty ?? 0).compareTo(a.qty ?? 0));
+    if (protein.isNotEmpty && !matched.any((l) => identical(l, protein.first))) matched.insert(0, protein.first);
+  }
+  for (final l in rawLines) {
+    final g = _normText(l.group ?? '');
+    // "stir the chimichurri", "mix the dressing": a verb that makes the group (not "grill the kofta", "serve over the salad")
+    if (g.length >= 5 && g != 'protein' && RegExp(' (stir|mix|whisk|blend|chop|combine|toss|make|prepare) (the )?${RegExp.escape(g)} ').hasMatch(hay) && !matched.any((m) => identical(m, l))) matched.add(l);
+  }
   final byKey = <String, List<IngredientLine>>{};
   for (final l in matched) {
     byKey.putIfAbsent(lineKey(l), () => []).add(l);

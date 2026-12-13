@@ -1,4 +1,5 @@
 // Today: the home screen. One glance = what to cook, what to move, what to log.
+import '../../core/l10n/person_names.dart' show personLabelById;
 import '../../core/widgets/snack_on_navigation.dart' show showUndoSnackBar;
 import '../freezer/freezer_logic.dart' show tomorrowProteinNote;
 import '../freezer/freezer_repository.dart' show freezerBagsProvider;
@@ -73,6 +74,7 @@ class TodayScreen extends ConsumerWidget {
       _RateCard(person: person),
       const _MoveBagCard(),
       const NightBeforeCard(),
+      const SoakTonightCard(),
       const AtThawCard(),
       const UseFirstCard(),
       const MidweekPrepCard(),
@@ -615,7 +617,7 @@ class _PrepDayCard extends ConsumerWidget {
       final start = sum.startAt == null ? '' : context.tr(' Starts ${fmtTime(context, sum.startAt!)}.', ' بيبدأ ${fmtTime(context, sum.startAt!)}.');
       final left = sum.taskCount - sum.doneCount;
       body = '${prepSummaryText(context, sum, nounEn: sum.doneCount > 0 ? 'jobs, $left left' : 'jobs', nounAr: sum.doneCount > 0 ? 'شغلانة، فاضل $left' : 'شغلانة')}.$start'
-          '${friday ? context.tr(' Reem preps and packs, Abdelrahman cooks.', ' ريم بتجهّز وتعبّي وعبد الرحمن بيطبخ.') : ''}';
+          '${friday ? context.tr(' ${personLabelById(context, 'her')} preps and packs, ${personLabelById(context, 'him')} cooks.', ' ${personLabelById(context, 'her')} بتجهّز وتعبّي و${personLabelById(context, 'him')} بيطبخ.') : ''}';
     }
     return SectionCard(
       title: friday ? context.tr('Prep night', 'ليلة التجهيز') : (sum != null && sum.isEmpty ? context.tr('Chef\'s night', 'ليلة الشيف') : context.tr('Short prep, then chef\'s night', 'تجهيز خفيف وبعدين ليلة الشيف')),

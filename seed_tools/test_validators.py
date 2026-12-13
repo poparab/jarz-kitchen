@@ -174,6 +174,34 @@ class RuleFixtures(unittest.TestCase):
         rest = dish(steps=[{'text': 'Salt the steaks, sear 3 min per side. Rest 5 min.', 'minutes': 11}])
         self.assertFalse(run(V.rule_step_timer_text, dishes=[rest]))
 
+    def test_component_cook_min(self):
+        p = {'activeMin': 10, 'passiveMin': 30, 'resource': 'oven', 'who': 'either', 'finishSteps': [], 'container': 'a', 'containerAr': 'ب'}
+        bad = comp(steps=[{'text': 'Air-fry the whole eggplant 200 C for 25 min.'}], prep=p)
+        self.assertTrue(run(V.rule_component_cook_min, comps=[bad]))
+        ok = comp(steps=[{'text': 'Air-fry the whole eggplant 200 C for 25 min.'}], prep=dict(p, activeMin=5, passiveMin=20))
+        self.assertFalse(run(V.rule_component_cook_min, comps=[ok]))
+        marinated = comp(steps=[{'text': 'Marinate 2 h, then roast 16 min.'}], prep=dict(p, passiveMin=120))
+        self.assertFalse(run(V.rule_component_cook_min, comps=[marinated]))
+
+    def test_no_dev_notes(self):
+        bad = dish(steps=[{'text': 'Take the meat out 20 min early. (the setout task does this while the pan heats)'}])
+        self.assertTrue(run(V.rule_no_dev_notes, dishes=[bad]))
+        self.assertFalse(run(V.rule_no_dev_notes, dishes=[dish(steps=[{'text': 'Rest the steak (3 min), then slice.'}])]))
+
+    def test_component_name_ar(self):
+        self.assertTrue(run(V.rule_component_name_ar, comps=[comp(nameAr='Garlic yogurt')]))
+        self.assertFalse(run(V.rule_component_name_ar, comps=[comp(nameAr='زبادي بالثوم')]))
+
+    def test_label_note_ar(self):
+        d = dish(freezer={'freezable': True, 'labelNote': 'Adana logs \u00b7 6 \u00d7 125 g \u00b7 him 4, her 2'})
+        self.assertTrue(run(V.rule_label_note_ar, dishes=[d]))
+        d['freezer']['labelNoteAr'] = 'أصابع أضنة \u00b7 6 \u00d7 125 جم'
+        self.assertFalse(run(V.rule_label_note_ar, dishes=[d]))
+
+    def test_arabic_spelling(self):
+        self.assertTrue(run(V.rule_arabic_dish_spelling, dishes=[dish(nameAr='جوجه \u06a9باب')]))
+        self.assertFalse(run(V.rule_arabic_dish_spelling, dishes=[dish(nameAr='جوجه كباب')]))
+
     def test_variant_tags(self):
         self.assertTrue(run(V.rule_variant_tags, dishes=[dish(tags=['variant:Beef Pho'])]))
         self.assertTrue(run(V.rule_variant_tags, dishes=[dish(tags=['variant:beef-pho'])]))  # one dish only

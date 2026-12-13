@@ -8,6 +8,8 @@ const marinadeFirstId = 1300;
 const marinadeLastId = 1399;
 const prepStartFirstId = 1400;
 const prepStartLastId = 1499;
+const soakFirstId = 1900;
+const soakLastId = 1929;
 
 class PlannedReminder {
   final int id;
@@ -52,6 +54,20 @@ List<PlannedReminder> planMarinadeReminders(List<PlannedDish> planned, DateTime 
       'Tomorrow: ${d.name}',
       tasks.map((t) => t.title).join(', '),
     ));
+  }
+  return out;
+}
+
+/// 21:00 reminder on the night before a session that starts with a soak ("Thursday night: soak 400 g dried fava
+/// beans"), one per night, from tonight on. [soaksByNight] maps a night (date) to its soak lines (R3-U6).
+List<PlannedReminder> planSoakReminders(Map<DateTime, List<String>> soaksByNight, DateTime now, {int hour = 21}) {
+  final nights = soaksByNight.keys.toList()..sort();
+  final out = <PlannedReminder>[];
+  for (final n in nights) {
+    final lines = soaksByNight[n]!;
+    final at = DateTime(n.year, n.month, n.day, hour);
+    if (lines.isEmpty || !at.isAfter(now) || soakFirstId + out.length > soakLastId) continue;
+    out.add(PlannedReminder(soakFirstId + out.length, at, 'Tonight: soak for tomorrow\'s prep', lines.join('; ')));
   }
   return out;
 }

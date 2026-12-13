@@ -12,7 +12,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/tap_guard.dart';
 import '../prep/prep_constants.dart';
-import '../prep/prep_stock.dart' show prepBatchesProvider;
+import '../prep/prep_stock.dart' show prepBatchesProvider, jarName, componentNamesProvider;
 import 'freezer_logic.dart';
 import 'freezer_repository.dart';
 import 'label_widgets.dart';
@@ -104,7 +104,7 @@ class FreezerScreen extends ConsumerWidget {
                   Card(
                     child: ListTile(
                       leading: Icon(j.location == 'freezer' ? Icons.ac_unit : Icons.kitchen_outlined),
-                      title: Text(j.name),
+                      title: Text(jarName(j, ref.watch(componentNamesProvider).en, ref.watch(componentNamesProvider).ar, context.isArabic)),
                       subtitle: Text(context.tr(
                           '${fmtQty(context, j.qtyLeft.round(), j.unit)} left, ${j.location == 'freezer' ? 'freezer' : 'fridge'}, use by ${fmtDate(context, 'EEE d MMM', j.useBy)}',
                           'فاضل ${fmtQty(context, j.qtyLeft.round(), j.unit)}، ${j.location == 'freezer' ? 'فريزر' : 'تلاجة'}، يُستخدم قبل ${fmtDate(context, 'EEE d MMM', j.useBy)}')),
@@ -307,7 +307,13 @@ class _BagCardState extends ConsumerState<_BagCard> {
             ),
           const SizedBox(height: AppSpace.s),
           Wrap(spacing: AppSpace.s, runSpacing: AppSpace.xs, children: [
-            if (active && !inFreezer && !thawed && isRawSeafood(bag.protein))
+            if (active && !inFreezer && !thawed && rawSeafoodAction(bag, today) == RawSeafoodAction.discard)
+              Padding(
+                key: const Key('past-use-by-discard'),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(context.tr('Past its use-by: discard', 'عدّى تاريخ الاستخدام: ارميه'), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.chili)),
+              ),
+            if (active && !inFreezer && !thawed && rawSeafoodAction(bag, today) == RawSeafoodAction.freeze)
               FilledButton.icon(
                 key: const Key('freeze-it-today'),
                 style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),

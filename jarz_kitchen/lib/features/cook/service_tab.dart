@@ -69,6 +69,7 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
   }
 
   Widget _pullTile(BuildContext context, int i, PullItem item, Set<int> pulled) {
+    if (widget.cd.needOf(i) == PullNeed.inBag) return const SizedBox.shrink(); // the marinade is on the protein already (R3-U9)
     final batch = item.componentId == null ? null : widget.cd.batches[item.componentId];
     final line = pullStockLine(context, item, batch, need: widget.cd.needOf(i), needQty: item.componentId == null ? null : widget.cd.needQty[item.componentId]);
     return PullTile(

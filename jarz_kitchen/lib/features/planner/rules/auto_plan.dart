@@ -830,6 +830,7 @@ Map<DateTime, String> _fixProtein(DraftContext ctx, DraftResult res, DateTime no
           people: ctx.people,
           allowed: (d) => allowedDish(d) && fridgeLifeOk(d, day, fri),
           sameTypeOnly: true,
+          allowFriSat: true, // the draft picks these dinners itself; only the Fix a person taps leaves them alone
         );
         if (fix == null) break;
         if (fix.isSnack) {

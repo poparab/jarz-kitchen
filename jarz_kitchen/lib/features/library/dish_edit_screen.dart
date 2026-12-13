@@ -1,3 +1,5 @@
+import '../../core/nav.dart';
+import '../../core/l10n/person_names.dart' show personLabelById;
 import 'dart:convert';
 
 import 'package:drift/drift.dart' hide Column, Component;
@@ -15,6 +17,36 @@ import 'library_repository.dart';
 import 'library_widgets.dart';
 import 'nutrition.dart';
 
+/// The saved JSON of one object: a copy of the ORIGINAL with only the fields the editor owns ([editable]) replaced
+/// by the edited values (a field the edit left empty is removed). Everything else in the original survives, so a field
+/// the editor does not show, or one added to the model later, is never dropped (R4-B2).
+Map<String, dynamic> overlayJson(Map<String, dynamic>? orig, Map<String, dynamic> edited, Iterable<String> editable) {
+  final out = Map<String, dynamic>.from(orig ?? const {});
+  for (final k in editable) {
+    out.remove(k);
+    if (edited.containsKey(k) && edited[k] != null) out[k] = edited[k];
+  }
+  return out;
+}
+
+Map<String, dynamic>? _rawAt(List<Map<String, dynamic>> raw, int i) => i < raw.length ? raw[i] : null;
+
+List<Map<String, dynamic>> rawMaps(String? json) {
+  if (json == null || json.isEmpty) return const [];
+  try {
+    final d = jsonDecode(json);
+    return d is List ? [for (final m in d) if (m is Map) Map<String, dynamic>.from(m)] : const [];
+  } catch (_) {
+    return const [];
+  }
+}
+
+const _lineKeys = ['ingredientId', 'name', 'nameAr', 'qty', 'unit', 'note', 'group', 'finisher'];
+const _stepKeys = ['text', 'textAr', 'minutes', 'timerLabelAr', 'tempC'];
+const _taskKeys = ['id', 'title', 'titleAr', 'who', 'when', 'kind', 'minutes', 'dependsOn', 'maxWaitMin'];
+const _safetyKeys = ['herTargetTempC', 'note'];
+const _freezerKeys = ['freezable', 'acidAtThaw', 'labelNote', 'keepsDaysFridge'];
+
 class _IngRow {
   String? ingredientId;
   final name = TextEditingController();
@@ -26,7 +58,8 @@ class _IngRow {
 
   /// The line this row was made from: fields the editor does not show (Arabic name) are kept (R3-B3).
   final IngredientLine? src;
-  _IngRow([IngredientLine? l]) : src = l {
+  final Map<String, dynamic>? raw;
+  _IngRow([IngredientLine? l, this.raw]) : src = l {
     if (l != null) {
       ingredientId = l.ingredientId;
       name.text = l.name;
@@ -37,13 +70,21 @@ class _IngRow {
       finisher = l.finisher;
     }
   }
+  /// The saved line: the original JSON with the edited fields on top (R4-B2). Its Arabic name stays only while the
+  /// English name and the ingredient are unchanged, so Arabic never shows an ingredient that was replaced (R4-B3).
+  Map<String, dynamic>? toJsonMap() {
+    final l = toLine();
+    return l == null ? null : overlayJson(raw, l.toJson(), _lineKeys);
+  }
+
   IngredientLine? toLine() {
     final n = name.text.trim();
     if (n.isEmpty) return null;
+    final same = src != null && src!.name == n && src!.ingredientId == ingredientId;
     return IngredientLine(
       ingredientId: ingredientId,
       name: n,
-      nameAr: src?.nameAr,
+      nameAr: same ? src?.nameAr : null,
       qty: double.tryParse(qty.text.trim()),
       unit: unit,
       note: note.text.trim().isEmpty ? null : note.text.trim(),
@@ -67,21 +108,28 @@ class _StepRow {
 
   /// The step this row was made from: Arabic text, timer labels and the make-link are kept (R3-B3).
   final CookStep? src;
-  _StepRow([CookStep? s]) : src = s {
+  final Map<String, dynamic>? raw;
+  _StepRow([CookStep? s, this.raw]) : src = s {
     if (s != null) {
       text.text = s.text;
       minutes.text = s.minutes?.toString() ?? '';
       temp.text = s.tempC?.toString() ?? '';
     }
   }
+  Map<String, dynamic>? toJsonMap() {
+    final s = toStep();
+    return s == null ? null : overlayJson(raw, s.toJson(), _stepKeys);
+  }
+
+  /// Arabic text and the Arabic timer name stay only while the English text is unchanged (R4-B3).
   CookStep? toStep() => text.text.trim().isEmpty
       ? null
       : CookStep(
           text: text.text.trim(),
-          textAr: src?.textAr,
+          textAr: src != null && src!.text == text.text.trim() ? src?.textAr : null,
           minutes: int.tryParse(minutes.text.trim()),
           timerLabel: src?.timerLabel,
-          timerLabelAr: src?.timerLabelAr,
+          timerLabelAr: src != null && src!.text == text.text.trim() ? src?.timerLabelAr : null,
           tempC: int.tryParse(temp.text.trim()),
           makesComponentId: src?.makesComponentId,
         );
@@ -99,8 +147,9 @@ class _PrepRow {
   String who = 'either', when = 'friday', kind = 'hands';
   List<String> dependsOn = const [];
   int? maxWaitMin;
-  final PrepTask? src; // keeps titleAr (R3-B3)
-  _PrepRow(this.id, [PrepTask? t]) : src = t {
+  final PrepTask? src; // keeps titleAr while the title is unchanged (R3-B3, R4-B3)
+  final Map<String, dynamic>? raw;
+  _PrepRow(this.id, [PrepTask? t, this.raw]) : src = t {
     if (t != null) {
       title.text = t.title;
       minutes.text = '${t.minutes}';
@@ -111,12 +160,27 @@ class _PrepRow {
       maxWaitMin = t.maxWaitMin;
     }
   }
+  Map<String, dynamic>? toJsonMap() {
+    final t = toTask();
+    return t == null ? null : overlayJson(raw, t.toJson(), _taskKeys);
+  }
+
   PrepTask? toTask() => title.text.trim().isEmpty
       ? null
-      : PrepTask(id: id, title: title.text.trim(), titleAr: src?.titleAr, who: who, when: when, kind: kind, minutes: int.tryParse(minutes.text) ?? 10, dependsOn: dependsOn, maxWaitMin: maxWaitMin);
+      : PrepTask(id: id, title: title.text.trim(), titleAr: src != null && src!.title == title.text.trim() ? src?.titleAr : null, who: who, when: when, kind: kind, minutes: int.tryParse(minutes.text) ?? 10, dependsOn: dependsOn, maxWaitMin: maxWaitMin);
   void dispose() {
     title.dispose();
     minutes.dispose();
+  }
+}
+
+Map<String, dynamic>? _origMap(String? json) {
+  if (json == null || json.isEmpty) return null;
+  try {
+    final d = jsonDecode(json);
+    return d is Map ? Map<String, dynamic>.from(d) : null;
+  } catch (_) {
+    return null;
   }
 }
 
@@ -196,9 +260,12 @@ class _DishEditScreenState extends ConsumerState<DishEditScreen> {
         freezerNote.text = f.labelNote ?? '';
         fridgeDays.text = f.keepsDaysFridge?.toString() ?? '';
         compRefs = decodeList(d.componentsJson, DishComponentRef.fromJson);
-        ingRows.addAll(decodeList(d.ingredientsJson, IngredientLine.fromJson).map(_IngRow.new));
-        stepRows.addAll(decodeList(d.stepsJson, CookStep.fromJson).map(_StepRow.new));
-        prepRows.addAll(decodeList(d.prepTasksJson, PrepTask.fromJson).map((t) => _PrepRow(t.id, t)));
+        final ri = rawMaps(d.ingredientsJson), rs = rawMaps(d.stepsJson), rp = rawMaps(d.prepTasksJson);
+        final li = decodeList(d.ingredientsJson, IngredientLine.fromJson), ls = decodeList(d.stepsJson, CookStep.fromJson), lp = decodeList(d.prepTasksJson, PrepTask.fromJson);
+        // the raw maps line up with the models only when nothing was skipped while decoding
+        ingRows.addAll([for (var i = 0; i < li.length; i++) _IngRow(li[i], li.length == ri.length ? _rawAt(ri, i) : null)]);
+        stepRows.addAll([for (var i = 0; i < ls.length; i++) _StepRow(ls[i], ls.length == rs.length ? _rawAt(rs, i) : null)]);
+        prepRows.addAll([for (var i = 0; i < lp.length; i++) _PrepRow(lp[i].id, lp[i], lp.length == rp.length ? _rawAt(rp, i) : null)]);
       }
       _loaded = true;
     });
@@ -223,9 +290,9 @@ class _DishEditScreenState extends ConsumerState<DishEditScreen> {
   }
 
   DishesCompanion _companion() {
-    final lines = ingRows.map((r) => r.toLine()).whereType<IngredientLine>().toList();
-    final steps = stepRows.map((r) => r.toStep()).whereType<CookStep>().toList();
-    final prep = prepRows.map((r) => r.toTask()).whereType<PrepTask>().toList();
+    final lines = ingRows.map((r) => r.toJsonMap()).whereType<Map<String, dynamic>>().toList();
+    final steps = stepRows.map((r) => r.toJsonMap()).whereType<Map<String, dynamic>>().toList();
+    final prep = prepRows.map((r) => r.toJsonMap()).whereType<Map<String, dynamic>>().toList();
     final tagList = tags.text.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
     String? nn(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
     double? dd(TextEditingController c) => double.tryParse(c.text.trim());
@@ -246,11 +313,13 @@ class _DishEditScreenState extends ConsumerState<DishEditScreen> {
       equipment: Value(nn(equipment)),
       summary: Value(nn(summary)),
       componentsJson: Value(encodeList(compRefs)),
-      ingredientsJson: Value(encodeList(lines)),
-      stepsJson: Value(encodeList(steps)),
-      prepTasksJson: Value(encodeList(prep)),
-      freezerJson: Value(jsonEncode(FreezerInfo(freezable: freezable, acidAtThaw: acidAtThaw, labelNote: nn(freezerNote), keepsDaysFridge: int.tryParse(fridgeDays.text.trim())).toJson())),
-      safetyJson: Value(jsonEncode(SafetyInfo(herTargetTempC: int.tryParse(herTemp.text.trim()), note: nn(safetyNote)).toJson())),
+      ingredientsJson: Value(jsonEncode(lines)),
+      stepsJson: Value(jsonEncode(steps)),
+      prepTasksJson: Value(jsonEncode(prep)),
+      freezerJson: Value(jsonEncode(overlayJson(_origMap(_orig?.freezerJson),
+          FreezerInfo(freezable: freezable, acidAtThaw: acidAtThaw, labelNote: nn(freezerNote), keepsDaysFridge: int.tryParse(fridgeDays.text.trim())).toJson(), _freezerKeys))),
+      safetyJson: Value(jsonEncode(overlayJson(_origMap(_orig?.safetyJson),
+          SafetyInfo(herTargetTempC: int.tryParse(herTemp.text.trim()), note: nn(safetyNote)).toJson(), _safetyKeys))),
       splitNote: Value(nn(splitNote)),
       carbSide: Value(nn(carbSide)),
       kcalPerPortion: Value(dd(kcal)),
@@ -331,7 +400,7 @@ class _DishEditScreenState extends ConsumerState<DishEditScreen> {
       if (isNew) {
         context.pushReplacement('/library/dish/$id');
       } else {
-        context.pop();
+        popOrGo(context, '/library/dish/$id');
       }
     }
   }
@@ -432,7 +501,7 @@ class _DishEditScreenState extends ConsumerState<DishEditScreen> {
           gap,
           TextFormField(controller: tags, decoration: InputDecoration(labelText: context.tr('Tags (comma separated: oven, office, home...)', 'الوسوم (بينها فاصلة: فرن، مكتب، بيت...)'), border: OutlineInputBorder())),
           gap,
-          TextFormField(controller: splitNote, decoration: InputDecoration(labelText: context.tr('Split note (500 g Abdelrahman / 250 g Reem)', 'ملاحظة التقسيم (500 جم عبد الرحمن / 250 جم ريم)'), border: OutlineInputBorder())),
+          TextFormField(controller: splitNote, decoration: InputDecoration(labelText: context.tr('Split note (500 g ${personLabelById(context, 'him')} / 250 g ${personLabelById(context, 'her')})', 'ملاحظة التقسيم (500 جم ${personLabelById(context, 'him')} / 250 جم ${personLabelById(context, 'her')})'), border: OutlineInputBorder())),
           gap,
           TextFormField(controller: carbSide, decoration: InputDecoration(labelText: context.tr('Measured carb side', 'طبق النشويات المحسوب'), border: OutlineInputBorder())),
           gap,

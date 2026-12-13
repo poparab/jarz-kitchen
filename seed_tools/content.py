@@ -152,7 +152,7 @@ PART_CMPS = {
     ('A6', 'Ezme'): ('cmp-ezme', 'Ezme', 'إزمه', 'salad', 2, False, 2, ['Chop the tomato very fine and drain.', 'Toss with the rest; she can prepare it the afternoon before.']),
     ('A6', 'Sumac onions'): ('cmp-sumac-onions', 'Sumac onions', 'بصل بالسماق', 'garnish', 1, False, 0, ['Slice very thin and toss with sumac, parsley and a pinch of salt.']),
     ('A6', 'Garlic yogurt'): ('cmp-garlic-yogurt', 'Garlic yogurt', 'زبادي بالثوم', 'sauce', 3, False, 0, ['Stir the grated garlic and salt into the yogurt.']),
-    ('A7', 'Marinade'): ('cmp-brasa-marinade', 'Pollo a la brasa marinade', 'تتبيلة بولو لا براسا', 'marinade', 2, True, 2, ['Mix everything (no acid); it freezes flat.', 'Add 30 g lime juice at thaw.']),
+    ('A7', 'Marinade'): ('cmp-brasa-marinade', 'Pollo a la brasa marinade', 'تتبيلة بولو آ لا براسا', 'marinade', 2, True, 2, ['Mix everything (no acid); it freezes flat.', 'Add 30 g lime juice at thaw.']),
     ('B2', 'Marinade'): ('cmp-kababgy-lamb-marinade', 'Kababgy lamb marinade', 'تتبيلة ريش كبابجي', 'marinade', 1, False, 1, ['Mix everything; the marinade keeps overnight in the fridge (up to 24 h).', 'Salt at the grill.']),
     ('B2', 'Baba ghanoug'): ('cmp-baba-ghanoug', 'Baba ghanoug', 'بابا غنوج', 'side', 2, False, 0, ['Air-fry the whole eggplant 200 °C for 25 min.', 'Scoop and mash with tahini, garlic, lemon and salt; top with parsley.']),
     ('B1', 'Soup base'): ('cmp-alexandrian-soup-base', 'Alexandrian seafood soup base', 'قاعدة شوربة سي فود إسكندراني', 'base', 3, True, 2, ['Sauté the aromatics in oil.', 'Add paste and spices, then tomatoes and stock.', 'Simmer 20 min.']),

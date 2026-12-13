@@ -24,18 +24,16 @@ final _openShoppingProvider = StreamProvider<int>((ref) {
   return q.watch().map((rows) => rows.isEmpty ? -1 : rows.where((r) => !r.checked).length);
 });
 
-final _freezerCountProvider = StreamProvider<int>((ref) {
-  final db = ref.watch(dbProvider);
-  final q = db.freezerBags.count(
-    where: (t) => t.deleted.equals(false) & t.status.isIn(const ['frozen', 'thawing']),
-  );
-  return q.watchSingle();
-});
 
-final _prepStockCountProvider = StreamProvider<int>((ref) {
-  final db = ref.watch(dbProvider);
-  final q = db.prepBatches.count(where: (t) => t.deleted.equals(false) & t.status.equals('active'));
-  return q.watchSingle();
+/// ONE inventory count (R4-U6): the bags in the fridge and freezer and the prepped jars are one stock, shown once on
+/// the Fridge & freezer tile (that screen lists both).
+final _bagCountProvider = StreamProvider<int>((ref) =>
+    ref.watch(dbProvider).freezerBags.count(where: (t) => t.deleted.equals(false) & t.status.isIn(const ['frozen', 'thawing'])).watchSingle());
+final _jarCountProvider = StreamProvider<int>((ref) =>
+    ref.watch(dbProvider).prepBatches.count(where: (t) => t.deleted.equals(false) & t.status.equals('active')).watchSingle());
+final _inventoryCountProvider = Provider<AsyncValue<int>>((ref) {
+  final b = ref.watch(_bagCountProvider), j = ref.watch(_jarCountProvider);
+  return b.hasValue && j.hasValue ? AsyncData(b.requireValue + j.requireValue) : const AsyncLoading();
 });
 
 class _Tile {
@@ -44,15 +42,15 @@ class _Tile {
   final IconData icon;
   final String route;
   final Color color;
-  final StreamProvider<int>? count;
+  final AsyncValue<int> Function(WidgetRef ref)? count;
 }
 
 final _tiles = <_Tile>[
-  _Tile('Library', Icons.menu_book_rounded, '/library', AppColors.ember, _dishCountProvider),
-  _Tile('Shopping list', Icons.shopping_basket_rounded, '/shop', AppColors.herb, _openShoppingProvider),
+  _Tile('Library', Icons.menu_book_rounded, '/library', AppColors.ember, (r) => r.watch(_dishCountProvider)),
+  _Tile('Shopping list', Icons.shopping_basket_rounded, '/shop', AppColors.herb, (r) => r.watch(_openShoppingProvider)),
   const _Tile('Prep session', Icons.timer_rounded, '/prep', AppColors.charcoal),
-  _Tile('Prep fridge', Icons.soup_kitchen_rounded, '/prep-fridge', AppColors.herb, _prepStockCountProvider),
-  _Tile('Fridge & freezer', Icons.ac_unit_rounded, '/freezer', AppColors.him, _freezerCountProvider),
+  const _Tile('Prep fridge', Icons.soup_kitchen_rounded, '/prep-fridge', AppColors.herb),
+  _Tile('Fridge & freezer', Icons.ac_unit_rounded, '/freezer', AppColors.him, (r) => r.watch(_inventoryCountProvider)),
   const _Tile('Discover & import', Icons.travel_explore_rounded, '/discover', AppColors.saffron),
   const _Tile('Coach', Icons.psychology_alt_rounded, '/coach', AppColors.her),
   const _Tile('Settings', Icons.settings_rounded, '/settings', Color(0xFF5E5650)),
@@ -63,8 +61,7 @@ String? _countLabel(BuildContext c, String route, int n) => switch (route) {
       '/shop' => n < 0
           ? c.tr('No list yet · Make it from the plan', 'مفيش قائمة لسه · اعملها من الخطة')
           : c.tr(n == 0 ? 'All done this week' : '$n to buy', n == 0 ? 'خلصت الأسبوع ده' : '$n للشراء'),
-      '/prep-fridge' => c.tr(n == 1 ? '1 jar' : '$n jars', n == 1 ? 'وعاء واحد' : '$n أوعية'),
-      '/freezer' => c.tr(n == 1 ? '1 bag' : '$n bags', n == 1 ? 'كيس واحد' : '$n أكياس'),
+      '/freezer' => c.tr(n == 1 ? '1 item' : '$n items', n == 1 ? 'عنصر واحد' : '$n عنصر'),
       _ => null,
     };
 
@@ -122,7 +119,7 @@ class _HubTile extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     String? sub;
     if (tile.count != null) {
-      final v = ref.watch(tile.count!);
+      final v = tile.count!(ref);
       sub = v.hasValue ? _countLabel(context, tile.route, v.requireValue) : null;
     }
     return Card(

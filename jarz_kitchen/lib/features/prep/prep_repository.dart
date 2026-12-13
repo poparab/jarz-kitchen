@@ -108,7 +108,10 @@ class LiveSession {
 
   /// Past sessions whose unticked work this session carries (E17).
   final List<PastSession> caughtUp;
-  const LiveSession(this.result, this.list, this.planned, this.caughtUp);
+
+  /// Work that fitted in no session (top-ups, catch-up): named with its minutes, not in the task list (R3-U4).
+  final List<FitNote> tooMuch;
+  const LiveSession(this.result, this.list, this.planned, this.caughtUp, {this.tooMuch = const []});
 }
 
 /// One at a time: every tick and untick is a read-modify-write of the session's done list.
@@ -196,6 +199,30 @@ class PrepRepository {
     ).list;
   }
 
+  Future<Map<String, MiseComponent>> _miseComponents() async => {
+        for (final c in await (db.select(db.components)..where((t) => t.deleted.equals(false))).get()) c.id: MiseComponent.fromRow(c),
+      };
+
+  /// The soak jobs of the night [night] for the session that starts the next morning ("Thursday night: soak 400 g
+  /// dried fava beans"): empty when no session starts tomorrow or nothing soaks (R3-U6).
+  Future<List<FitNote>> soakNotesForNight(DateTime night, {Map<DateTime, PrepList>? cache}) async {
+    final morrow = addDays(dateOnly(night), 1);
+    final week = prepWeekStart(morrow);
+    final mi = await midweekIndex();
+    final kinds = [for (final k in sessionKinds) if (sessionDayOf(week, k, mi) == morrow) k];
+    if (kinds.isEmpty) return const [];
+    // cheap guard before the (slow) fit: does any dish of the week use a component that soaks before the session?
+    final comps = await (db.select(db.components)..where((t) => t.deleted.equals(false))).get();
+    final soaking = {for (final c in comps) if (ComponentPrep.parse(c.prepJson).soakBefore) c.id};
+    if (soaking.isEmpty) return const [];
+    final planned = await plannedForWeek(week);
+    if (!planned.any((p) => p.componentIds.any(soaking.contains))) return const [];
+    final list = cache?[week] ?? await computePrepList(week);
+    cache?[week] = list;
+    final namesAr = await ingredientNamesAr(db);
+    return [for (final k in kinds) ...nightBeforeSoaks(list, k, morrow, namesAr: namesAr)];
+  }
+
   /// True when the week has at least one planned dish: an unplanned week gets no session (no phantom shop walk).
   Future<bool> weekHasPlan(DateTime weekStart) async => (await plannedForWeek(weekStart)).isNotEmpty;
 
@@ -239,26 +266,53 @@ class PrepRepository {
     final order = [for (final k in sessionKinds) (k, sessionDayOf(week, k, mi))]..sort((a, b) => a.$2.compareTo(b.$2));
     final carries = effectiveNextKind(week, mi, today) == kind;
     final past = <PastSession>[];
+    var pastWasBuilt = false;
     if (carries) {
       for (final e in order) {
         if (!e.$2.isBefore(today) || e.$1 == kind) continue;
         final row = await sessionFor(e.$2, e.$1);
+        if (row != null) pastWasBuilt = true;
         final done = row == null ? const <String, bool>{} : decodeDone(row.doneJson);
         past.add(PastSession(e.$1, e.$2, doneKeys: {for (final x in done.entries) if (x.value) x.key}));
       }
       list = await _withTopUps(week, list, mi, kind);
     }
-    final merged = past.isEmpty ? list : withCatchUp(list, kind, past);
+    var merged = past.isEmpty ? list : withCatchUp(list, kind, past);
     final later = [for (final b in list.batches) if (b.role == 'marinade' && !b.atThaw && !b.frozen && b.session != 'friday') b];
+    var extra = past.isEmpty ? const <SessionTask>[] : catchUpTasks(past: past, planned: planned, later: later);
+    var tooMuch = const <FitNote>[];
+    // R3-U4: work an edit adds to a week that was already built (top-ups, what a built-but-unticked past session
+    // leaves) goes through the same cap as the planner's own batches. A week that is first planned late has no
+    // earlier plan to protect: its catch-up session carries every batch and says by how much it overruns (R2-M5).
+    final carried = (past.isNotEmpty && pastWasBuilt) || merged.batches.any((b) => b.isTopUp);
+    if (carries && kind != 'friday' && carried) {
+      final fit = fitCarry(
+        kind: kind,
+        weekStart: week,
+        midweekIndex: mi,
+        planned: planned,
+        list: merged,
+        extra: extra,
+        components: await _miseComponents(),
+        today: today,
+        burners: burners,
+      );
+      merged = fit.list;
+      extra = fit.extra;
+      tooMuch = fit.tooMuch;
+      merged = PrepList(merged.batches, merged.flags, moved: reconcileMoved(merged.moved, merged, fit.moved), hints: merged.hints);
+    } else if (carries) {
+      merged = PrepList(merged.batches, merged.flags, moved: reconcileMoved(merged.moved, merged, const []), hints: merged.hints);
+    }
     final result = scheduleWeekSession(
       kind: kind,
       sessionDay: day,
       planned: planned,
       list: merged,
       burners: burners,
-      extra: past.isEmpty ? const [] : catchUpTasks(past: past, planned: planned, later: later),
+      extra: extra,
     );
-    return LiveSession(result, merged, planned, past);
+    return LiveSession(result, merged, planned, past, tooMuch: tooMuch);
   }
 
   /// R2-M6: a component that was ticked (jars made) and whose need grew since (dinners added after the
@@ -357,6 +411,8 @@ class PrepRepository {
         hints: overrunOf(kind, result, capMin: cap) > 0 ? overrunHints(kind, result, mise, planned) : const [],
         capMin: kind == 'midweek' ? cap : null,
         atThaw: mise.atThawFor(kind),
+        tooMuch: live.tooMuch,
+        nightBefore: nightBeforeSoaks(mise, kind, day, namesAr: await ingredientNamesAr(db)),
       ).encode(),
     );
     return BuiltSession(row, result);
@@ -596,6 +652,28 @@ final upcomingDinnersProvider = StreamProvider.autoDispose.family<bool, DateTime
             e.status.equals('planned') &
             e.day.isBiggerOrEqualValue(today) &
             e.day.isSmallerThanValue(addDays(from, 7))))
+      .watch()
+      .map((rows) => rows.isNotEmpty);
+});
+
+/// Hour of the day after which tonight's dinner no longer waits for prep work (R4-U2): a catch-up session that starts
+/// in the evening cannot help a dinner that is cooked within the hour.
+const catchUpDinnerCutoffHour = 16;
+
+/// A planned, not yet cooked dinner that late prep work can still help: on a later day, or today before the cutoff.
+final catchUpDinnersAheadProvider = StreamProvider.autoDispose.family<bool, DateTime>((ref, week) {
+  final db = ref.watch(dbProvider);
+  final now = ref.watch(clockProvider);
+  final today = dateOnly(now);
+  final fromDay = addDays(today, now.hour < catchUpDinnerCutoffHour ? 0 : 1);
+  return (db.select(db.planEntries)
+        ..where((e) =>
+            e.deleted.equals(false) &
+            e.slot.equals('dinner') &
+            e.dishId.isNotNull() &
+            e.status.equals('planned') &
+            e.day.isBiggerOrEqualValue(fromDay) &
+            e.day.isSmallerThanValue(addDays(dateOnly(week), 7))))
       .watch()
       .map((rows) => rows.isNotEmpty);
 });

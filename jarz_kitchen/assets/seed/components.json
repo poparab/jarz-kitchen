@@ -3383,7 +3383,7 @@
  {
   "id": "cmp-brasa-marinade",
   "name": "Pollo a la brasa marinade",
-  "nameAr": "تتبيلة بولو لا براسا",
+  "nameAr": "تتبيلة بولو آ لا براسا",
   "role": "marinade",
   "ingredients": [
    {
@@ -3627,8 +3627,8 @@
   "heat": 0,
   "notes": "Roasted eggplant dip; short life, make it Friday for Saturday chef's night.",
   "prep": {
-   "activeMin": 10,
-   "passiveMin": 30,
+   "activeMin": 5,
+   "passiveMin": 20,
    "resource": "oven",
    "who": "either",
    "finishSteps": [],
@@ -7351,7 +7351,8 @@
    "who": "her",
    "finishSteps": [],
    "container": "Freezer bag, laid flat",
-   "containerAr": "كيس فريزر متفرد مسطّح"
+   "containerAr": "كيس فريزر متفرد مسطّح",
+   "soakBefore": true
   },
   "freezerDays": 60,
   "yieldUnit": "g",

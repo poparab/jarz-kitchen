@@ -1,4 +1,6 @@
 // Sprint review screen (/coach/sprint/:id) and the "start next sprint" form (/coach/sprint-new).
+import '../../core/nav.dart';
+import '../../core/l10n/person_names.dart' show personLabelById;
 import 'dart:math' as math;
 
 import 'package:drift/drift.dart' show OrderingTerm, BooleanExpressionOperators;
@@ -86,8 +88,8 @@ class _ReviewBody extends ConsumerWidget {
       Card(
         child: ListTile(
           leading: const Icon(Icons.fitness_center),
-          title: Text(context.tr('Workouts: Abdelrahman ${r.workouts['him']}, Reem ${r.workouts['her']}', 'التمارين: عبد الرحمن ${r.workouts['him']}، ريم ${r.workouts['her']}')),
-          subtitle: Text(context.tr('Swim sessions: Abdelrahman ${r.swims['him']}, Reem ${r.swims['her']}', 'جلسات السباحة: عبد الرحمن ${r.swims['him']}، ريم ${r.swims['her']}')),
+          title: Text(context.tr('Workouts: ${personLabelById(context, 'him')} ${r.workouts['him']}, ${personLabelById(context, 'her')} ${r.workouts['her']}', 'التمارين: ${personLabelById(context, 'him')} ${r.workouts['him']}، ${personLabelById(context, 'her')} ${r.workouts['her']}')),
+          subtitle: Text(context.tr('Swim sessions: ${personLabelById(context, 'him')} ${r.swims['him']}, ${personLabelById(context, 'her')} ${r.swims['her']}', 'جلسات السباحة: ${personLabelById(context, 'him')} ${r.swims['him']}، ${personLabelById(context, 'her')} ${r.swims['her']}')),
         ),
       ),
       const SizedBox(height: AppSpace.s),
@@ -157,7 +159,7 @@ class _PersonCard extends ConsumerWidget {
         if (s.latestKg != null) line(context.tr('Latest', 'آخر وزن'), '${kg(s.latestKg!)} · ${fmtDate(context, 'd MMM', s.latestDay!)}'),
         if (s.changeKg != null) line(context.tr('Change', 'التغيير'), '${signed(s.changeKg!)} ${context.tr('kg', 'كجم')}${s.changePct == null ? '' : ' (${signed(s.changePct!)}%)'}'),
         if (s.kgPerWeek != null) line(context.tr('Average per week', 'المتوسط في الأسبوع'), '${signed(s.kgPerWeek!)} ${context.tr('kg/week', 'كجم/أسبوع')}'),
-        if (s.goalKg != null) line(context.tr('Goal', 'الهدف'), '${kg(s.goalKg!)}${s.goalProgress == null ? '' : ' · ${(s.goalProgress! * 100).round()}%'}'),
+        if (s.goalKg != null) line(context.tr('Sprint goal', 'هدف السبرنت'), '${kg(s.goalKg!)}${s.goalProgress == null ? '' : ' · ${(s.goalProgress! * 100).round()}%'}'),
         if (s.goalProgress != null) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: LinearProgressIndicator(value: s.goalProgress, color: color, minHeight: 8, borderRadius: BorderRadius.circular(4))),
         if (pts.length >= 2) SizedBox(height: 150, child: Directionality(textDirection: TextDirection.ltr, child: _MiniChart(points: pts, goal: s.goalKg, color: color))),
         if (s.needsWeighIn && !ref.watch(clockProvider).isAfter(addDays(sprint.end, sprintEndGraceDays)))
@@ -404,7 +406,7 @@ class _SprintFormScreenState extends ConsumerState<SprintFormScreen> {
       return;
     }
     await addSprint(db, Sprint(id: id, name: name, start: _start, end: _end, goalHimKg: _num(_him), goalHerKg: _num(_her), notes: _notes.text.trim()));
-    if (mounted && ModalRoute.of(context)?.isCurrent == true) context.pop();
+    if (mounted && ModalRoute.of(context)?.isCurrent == true) popOrGo(context, '/coach');
   }
 
   @override
@@ -434,13 +436,13 @@ class _SprintFormScreenState extends ConsumerState<SprintFormScreen> {
               TextField(
                 controller: _him,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: context.tr('Abdelrahman goal for ${_name.text} (kg)', 'هدف عبد الرحمن في ${_name.text} (كجم)'), helperText: _basisHim.isEmpty ? null : _basisHim, border: const OutlineInputBorder()),
+                decoration: InputDecoration(labelText: context.tr('${personLabelById(context, 'him')} goal for ${_name.text} (kg)', 'هدف ${personLabelById(context, 'him')} في ${_name.text} (كجم)'), helperText: _basisHim.isEmpty ? null : _basisHim, border: const OutlineInputBorder()),
               ),
               const SizedBox(height: AppSpace.s),
               TextField(
                 controller: _her,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: context.tr('Reem goal for ${_name.text} (kg)', 'هدف ريم في ${_name.text} (كجم)'), helperText: _basisHer.isEmpty ? null : _basisHer, border: const OutlineInputBorder()),
+                decoration: InputDecoration(labelText: context.tr('${personLabelById(context, 'her')} goal for ${_name.text} (kg)', 'هدف ${personLabelById(context, 'her')} في ${_name.text} (كجم)'), helperText: _basisHer.isEmpty ? null : _basisHer, border: const OutlineInputBorder()),
               ),
               const SizedBox(height: AppSpace.s),
               TextField(controller: _notes, maxLines: 3, decoration: InputDecoration(labelText: context.tr('Notes', 'ملاحظات'), border: const OutlineInputBorder())),

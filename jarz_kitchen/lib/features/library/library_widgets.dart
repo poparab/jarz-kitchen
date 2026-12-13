@@ -34,10 +34,10 @@ const _arLabels = <String, String>{
 };
 
 /// Like [label] but in Arabic when the app language is Arabic.
-String tlabel(BuildContext c, String s) => c.isArabic ? (_arLabels[s] ?? label(s)) : label(s);
+String tlabel(BuildContext c, String s) => s == 'him' || s == 'her' ? personLabelById(c, s) : (c.isArabic ? (_arLabels[s] ?? label(s)) : label(s));
 
 /// Lowercase-friendly variant used inside sentences ("Mark cooked").
-String tword(BuildContext c, String s) => c.isArabic ? (_arLabels[s] ?? label(s).toLowerCase()) : label(s).toLowerCase();
+String tword(BuildContext c, String s) => s == 'him' || s == 'her' ? personLabelById(c, s) : (c.isArabic ? (_arLabels[s] ?? label(s).toLowerCase()) : label(s).toLowerCase());
 
 /// Dish name in the app language (Arabic name when present).
 String dishTitle(BuildContext c, Dish d) => c.isArabic && (d.nameAr?.isNotEmpty ?? false) ? d.nameAr! : d.name;

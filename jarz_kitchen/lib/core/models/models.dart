@@ -314,7 +314,12 @@ class ComponentPrep implements JsonModel {
   /// Which prep session this component belongs to: friday | saturday | midweek, or null (the
   /// engine decides). Seed writes it, the prep engine reads it.
   final String? session;
+
+  /// True when [passiveMin] is a soak done BEFORE the session (dried beans overnight): the batch has no rest
+  /// row after the hands work, and the soak is a "night before" task of the session instead (R3-U6).
+  final bool soakBefore;
   const ComponentPrep({
+    this.soakBefore = false,
     this.activeMin = 10,
     this.passiveMin = 0,
     this.resource = 'hands',
@@ -333,6 +338,7 @@ class ComponentPrep implements JsonModel {
         container: j['container'] as String?,
         containerAr: j['containerAr'] as String?,
         session: j['session'] as String?,
+        soakBefore: j['soakBefore'] == true,
       );
   static ComponentPrep parse(String? json) {
     if (json == null || json.isEmpty) return const ComponentPrep();
@@ -353,6 +359,7 @@ class ComponentPrep implements JsonModel {
         if (container != null) 'container': container,
         if (containerAr != null) 'containerAr': containerAr,
         if (session != null) 'session': session,
+        if (soakBefore) 'soakBefore': true,
       };
 }
 
@@ -443,12 +450,16 @@ class FreezerInfo implements JsonModel {
   final bool freezable;
   final bool acidAtThaw;
   final String? labelNote;
+
+  /// Arabic version of [labelNote] (R4-U5).
+  final String? labelNoteAr;
   final int? keepsDaysFridge;
-  const FreezerInfo({this.freezable = false, this.acidAtThaw = false, this.labelNote, this.keepsDaysFridge});
+  const FreezerInfo({this.freezable = false, this.acidAtThaw = false, this.labelNote, this.labelNoteAr, this.keepsDaysFridge});
   factory FreezerInfo.fromJson(Map<String, dynamic> j) => FreezerInfo(
         freezable: j['freezable'] as bool? ?? false,
         acidAtThaw: j['acidAtThaw'] as bool? ?? false,
         labelNote: j['labelNote'] as String?,
+        labelNoteAr: j['labelNoteAr'] as String?,
         keepsDaysFridge: _i(j['keepsDaysFridge']),
       );
   static FreezerInfo parse(String? json) =>
@@ -458,6 +469,7 @@ class FreezerInfo implements JsonModel {
         'freezable': freezable,
         'acidAtThaw': acidAtThaw,
         if (labelNote != null) 'labelNote': labelNote,
+        if (labelNoteAr != null) 'labelNoteAr': labelNoteAr,
         if (keepsDaysFridge != null) 'keepsDaysFridge': keepsDaysFridge,
       };
 }
@@ -590,3 +602,4 @@ class ProgramDay implements JsonModel {
   @override
   Map<String, dynamic> toJson() => {'name': name, 'items': items.map((e) => e.toJson()).toList()};
 }
+

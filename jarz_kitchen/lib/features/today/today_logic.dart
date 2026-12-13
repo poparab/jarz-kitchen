@@ -192,22 +192,49 @@ TrainTodayPlan trainTodayPlan(TrainSchedule schedule, ProgramClock clock, DateTi
 }
 
 
-/// R3-U3: a freezable dinner planned after the Friday prep (a swap) has no bag, so the card must not tell them to
-/// move a steak from the freezer. Returns "Not prepped: buy fresh, 750 g Beef ..." in that case, else null. "After the
-/// Friday prep" = the week already has bags for other dinners; [day] is not in the past.
+final _proteinNames = <String, RegExp>{
+  'chicken': RegExp(r'chicken|thigh|breast|wing|فراخ', caseSensitive: false),
+  'beef': RegExp(r'beef|steak|sirloin|tenderloin|ribeye|rump|mince|brisket|veal|لحم|سيرلوين', caseSensitive: false),
+  'lamb': RegExp(r'lamb|mutton|ضاني|كستليتة', caseSensitive: false),
+  'fish': RegExp(r'fish|bass|bream|sole|tilapia|snapper|fillet|mullet|سمك|قاروص|دنيس', caseSensitive: false),
+  'shrimp': RegExp(r'shrimp|prawn|جمبري', caseSensitive: false),
+  'seafood': RegExp(r'shrimp|calamari|squid|fish|bass|bream|mussel|seafood|جمبري|كاليماري', caseSensitive: false),
+};
+final _notProtein = RegExp(
+    r'tomato|cucumber|onion|pepper|lettuce|romaine|eggplant|aubergine|potato|cabbage|carrot|zucchini|courgette|spinach|salad|greens|herb|parsley|cilantro|mint|rice|bean|chickpea|lentil|yogurt|yoghurt|cheese|pickle|lemon|lime|sauce|broth|stock|bread|flour|cauliflower|broccoli|fruit|طماطم|خيار|بصل|فلفل|خس|باذنجان|بطاطس',
+    caseSensitive: false);
+
+/// The dish's protein ingredient line (never a vegetable): by its protein type's words first, else the first big gram
+/// line that is not a vegetable, dairy or grain (R4-B8).
+IngredientLine? proteinLineOf(Dish dish) {
+  final lines = decodeList(dish.ingredientsJson, IngredientLine.fromJson).where((l) => l.unit == 'g' && (l.qty ?? 0) >= 100).toList();
+  final re = _proteinNames[(dish.proteinType ?? '').toLowerCase()];
+  if (re != null) {
+    final hit = lines.where((l) => re.hasMatch(l.name) && !_notProtein.hasMatch(l.name.replaceAll(re, ''))).firstOrNull ?? lines.where((l) => re.hasMatch(l.name)).firstOrNull;
+    if (hit != null) return hit;
+  }
+  return lines.where((l) => (l.qty ?? 0) >= 300 && !_notProtein.hasMatch(l.name)).firstOrNull;
+}
+
+/// R3-U3 / R4-B8: a freezable dinner planned AFTER the Friday prep (a swap) has no bag, so the card must not tell them
+/// to move a steak from the freezer. Returns "Not prepped: buy fresh, 750 g Beef ..." in that case, else null. Only when
+/// the prep plan would have packed a bag for it: the week already has bags (it was prepped), [day] is after the prep
+/// Friday (Friday's own dinner cooks fresh during the prep and never gets a bag) and is not in the past, and the dish is
+/// freezable (the pack task is only scheduled for those); and no bag exists for it.
 String? notPreppedNote(Dish dish, Iterable<FreezerBag> bags, DateTime day, DateTime today, {bool arabic = false}) {
   if (dish.mealType != 'dinner' || !FreezerInfo.parse(dish.freezerJson).freezable) return null;
   final d = DateTime(day.year, day.month, day.day);
   if (d.isBefore(DateTime(today.year, today.month, today.day))) return null;
   final week = prepWeekStart(d);
+  if (d == DateTime(week.year, week.month, week.day)) return null;
   bool inWeek(FreezerBag b) => b.cookDay != null && prepWeekStart(b.cookDay!) == week;
   final live = [for (final b in bags) if (!b.deleted && bagIsActive(b)) b];
   if (!live.any(inWeek)) return null; // the week is not prepped yet: nothing to say
   if (live.any((b) => b.dishId == dish.id && b.cookDay != null && DateTime(b.cookDay!.year, b.cookDay!.month, b.cookDay!.day) == d)) return null;
-  final lines = decodeList(dish.ingredientsJson, IngredientLine.fromJson);
-  final protein = lines.where((l) => l.unit == 'g' && (l.qty ?? 0) >= 300).firstOrNull;
+  final protein = proteinLineOf(dish);
   final qty = protein?.qty;
   final name = protein == null ? null : (arabic ? protein.nameIn(true) : protein.name);
   final what = qty == null ? '' : ', ${qty.round()} ${arabic ? 'جم' : 'g'}${name == null ? '' : ' $name'}';
   return arabic ? 'مش متجهّز: اشتريه طازة$what' : 'Not prepped: buy fresh$what';
 }
+

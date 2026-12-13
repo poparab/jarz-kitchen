@@ -83,16 +83,18 @@ Future<SprintReview> computeSprintReview(AppDatabase db, Sprint sprint, {DateTim
 }
 
 /// Stores the review as a `coach_notes` row of kind `sprint` (never shown in the weekly history).
-Future<void> saveSprintReviewNote(AppDatabase db, SprintReview r, {String? body}) =>
-    db.into(db.coachNotes).insertOnConflictUpdate(CoachNotesCompanion.insert(
+Future<void> saveSprintReviewNote(AppDatabase db, SprintReview r, {String? body}) async {
+  final names = {for (final p in await (db.select(db.people)..where((t) => t.deleted.equals(false))).get()) p.id: p.name};
+  await db.into(db.coachNotes).insertOnConflictUpdate(CoachNotesCompanion.insert(
           id: 'coach-sprint-${r.sprint.id}',
           weekStart: r.sprint.start,
           kind: 'sprint',
           title: '${r.sprint.name} review',
-          body: body ?? r.toPlainText(),
+          body: body ?? r.toPlainText(names: names),
           payloadJson: Value(jsonEncode({'source': 'local', 'sprintId': r.sprint.id})),
           updatedAt: Value(DateTime.now()),
         ));
+}
 
 /// Review of one sprint; recomputed when a weigh-in changes.
 final sprintReviewProvider = FutureProvider.family<SprintReview, String>((ref, id) async {

@@ -1,3 +1,4 @@
+import '../../core/service_card_of.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -103,7 +104,7 @@ class CookRepository {
     final comps = await (db.select(db.components)..where((t) => t.deleted.equals(false))).get();
     final byId = {for (final c in comps) c.id: c};
     final cookDay = dateOnly(day ?? DateTime.now());
-    final card = ServiceCard.parse(dish.serviceJson);
+    final card = serviceCardOf(dish, cookDay: cookDay);
     final finishes = <ComponentFinish>[];
     final batches = <String, PrepBatch>{};
     if (!card.isEmpty) {

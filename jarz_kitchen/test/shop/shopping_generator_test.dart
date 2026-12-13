@@ -219,20 +219,23 @@ void main() {
       // plan changes: second dinner of the same dish
       await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(id: 'e2', day: fri.add(const Duration(days: 1)), slot: 'dinner', dishId: const Value('d1')));
       final r2 = await repo.regenerate(fri);
-      expect(r2.updated, 1);
+      // R3-U3: the chicken is already bought (ticked): it keeps what was bought and only the 750 g more is a new,
+      // marked row, so the second dinner's chicken is not hidden inside a ticked row
+      expect((r2.inserted, r2.updated), (1, 0));
       items = await repo.watchItems(fri).first;
-      expect(items.length, 2);
-      final g2 = items.firstWhere((i) => !i.manual);
-      expect(g2.id, gen.id);
-      expect(g2.qty, 1500);
+      expect(items.length, 3);
+      final g2 = items.firstWhere((i) => i.id == gen.id);
+      expect(g2.qty, 750);
       expect(g2.checked, isTrue);
       expect(g2.priceEgp, 120);
+      final more = items.singleWhere((i) => isAddedAfterShopping(i));
+      expect((more.name, more.qty, more.checked), ('Chicken thigh', 750, false));
       expect(items.any((i) => i.name == 'Biscuits'), isTrue);
       // remove the plan: unticked generated items go, ticked + manual stay
       await (db.update(db.planEntries)).write(const PlanEntriesCompanion(deleted: Value(true)));
       await repo.regenerate(fri);
       items = await repo.watchItems(fri).first;
-      expect(items.length, 2);
+      expect(items.length, 2, reason: 'the unticked "added after shopping" row goes with the plan; the ticked row and the manual one stay');
     });
 
     test('markHave creates pantry stock and next regenerate leaves the item off', () async {

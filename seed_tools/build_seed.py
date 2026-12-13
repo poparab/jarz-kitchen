@@ -12,7 +12,7 @@ import catalog
 from catalog import CATALOG, BY_KEY, resolve
 from lines import mk, parse_segment, parse_group, cap
 import content as C
-import mise_components, mise_dishes, mise_breakfast, mise_extra, mise_fixes2, arabic_polish
+import mise_components, mise_dishes, mise_breakfast, mise_extra, mise_fixes2, arabic_polish, label_notes_ar
 
 DIET = HERE.parent.parent
 OUT = HERE.parent / 'jarz_kitchen' / 'assets' / 'seed'
@@ -799,7 +799,12 @@ def main():
     mise_extra.apply(dishes, COMPONENTS, per_portion)
     mise_fixes2.apply(dishes, COMPONENTS, per_portion)
     arabic_polish.apply(dishes, list(COMPONENTS.values()))
+    # R4-B14: cooked broth / vegetable bases that only carry a seafood label are not raw seafood (1 day, "freeze it today")
+    for d in dishes:
+        if d['id'] in ('dish-lib-main-063', 'dish-lib-main-070'):
+            d['proteinType'] = 'mixed'
     clean_label_notes(dishes)
+    label_notes_ar.apply(dishes)
     print('assembly dishes:', n_asm, '| breakfasts:', n_bf)
     for k, v in egg_report.items():
         print('  BF', k, 'her P %.1f | him P %.1f | eggs %d' % v)

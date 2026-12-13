@@ -1016,7 +1016,7 @@
  {
   "id": "dish-scout-joojeh-kabab",
   "name": "Saffron joojeh kabab with mast-o-khiar and Shirazi salad",
-  "nameAr": "جوجه کباب",
+  "nameAr": "جوجه كباب",
   "mealType": "dinner",
   "proteinType": "chicken",
   "tradition": "Persian",
@@ -1027,7 +1027,7 @@
   "source": "scout",
   "sourceUrl": "https://urbanfarmandkitchen.com/joojeh-kabob-persian-saffron-chicken-kabab-recipe/",
   "equipment": "Electric grill",
-  "summary": "Chicken in a saffron, onion and yogurt marinade with a little lemon, grilled golden, plus cucumber-yogurt and a chopped Shirazi salad. Native name: جوجه کباب (Joojeh Kabab).",
+  "summary": "Chicken in a saffron, onion and yogurt marinade with a little lemon, grilled golden, plus cucumber-yogurt and a chopped Shirazi salad. Native name: جوجه كباب (Joojeh Kabab).",
   "ingredients": [
    {
     "ingredientId": "ing-chicken-breast",
@@ -1227,7 +1227,7 @@
  {
   "id": "dish-scout-kabab-koobideh",
   "name": "Kabab koobideh with saffron butter, charred tomatoes and mast-o-khiar",
-  "nameAr": "کباب کوبیده",
+  "nameAr": "كباب كوبيدة",
   "mealType": "dinner",
   "proteinType": "beef",
   "tradition": "Persian",
@@ -1238,7 +1238,7 @@
   "source": "scout",
   "sourceUrl": "https://urbanfarmandkitchen.com/kabob-koobideh-persian-beef-kebab-recipe/",
   "equipment": "Electric grill",
-  "summary": "Finely kneaded beef and lamb kebab on wide skewers, basted with saffron butter and served with charred tomatoes, sumac onion and cucumber yogurt. Native name: کباب کوبیده (Kabab Koobideh).",
+  "summary": "Finely kneaded beef and lamb kebab on wide skewers, basted with saffron butter and served with charred tomatoes, sumac onion and cucumber yogurt. Native name: كباب كوبيدة (Kabab Koobideh).",
   "ingredients": [
    {
     "ingredientId": "ing-beef-mince",

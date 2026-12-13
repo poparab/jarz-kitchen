@@ -45,14 +45,18 @@ void main() {
   // any machine when a day count or a day shift goes through a 24 h Duration again.
   test('R3-B6: no Duration(days) shift and no local-midnight difference().inDays in the app code', () {
     final bad = <String>[];
-    final shift = RegExp(r'\.(add|subtract)\(\s*(const\s+)?Duration\(\s*days:');
+    // R4-B13: the pattern spans lines (\s matches a newline) and also catches Duration(hours: 24 * n)
+    final shift = RegExp(r'\.(add|subtract)\(\s*(const\s+)?Duration\(\s*(days:|hours:\s*24)');
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
       if (f.path.replaceAll('\\', '/').endsWith('core/providers.dart') || f.path.endsWith('.g.dart')) continue;
       final lines = f.readAsLinesSync();
+      final whole = lines.where((l) => !l.trimLeft().startsWith('//')).join('\n');
+      for (final m in shift.allMatches(whole)) {
+        bad.add('${f.path}: ${whole.substring(m.start, (m.end + 30).clamp(0, whole.length)).replaceAll('\n', ' ')}');
+      }
       for (var i = 0; i < lines.length; i++) {
         final l = lines[i];
         if (l.trimLeft().startsWith('//')) continue;
-        if (shift.hasMatch(l)) bad.add('${f.path}:${i + 1}: $l'.trim());
         if (l.contains('.difference(') && l.contains('.inDays') && !l.contains('DateTime.utc') && !l.contains('daysBetween')) {
           // a difference of two UTC dates built on the previous lines (trend_math) is fine
           final ctx = lines.sublist(i >= 3 ? i - 3 : 0, i + 1).join(' ');
