@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/clock.dart';
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
+import '../freezer/freezer_repository.dart' show syncBagsWithPlan;
 import '../prep/prep_list.dart' show reheatNote;
 import '../prep/dish_status_service.dart';
 import 'rules/auto_plan.dart';
@@ -16,7 +17,7 @@ class PlanWeekNotifier extends Notifier<DateTime> {
   @override
   DateTime build() => planningWeekStart(ref.watch(todayProvider));
   void set(DateTime friday) => state = dateOnly(friday);
-  void shift(int weeks) => state = state.add(Duration(days: 7 * weeks));
+  void shift(int weeks) => state = addDays(state, 7 * weeks);
 }
 
 final planWeekProvider = NotifierProvider<PlanWeekNotifier, DateTime>(PlanWeekNotifier.new);
@@ -24,7 +25,7 @@ final planWeekProvider = NotifierProvider<PlanWeekNotifier, DateTime>(PlanWeekNo
 /// Entries (Fri..Thu) of the week starting at [friday].
 final weekEntriesProvider = StreamProvider.family<List<PlanEntry>, DateTime>((ref, friday) {
   final db = ref.watch(dbProvider);
-  final end = friday.add(const Duration(days: 7));
+  final end = addDays(friday, 7);
   return (db.select(db.planEntries)
         ..where((t) => t.deleted.equals(false) & t.day.isBiggerOrEqualValue(friday) & t.day.isSmallerThanValue(end))
         ..orderBy([(t) => OrderingTerm.asc(t.day)]))
@@ -62,15 +63,18 @@ class PlanRepository {
     final existing = await _slot(day, slot);
     final keepCarb = carbDay ?? (existing.isNotEmpty && existing.first.carbDay);
     await _softDelete(existing.map((e) => e.id));
-    if (dishId == null) return;
-    await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(
-          id: newId(),
-          day: dateOnly(day),
-          slot: slot,
-          dishId: Value(dishId),
-          carbDay: Value(slot == 'dinner' && keepCarb),
-          updatedAt: Value(DateTime.now()),
-        ));
+    if (dishId != null) {
+      await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(
+            id: newId(),
+            day: dateOnly(day),
+            slot: slot,
+            dishId: Value(dishId),
+            carbDay: Value(slot == 'dinner' && keepCarb),
+            updatedAt: Value(DateTime.now()),
+          ));
+    }
+    // The bag packed for the dinner that was here follows the plan (R2-M3).
+    if (slot == 'dinner') await syncBagsWithPlan(db);
   }
 
   /// "Cook once, eat twice": adds the same dish as the next day's office lunch box (slot `lunch`,
@@ -78,7 +82,7 @@ class PlanRepository {
   /// the lunch slot of that day already holds something else.
   Future<bool> cookOnceEatTwice(PlanEntry dinner) async {
     if (dinner.dishId == null || dinner.slot != 'dinner') return false;
-    final next = dateOnly(dinner.day).add(const Duration(days: 1));
+    final next = addDays(dateOnly(dinner.day), 1);
     final existing = await _slot(next, 'lunch');
     if (existing.any((e) => e.note != reheatNote)) return false;
     if (existing.isNotEmpty) return true;
@@ -95,7 +99,7 @@ class PlanRepository {
 
   /// Removes the reheat lunch that follows [dinner].
   Future<void> removeReheat(PlanEntry dinner) async {
-    final next = dateOnly(dinner.day).add(const Duration(days: 1));
+    final next = addDays(dateOnly(dinner.day), 1);
     final existing = await _slot(next, 'lunch');
     await _softDelete(existing.where((e) => e.note == reheatNote && e.dishId == dinner.dishId).map((e) => e.id));
   }
@@ -122,11 +126,12 @@ class PlanRepository {
       await (db.update(db.planEntries)..where((t) => t.id.equals(e.id)))
           .write(PlanEntriesCompanion(day: Value(dateOnly(a)), updatedAt: now));
     }
+    if (slot == 'dinner') await syncBagsWithPlan(db);
   }
 
   /// Clear every non-locked entry of the week.
   Future<void> clearWeek(DateTime friday, {Set<String> lockedIds = const {}}) async {
-    final end = friday.add(const Duration(days: 7));
+    final end = addDays(friday, 7);
     final rows = await (db.select(db.planEntries)
           ..where((t) => t.deleted.equals(false) & t.day.isBiggerOrEqualValue(friday) & t.day.isSmallerThanValue(end)))
         .get();
@@ -190,7 +195,7 @@ class PlanRepository {
   /// already applied, are skipped. Returns the number of plan slots changed.
   Future<int> applyCoachSwaps(DateTime week, List<({String dropDishId, String? replacementId})> swaps) async {
     final start = dateOnly(week);
-    final end = start.add(const Duration(days: 7));
+    final end = addDays(start, 7);
     var changed = 0;
     for (final s in swaps) {
       final rep = s.replacementId;

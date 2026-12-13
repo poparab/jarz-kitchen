@@ -11,6 +11,7 @@ import '../../core/db/database.dart';
 import '../../core/l10n/fmt.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/tap_guard.dart';
 import 'freezer_logic.dart';
 
 
@@ -18,16 +19,16 @@ import 'freezer_logic.dart';
 class BagLabelCard extends StatelessWidget {
   final FreezerBag bag;
 
-  /// Fixed width of the label; null = as wide as the space allows, up to [maxWidth].
-  final double? width;
+  /// The label is never wider than [maxWidth] and never wider than the space it is given, so it fits a
+  /// 360 px phone without overflow (C36). It is not a fixed width.
   final double maxWidth;
-  const BagLabelCard({super.key, required this.bag, this.width, this.maxWidth = 360});
+  const BagLabelCard({super.key, required this.bag, this.maxWidth = 360});
 
   @override
   Widget build(BuildContext context) {
     String d(DateTime x, {bool short = false}) => fmtDate(context, short ? 'd MMM' : 'EEE d MMM', x);
     return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: width ?? maxWidth, minWidth: width ?? 0),
+      constraints: BoxConstraints(maxWidth: maxWidth),
       child: _card(context, d),
     );
   }
@@ -181,7 +182,7 @@ class _ScanBagPageState extends State<ScanBagPage> {
                   final id = parseQrPayload(b.rawValue);
                   if (id != null) {
                     _done = true;
-                    Navigator.of(context).pop(id);
+                    popOnce(context, id);
                     return;
                   }
                 }

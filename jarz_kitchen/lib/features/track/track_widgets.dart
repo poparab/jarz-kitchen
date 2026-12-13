@@ -210,6 +210,7 @@ class _KeypadSheetState extends State<_KeypadSheet> {
   void _submit() => popOnce(context, [for (var i = 0; i < widget.fields.length; i++) _value(i)]);
 
   void _key(String k) {
+    _focusNode.requestFocus(); // a tapped key must not take the hardware keyboard away (web)
     setState(() {
       var t = _fresh ? '' : _text[_focus];
       _fresh = false;
@@ -264,6 +265,7 @@ class _KeypadSheetState extends State<_KeypadSheet> {
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
                 onTap: () => setState(() {
+                  _focusNode.requestFocus();
                   _focus = i;
                   _fresh = true;
                 }),
@@ -341,13 +343,16 @@ bool weighInNeedsConfirm(double kg, double? referenceKg) => referenceKg != null 
 /// Weigh-in sheet used from both Track and Today. Returns (kg, waist?) or null. A change of more than
 /// [weighInJumpKg] from [lastKg] (or [startKg] when there is no last one) asks "Save 252.5 kg?" first.
 Future<({double kg, double? waist})?> askWeighIn(BuildContext context, String person, {double? lastKg, double? lastWaist, double? startKg}) async {
+  double? typedKg = lastKg, typedWaist = lastWaist;
+  while (true) {
+  if (!context.mounted) return null;
   final r = await showKeypadSheet(
     context,
     title: context.tr('${personLabelOf(context, person)}: weigh-in', '${personLabelOf(context, person)}: تسجيل الوزن'),
     color: personColor(person),
     fields: [
-      KeypadField(label: context.tr('Weight', 'الوزن'), unit: context.tr('kg', 'كجم'), initial: lastKg, min: 30, max: 400),
-      KeypadField(label: context.tr('Waist', 'الوسط'), unit: context.tr('cm', 'سم'), initial: lastWaist, min: 40, max: 250, optional: true),
+      KeypadField(label: context.tr('Weight', 'الوزن'), unit: context.tr('kg', 'كجم'), initial: typedKg, min: 30, max: 400),
+      KeypadField(label: context.tr('Waist', 'الوسط'), unit: context.tr('cm', 'سم'), initial: typedWaist, min: 40, max: 250, optional: true),
     ],
   );
   if (r == null || r[0] == null) return null;
@@ -367,7 +372,13 @@ Future<({double kg, double? waist})?> askWeighIn(BuildContext context, String pe
         ],
       ),
     );
-    if (ok != true) return null;
+    if (ok != true) {
+      // Cancel goes back to the keypad with what was typed (R2-U13), not out of the sheet.
+      typedKg = kg;
+      typedWaist = r[1];
+      continue;
+    }
   }
   return (kg: kg, waist: r[1]);
+  }
 }

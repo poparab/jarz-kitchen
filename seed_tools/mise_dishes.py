@@ -37,6 +37,15 @@ RED = ('beef', 'lamb', 'veal', 'red', 'mutton')
 TOTAL_MIN = {'dish-a1': 45, 'dish-b6': 40, 'dish-scout-tandoori-prawns': 40}
 CARB_OVERRIDE = {'dish-a3': 'Carb night option (him): 150 g cooked legumes with the plate; the hummus on the side can come out of that 150 g.'}
 LINE_RENAME = {('dish-b1', 'Fish cubes'): 'Sea bass or tilapia fillet (قاروص / بلطي), cubed'}
+# groups of a dish's own ingredient list that are not pulled as vegetables (protein, mince mixes, at-thaw items, the braise batch)
+PULL_SKIP = re.compile(r'(Protein|Steak|Shrimp|Fish|Beef|Kebab|Kofta|Seafood|Braise|At thaw|Marinade|Rub|Paste|Skewers)', re.I)
+PULL_GROUP = {'Grill alongside': ('Grill alongside', 'للشوي جنب البروتين'), 'Grilled veg': ('Grilled veg', 'خضار مشوي'), 'Same-pan veg': ('Same-pan veg', 'خضار نفس المقلاة'),
+              'Salad': ('Salad veg', 'خضار السلطة'), 'Veg': ('Veg', 'خضار'), 'Veg + salad': ('Veg and salad', 'خضار وسلطة'), 'Plate': ('For the plate', 'للطبق'),
+              'Roast veg': ('Roast veg', 'خضار الفرن'), 'Wraps': ('Wraps and veg', 'للّفّ والخضار'), 'Wraps + veg': ('Wraps and veg', 'للّفّ والخضار'),
+              'Kachumber + veg': ('Veg', 'خضار'), 'Side': ('Side', 'جنب الطبق'), 'Topping': ('Topping', 'للتزيين'), 'Finish': ('Finish', 'للتقديم'),
+              'Bowl base (per dinner)': ('Bowl base', 'قاعدة البول'),
+              'Citrus, added 2-4 h before cooking (not frozen)': ('Citrus for the steaks (add 2-4 h before cooking)', 'الحمضيات للستيك (تتضاف قبل الطبخ بساعتين لـ 4)'),
+              'At the table': ('Lemon for the table', 'ليمون للسفرة'), 'Bowl toppings': ('Bowl toppings', 'فوق الأطباق'), 'His carb night (optional)': ('His carb night (optional)', 'ليلة الكارب بتاعه (اختياري)')}
 GROUP_AR = {'Salad (cut at service)': 'سلطة (تتقطع وقت التقديم)', 'Tray bed': 'فرشة الصينية', 'Paste': 'معجون الزبادي'}
 GROUP_EN = {'Salad (cut at service)': 'Salad (cut at service)', 'Tray bed': 'Tray bed', 'Paste': 'Yogurt paste'}
 
@@ -92,7 +101,7 @@ D('a2', prot=('Tenderloin medallions, dry-brined, 750 g', 'ميداليات تن
   drop=['Ensalada criolla', 'Sauce'], tags=['chef_night', 'variant:chimichurri-steak'], early=['cmp-chimichurri'],
   refs=[('sauce', 'cmp-chimichurri', 40, 'Spoon over the sliced steak', 'ملعقة فوق الستيك المقطع'),
         ('salad', 'cmp-ensalada-criolla', 25, None, None), ('garnish', 'cmp-garlic-herb-butter-coins', 30, 'One coin per steak while resting', 'قطعة لكل ستيك وهو بيرتاح')],
-  tasks=[T('trim', 'Trim the tenderloin into 3 cm medallions and dry-brine on a rack, uncovered in the fridge', 'قطّع التندرلوين ميداليات 3 سم وملّحها جاف على رف في التلاجة من غير غطا', 'him', 'friday', 'hands', 15)],
+  tasks=[T('trim', 'Trim the tenderloin into 3 cm medallions, salt them and rest on a rack, uncovered in the fridge for 1 h, then bag flat and freeze (a Saturday dinner stays uncovered in the fridge instead)', 'قطّع التندرلوين ميداليات 3 سم وملّحها واتركها على رف من غير غطا في التلاجة ساعة، وبعدين كيّسها مسطّحة وجمّدها (عشا السبت بيفضل من غير غطا في التلاجة بدل الفريزر)', 'him', 'friday', 'hands', 15)],
   fire=[f(0, 'Electric grill on max: peppers and onion first', 'الشواية الكهربا على أعلى درجة: الفلفل والبصل الأول', 10, 'Peppers and onion'),
         f(4, 'Heavy pan smoking hot with the oil; sear the medallions 2-3 min per side (his to 54-56 °C)', 'المقلاة التقيلة تدخّن مع الزيت؛ حمّر الميداليات من 2 لـ 3 دقايق على كل وش (بتاعك لحد 54-56 درجة)', 6, 'Sear his', 55),
         f(10, 'Hers 1-2 min more per side, to 63 °C; rest all steaks 5 min with a butter coin on each', 'بتاعت هي دقيقة لدقيقتين زيادة على كل وش لحد 63 درجة؛ سيّب كل الستيك يرتاح 5 دقايق وعلى كل واحد قطعة زبدة', 5, 'Rest the steaks', 63)],
@@ -101,10 +110,12 @@ D('a2', prot=('Tenderloin medallions, dry-brined, 750 g', 'ميداليات تن
 
 D('a3', prot=('Chicken breast, cubed, in the shish tawook marinade', 'صدور فراخ مكعبات في تتبيلة شيش طاووق'),
   drop=['Marinade', 'Fattoush (no bread)', 'Sauce'],
-  refs=[('marinade', 'cmp-shish-tawook-marinade', 190, 'On the chicken 12-40 h', 'على الفراخ من 12 لـ 40 ساعة'),
+  refs=[('marinade', 'cmp-shish-tawook-marinade', 160, 'Frozen flat on the chicken; the lemon goes in at thaw', 'متجمّدة مسطّحة على الفراخ؛ الليمون بيتضاف وقت الفك'),
         ('salad', 'cmp-fattoush', 50, None, None), ('sauce', 'cmp-toum', 40, 'Him 25 g, her 15 g', 'هو 25 جم، هي 15 جم'),
         ('pickle', 'cmp-pickled-turnips', 80, 'On the side', 'على الجنب')],
-  tasks=[T('marinate', 'Cube the chicken and marinate (Saturday session, fridge, up to 40 h)', 'قطّع الفراخ مكعبات وتتّبلها (جلسة السبت، تلاجة، لحد 40 ساعة)', 'him', 'saturday', 'hands', 10)],
+  add=[('At thaw (add to bag)', 'lemon-juice 30')], keep=('setout', 'cook'),
+  tasks=[T('thaw', 'Move the bag to the fridge and add 30 g lemon juice (up to 24 h in the lemon)', 'انقل الكيس للتلاجة وضيف 30 جم عصير ليمون (لحد 24 ساعة في الليمون)', 'either', 'at_thaw', 'hands', 2),
+         T('marinate', 'Cube the chicken, coat it in the tawook marinade (no lemon), bag flat and freeze', 'قطّع الفراخ مكعبات وغطّيها بتتبيلة الشيش طاووق (من غير ليمون) وكيّس وجمّد مسطّح', 'him', 'friday', 'hands', 10)],
   fire=[f(0, 'Electric grill on max 5 min; thread the chicken onto skewers', 'الشواية الكهربا على أعلى درجة 5 دقايق؛ رصّ الفراخ على أسياخ', 5, 'Heat the grill'),
         f(5, 'Grill 10-12 min, turning every 3 min, with the tomatoes and peppers alongside', 'اشوي من 10 لـ 12 دقيقة مع التقليب كل 3 دقايق ومعاها الطماطم والفلفل', 12, 'Grill the chicken'),
         f(17, 'Check the chicken: 74 °C at the centre of a thick cube', 'افحص الفراخ: 74 درجة في نص مكعب سميك', None, None, 74)],
@@ -121,7 +132,7 @@ D('a4', prot=('Shrimp, peeled, 750 g, patted very dry', 'جمبري مقشر 750
   her=('Her shrimp fully opaque and firm (about 63 °C).', 'جمبري هي معتم وتقيل تماماً (حوالي 63 درجة).'),
   finish=[('Dress the arugula and cucumber with 20 g vinaigrette (garlic grated in) and plate beside the shrimp.', 'تبّل الجرجير والخيار بـ 20 جم فينيجريت وقدّمهم جنب الجمبري.')], active=12)
 
-D('a5', prot=('Chicken thighs, bone-in skinless, 1.4 kg, in peri-peri paste (thawed)', 'فخاد فراخ بالعضم من غير جلد 1.4 كجم في معجون بيري بيري (متفلّجة)'),
+D('a5', prot=('Chicken thighs with bone, skin removed, 1.4 kg, in peri-peri paste (thawed)', 'فخاد فراخ بالعضم من غير جلد 1.4 كجم في معجون بيري بيري (متفلّجة)'),
   drop=['Peri-peri paste', 'Salada mista (Portuguese mixed salad)'],
   refs=[('marinade', 'cmp-peri-peri-paste', 118, 'Frozen flat on the chicken', 'متجمّد مسطّح على الفراخ'),
         ('sauce', 'cmp-peri-peri-sauce', 70, 'Side sauce for heat', 'صوص جنب للشطة'), ('salad', 'cmp-salada-mista', 20, None, None)],
@@ -155,7 +166,7 @@ D('b2', prot=('Lamb chops (ريش), bone-in, 1.5 kg, in kababgy marinade', 'ري
   drop=['Marinade', 'Baba ghanoug', 'Salad + sauce'], tags=['chef_night'],
   refs=[('marinade', 'cmp-kababgy-lamb-marinade', 155, 'Overnight, up to 24 h', 'ليلة كاملة، لحد 24 ساعة'), ('side', 'cmp-baba-ghanoug', 640, None, None),
         ('salad', 'cmp-salata-baladi', 40, None, None), ('sauce', 'cmp-tahini-lemon', 60, None, None)],
-  tasks=[T('marinate', 'Coat the chops in the kababgy marinade, fridge (up to 24 h)', 'غطّي الريش بتتبيلة الكبابجي في التلاجة (لحد 24 ساعة)', 'him', 'friday', 'hands', 10)],
+  tasks=[T('marinate', 'Coat the chops in the kababgy marinade, fridge (up to 24 h)', 'غطّي الريش بتتبيلة الكبابجي في التلاجة (لحد 24 ساعة)', 'him', 'friday', 'hands', 10)],  # any later day: the engine splits it (plain chops frozen, marinade at thaw)
   fire=[f(0, 'Air-fry the whole eggplant at 200 °C for 25 min if the baba ghanoug is not made yet', 'اشوي الباذنجان كله في القلاية 200 درجة 25 دقيقة لو البابا غنوج لسه مش جاهز', 25, 'Eggplant', mk='cmp-baba-ghanoug'),
         f(4, 'Electric grill on max 6 min; onions, tomatoes and peppers on first', 'الشواية الكهربا على أعلى درجة 6 دقايق؛ البصل والطماطم والفلفل الأول', 6, 'Grill veg'),
         f(10, 'Wipe off excess marinade, salt the chops, grill 3-4 min per side: his pink at 56-58 °C', 'امسح التتبيلة الزيادة وملّح الريش واشويها من 3 لـ 4 دقايق على كل وش: بتاعك وردي عند 56-58 درجة', 8, 'Grill the chops', 57),
@@ -177,8 +188,10 @@ D('b1', prot=('Fish cubes 300 g, peeled shrimp 300 g, calamari rings 300 g', 'م
 
 D('b3', prot=('Chicken thighs or breast, cubed, in joojeh marinade', 'فخاد أو صدور فراخ مكعبات في تتبيلة جوجة'),
   tags=['variant:joojeh-kabab'], drop=['Marinade', 'Baste', 'Mast-o-khiar'],
-  refs=[('marinade', 'cmp-joojeh-marinade', 231, None, None), ('sauce', 'cmp-mast-o-khiar', 205, None, None), ('sauce', 'cmp-saffron-butter', 12, 'Melt and baste in the last 2 min', 'دوّبها وادهن بيها في آخر دقيقتين')],
-  tasks=[T('marinate', 'Cube the chicken and marinate (Saturday session, fridge, up to 40 h)', 'قطّع الفراخ مكعبات وتتّبلها (جلسة السبت، تلاجة، لحد 40 ساعة)', 'him', 'saturday', 'hands', 10)],
+  refs=[('marinade', 'cmp-joojeh-marinade', 201, 'Frozen flat on the chicken; the lemon goes in at thaw', 'متجمّدة مسطّحة على الفراخ؛ الليمون بيتضاف وقت الفك'), ('sauce', 'cmp-mast-o-khiar', 205, None, None), ('sauce', 'cmp-saffron-butter', 12, 'Melt and baste in the last 2 min', 'دوّبها وادهن بيها في آخر دقيقتين')],
+  add=[('At thaw (add to bag)', 'lemon-juice 30')], keep=('setout', 'cook'),
+  tasks=[T('thaw', 'Move the bag to the fridge and add 30 g lemon juice (up to 24 h in the lemon)', 'انقل الكيس للتلاجة وضيف 30 جم عصير ليمون (لحد 24 ساعة في الليمون)', 'either', 'at_thaw', 'hands', 2),
+         T('marinate', 'Bloom the saffron, cube the chicken, coat it in the joojeh marinade (no lemon), bag flat and freeze', 'فتّح الزعفران وقطّع الفراخ مكعبات وغطّيها بتتبيلة الجوجه (من غير ليمون) وكيّس وجمّد مسطّح', 'him', 'friday', 'hands', 10)],
   fire=[f(0, 'Electric grill on max; thread the chicken, tomatoes cut-side down alongside', 'الشواية الكهربا على أعلى درجة؛ رصّ الفراخ والطماطم على وشها المقطوع جنبها', 5, 'Heat the grill'),
         f(5, 'Grill 10-12 min, turning; baste with the melted saffron butter in the last 2 min', 'اشوي من 10 لـ 12 دقيقة مع القلب؛ ادهن بزبدة الزعفران المدوّبة في آخر دقيقتين', 12, 'Grill the joojeh', 74)],
   her=('Chicken to 74 °C, same for both.', 'الفراخ لحد 74 درجة للاتنين.'),
@@ -190,9 +203,10 @@ D('b4', prot=('Sea bass fillets, skin-on (فيليه قاروص), 750 g, in cher
         ('dressing', 'cmp-lemon-vinaigrette', 30, 'On the tomato-cucumber salad', 'على سلطة الطماطم والخيار')],
   tasks=[T('bag', 'Coat the fillets in the chermoula base, bag, freeze flat', 'غطّي الفيليه بقاعدة الشرمولة وكيّس وجمّد مسطّح', 'him', 'friday', 'hands', 8)],
   fire=[f(0, 'Air fryer 200 °C: carrots, zucchini and onion first, 15 min, shaking once; keep warm', 'قلاية هوائية 200 درجة: الجزر والكوسة والبصل الأول 15 دقيقة مع رج مرة؛ خليهم دافيين', 15, 'Roast veg'),
-        f(15, 'Fillets skin-side down on parchment, 8-10 min, until 63 °C and flaking', 'الفيليه على وش الجلد على ورق زبدة من 8 لـ 10 دقايق لحد 63 درجة ويتفتت', 9, 'Cook the fish', 63)],
+        f(15, 'Air fryer 180 °C: fillets skin-side down on parchment, 8-10 min, until 63 °C and flaking', 'قلاية هوائية 180 درجة: الفيليه على وش الجلد على ورق زبدة من 8 لـ 10 دقايق لحد 63 درجة ويتفتت', 9, 'Cook the fish', 63)],
   her=('Her fillet to 63 °C and opaque.', 'فيليه هي لحد 63 درجة ومعتم.'),
-  finish=[('Harissa on the side.', 'والهريسة على الجنب.')], active=12)
+  add=[('At the table', 'lemon-juice 25')],
+  finish=[('Squeeze 25 g lemon juice over the fish at the table (never earlier: lemon on fillets for hours turns them chalky).', 'اعصر 25 جم عصير ليمون على السمك على السفرة (مش قبل كده: الليمون على الفيليه لساعات بيخليه ناشف وطباشيري).'), ('Harissa on the side, 20 g for the table.', 'والهريسة على الجنب، 20 جم للسفرة.')], active=12)
 
 D('b5', prot=('Beef tenderloin, sliced thin, in bulgogi marinade (thawed)', 'تندرلوين شرايح رفيعة في تتبيلة بلغوجي (متفلّج)'),
   tags=['variant:bulgogi-wraps'], drop=['Marinade', 'Cucumber quick-kimchi', 'Wrap sauce'],
@@ -204,7 +218,7 @@ D('b5', prot=('Beef tenderloin, sliced thin, in bulgogi marinade (thawed)', 'ت�
   her=('Her beef to 63 °C, then rest 3 min (cook her portion last, 1 min more).', 'لحمة هي لحد 63 درجة وبعدين ترتاح 3 دقايق (اطبخها آخر واحدة، دقيقة زيادة).'),
   finish=[('Wrap beef, peppers and cucumber kimchi in romaine with a dab of sauce.', 'لفّ اللحمة والفلفل وكيمتشي الخيار في خس رومين مع نقطة صوص.')], active=15)
 
-D('b6', prot=('Chicken thighs, bone-in skinless, 1.4 kg, in tandoori marinade (thawed)', 'فخاد فراخ بالعضم من غير جلد 1.4 كجم في تتبيلة تندوري (متفلّجة)'),
+D('b6', prot=('Chicken thighs with bone, skin removed, 1.4 kg, in tandoori marinade (thawed)', 'فخاد فراخ بالعضم من غير جلد 1.4 كجم في تتبيلة تندوري (متفلّجة)'),
   tags=['variant:tandoori-chicken'], drop=['Marinade', 'Sauce'], dropi=['Kachumber + veg:ing-cucumber', 'Kachumber + veg:ing-tomato', 'Kachumber + veg:ing-red-onion', 'Kachumber + veg:ing-cilantro', 'Kachumber + veg:ing-lemon-juice', 'Kachumber + veg:ing-cumin', 'Kachumber + veg:ing-salt'],
   refs=[('marinade', 'cmp-tandoori-marinade', 220, None, None), ('salad', 'cmp-kachumber', 30, None, None), ('sauce', 'cmp-mint-coriander-chutney', 70, 'Him 45 g, her 25 g', 'هو 45 جم، هي 25 جم')],
   tasks=[T('marinate', 'Coat the thighs in the tandoori marinade, bag, freeze flat', 'غطّي الفخاد بتتبيلة التندوري وكيّس وجمّد مسطّح', 'him', 'friday', 'hands', 10)],
@@ -237,16 +251,16 @@ D('x1', prot=('Beef shoulder 750 g raw (half of the 1.5 kg batch for this dinner
   finish=[('Bowls: romaine, tomato, cucumber, beef, pico, pink onions, smoky yogurt; lime and cilantro on the beef.', 'أطباق: خس وطماطم وخيار ولحمة وبيكو وبصل وردي وزبادي مدخن؛ وليمون وكزبرة فوق اللحمة.')], active=15)
 
 # ============================================================ AUDIT ROUND 1: chicken burrito bowl (dinner)
-# The Friday burrito filling (500 g chicken) scaled to the table's 750 g (x1.5 = 840 g of filling); the tortilla is his measured carb.
-D('chicken-burrito-bowl', prot=('Burrito chicken filling (750 g chicken), thawed or from the fridge', 'حشوة بريتو الفراخ (750 جم فراخ)، متفلّجة أو من التلاجة'),
-  own=[('Salad (cut at service)', 'romaine 250; tomato 250; cucumber 150; avocado 120; cheddar 90; cilantro 15'), ('His carb night', 'tortilla 70')],
+# The Friday burrito filling (500 g chicken) scaled to the table's 750 g (x1.5 = 840 g of filling); cooked basmati is his measured carb night.
+D('chicken-burrito-bowl', prot=('Protein: 750 g chicken, already cooked into the filling below (thawed or from the fridge)', 'البروتين: 750 جم فراخ متطبخة في الحشوة اللي تحت (متفلّجة أو من التلاجة)'),
+  own=[('Salad (cut at service)', 'romaine 250; tomato 250; cucumber 150'), ('Bowl toppings', 'avocado 120; cheddar 90; cilantro 15'), ('His carb night (optional)', 'basmati-cooked 150')],
   refs=[('base', 'cmp-burrito-chicken-filling', 840, 'Friday batch, scaled to 750 g of chicken', 'دفعة الجمعة، مكبّرة لـ 750 جم فراخ'), ('salad', 'cmp-pico-de-gallo', 35, None, None),
         ('sauce', 'cmp-shatta', 10, 'Extra heat', 'شطة زيادة'), ('dressing', 'cmp-lime-chili-dressing', 30, 'On the romaine', 'على الخس')],
   tasks=[], keep=('setout', 'cook'), tags=['chicken', 'burrito'],
   fire=[f(0, 'Reheat the filling in a pan on medium with a splash of water, covered, until steaming hot all through (74 °C)', 'سخّن الحشوة في مقلاة على نار متوسطة مع شوية مية وبغطا لحد ما تطلّع بخار في النص (74 درجة)', 8, 'Reheat the filling', 74),
-        f(4, 'His carb night only: warm the tortilla 30 seconds per side in a dry pan', 'ليلة الكارب بتاعه بس: سخّن التورتيلا 30 ثانية على كل وش في مقلاة ناشفة', 2, 'Warm the tortilla')],
+        f(4, 'His carb night only: warm the 150 g cooked basmati 2 min in a pan with a splash of water', 'ليلة الكارب بتاعه بس: سخّن 150 جم أرز بسمتي مطبوخ دقيقتين في مقلاة مع شوية مية', 2, 'Warm the rice')],
   her=('Filling steaming hot all through (74 °C), same for both.', 'الحشوة سخنة جداً في النص (74 درجة) للاتنين.'),
-  finish=[('Build the bowls on the romaine: filling, pico de gallo, avocado, cheddar and cilantro; his tortilla on the side.', 'رتّب الأطباق على الخس: الحشوة والبيكو دي جايو والأفوكادو والشيدر والكزبرة؛ والتورتيلا بتاعه على الجنب.')], active=15)
+  finish=[('Build the bowls on the romaine: filling, pico de gallo, avocado, cheddar and cilantro; his rice on the side.', 'رتّب الأطباق على الخس: الحشوة والبيكو دي جايو والأفوكادو والشيدر والكزبرة؛ والأرز بتاعه على الجنب.')], active=15)
 
 # ============================================================ SCOUT DISHES
 SAL = 'Salad (cut at service)'
@@ -262,7 +276,7 @@ S('kofta-el-hati', prot=('Kofta mix (beef + lamb) shaped on skewers, thawed', '�
   refs=[('rub', 'cmp-kebab-spice', 14, 'Kneaded into the kofta', 'متعجنة في الكفتة'), ('sauce', 'cmp-tahini-lemon', 100, None, None), ('dressing', 'cmp-sumac-lemon-dressing', 40, 'On the tomato-onion salad', 'على سلطة الطماطم والبصل')],
   tasks=[T('shape', 'Knead the kofta with the kebab spice, press on skewers, freeze flat', 'اعجن الكفتة ببهارات الكباب وشكّلها على أسياخ وجمّدها مسطّحة', 'him', 'friday', 'hands', 20)],
   fire=[f(0, 'Electric grill on max 5 min', 'الشواية الكهربا على أعلى درجة 5 دقايق', 5, 'Heat the grill'),
-        f(5, 'Grill the kofta 3 min per side, 9-10 min in total, until charred and cooked through', 'اشوي الكفتة 3 دقايق على كل وش، 9 لـ 10 دقايق إجمالي، لحد التحمير والاستواء', 10, 'Grill the kofta', 71)],
+        f(5, 'Grill the kofta 4-5 min per side, 9-10 min in total, until charred and cooked through', 'اشوي الكفتة من 4 لـ 5 دقايق على كل وش، 9 لـ 10 دقايق إجمالي، لحد التحمير والاستواء', 10, 'Grill the kofta', 71)],
   her=('Her kofta to 71 °C at the centre.', 'كفتة هي لحد 71 درجة في النص.'),
   finish=[('Serve the kofta over the tomato-onion salad and spoon the tahini over.', 'قدّم الكفتة فوق سلطة الطماطم والبصل واسكب الطحينة فوقها.')], active=15)
 
@@ -275,9 +289,10 @@ S('singari-sea-bass', prot=('Whole sea bass (قاروص), 1.7 kg, cleaned, rubbe
   her=('Her fish to 63 °C and opaque; bones removed.', 'سمك هي لحد 63 درجة ومعتم؛ من غير شوك.'), active=15)
 
 S('lebanese-lemon-garlic-chicken', prot=('Chicken thighs 400 g + breast 350 g in lemon-garlic marinade (thawed)', 'فخاد 400 جم وصدور 350 جم فراخ في تتبيلة ليمون وثوم (متفلّجة)'),
-  drop=['Marinade', 'Sauce', 'Fattoush'], add=[('Extra heat', 'red-pepper-flakes 3')],
-  refs=[('marinade', 'cmp-lemon-garlic-marinade', 200, None, None), ('sauce', 'cmp-garlic-yogurt', 100, 'Warm gently 2 min with the tahini', 'سخّنه بهدوء دقيقتين مع الطحينة'), ('sauce', 'cmp-tahini-lemon', 50, None, None), ('salad', 'cmp-fattoush', 50, None, None)],
-  tasks=[T('marinate', 'Coat the chicken in the lemon-garlic marinade (fridge 12-40 h)', 'غطّي الفراخ بتتبيلة الليمون والثوم (تلاجة من 12 لـ 40 ساعة)', 'him', 'friday', 'hands', 10)],
+  drop=['Marinade', 'Sauce', 'Fattoush'], add=[('At thaw (add to bag)', 'lemon-juice 40'), ('Extra heat', 'red-pepper-flakes 3')], keep=('setout', 'cook'),
+  refs=[('marinade', 'cmp-lemon-garlic-marinade', 159, 'Frozen flat on the chicken; the lemon goes in at thaw', 'متجمّدة مسطّحة على الفراخ؛ الليمون بيتضاف وقت الفك'), ('sauce', 'cmp-garlic-yogurt', 100, 'Warm gently 2 min with the tahini', 'سخّنه بهدوء دقيقتين مع الطحينة'), ('sauce', 'cmp-tahini-lemon', 50, None, None), ('salad', 'cmp-fattoush', 50, None, None)],
+  tasks=[T('thaw', 'Move the chicken bag to the fridge and stir in 40 g lemon juice (up to 24 h in the lemon)', 'انقل كيس الفراخ للتلاجة وقلّب فيه 40 جم عصير ليمون (لحد 24 ساعة في الليمون)', 'either', 'at_thaw', 'hands', 2),
+         T('marinate', 'Coat the chicken in the lemon-garlic marinade (no lemon), bag flat and freeze', 'غطّي الفراخ بتتبيلة الليمون والثوم (من غير ليمون) وكيّس وجمّد مسطّح', 'him', 'friday', 'hands', 10)],
   fire=[f(0, 'Electric grill on max 5 min; thread the chicken on skewers', 'الشواية الكهربا على أعلى درجة 5 دقايق؛ رصّ الفراخ على أسياخ', 5, 'Heat the grill'),
         f(5, 'Grill 6 min per side, 12 min in total, until charred in places; 74 °C for both, rest 3 min', 'اشوي 6 دقايق على كل وش، 12 دقيقة إجمالي لحد التحمير؛ 74 درجة للاتنين وسيّب 3 دقايق', 12, 'Grill the chicken', 74),
         f(14, 'Warm the garlic yogurt with the tahini sauce 2 min on low in a small pan', 'سخّن زبادي الثوم مع صوص الطحينة دقيقتين على نار هادية في حلة صغيرة', 2, 'Warm the sauce')],
@@ -301,9 +316,10 @@ S('adana-kebab', prot=('Adana mince (lamb + beef) shaped on skewers, thawed', '�
   her=('Her kebab to 71 °C at the centre (mince).', 'كباب هي لحد 71 درجة في النص (مفروم).'), active=15)
 
 S('joojeh-kabab', prot=('Chicken breast 400 g + thigh 350 g in joojeh marinade, on skewers (thawed)', 'صدور 400 جم وفخاد 350 جم في تتبيلة جوجة على أسياخ (متفلّجة)'),
-  tags=['variant:joojeh-kabab'], drop=['Marinade', 'Baste', 'Mast-o-khiar', 'Shirazi salad'], add=[(SAL, 'tomato 250; cucumber 250; red-onion 60'), ('Extra heat', 'red-pepper-flakes 2')],
-  refs=[('marinade', 'cmp-joojeh-marinade', 231, None, None), ('sauce', 'cmp-saffron-butter', 15, 'Melt and baste', 'دوّبها وادهن بيها'), ('sauce', 'cmp-mast-o-khiar', 205, None, None), ('dressing', 'cmp-lime-chili-dressing', 30, 'Shirazi salad', 'سلطة شيرازي')],
-  tasks=[T('marinate', 'Coat the chicken in the joojeh marinade and thread on skewers; freeze flat', 'غطّي الفراخ بتتبيلة الجوجة ورصّها على أسياخ وجمّدها مسطّحة', 'him', 'friday', 'hands', 15)],
+  tags=['variant:joojeh-kabab'], drop=['Marinade', 'Baste', 'Mast-o-khiar', 'Shirazi salad'], add=[('At thaw (add to bag)', 'lemon-juice 30'), (SAL, 'tomato 250; cucumber 250; red-onion 60'), ('Extra heat', 'red-pepper-flakes 2')], keep=('setout', 'cook'),
+  refs=[('marinade', 'cmp-joojeh-marinade', 201, 'Frozen flat on the chicken; the lemon goes in at thaw', 'متجمّدة مسطّحة على الفراخ؛ الليمون بيتضاف وقت الفك'), ('sauce', 'cmp-saffron-butter', 15, 'Melt and baste', 'دوّبها وادهن بيها'), ('sauce', 'cmp-mast-o-khiar', 205, None, None), ('dressing', 'cmp-lime-chili-dressing', 30, 'Shirazi salad', 'سلطة شيرازي')],
+  tasks=[T('thaw', 'Move the bag to the fridge and stir in 30 g lemon juice (up to 24 h in the lemon)', 'انقل الكيس للتلاجة وقلّب فيه 30 جم عصير ليمون (لحد 24 ساعة في الليمون)', 'either', 'at_thaw', 'hands', 2),
+         T('marinate', 'Coat the chicken in the joojeh marinade (no lemon) and thread on skewers; freeze flat', 'غطّي الفراخ بتتبيلة الجوجة (من غير ليمون) ورصّها على أسياخ وجمّدها مسطّحة', 'him', 'friday', 'hands', 15)],
   fire=[f(0, 'Electric grill on max 5 min; skewers on', 'الشواية الكهربا على أعلى درجة 5 دقايق؛ حط الأسياخ', 5, 'Heat the grill'),
         f(5, 'Grill 5 min per side, 10-12 min in total, basting with the melted saffron butter', 'اشوي 5 دقايق على كل وش، 10 لـ 12 دقيقة إجمالي مع الدهان بزبدة الزعفران', 11, 'Grill the joojeh', 74)],
   her=('Chicken to 74 °C, same for both; rest 3 min.', 'الفراخ لحد 74 درجة للاتنين؛ سيّب 3 دقايق.'),
@@ -327,9 +343,10 @@ S('chimichurri-steak', prot=('Beef tenderloin steaks, 750 g, salted 20 min ahead
   her=('Her steak to 63 °C, then rest 3 min.', 'ستيك هي لحد 63 درجة وبعدين يرتاح 3 دقايق.'), active=15)
 
 S('pollo-a-la-brasa', prot=('Chicken thighs, boneless skinless, 750 g, in brasa marinade (thawed)', 'فخاد فراخ بدون عضم وجلد 750 جم في تتبيلة براسا (متفلّجة)'),
-  tags=['variant:pollo-a-la-brasa'], drop=['Marinade', 'Aji verde', 'Salad'], add=[('At thaw (add to bag)', 'lime-juice 30'), (SAL, 'romaine 150; tomato 250; cucumber 250; red-onion 50')],
+  tags=['variant:pollo-a-la-brasa'], drop=['Marinade', 'Aji verde', 'Salad'], add=[('At thaw (add to bag)', 'lime-juice 30'), (SAL, 'romaine 150; tomato 250; cucumber 250; red-onion 50')], keep=('setout', 'cook'),
   refs=[('marinade', 'cmp-brasa-marinade', 76, None, None), ('sauce', 'cmp-aji-verde', 100, None, None), ('dressing', 'cmp-lime-chili-dressing', 35, None, None)],
-  tasks=[T('marinate', 'Coat the thighs in the brasa marinade, bag, freeze flat', 'غطّي الفخاد بتتبيلة البراسا وكيّس وجمّد مسطّح', 'him', 'friday', 'hands', 10)],
+  tasks=[T('thaw', 'Move the bag to the fridge and add 30 g lime juice', 'انقل الكيس للتلاجة وضيف 30 جم عصير ليمون أخضر (فك التجميد)', 'either', 'at_thaw', 'hands', 2),
+         T('marinate', 'Coat the thighs in the brasa marinade, bag, freeze flat', 'غطّي الفخاد بتتبيلة البراسا وكيّس وجمّد مسطّح', 'him', 'friday', 'hands', 10)],
   fire=[f(0, 'Electric grill on max 5 min; thighs flat', 'الشواية الكهربا على أعلى درجة 5 دقايق؛ الفخاد مفرودة', 5, 'Heat the grill'),
         f(5, 'Grill 6 min per side, 12-14 min in total; 74 °C for both, rest 3 min', 'اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة للاتنين وسيّب 3 دقايق', 13, 'Grill the thighs', 74)],
   her=('Thigh to 74 °C, same for both.', 'الفخدة لحد 74 درجة للاتنين.'), active=15)
@@ -369,10 +386,10 @@ S('bulgogi', prot=('Beef tenderloin, sliced thin, in bulgogi marinade (thawed)',
   her=('Her beef to 63 °C, then rest 3 min.', 'لحمة هي لحد 63 درجة وبعدين ترتاح 3 دقايق.'),
   finish=[('Sesame on top; serve in romaine leaves with the cucumber kimchi.', 'سمسم فوق؛ قدّم في أوراق خس رومين مع كيمتشي الخيار.')], active=15)
 
-S('teba-shio', prot=('Chicken wings, 1.4 kg, dry-brined overnight', 'أجنحة فراخ 1.4 كجم متمّلحة جاف ليلة'),
+S('teba-shio', prot=('Chicken wings, 1.4 kg, dry-brined', 'أجنحة فراخ 1.4 كجم متمّلحة جاف'),
   drop=['Shichimi mix', 'Salad'], add=[('Salad (cut at service)', 'romaine 150')],
   refs=[('rub', 'cmp-shichimi-mix', 13, 'Dust over at the end', 'رشّها في الآخر'), ('salad', 'cmp-sunomono', 30, None, None)],
-  tasks=[T('brine', 'Dry-brine the wings (salt, pepper, ginger) on a rack, uncovered in the fridge overnight', 'ملّح الأجنحة جاف (ملح وفلفل وجنزبيل) على رف من غير غطا في التلاجة ليلة', 'him', 'friday', 'hands', 8)],
+  tasks=[T('brine', 'Dry-brine the wings (salt, pepper, ginger) on a rack, uncovered in the fridge for 2 h, then bag flat and freeze (a Saturday or Sunday dinner stays uncovered in the fridge overnight instead)', 'ملّح الأجنحة جاف (ملح وفلفل وجنزبيل) على رف من غير غطا في التلاجة ساعتين وبعدين كيّسها مسطّحة وجمّدها (عشا السبت أو الأحد بيفضل من غير غطا في التلاجة ليلة بدل الفريزر)', 'him', 'friday', 'hands', 8)],
   fire=[f(0, 'Slice the cucumber paper-thin and salt it now; it sits 10 min while the grill heats', 'قطّع الخيار شرايح رفيعة جداً وملّحه دلوقتي؛ هيفضل 10 دقايق وإنت بتسخّن الشواية', 10, 'Salt the cucumber'),
         f(0, 'Heat the air fryer or oven to 200 °C', 'سخّن القلاية الهوائية أو الفرن على 200 درجة', 5, 'Heat the fryer'),
         f(5, 'Cook the wings 20 min, turn, then 10-12 min more until deep gold and crisp', 'اطبخ الأجنحة 20 دقيقة وقلّبها وبعدين 10 لـ 12 دقيقة زيادة لحد ما تبقى دهبي غامق ومقرمشة', 31, 'Crisp the wings', 74)],
@@ -407,18 +424,20 @@ S('tandoori-chicken', prot=('Chicken thighs, boneless skinless, 750 g, in tandoo
   her=('Thigh to 74 °C, same for both; rest 3 min.', 'الفخدة لحد 74 درجة للاتنين؛ سيّب 3 دقايق.'), active=18)
 
 S('pollo-asado', prot=('Chicken thighs, boneless skinless, 750 g, in citrus asada marinade (thawed)', 'فخاد فراخ بدون عضم وجلد 750 جم في تتبيلة أسادا بالحمضيات (متفلّجة)'),
-  drop=['Marinade', 'Pico de gallo'],
+  drop=['Marinade', 'Pico de gallo'], keep=('setout', 'cook'),
   refs=[('marinade', 'cmp-citrus-asada-marinade', 69, None, None), ('salad', 'cmp-pico-de-gallo', 35, None, None)],
-  tasks=[T('marinate', 'Coat the thighs in the asada marinade, bag, freeze flat', 'غطّي الفخاد بتتبيلة الأسادا وكيّس وجمّد مسطّح', 'him', 'friday', 'hands', 10)],
+  tasks=[T('thaw', 'Move the bag to the fridge and add the orange juice, lime juice and vinegar (up to 24 h in the citrus)', 'انقل الكيس للتلاجة وضيف عصير البرتقال وعصير الليمون الأخضر والخل (لحد 24 ساعة في الحمضيات)', 'either', 'at_thaw', 'hands', 2),
+         T('marinate', 'Coat the thighs in the asada marinade, bag, freeze flat', 'غطّي الفخاد بتتبيلة الأسادا وكيّس وجمّد مسطّح', 'him', 'friday', 'hands', 10)],
   fire=[f(0, 'Electric grill on max 5 min; thighs flat', 'الشواية الكهربا على أعلى درجة 5 دقايق؛ الفخاد مفرودة', 5, 'Heat the grill'),
         f(5, 'Grill 6 min per side, 12-14 min in total; 74 °C for both, rest 3 min', 'اشوي 6 دقايق على كل وش، 12 لـ 14 دقيقة إجمالي؛ 74 درجة للاتنين وسيّب 3 دقايق', 13, 'Grill the thighs', 74)],
   her=('Thigh to 74 °C, same for both.', 'الفخدة لحد 74 درجة للاتنين.'),
   finish=[('Slice and serve with pico de gallo, avocado, yogurt and romaine.', 'قطّع وقدّم مع بيكو دي جايو وأفوكادو وزبادي وخس.')], active=15)
 
-S('carne-asada', prot=('Beef tenderloin steaks, 750 g (marinated 2-4 h only)', 'ستيك تندرلوين 750 جم (متتبّل من ساعتين لـ 4 بس)'),
-  drop=['Marinade', 'Pico de gallo'], add=[('Finish', 'cilantro 15 chopped')],
-  refs=[('marinade', 'cmp-citrus-asada-marinade', 69, 'Steak: 2-4 h at most (acid)', 'الستيك: من ساعتين لـ 4 بالكتير (الحمض)'), ('salad', 'cmp-pico-de-gallo', 35, None, None)],
-  tasks=[T('marinate', 'Marinate the steaks in the asada marinade 2-4 h (cook day)', 'تتّبل الستيك في تتبيلة الأسادا من ساعتين لـ 4 (يوم الطبخ)', 'her', 'cook_day', 'hands', 5)],
+S('carne-asada', prot=('Beef tenderloin steaks, 750 g, frozen in the spice paste (citrus 2-4 h before cooking)', 'ستيك تندرلوين 750 جم متجمّد في معجون التوابل (الحمضيات قبل الطبخ بساعتين لـ 4)'),
+  drop=['Marinade', 'Pico de gallo'], add=[('Citrus, added 2-4 h before cooking (not frozen)', 'orange-juice 50; lime-juice 30; apple-cider-vinegar 15'), ('Finish', 'cilantro 15 chopped')], keep=('setout', 'cook'),
+  refs=[('marinade', 'cmp-citrus-steak-marinade', 69, 'Frozen flat on the steaks; the citrus goes on 2-4 h before cooking', 'متجمّد مسطّح على الستيك؛ الحمضيات بتتحط قبل الطبخ بساعتين لـ 4'), ('salad', 'cmp-pico-de-gallo', 35, None, None)],
+  tasks=[T('thaw', 'Move the steaks from the freezer to the fridge', 'انقل الستيك من الفريزر للتلاجة', 'either', 'day_before', 'hands', 2),
+         T('marinate', 'Add the citrus (50 ml orange juice, 30 g lime juice, 15 g cider vinegar) to the steaks 2-4 h before cooking (cook-day afternoon)', 'ضيف الحمضيات (50 مل عصير برتقال و30 جم عصير ليمون أخضر و15 جم خل تفاح) على الستيك قبل الطبخ بساعتين لـ 4 (بعد ضهر يوم الطبخ)', 'her', 'cook_day', 'hands', 5)],
   fire=[f(0, 'Heavy pan or grill on max 5 min', 'مقلاة تقيلة أو الشواية على أعلى درجة 5 دقايق', 5, 'Heat the pan'),
         f(5, 'Sear the steaks 3-4 min per side for his; hers to 63 °C; rest 4 min', 'حمّر الستيك من 3 لـ 4 دقايق على كل وش لبتاعك؛ وبتاعت هي لحد 63 درجة؛ سيّب 4 دقايق', 9, 'Sear the steaks', 63)],
   her=('Her steak to 63 °C, then rest 3-4 min.', 'ستيك هي لحد 63 درجة وبعدين يرتاح من 3 لـ 4 دقايق.'),
@@ -485,6 +504,18 @@ def _sum_nut(lines, nutrition):
     return nutrition(lines)[0]
 
 
+def _with_amount(en, ar, qty):
+    """A component finish step names its dressing amount in grams (the component is used at different sizes by different dishes)."""
+    if not qty:
+        return en, ar
+    q = '%g' % qty
+    en = en.replace('Grate a small clove of garlic per 20 g of dressing (about 1 g per 10 g) into the dressing amount in your pull list', 'Grate %g g garlic (a small clove per 20 g of dressing) into the %s g of dressing' % (round(qty / 10, 1), q))
+    en = en.replace('the dressing amount in your pull list', 'the %s g of dressing' % q)
+    ar = ar.replace('اشرش فص ثوم صغير لكل 20 جم صوص (حوالي 1 جم لكل 10 جم) في كمية الصوص اللي في قايمة السحب', 'اشرش %g جم ثوم (فص صغير لكل 20 جم صوص) في %s جم من الصوص' % (round(qty / 10, 1), q))
+    ar = ar.replace('بكمية الصوص اللي في قايمة السحب', 'بـ %s جم من الصوص' % q)
+    return en, ar
+
+
 def apply(dishes, comps, nutrition, make_step):
     """Mutates the matching dishes into assemblies. nutrition(lines) -> (totals, seen) as in build_seed."""
     byid = {d['id']: d for d in dishes}
@@ -493,9 +524,9 @@ def apply(dishes, comps, nutrition, make_step):
         d = copy.deepcopy(byid['dish-scout-tavuk-sis'])
         d.update(id='dish-chicken-burrito-bowl', name='Chicken burrito bowl', nameAr='بول بريتو فراخ', mealType='dinner', proteinType='chicken', tradition='Mexican', heat=2,
                  source='manual', sourceUrl=None, equipment='Pan',
-                 summary='The Friday burrito chicken filling (scaled to 750 g of chicken) over crisp romaine with pico, avocado and cheddar; one tortilla is his measured carb night.',
+                 summary='The Friday burrito chicken filling (scaled to 750 g of chicken) over crisp romaine with pico, avocado and cheddar; a measured 150 g of cooked basmati or beans is his optional carb night.',
                  splitNote='Him: two-thirds of the filling and a double salad. Her: one-third; her carb side is hers to add.',
-                 carbSide='Optional carb night (him): one 30 cm tortilla, about 70 g.', freezer={'freezable': False, 'acidAtThaw': False, 'labelNote': 'Filling is the Friday batch (fridge 3 days, freezer 90).'},
+                 carbSide='Optional carb night (him): 150 g cooked basmati, or 150 g cooked black beans, in the bowl.', freezer={'freezable': False, 'acidAtThaw': False, 'labelNote': 'Filling is the Friday batch (fridge 3 days, freezer 90).'},
                  safety={'note': 'Chicken filling to 74 °C (cooked on Friday, reheated steaming hot for both). Pasteurized cheese only.', 'herTargetTempC': 74},
                  tags=['scout', 'chicken', 'burrito', 'mexican'], ingredients=[], steps=[], components=[],
                  prepTasks=[{'id': 'setout', 'title': 'Chop the salad veg, take out the filling and set out the pan', 'titleAr': 'قطّع خضار السلطة وطلّع الحشوة وجهّز المقلاة', 'who': 'her', 'when': 'cook_day', 'kind': 'hands', 'minutes': 10},
@@ -568,6 +599,18 @@ def apply(dishes, comps, nutrition, make_step):
             ls = [l for l in d['ingredients'] if l.get('group') == g and l.get('qty') is not None]
             if ls:
                 pull.append(_pull_group(GROUP_EN[g], GROUP_AR[g], ls))
+        # the cooked vegetables and sides the steps use ("peppers alongside", "zucchini in with the thighs") are pulled too
+        seen_g = {'Salad (cut at service)'} | set(sp['pull_groups'])
+        for l in d['ingredients']:
+            g = l.get('group')
+            if not g or g in seen_g or PULL_SKIP.match(g):
+                continue
+            seen_g.add(g)
+            force = g.startswith('Citrus') or g == 'At the table'   # small acid lines the cook still takes out of the fridge
+            ls = [x for x in d['ingredients'] if x.get('group') == g and x.get('qty') is not None and x.get('unit') in ('g', 'ml', 'pc') and (force or x['qty'] >= 50)]
+            if ls and (force or any(x['qty'] >= 100 for x in ls)):
+                assert g in PULL_GROUP, (did, g)
+                pull.append(_pull_group(PULL_GROUP[g][0], PULL_GROUP[g][1], ls))
         for r in refs:
             c = comps[r['componentId']]
             prod = [l for l in c.get('finish') or [] if l.get('qty') is not None and not MC.is_acid_line(l)]
@@ -598,7 +641,8 @@ def apply(dishes, comps, nutrition, make_step):
                     st = {'atMin': 0, 'text': fs['text'], 'textAr': fs['textAr'], 'minutes': int(mm.group(1)) if mm else 5, 'timerLabel': 'Rest' if 'rest' in fs['text'] else 'Drain'}
                     early.append(st)
                     continue
-                finish.append({'componentId': c['id'], 'text': fs['text'], 'textAr': fs['textAr']})
+                en_t, ar_t = _with_amount(fs['text'], fs['textAr'], r.get('qty'))
+                finish.append({'componentId': c['id'], 'text': en_t, 'textAr': ar_t})
         fire = early + fire
         for en, ar in sp['finish']:
             finish.append({'text': en, 'textAr': ar})
@@ -606,9 +650,10 @@ def apply(dishes, comps, nutrition, make_step):
         if sal and not any(re.search(r'salad|سلطة', f['text'], re.I) for f in finish):
             has_dr = any(r['role'] == 'dressing' for r in refs)
             names = [l['name'].split(' (')[0].lower() for l in sal]
+            dq = next((r.get('qty') for r in refs if r['role'] == 'dressing' and r.get('qty')), None)
             en = 'Cut the salad at the table (%s) and dress it with %s.' % (', '.join(names[:-1]) + ' and ' + names[-1] if len(names) > 1 else names[0],
-                                                                         'the dressing in your pull list' if has_dr else 'olive oil, lemon and salt')
-            ar = 'قطّع السلطة على السفرة (%s) وتبّلها %s.' % ('، '.join(_ar_name(l) for l in sal), 'بالصوص اللي في قايمة السحب' if has_dr else 'بزيت الزيتون والليمون والملح')
+                                                                         ('%g g of the dressing' % dq if dq else 'the dressing in your pull list') if has_dr else 'olive oil, lemon and salt')
+            ar = 'قطّع السلطة على السفرة (%s) وتبّلها %s.' % ('، '.join(_ar_name(l) for l in sal), ('بـ %g جم من الصوص' % dq if dq else 'بالصوص اللي في قايمة السحب') if has_dr else 'بزيت الزيتون والليمون والملح')
             finish.append({'text': en, 'textAr': ar})
         d['service'] = {'activeMin': active, 'pull': pull, 'fire': fire, 'finish': finish, 'herNote': sp['her'][0], 'herNoteAr': sp['her'][1]}
         # ---- steps derive from the service card (kept for the cook-mode screen)

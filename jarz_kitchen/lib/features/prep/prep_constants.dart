@@ -6,6 +6,10 @@ const fridayStartHour = 17;
 const fridayStartMinute = 0;
 const fridayWindowMin = 210;
 
+/// Saturday short prep starts at 10:00; dinner is about 19:00 (used to count marinating hours).
+const saturdayStartHour = 10;
+const dinnerHour = 19;
+
 /// Mid-week sauce session: at most this many minutes of hands-on work (soft cap: over it, the
 /// jobs are named instead of a second night being invented).
 const midweekHandsCapMin = 45;

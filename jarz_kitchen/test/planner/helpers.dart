@@ -41,6 +41,8 @@ Future<void> addDish(
           tagsJson: Value(jsonEncode(tags)),
           equipment: Value(equipment),
           safetyJson: Value(jsonEncode(safety ?? {})),
+          // fixture seafood freezes (otherwise the fridge-life guard confines it to Friday to Sunday, R2-S8)
+          freezerJson: Value(jsonEncode({'freezable': true})),
         ));
 
 /// A balanced pool: 3 chicken, 3 red, 2 fish, 2 shrimp, 2 breakfasts.

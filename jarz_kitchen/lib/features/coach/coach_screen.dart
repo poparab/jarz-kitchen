@@ -173,7 +173,7 @@ class _SwapList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final week = planningWeekStart(today());
+    final week = planningWeekStart(ref.watch(todayProvider));
     final applied = ref.watch(appliedSwapsProvider(week)).value ?? const <String>{};
     bool isDone(SwapSuggestion s) => s.replacementId != null && applied.contains(coachSwapNoteId(week, s.dropDishId, s.replacementId!));
     final open = [for (final s in swaps) if (s.replacementId != null && !isDone(s)) s];

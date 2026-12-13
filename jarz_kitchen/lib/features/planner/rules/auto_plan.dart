@@ -20,6 +20,7 @@ import '../../../core/data/settings_repo.dart';
 import 'breakfast_rules.dart';
 import 'plates.dart';
 import 'protein_fix.dart';
+import 'fridge_life.dart';
 import 'house_sauces.dart';
 import 'household_rules.dart';
 
@@ -132,6 +133,8 @@ class DraftInput {
   final Map<String, double> avgStars;
   final Map<String, int> verdictScore; // keep +1, tweak -1 sum
   final Set<String> recentIds; // cooked/planned in the last 2 weeks
+  /// Dishes planned in the week right before this one: never repeated while another dish can take the day (R2-U17).
+  final Set<String> lastWeekIds;
   final Map<DateTime, String> lockedDinnerDish; // day -> dishId for locked dinners
   final Set<DateTime> lockedBreakfastDays;
   final List<int> swimDays;
@@ -169,6 +172,7 @@ class DraftInput {
     this.avgStars = const {},
     this.verdictScore = const {},
     this.recentIds = const {},
+    this.lastWeekIds = const {},
     this.lockedDinnerDish = const {},
     this.lockedBreakfastDays = const {},
     this.swimDays = const [],
@@ -199,6 +203,7 @@ class DraftInput {
         avgStars: avgStars,
         verdictScore: verdictScore,
         recentIds: recentIds,
+        lastWeekIds: lastWeekIds,
         lockedDinnerDish: lockedDinnerDish,
         lockedBreakfastDays: lockedBreakfastDays,
         swimDays: swimDays,
@@ -348,9 +353,15 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
       return rank(a).compareTo(rank(b)) != 0 ? rank(a).compareTo(rank(b)) : a.compareTo(b);
     });
   final remaining = [...need];
-  ProteinNeed? pickFrom(List<ProteinNeed> prefs) {
+  // A protein class only goes on a day where some candidate dish may be cooked (fridge-only dishes have a
+  // window, R2-S8); a class that fits no later open day must take this one.
+  bool classFits(ProteinNeed n, DateTime day) => inp.dinners.any((d) => needMatches(d, n) && fridgeLifeOk(d, day, inp.friday));
+  ProteinNeed? pickFrom(List<ProteinNeed> prefs, DateTime day) {
     for (final p in prefs) {
-      if (remaining.remove(p)) return p;
+      if (remaining.contains(p) && classFits(p, day)) {
+        remaining.remove(p);
+        return p;
+      }
     }
     return null;
   }
@@ -359,14 +370,18 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
   for (final day in order) {
     ProteinNeed? c;
     if (day.weekday == DateTime.saturday) {
-      c = pickFrom([ProteinNeed.red, ProteinNeed.fish, ProteinNeed.shrimp, ProteinNeed.chicken]);
+      c = pickFrom([ProteinNeed.red, ProteinNeed.fish, ProteinNeed.shrimp, ProteinNeed.chicken], day);
     } else if (day.weekday == DateTime.friday) {
-      c = pickFrom([ProteinNeed.fish, ProteinNeed.chicken, ProteinNeed.shrimp, ProteinNeed.red]);
+      c = pickFrom([ProteinNeed.fish, ProteinNeed.chicken, ProteinNeed.shrimp, ProteinNeed.red], day);
     } else {
       // weeknight: avoid the same class as the previous day when possible
-      final before = day.subtract(const Duration(days: 1));
+      final before = addDays(day, -1);
       final last = assign[DateTime(before.year, before.month, before.day)] ?? prevClass[before];
-      final opts = remaining.toSet().toList()..shuffle(rng);
+      final laterDays = open.where((o) => o.isAfter(day) && o.weekday != DateTime.friday && o.weekday != DateTime.saturday);
+      final fitting = remaining.toSet().where((o) => classFits(o, day)).toList();
+      // a class that fits no later weeknight must take this day
+      final urgent = fitting.where((o) => !laterDays.any((l) => classFits(o, l))).toList();
+      final opts = (urgent.isNotEmpty ? urgent : fitting)..shuffle(rng);
       final different = opts.where((o) => o != last).toList();
       final pick = (different.isNotEmpty ? different : opts);
       if (pick.isNotEmpty) {
@@ -407,6 +422,7 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     return max((f.him - himB) / 2, f.her - herB);
   }
 
+  var allowLastWeek = false; // second round: only when no other dish can take the day
   Dish? best(DateTime day, ProteinNeed n,
       {required bool strictDay, required bool strictRecent, bool strictCap = false, bool strictProtein = false, bool lightest = false}) {
     Dish? top;
@@ -420,8 +436,10 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
       if (room != null && (d.kcalPerPortion ?? 0) > room) continue;
       if (need != null && (d.proteinPerPortion ?? 0) < need) continue;
       if (!needMatches(d, n)) continue;
+      if (!fridgeLifeOk(d, day, inp.friday)) continue; // fridge-only dishes only inside their life (R2-S8)
       if (strictDay && !dayOk(d, day)) continue;
       if (strictRecent && inp.recentIds.contains(d.id)) continue;
+      if (!allowLastWeek && inp.lastWeekIds.contains(d.id)) continue;
       if (d.status == 'want_to_try' && wantUsed >= inp.maxWantToTry) continue;
       if (_limited.hasMatch(d.name) && limitedUsed >= 1) continue;
       final sc = lightest ? -(d.kcalPerPortion ?? 0) : score(d, day);
@@ -439,7 +457,8 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     // The day's protein class within the daily calorie cap, reaching both protein floors;
     // then within the cap only; when no dish of that class fits the cap, the lightest one of
     // the class (the protein rhythm and the weeknight time limit come before the cap).
-    Dish? pick = best(day, n, strictDay: true, strictRecent: true, strictCap: true, strictProtein: true) ??
+    Dish? chain() =>
+        best(day, n, strictDay: true, strictRecent: true, strictCap: true, strictProtein: true) ??
         best(day, n, strictDay: true, strictRecent: false, strictCap: true, strictProtein: true) ??
         best(day, n, strictDay: true, strictRecent: true, strictCap: true) ??
         best(day, n, strictDay: true, strictRecent: false, strictCap: true) ??
@@ -449,6 +468,13 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
         best(day, ProteinNeed.any, strictDay: true, strictRecent: true) ??
         best(day, ProteinNeed.any, strictDay: true, strictRecent: false) ??
         best(day, ProteinNeed.any, strictDay: false, strictRecent: false);
+    allowLastWeek = false;
+    Dish? pick = chain();
+    if (pick == null) {
+      allowLastWeek = true;
+      pick = chain();
+      allowLastWeek = false;
+    }
     if (pick == null) continue;
     usedIds.add(pick.id);
     final pv = variantOf(pick);
@@ -592,7 +618,7 @@ Future<DraftContext> loadDraftContext(
 }) async {
   final fri = dateOnly(friday);
   final past = pastDaysOf(fri, today ?? planClock());
-  final end = fri.add(const Duration(days: 7));
+  final end = addDays(fri, 7);
   final dishes = await (db.select(db.dishes)..where((t) => t.deleted.equals(false))).get();
   final ings = {for (final i in await (db.select(db.ingredients)..where((t) => t.deleted.equals(false))).get()) i.id: i};
   final comps = {for (final c in await (db.select(db.components)..where((t) => t.deleted.equals(false))).get()) c.id: c};
@@ -620,10 +646,15 @@ Future<DraftContext> loadDraftContext(
     if (r.stars != null) (stars[r.dishId] ??= []).add(r.stars!);
     verdicts[r.dishId] = (verdicts[r.dishId] ?? 0) + (switch (r.verdict) { 'keep' || 'again' => 1, 'tweak' => -1, 'drop' => -3, 'no' || 'weird' => -2, _ => 0 });
   }
-  final recentFrom = fri.subtract(const Duration(days: 14));
+  final recentFrom = addDays(fri, -14);
   final recent = <String>{
     for (final e in entries)
       if (e.dishId != null && !e.day.isBefore(recentFrom) && e.day.isBefore(fri) && e.status != 'skipped') e.dishId!
+  };
+
+  final lastWeek = <String>{
+    for (final e in entries)
+      if (e.dishId != null && e.slot == 'dinner' && !e.day.isBefore(addDays(fri, -7)) && e.day.isBefore(fri) && e.status != 'skipped') e.dishId!
   };
 
   final lockedDinner = <DateTime, String>{};
@@ -697,6 +728,7 @@ Future<DraftContext> loadDraftContext(
       avgStars: {for (final e in stars.entries) e.key: e.value.reduce((a, b) => a + b) / e.value.length},
       verdictScore: verdicts,
       recentIds: recent,
+      lastWeekIds: lastWeek,
       lockedDinnerDish: lockedDinner,
       lockedBreakfastDays: lockedBreakfast,
       swimDays: swim,
@@ -784,7 +816,7 @@ Map<DateTime, String> _fixProtein(DraftContext ctx, DraftResult res, DateTime no
           weekEntries: entries,
           dishes: ctx.dishes,
           people: ctx.people,
-          allowed: allowedDish,
+          allowed: (d) => allowedDish(d) && fridgeLifeOk(d, day, fri),
           sameTypeOnly: true,
         );
         if (fix == null) break;

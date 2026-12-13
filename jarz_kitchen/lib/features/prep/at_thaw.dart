@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/db/database.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import 'prep_constants.dart';
 import 'prep_list.dart';
 
 // "(fridge, up to 48 h)" and "(fridge 12-40 h)": the longest the marinade may sit.
@@ -31,20 +32,81 @@ int? marinateWindowHours(String title) {
 int hoursFromFriday(DateTime cookDay, DateTime sessionDay) =>
     DateTime.utc(cookDay.year, cookDay.month, cookDay.day).difference(DateTime.utc(sessionDay.year, sessionDay.month, sessionDay.day)).inHours;
 
-/// True when a Friday task with a time window ("fridge, up to 48 h") would run past it.
+/// The longest and, when stated ("12-40 h"), the shortest time a marinade may sit.
+({int? min, int max})? marinateWindow(String title) {
+  final range = RegExp(r'(\d+)\s*[-–]\s*(\d+)\s*h\b', caseSensitive: false).firstMatch(title);
+  if (range != null) return (min: int.tryParse(range.group(1)!), max: int.parse(range.group(2)!));
+  final max = marinateWindowHours(title);
+  return max == null ? null : (min: null, max: max);
+}
+
+/// The day a prep task of a session really runs: a `saturday` task runs on the Saturday of the prep week
+/// even when the list is asked for from Friday (the session day given); anything else runs on [sessionDay].
+DateTime taskSessionDay(PrepTask t, DateTime sessionDay) {
+  final d = dateOnly(sessionDay);
+  if (t.when != 'saturday') return d;
+  final fri = prepWeekStart(d);
+  final sat = DateTime(fri.year, fri.month, fri.day + 1);
+  return d.isAfter(sat) ? d : sat;
+}
+
+/// True when a Friday or Saturday task with a time window ("fridge, up to 48 h", "fridge 12-40 h") would
+/// run past it for the dinner of [cookDay]. Applies to every session a task can run in.
 bool pastWindow(PrepTask t, DateTime cookDay, DateTime sessionDay) {
-  if (t.when != 'friday') return false;
+  if (t.when != 'friday' && t.when != 'saturday') return false;
   final w = marinateWindowHours(t.title);
-  return w != null && hoursFromFriday(cookDay, sessionDay) > w;
+  return w != null && hoursFromFriday(cookDay, taskSessionDay(t, sessionDay)) > w;
+}
+
+/// Real hours from the start of the session a [t] runs in to the dinner (19:00) of [cookDay].
+int hoursToDinner(PrepTask t, DateTime cookDay, DateTime sessionDay) {
+  final s = taskSessionDay(t, sessionDay);
+  final start = DateTime(s.year, s.month, s.day, t.when == 'saturday' ? saturdayStartHour : fridayStartHour);
+  final dinner = DateTime(cookDay.year, cookDay.month, cookDay.day, dinnerHour);
+  return dinner.difference(start).inHours;
+}
+
+/// The minimum of a "12-40 h" window when the dinner comes sooner than that (hours it gets), else null.
+int? belowWindowMinimum(PrepTask t, DateTime cookDay, DateTime sessionDay) {
+  if (t.when != 'friday' && t.when != 'saturday') return null;
+  final w = marinateWindow(t.title);
+  if (w == null || w.min == null) return null;
+  final h = hoursToDinner(t, cookDay, sessionDay);
+  return h < w.min! ? h : null;
+}
+
+/// The step with an honest note when the dinner is sooner than the window's minimum.
+PrepTask withShortWindowNote(PrepTask t, int hours, int minHours) {
+  final h = hours < 0 ? 0 : hours;
+  return PrepTask(
+    id: t.id,
+    title: '${t.title} (only about $h h before dinner, shorter than the usual $minHours h: marinate now and keep the acid for the last hour)',
+    titleAr: '${t.titleAr ?? t.title} (قبل العشا بحوالي $h ساعة بس، أقل من $minHours ساعة المعتادة: تتبّل دلوقتي وسيب الحمض لآخر ساعة)',
+    who: t.who,
+    when: t.when,
+    kind: t.kind,
+    minutes: t.minutes,
+    dependsOn: t.dependsOn,
+    maxWaitMin: t.maxWaitMin,
+  );
 }
 
 /// The Friday step without the marinating: portion, bag flat, freeze; the marinade goes on at thaw.
-PrepTask splitMarinateTask(PrepTask t, {required String dishName, String? protein}) {
+PrepTask splitMarinateTask(PrepTask t, {required String dishName, String? dishNameAr, String? protein}) {
   final p = (protein ?? '').trim().isEmpty ? 'protein' : protein!.trim().toLowerCase();
+  final pAr = switch (p) {
+    'chicken' => 'فراخ',
+    'beef' => 'لحمة',
+    'lamb' => 'ضاني',
+    'fish' => 'سمك',
+    'shrimp' => 'جمبري',
+    'seafood' => 'مأكولات بحرية',
+    _ => 'البروتين',
+  };
   return PrepTask(
     id: t.id,
     title: 'Portion the $p for $dishName, bag it flat and freeze (the marinade goes on at thaw)',
-    titleAr: 'قسّم الـ$p لـ$dishName وكيّسه مسطّح وجمّده (التتبيلة بتتحط وقت الفك)',
+    titleAr: 'قسّم ${pAr == 'البروتين' ? pAr : 'الـ$pAr'} لـ${(dishNameAr ?? '').isNotEmpty ? dishNameAr : dishName} وكيّسه مسطّح وجمّده (التتبيلة بتتحط وقت الفك)',
     who: t.who,
     when: t.when,
     kind: t.kind,
@@ -63,7 +125,11 @@ class AtThawItem {
   final String textEn;
   final String textAr;
   final DateTime cookDay;
-  const AtThawItem({required this.componentId, this.dishId, required this.textEn, required this.textAr, required this.cookDay});
+
+  /// The acid goes on a few hours before cooking (its window is shorter than the night-before thaw
+  /// move): it belongs to the cook-day list, not to tonight's "for tomorrow" list.
+  final bool onCookDay;
+  const AtThawItem({required this.componentId, this.dishId, required this.textEn, required this.textAr, required this.cookDay, this.onCookDay = false});
   String text(bool arabic) => arabic && textAr.isNotEmpty ? textAr : textEn;
 
   @override
@@ -91,14 +157,73 @@ List<IngredientLine> atThawLinesOf(MiseComponent c) {
 
 String _qty(double q) => q >= 100 ? q.round().toString() : (q == q.roundToDouble() ? q.toStringAsFixed(0) : q.toStringAsFixed(1));
 
-String _lineText(IngredientLine l, double f, {required bool ar}) {
+String _lineText(IngredientLine l, double f, {required bool ar, Map<String, String> namesAr = const {}}) {
   final q = l.qty;
   final unit = (l.unit ?? '').isEmpty || l.unit == 'to_taste' ? '' : (ar ? _arUnit(l.unit!) : l.unit!);
   final amount = q == null || q <= 0 || l.unit == 'to_taste' ? '' : '${_qty(q * f)}${unit.isEmpty ? '' : ' $unit'} ';
-  return '$amount${l.name}'.trim();
+  final name = ar ? ((l.ingredientId != null ? namesAr[l.ingredientId] : null) ?? l.name) : l.name;
+  return '$amount$name'.trim();
 }
 
 String _arUnit(String u) => switch (u) { 'g' => 'ج', 'ml' => 'مل', 'pc' => 'حبة', 'tbsp' => 'ملعقة كبيرة', 'tsp' => 'ملعقة صغيرة', _ => u };
+
+
+/// Longest lead of an acid that is still a cook-day job: the thaw move happens the night before (about
+/// 20 h ahead), so a window of this many hours or less cannot be met by adding it at the thaw move.
+const cookDayAcidMaxHours = 12;
+
+/// How long before cooking an acid goes on, read from dish text such as "2 to 4 h before cooking",
+/// "add the lime 2-4 h before cooking", "up to 4 h before cooking", "30 min before cooking" or "2-4 h
+/// (cook day)". Null when the text has no such window (the caller then keeps the night-before thaw).
+({double min, double max, bool upTo, bool minutes})? acidLeadWindow(String text) {
+  final tail = r'(?=[^.;]{0,30}\b(?:before\s+(?:you\s+)?(?:the\s+)?(?:cook|dinner|grill|serv|fir)|\(?cook[ -]day)|\s*\(cook day\))';
+  final range = RegExp(r'(\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:\.\d+)?)(\s*(?:hours?|hrs?|h|minutes?|mins?|min)\b)' + tail, caseSensitive: false).firstMatch(text);
+  if (range != null) {
+    final unit = range.group(3)!.trim().toLowerCase();
+    final mins = unit.startsWith('m');
+    return (min: double.parse(range.group(1)!), max: double.parse(range.group(2)!), upTo: false, minutes: mins);
+  }
+  final upTo = RegExp(r'up to\s+(\d+(?:\.\d+)?)(\s*(?:hours?|hrs?|h|minutes?|mins?|min)\b)' + tail, caseSensitive: false).firstMatch(text);
+  if (upTo != null) {
+    final mins = upTo.group(2)!.trim().toLowerCase().startsWith('m');
+    return (min: 0, max: double.parse(upTo.group(1)!), upTo: true, minutes: mins);
+  }
+  final one = RegExp(r'(\d+(?:\.\d+)?)(\s*(?:hours?|hrs?|h|minutes?|mins?|min)\b)' + tail, caseSensitive: false).firstMatch(text);
+  if (one != null) {
+    final mins = one.group(2)!.trim().toLowerCase().startsWith('m');
+    final v = double.parse(one.group(1)!);
+    return (min: v, max: v, upTo: false, minutes: mins);
+  }
+  return null;
+}
+
+double _leadHours(({double min, double max, bool upTo, bool minutes}) w) => w.minutes ? w.max / 60 : w.max;
+
+String _numText(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
+/// "2–4 h before cooking" / "30 min before cooking" / "up to 4 h before cooking".
+String acidLeadText(({double min, double max, bool upTo, bool minutes}) w, {bool ar = false}) {
+  final unit = w.minutes ? (ar ? 'دقيقة' : 'min') : (ar ? 'ساعة' : 'h');
+  final amount = w.upTo ? (ar ? 'لحد ${_numText(w.max)}' : 'up to ${_numText(w.max)}') : (w.min == w.max ? _numText(w.max) : '${_numText(w.min)}–${_numText(w.max)}');
+  return ar ? 'قبل الطبخ بـ $amount $unit' : '$amount $unit before cooking';
+}
+
+/// The acid window of a dish: the first at-thaw / cook-day task or label note that states one; null when
+/// the dish gives none, or when the window is long enough for the night-before thaw move.
+({double min, double max, bool upTo, bool minutes})? dishAcidWindow(List<PrepTask> tasks, FreezerInfo freezer) {
+  final texts = [
+    for (final t in tasks) if (t.when == 'at_thaw') t.title,
+    for (final t in tasks) if (t.when == 'cook_day') t.title,
+    if ((freezer.labelNote ?? '').isNotEmpty) freezer.labelNote!,
+  ];
+  for (final x in texts) {
+    final w = acidLeadWindow(x);
+    if (w != null && _leadHours(w) <= cookDayAcidMaxHours) return w;
+  }
+  return null;
+}
+
+const _acidWords = {'lemon', 'lime', 'vinegar', 'orange', 'pomegranate', 'tamarind', 'citrus', 'yuzu'};
 
 /// The at-thaw items of one dinner (pure). [tasks] are the dish's prep tasks (the Friday marinate step's
 /// window and its own `at_thaw` step), [refs] its component refs.
@@ -111,10 +236,14 @@ List<AtThawItem> atThawItemsFor({
   required Map<String, MiseComponent> components,
   required DateTime cookDay,
   DateTime? sessionDay,
+
+  /// ingredient id -> Arabic name, so the Arabic text names the acid in Arabic.
+  Map<String, String> ingredientNamesAr = const {},
 }) {
   final day = dateOnly(cookDay);
   final session = dateOnly(sessionDay ?? prepWeekStart(cookDay));
   final windowPassed = tasks.any((t) => pastWindow(t, day, session));
+  final lead = dishAcidWindow(tasks, freezer);
   final p = (proteinType ?? '').trim().toLowerCase();
   final out = <AtThawItem>[];
   for (final r in refs) {
@@ -134,31 +263,66 @@ List<AtThawItem> atThawItemsFor({
     if (held.isEmpty) continue;
     final y = c.yieldQty;
     final f = (y != null && y > 0) ? (r.qty ?? y) / y : 1.0;
+    final cn = (c.nameAr ?? '').isNotEmpty ? c.nameAr! : c.name;
     out.add(AtThawItem(
       componentId: c.id,
       dishId: dishId,
-      textEn: 'At thaw: add ${held.map((l) => _lineText(l, f, ar: false)).join(' and ')} (the ${c.name} is frozen without it)',
-      textAr: 'وقت الفك: ضيف ${held.map((l) => _lineText(l, f, ar: true)).join(' و')} (الـ${(c.nameAr ?? '').isNotEmpty ? c.nameAr! : c.name} بتتجمد من غيرها)',
+      textEn: lead == null
+          ? 'At thaw: add ${held.map((l) => _lineText(l, f, ar: false)).join(' and ')} (the ${c.name} is frozen without it)'
+          : 'On the day, ${acidLeadText(lead)}: add ${held.map((l) => _lineText(l, f, ar: false)).join(' and ')} (the ${c.name} is frozen without it)',
+      textAr: lead == null
+          ? 'وقت الفك: ضيف ${held.map((l) => _lineText(l, f, ar: true, namesAr: ingredientNamesAr)).join(' و')} (الـ$cn بتتجمد من غيرها)'
+          : 'يوم الطبخ، ${acidLeadText(lead, ar: true)}: ضيف ${held.map((l) => _lineText(l, f, ar: true, namesAr: ingredientNamesAr)).join(' و')} (الـ$cn بتتجمد من غيرها)',
       cookDay: day,
+      onCookDay: lead != null,
     ));
   }
+  // Acid words of the component items above: a dish step that names the same acid is the same instruction.
+  final heldWords = <String>{
+    for (final r in refs)
+      if (components[r.componentId] case final c? when out.any((i) => i.componentId == c.id))
+        for (final l in atThawLinesOf(c))
+          for (final w in RegExp(r'[a-z]{4,}').allMatches(l.name.toLowerCase()).map((m) => m.group(0)!))
+            if (_acidWords.contains(w)) w,
+  };
+  bool duplicatesHeld(String text) => heldWords.isNotEmpty && RegExp(r'[a-z]{4,}').allMatches(text.toLowerCase()).any((m) => heldWords.contains(m.group(0)));
   // The dish's own acid-at-thaw step.
   if (freezer.acidAtThaw) {
-    final own = [for (final t in tasks) if (t.when == 'at_thaw') t];
+    final ownTasks = [for (final t in tasks) if (t.when == 'at_thaw') t];
     final shown = <AtThawItem>[];
-    for (final t in own) {
+    var dropped = false;
+    for (final t in ownTasks) {
       // "Move the bag to the fridge and add 30 g lime juice": the move is the thaw reminder's job (and a
       // Fri-Sun dinner never left the fridge), so only the acid part is the item.
       final en = stripMoveClause(t.title);
       final ar = stripMoveClause((t.titleAr ?? '').isNotEmpty ? t.titleAr! : t.title);
-      if (en.isNotEmpty) shown.add(AtThawItem(componentId: '', dishId: dishId, textEn: en, textAr: ar.isEmpty ? en : ar, cookDay: day));
+      final lead = acidLeadWindow(t.title);
+      final cookDayOnly = lead != null && _leadHours(lead) <= cookDayAcidMaxHours;
+      if (en.isEmpty) continue;
+      if (duplicatesHeld(en)) {
+        dropped = true; // the component item above already says it
+        continue;
+      }
+      shown.add(AtThawItem(componentId: '', dishId: dishId, textEn: en, textAr: ar.isEmpty ? en : ar, cookDay: day, onCookDay: cookDayOnly));
     }
     if (shown.isNotEmpty) {
       out.addAll(shown);
-    } else {
+    } else if (!dropped) {
       final note = freezer.labelNote ?? 'Add the lemon juice / vinegar when it thaws';
-      out.add(AtThawItem(componentId: '', dishId: dishId, textEn: note, textAr: note, cookDay: day));
+      final w = acidLeadWindow(note);
+      out.add(AtThawItem(componentId: '', dishId: dishId, textEn: note, textAr: note, cookDay: day, onCookDay: w != null && _leadHours(w) <= cookDayAcidMaxHours));
     }
+  }
+  // A cook-day step that adds the acid a few hours before cooking ("Add the citrus ... 2-4 h before
+  // cooking (cook-day afternoon)"): shown on the cook day, never in a prep session and never the night before.
+  for (final t in tasks) {
+    if (t.when != 'cook_day') continue;
+    final lead = acidLeadWindow(t.title);
+    if (lead == null || _leadHours(lead) > cookDayAcidMaxHours) continue;
+    if (!RegExp(r'[a-z]{4,}').allMatches(t.title.toLowerCase()).any((m) => _acidWords.contains(m.group(0)))) continue;
+    final en = t.title.trim();
+    if (out.any((i) => i.textEn == en)) continue;
+    out.add(AtThawItem(componentId: '', dishId: dishId, textEn: en, textAr: (t.titleAr ?? '').isNotEmpty ? t.titleAr! : en, cookDay: day, onCookDay: true));
   }
   return out;
 }
@@ -233,6 +397,12 @@ String? atThawItemsNote(List<AtThawItem> items, {bool arabic = false}) {
   return items.map((i) => i.text(arabic)).join(arabic ? '. ' : '. ');
 }
 
+/// ingredient id -> Arabic name (for the Arabic at-thaw text).
+Future<Map<String, String>> ingredientNamesAr(AppDatabase db) async => {
+      for (final i in await db.select(db.ingredients).get())
+        if ((i.nameAr ?? '').isNotEmpty) i.id: i.nameAr!,
+    };
+
 Future<Map<String, MiseComponent>> _components(AppDatabase db) async => {
       for (final c in await (db.select(db.components)..where((t) => t.deleted.equals(false))).get()) c.id: MiseComponent.fromRow(c),
     };
@@ -246,6 +416,7 @@ Future<List<AtThawItem>> atThawItemsForDish(AppDatabase db, Dish dish, DateTime 
       freezer: FreezerInfo.parse(dish.freezerJson),
       components: components ?? await _components(db),
       cookDay: dateOnly(cookDay),
+      ingredientNamesAr: await ingredientNamesAr(db),
     );
 
 /// Every at-thaw item of the dinners planned on [cookDay].
@@ -267,14 +438,18 @@ Future<List<AtThawItem>> atThawItemsOnDay(AppDatabase db, DateTime cookDay) asyn
   return out;
 }
 
+/// A key of everything on the plan of [day] that changes what is at thaw: which dish sits in which slot, its
+/// status, deleted rows. A swap or a new dish changes it even when the row count stays the same.
 final _dinnerDayTick = StreamProvider.autoDispose.family<int, DateTime>((ref, day) {
   final db = ref.watch(dbProvider);
   final d = dateOnly(day);
-  return (db.select(db.planEntries)..where((e) => e.deleted.equals(false) & e.day.equals(d))).watch().map((rows) => rows.length);
+  return (db.select(db.planEntries)..where((e) => e.deleted.equals(false) & e.day.equals(d)))
+      .watch()
+      .map((rows) => Object.hashAll([for (final r in (List.of(rows)..sort((a, b) => a.id.compareTo(b.id)))) Object.hash(r.id, r.dishId, r.slot, r.status, r.day)]));
 });
 
 /// The at-thaw items for the dinners cooked on a day (the key is that day): marinade mixing, acids held
-/// out of freezable marinades and each dish's own acid-at-thaw step. Refreshes when the plan changes.
+/// out of freezable marinades and each dish's own acid-at-thaw step. Refreshes on any plan change of the day.
 final atThawItemsProvider = Provider.autoDispose.family<AsyncValue<List<AtThawItem>>, DateTime>((ref, cookDay) {
   final day = dateOnly(cookDay);
   final tick = ref.watch(_dinnerDayTick(day));

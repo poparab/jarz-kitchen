@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
+import '../freezer/freezer_repository.dart';
 import '../prep/dish_status_service.dart';
 
 DateTime _nextDay(DateTime d) => DateTime(d.year, d.month, d.day + 1);
@@ -30,11 +31,9 @@ final frozenBagsForDayProvider = StreamProvider.family<List<FreezerBag>, DateTim
       .watch();
 });
 
-/// Bag goes to the fridge: status thawing, location fridge.
-Future<void> markBagMoved(AppDatabase db, String bagId) =>
-    (db.update(db.freezerBags)..where((t) => t.id.equals(bagId))).write(
-      FreezerBagsCompanion(status: const Value('thawing'), location: const Value('fridge'), updatedAt: Value(DateTime.now())),
-    );
+/// Bag goes to the fridge. The one move-to-fridge path (the Freezer screen's too): the bag gets its thawed
+/// use-by (raw fish +1 day, raw protein +2, cooked +3) and the thaw day, so "Thawed today" shows.
+Future<void> markBagMoved(AppDatabase db, String bagId, {DateTime? now}) => FreezerRepository(db).moveToFridge(bagId, now: now);
 
 /// planned | cooked | skipped | eaten_out. One implementation for every screen (prep/dish_status_service.dart):
 /// marking cooked uses up the prepped components and the bag in one transaction, and moving away from

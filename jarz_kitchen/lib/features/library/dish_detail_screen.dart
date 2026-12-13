@@ -5,13 +5,17 @@ import 'package:go_router/go_router.dart';
 import '../../core/db/database.dart';
 import '../../core/l10n/fmt.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/l10n/person_names.dart' show personLabelById;
 import '../../core/media/media.dart';
 import '../../core/models/models.dart';
+import '../../core/clock.dart' show todayProvider;
 import '../../core/providers.dart';
 import '../../core/rules/portions.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/tap_guard.dart';
+import '../cook/service_widgets.dart' show serviceText;
 import '../planner/plan_repository.dart';
+import '../planner/rules/fridge_life.dart';
 import '../planner/rules/household_rules.dart';
 import '../planner/rules/plates.dart';
 import 'library_repository.dart';
@@ -235,7 +239,7 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
               dense: true,
               contentPadding: EdgeInsets.zero,
               leading: view == PlateView.table ? null : Icon(Icons.circle, size: 10, color: view == PlateView.him ? AppColors.him : AppColors.her),
-              title: Text(((context.isArabic ? ings[l.ingredientId]?.nameAr : null) ?? l.name) + (l.finisher ? context.tr('  (finisher)', '  (للتشطيب)') : '')),
+              title: Text(l.nameIn(context.isArabic, {if (l.ingredientId != null && (ings[l.ingredientId]?.nameAr ?? '').isNotEmpty) l.ingredientId!: ings[l.ingredientId]!.nameAr!}) + (l.finisher ? context.tr('  (finisher)', '  (للتشطيب)') : '')),
               subtitle: [if (!context.isArabic) ings[l.ingredientId]?.nameAr, l.note].whereType<String>().isEmpty ? null : Text([if (!context.isArabic) ings[l.ingredientId]?.nameAr, l.note].whereType<String>().join(' · ')),
               trailing: Text(qtyFor(l), style: t.titleSmall),
             ),
@@ -249,7 +253,7 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
             dense: true,
             contentPadding: EdgeInsets.zero,
             leading: CircleAvatar(radius: 14, child: Text('${i + 1}')),
-            title: Text(steps[i].text),
+            title: Text(serviceText(context, steps[i].text, steps[i].textAr)),
             subtitle: [if (steps[i].minutes != null) context.tr('${steps[i].minutes} min', '${steps[i].minutes} دقيقة'), if (steps[i].tempC != null) '${steps[i].tempC} °C'].isEmpty
                 ? null
                 : Text([if (steps[i].minutes != null) context.tr('${steps[i].minutes} min', '${steps[i].minutes} دقيقة'), if (steps[i].tempC != null) '${steps[i].tempC} °C'].join(' · ')),
@@ -262,7 +266,7 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
               dense: true,
               contentPadding: EdgeInsets.zero,
               leading: Icon(p.who == 'him' ? Icons.person : (p.who == 'her' ? Icons.person_outline : Icons.people), color: p.who == 'him' ? AppColors.him : (p.who == 'her' ? AppColors.her : null)),
-              title: Text(p.title),
+              title: Text(serviceText(context, p.title, p.titleAr)),
               subtitle: Text('${tlabel(context, p.when)} · ${tlabel(context, p.kind)} · ${context.tr('${p.minutes} min', '${p.minutes} دقيقة')}'),
             ),
         ],
@@ -290,11 +294,11 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.local_fire_department_outlined),
             title: Text(context.tr(
-                'Reem ${fmtInt(context, herNums.kcal)} kcal · ${fmtInt(context, herNums.proteinG)} g protein',
-                'ريم ${fmtInt(context, herNums.kcal)} سعرة · ${fmtInt(context, herNums.proteinG)} جم بروتين')),
+                '${personLabelById(context, 'her')} ${fmtInt(context, herNums.kcal)} kcal · ${fmtInt(context, herNums.proteinG)} g protein',
+                '${personLabelById(context, 'her')} ${fmtInt(context, herNums.kcal)} سعرة · ${fmtInt(context, herNums.proteinG)} جم بروتين')),
             subtitle: Text(context.tr(
-                'Abdelrahman ${fmtInt(context, himNums.kcal)} kcal · ${fmtInt(context, himNums.proteinG)} g protein (${fmtInt(context, himPortions)} portions, finishers 1.3x)',
-                'عبد الرحمن ${fmtInt(context, himNums.kcal)} سعرة · ${fmtInt(context, himNums.proteinG)} جم بروتين (${fmtInt(context, himPortions)} حصة، التشطيبات 1.3 مرة)')),
+                '${personLabelById(context, 'him')} ${fmtInt(context, himNums.kcal)} kcal · ${fmtInt(context, himNums.proteinG)} g protein (${fmtInt(context, himPortions)} portions, finishers 1.3x)',
+                '${personLabelById(context, 'him')} ${fmtInt(context, himNums.kcal)} سعرة · ${fmtInt(context, himNums.proteinG)} جم بروتين (${fmtInt(context, himPortions)} حصة، التشطيبات 1.3 مرة)')),
           ),
         if (tags.isNotEmpty) Wrap(spacing: 6, children: [for (final tg in tags) Chip(label: Text(tg), visualDensity: VisualDensity.compact)]),
         const Divider(height: 32),
@@ -315,12 +319,13 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
 }
 
 Future<void> _addToPlan(BuildContext context, WidgetRef ref, Dish dish) async {
-  final start = prepWeekStart(today());
+  final todayDay = ref.read(todayProvider);
+  final start = prepWeekStart(todayDay);
   final day = await showDatePicker(
     context: context,
-    initialDate: today(),
-    firstDate: start.subtract(const Duration(days: 14)),
-    lastDate: start.add(const Duration(days: 90)),
+    initialDate: todayDay,
+    firstDate: addDays(start, -14),
+    lastDate: addDays(start, 90),
     helpText: context.tr('Pick a day', 'اختار يوم'),
   );
   if (day == null || !context.mounted) return;
@@ -330,16 +335,30 @@ Future<void> _addToPlan(BuildContext context, WidgetRef ref, Dish dish) async {
     builder: (c) => StatefulBuilder(
       builder: (c, set) => AlertDialog(
         title: Text(context.tr('Add to ${fmtDate(context, 'EEE d MMM', day)}', 'ضيف في ${fmtDate(context, 'EEE d MMM', day)}')),
-        content: DropdownButton<String>(
-          value: slot,
-          isExpanded: true,
-          items: [
-            DropdownMenuItem(value: 'breakfast', child: Text(context.tr('Breakfast', 'فطار'))),
-            DropdownMenuItem(value: 'dinner', child: Text(context.tr('Dinner', 'عشا'))),
-            DropdownMenuItem(value: 'snack', child: Text(context.tr('Snack', 'سناك'))),
-          ],
-          onChanged: (v) => set(() => slot = v ?? slot),
-        ),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // R2-S8: a fridge-only dish placed beyond its fridge life from the prep session says so here.
+          if (slot == 'dinner' && !fridgeLifeOk(dish, day))
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpace.s),
+              child: Text(
+                context.tr(
+                    'Warning: ${dish.name} is not for the freezer and keeps ${fridgeOnlyDays(dish)} days in the fridge. By ${fmtDate(context, 'EEEE', day)} it is too old. Pick an earlier day.',
+                    'تحذير: ${dish.nameAr ?? dish.name} مش للفريزر وبتتحفظ ${fridgeOnlyDays(dish)} أيام في التلاجة. بحلول ${fmtDate(context, 'EEEE', day)} هتبقى قديمة. اختار يوم أبكر.'),
+                key: const Key('fridge-life-warning'),
+                style: TextStyle(color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.w600),
+              ),
+            ),
+          DropdownButton<String>(
+            value: slot,
+            isExpanded: true,
+            items: [
+              DropdownMenuItem(value: 'breakfast', child: Text(context.tr('Breakfast', 'فطار'))),
+              DropdownMenuItem(value: 'dinner', child: Text(context.tr('Dinner', 'عشا'))),
+              DropdownMenuItem(value: 'snack', child: Text(context.tr('Snack', 'سناك'))),
+            ],
+            onChanged: (v) => set(() => slot = v ?? slot),
+          ),
+        ]),
         actions: [TextButton(onPressed: () => popOnce(c, false), child: Text(context.tr('Cancel', 'إلغاء'))), FilledButton(onPressed: () => popOnce(c, true), child: Text(context.tr('Add', 'ضيف')))],
       ),
     ),

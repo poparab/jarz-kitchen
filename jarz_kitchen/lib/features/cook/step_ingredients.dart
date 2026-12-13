@@ -153,7 +153,7 @@ List<IngredientLine> stepQuantityLines(String stepText, List<IngredientLine> raw
       for (final l in mergeIngredientLines([for (final x in group) if ((x.group ?? '').trim() == g) x])) {
         out.add(g.isEmpty
             ? l
-            : IngredientLine(ingredientId: l.ingredientId, name: '${l.name} (${g.toLowerCase()})', qty: l.qty, unit: l.unit, note: l.note, group: l.group, finisher: l.finisher));
+            : IngredientLine(ingredientId: l.ingredientId, name: '${l.name} (${g.toLowerCase()})', nameAr: l.nameAr, qty: l.qty, unit: l.unit, note: l.note, group: l.group, finisher: l.finisher));
       }
     }
   }

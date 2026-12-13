@@ -83,7 +83,7 @@ WidgetContent buildWidgetContent({
 Future<WidgetContent> computeWidgetContent(AppDatabase db, {DateTime? now}) async {
   final n = now ?? DateTime.now();
   final day = dateOnly(n);
-  final tomorrow = day.add(const Duration(days: 1));
+  final tomorrow = addDays(day, 1);
 
   Future<String?> setting(String k) async => (await (db.select(db.settings)
             ..where((s) => s.key.equals(k)))

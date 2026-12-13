@@ -56,7 +56,10 @@ class CookDish {
 
   /// pull item index -> what stock it expects (W3-01); missing = fromPrep.
   final Map<int, PullNeed> needs;
-  const CookDish(this.dish, this.lines, {List<IngredientLine>? stepLines, this.card = const ServiceCard(), this.finishes = const [], this.batches = const {}, this.atThaw, this.atThawAr, this.needs = const {}}) : stepLines = stepLines ?? lines;
+
+  /// componentId -> grams (or ml, pc) of it this dinner takes, so "in stock" can say "only N left, need M".
+  final Map<String, double> needQty;
+  const CookDish(this.dish, this.lines, {List<IngredientLine>? stepLines, this.card = const ServiceCard(), this.finishes = const [], this.batches = const {}, this.atThaw, this.atThawAr, this.needs = const {}, this.needQty = const {}}) : stepLines = stepLines ?? lines;
 
   PullNeed needOf(int pullIndex) => needs[pullIndex] ?? PullNeed.fromPrep;
 
@@ -65,6 +68,15 @@ class CookDish {
 
   /// The fire list with the same in-stock replacement.
   List<FireStep> get fire => fireWithStock(card, batches.containsKey);
+}
+
+/// How much of each component the dish uses (its component refs' amounts; refs without one are left out).
+Map<String, double> needQtyByComponent(Dish dish) {
+  final out = <String, double>{};
+  for (final r in decodeList(dish.componentsJson, DishComponentRef.fromJson)) {
+    if (r.qty != null && r.qty! > 0) out[r.componentId] = (out[r.componentId] ?? 0) + r.qty!;
+  }
+  return out;
 }
 
 final cookRepositoryProvider = Provider<CookRepository>((ref) => CookRepository(ref.watch(dbProvider)));
@@ -105,8 +117,9 @@ class CookRepository {
         for (final p in card.pull) if (p.componentId != null) p.componentId!,
         for (final r in decodeList(dish.componentsJson, DishComponentRef.fromJson)) r.componentId,
       };
+      final need = needQtyByComponent(dish);
       for (final id in ids) {
-        final b = stockForPull(all, id, cookDay);
+        final b = stockForPull(all, id, cookDay, needQty: need[id]);
         if (b != null) batches[id] = b;
       }
       for (final ref in decodeList(dish.componentsJson, DishComponentRef.fromJson)) {
@@ -128,7 +141,7 @@ class CookRepository {
         i: pullNeedFor(item: card.pull[i], dish: dish, components: mise, cookDay: cookDay, plannedOnCookDay: planned.isNotEmpty),
     };
     final thawItems = await atThawItemsForDish(db, dish, cookDay, components: mise);
-    return CookDish(dish, mergeIngredientLines(raw), stepLines: raw, card: card, finishes: finishes, batches: batches,
+    return CookDish(dish, mergeIngredientLines(raw), stepLines: raw, card: card, finishes: finishes, batches: batches, needQty: needQtyByComponent(dish),
         atThaw: atThawItemsNote(thawItems), atThawAr: atThawItemsNote(thawItems, arabic: true), needs: needs);
   }
 

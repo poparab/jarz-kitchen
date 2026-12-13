@@ -105,11 +105,11 @@ B('halloumi-sogo', 'طبق حلومي وسجق مشوي مع سلطة', 'Halloum
   her='Pasteurized halloumi only; her sogo\' to 74 °C.', herAr='حلومي مبستر بس؛ وسجق هي 74 درجة.',
   fri=[], summary='Beef sogo\' (no pork) and pasteurized halloumi, 6 min on the grill, salad from the kit.')
 B('shakshuka-cup', 'كوب شكشوكة بالجبنة البيضاء أو كفتة صغيرة (من غير بيض)', 'Shakshuka cup with white cheese or mini kofta (no egg)', prot='mixed', trad='Egyptian', heat=2,
-  mode='set_and_forget', app='air_fryer', wait=9, active=3, equip='Air fryer, 2 ramekins',
+  mode='set_and_forget', app='air_fryer', wait=9, active=3, equip='Air fryer, 2 small oven dishes (ramekins)',
   own=[('Cups', 'domiati 120; beef-mince 250; onion 30; parsley 10; cumin 2; salt 3')], refs=[('sauce', 'cmp-shakshuka-base', 600, 'Mid-week sauce session', 'جلسة الصوص نص الأسبوع')] + SAL_REFS[:1] + SAL_REFS[2:],
   extra=[('Salad (cut each morning, 2 min)', 'tomato 150; cucumber 150')], freezer=(True, 'Mini kofta · 16 · raw · date', 60),
   nb=[('Move 8 mini kofta from the freezer to a plate in the fridge', 'طلّع 8 كفتة صغيرة من الفريزر للتلاجة')],
-  fire=[(0, 'Fill 2 ramekins with the shakshuka base; top with cubes of white cheese and the mini kofta', 'املا 2 ramekins بقاعدة الشكشوكة؛ وفوقها مكعبات الجبنة البيضاء والكفتة الصغيرة', 2, None, None), (2, 'Air fryer 190 °C, 9 min; kofta to 71 °C', 'قلاية هوائية 190 درجة 9 دقايق؛ الكفتة لحد 71 درجة', 9, 'Bake the cups', 71)],
+  fire=[(0, 'Fill 2 ramekins with the shakshuka base; top with cubes of white cheese and the mini kofta', 'املا طبقين فرن صغيرين بقاعدة الشكشوكة؛ وفوقها مكعبات الجبنة البيضاء والكفتة الصغيرة', 2, None, None), (2, 'Air fryer 190 °C, 9 min; kofta to 71 °C', 'قلاية هوائية 190 درجة 9 دقايق؛ الكفتة لحد 71 درجة', 9, 'Bake the cups', 71)],
   her='Her mini kofta to 71 °C (mince); white cheese pasteurized.', herAr='كفتة هي لحد 71 درجة (مفروم)؛ والجبنة البيضاء مبسترة.',
   fri=[('kofta', 'Mix and shape the mini kofta (16), freeze flat in a bag', 'اخلط وشكّل الكفتة الصغيرة (16) وجمّدها مسطّحة في كيس', 'him', 'friday', 'hands', 15)],
   summary='Egg-free shakshuka in cups: tomato base from the mid-week session, white cheese cubes and mini kofta.')

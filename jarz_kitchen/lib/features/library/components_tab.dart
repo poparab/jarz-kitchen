@@ -20,6 +20,7 @@ class _ComponentsTabState extends ConsumerState<ComponentsTab> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(componentsProvider);
+    ref.watch(ingredientNamesArProvider); // kept alive for the component sheet, which reads it
     final all = async.value ?? const <Component>[];
     final roles = ({for (final c in all) c.role}.toList()..sort());
     final shown = all.where((c) {
@@ -70,6 +71,7 @@ class _ComponentsTabState extends ConsumerState<ComponentsTab> {
 void _showComponent(BuildContext context, Component c) {
   final lines = decodeList(c.ingredientsJson, IngredientLine.fromJson);
   final steps = decodeStrings(c.stepsJson);
+  final namesAr = ProviderScope.containerOf(context, listen: false).read(ingredientNamesArProvider);
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -90,7 +92,7 @@ void _showComponent(BuildContext context, Component c) {
         ]),
         const SizedBox(height: 8),
         Text(ctx.tr('Ingredients (full table)', 'المكونات (للسفرة كلها)'), style: Theme.of(ctx).textTheme.titleMedium),
-        for (final l in lines) ListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(l.name), trailing: Text(lineQty(ctx, l.qty, l.unit))),
+        for (final l in lines) ListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(l.nameIn(ctx.isArabic, namesAr)), trailing: Text(lineQty(ctx, l.qty, l.unit))),
         if (steps.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(ctx.tr('Steps', 'الخطوات'), style: Theme.of(ctx).textTheme.titleMedium),

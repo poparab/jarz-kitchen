@@ -1,4 +1,6 @@
 // Today: the home screen. One glance = what to cook, what to move, what to log.
+import '../freezer/freezer_logic.dart' show tomorrowProteinNote;
+import '../freezer/freezer_repository.dart' show freezerBagsProvider;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +16,7 @@ import '../../core/widgets/tap_guard.dart';
 import '../../core/widgets/person_chip.dart';
 import '../../core/sync/backend.dart';
 import '../auth/sign_in_panel.dart';
+import '../coach/sprint_repository.dart' show sprintAutoStartProvider;
 import '../track/health_sync.dart';
 import '../train/train_models.dart';
 import '../train/train_i18n.dart' show modeLabelTr;
@@ -26,7 +29,7 @@ import '../cook/dish_status.dart';
 import '../cook/service_widgets.dart' show serviceText;
 import '../../core/l10n/fmt.dart' show fmtInt, fmtList, fmtTime;
 import '../planner/swipe/swipe_repository.dart';
-import '../planner/swipe/swipe_state.dart' show swipeRoute;
+import '../planner/swipe/swipe_state.dart' show nextUnconfirmedWeek, swipeRoute;
 import '../prep/prep_constants.dart';
 import '../prep/prep_summary.dart';
 import 'mise_cards.dart';
@@ -53,6 +56,7 @@ class TodayScreen extends ConsumerWidget {
     final person = ref.watch(_personProvider);
     final people = ref.watch(peopleProvider).value ?? const <Person>[];
     ref.watch(healthAutoSyncProvider);
+    ref.watch(sprintAutoStartProvider); // Sprint 02 starts by itself when Sprint 01 has ended (R2-U7)
     // One clock: the screen moves on at midnight, at 17:00, at 20:30 and on resume without a restart.
     final now = ref.watch(clockProvider);
     final name = (person == him || person == her) ? PersonChip.localizedLabel(context, person) : personById(people, person)?.name;
@@ -104,15 +108,17 @@ bool _prepDayCardDue(DateTime now) => now.weekday == DateTime.friday ? now.hour 
 /// Wednesday to Friday: time to plan the week that starts on the coming Friday (today on Friday).
 bool _planNextWeekDue(DateTime now) => now.weekday >= DateTime.wednesday && now.weekday <= DateTime.friday;
 
-DateTime _comingFriday(DateTime now) => dateOnly(now).add(Duration(days: (DateTime.friday - now.weekday) % 7));
+DateTime _comingFriday(DateTime now) => addDays(dateOnly(now), (DateTime.friday - now.weekday) % 7);
 
 class _PlanNextWeekCard extends ConsumerWidget {
   const _PlanNextWeekCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final week = _comingFriday(ref.watch(clockProvider));
-    if (ref.watch(confirmStampProvider(week)) != null) return const SizedBox.shrink();
+    final today = ref.watch(todayProvider);
+    // The same week `#/plan/swipe` opens on: the next one not confirmed yet (R2-U16).
+    final week = nextUnconfirmedWeek(today, (w) => ref.watch(confirmStampProvider(w)) != null);
+    if (week.isAfter(_comingFriday(today))) return const SizedBox.shrink();
     return SectionCard(
       title: context.tr('Plan next week', 'خطط الأسبوع الجاي'),
       icon: Icons.swipe,
@@ -280,7 +286,7 @@ class _RateCard extends ConsumerWidget {
     final now = ref.watch(clockProvider);
     final today = ref.watch(todayProvider);
     final tonight = ref.watch(planDayProvider(today)).value ?? const <PlanEntry>[];
-    final lastNight = ref.watch(planDayProvider(today.subtract(const Duration(days: 1)))).value ?? const <PlanEntry>[];
+    final lastNight = ref.watch(planDayProvider(addDays(today, -1))).value ?? const <PlanEntry>[];
     final ratings = ref.watch(ratingsProvider).value ?? const <Rating>[];
     final dishes = ref.watch(dishesByIdProvider).value ?? const <String, Dish>{};
 
@@ -304,8 +310,8 @@ class _RateCard extends ConsumerWidget {
     final t = dinner(tonight);
     final l = dinner(lastNight);
     final tonightReady = t != null && tonightRatable(status: t.status, now: now);
-    // Before cooking, Cook is the only primary action: no rating card competes with it.
-    if (t != null && !tonightReady) return const SizedBox.shrink();
+    // Before cooking, tonight's own rating stays hidden (Cook is the primary action), but last night's
+    // "Did you cook it?" / rating stays visible until it is answered (R2-C10).
     final lastKind = l == null ? LastNightKind.none : lastNightKind(l.status);
     final candidates = <PlanEntry>[if (tonightReady) t, if (l != null && lastKind != LastNightKind.none) l];
     final ratedAt = [for (final c in candidates) ratedBy(c, person)?.updatedAt];
@@ -313,6 +319,8 @@ class _RateCard extends ConsumerWidget {
     final partner = partnerOf(person);
     if (targetIdx == null) {
       if (candidates.isEmpty) return const SizedBox.shrink();
+      // Tonight is still to cook and last night is answered: nothing to ask, nothing to confirm.
+      if (t != null && !tonightReady) return const SizedBox.shrink();
       // Everything is rated: confirm the dish rated most recently (the one the user just rated).
       final doneIdx = latestRatedIndex(ratedAt);
       final done = doneIdx == null ? null : candidates[doneIdx];
@@ -412,16 +420,18 @@ class _MoveBagCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tomorrow = ref.watch(todayProvider).add(const Duration(days: 1));
+    final tomorrow = addDays(ref.watch(todayProvider), 1);
     final bags = ref.watch(frozenBagsForDayProvider(DateTime(tomorrow.year, tomorrow.month, tomorrow.day))).value ?? const <FreezerBag>[];
     if (bags.isEmpty) {
       // Say it once, and only when there is a dinner tomorrow that would have wanted a bag.
       final dinners = (ref.watch(planDayProvider(tomorrow)).value ?? const <PlanEntry>[]).where((e) => e.slot == 'dinner' && e.dishId != null && e.status == 'planned');
       if (dinners.isEmpty) return const SizedBox.shrink();
+      // Fridge-marinated or Friday-bought protein is not "nothing in the freezer" (R2-U3/U4).
+      final note = tomorrowProteinNote(tomorrow, ref.watch(freezerBagsProvider).value ?? const <FreezerBag>[], {for (final e in dinners) e.dishId!}, arabic: context.isArabic);
       return SectionCard(
         title: context.tr('Tomorrow\'s bag', 'كيس بُكرة'),
         icon: Icons.ac_unit,
-        child: Text(context.tr('Nothing in the freezer for tomorrow: buy fresh.', 'مفيش حاجة في الفريزر لبُكرة: اشتري طازة.')),
+        child: Text(note ?? context.tr('No frozen bag for tomorrow: buy fresh.', 'مفيش كيس مجمّد لبُكرة: اشتري طازة.')),
       );
     }
     return SectionCard(
@@ -440,7 +450,7 @@ class _MoveBagCard extends ConsumerWidget {
                 width: double.infinity,
                 height: 56,
                 child: FilledButton.icon(
-                  onPressed: () => markBagMoved(ref.read(dbProvider), b.id),
+                  onPressed: () => markBagMoved(ref.read(dbProvider), b.id, now: ref.read(clockProvider)),
                   icon: const Icon(Icons.check),
                   label: Text(context.tr('Moved', 'اتنقل'), style: const TextStyle(fontSize: 17)),
                 ),
@@ -694,6 +704,16 @@ class _StepsWaterCard extends ConsumerWidget {
     final tier = stepTier(averageSteps(byDay, now));
     final water = metrics.where((m) => dateOnly(m.day) == now).map((m) => m.waterL ?? 0).fold<double>(0, (a, b) => a + b);
     final color = personColor(person);
+    final target = ref.watch(waterTargetProvider(person));
+    final targetTxt = fmtNum(target);
+    Future<void> editTarget() async {
+      final r = await showKeypadSheet(context, title: context.tr('Daily water target', 'هدف المياه اليومي'), color: color, fields: [
+        KeypadField(label: context.tr('Litres', 'لتر'), unit: 'L', initial: target, min: 0.5, max: 8),
+      ]);
+      if (r == null || r[0] == null) return;
+      await writeSetting(ref.read(dbProvider), waterTargetKey(person), r[0]!.toString());
+    }
+
     Future<void> addWater(double l) => saveMetric(ref.read(dbProvider), person, now, addWaterL: l);
     return SectionCard(
       title: context.tr('Steps and water', 'الخطوات والمياه'),
@@ -707,9 +727,17 @@ class _StepsWaterCard extends ConsumerWidget {
         const SizedBox(height: 4),
         ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: (steps / tier.target).clamp(0.0, 1.0), minHeight: 8, color: color)),
         const SizedBox(height: AppSpace.m),
-        Text(context.tr('Water ${water.toStringAsFixed(water == water.roundToDouble() ? 0 : 2)} of 3 L', 'المياه ${water.toStringAsFixed(water == water.roundToDouble() ? 0 : 2)} من 3 لتر'), style: Theme.of(context).textTheme.titleMedium),
+        Row(children: [
+          Expanded(child: Text(context.tr('Water ${water.toStringAsFixed(water == water.roundToDouble() ? 0 : 2)} of $targetTxt L', 'المياه ${water.toStringAsFixed(water == water.roundToDouble() ? 0 : 2)} من $targetTxt لتر'), style: Theme.of(context).textTheme.titleMedium)),
+          IconButton(
+            tooltip: context.tr('Change the water target', 'غيّر هدف المياه'),
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.edit_outlined, size: 20),
+            onPressed: editTarget,
+          ),
+        ]),
         const SizedBox(height: 4),
-        ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: (water / 3).clamp(0.0, 1.0), minHeight: 8, color: AppColors.him)),
+        ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: (water / target).clamp(0.0, 1.0), minHeight: 8, color: AppColors.him)),
         const SizedBox(height: AppSpace.s),
         Row(children: [
           Expanded(child: OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)), onPressed: () => addWater(0.25), child: Text(context.tr('+250 ml', '+250 مل')))),

@@ -41,12 +41,24 @@ void main() {
   group('read-modify-write settings (W3-16)', () {
     test('two quick pull ticks on different lines both persist', () async {
       final db = newDb();
-      final a = setPullTick(db, 'today.pull.k', 0, true);
-      final b = setPullTick(db, 'today.pull.k', 2, true);
+      final k = pullTicksKey(DateTime(2026, 12, 14), 'dish-x');
+      final a = setPullTick(db, k, 0, true);
+      final b = setPullTick(db, k, 2, true);
       await Future.wait([a, b]);
-      expect(decodeTicks(await getSetting(db, 'today.pull.k')), {0, 2});
-      await setPullTick(db, 'today.pull.k', 0, false);
-      expect(decodeTicks(await getSetting(db, 'today.pull.k')), {2});
+      expect(decodeTicks(await getSetting(db, k)), {0, 2});
+      await setPullTick(db, k, 0, false);
+      expect(decodeTicks(await getSetting(db, k)), {2});
+      await db.close();
+    });
+
+    test('R2-C2 a pull tick is written to the shared mirror row (reaches the other phone)', () async {
+      final db = newDb();
+      final k = pullTicksKey(DateTime(2026, 12, 14), 'dish-x');
+      expect(isSharedSettingKey(k), isTrue);
+      await setPullTick(db, k, 1, true);
+      final row = await (db.select(db.coachNotes)..where((n) => n.id.equals(sharedSettingRowId(k)))).getSingleOrNull();
+      expect(row, isNotNull);
+      expect(decodeTicks(row!.body), {1});
       await db.close();
     });
 
@@ -198,6 +210,15 @@ void main() {
       await t.tap(find.text('Cancel'));
       await t.pumpAndSettle();
       expect(await db.select(db.weighIns).get(), isEmpty);
+      // R2-U13: Cancel returns to the keypad with the typed value, not out of the sheet
+      expect(find.text('252.5'), findsWidgets);
+      expect(find.text('Save'), findsOneWidget);
+      // and the hardware keyboard still works after tapping keys on the pad
+      await t.sendKeyDownEvent(LogicalKeyboardKey.digit1, character: '1');
+      await t.sendKeyUpEvent(LogicalKeyboardKey.digit1);
+      await t.pump();
+      expect(find.text('252.5'), findsNothing);
+      expect(find.text('1'), findsWidgets);
       await unmountAll(t);
       await db.close();
     });

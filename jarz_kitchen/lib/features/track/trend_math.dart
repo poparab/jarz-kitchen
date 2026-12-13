@@ -1,6 +1,7 @@
 // Pure maths for the Track screen: weight trend, rate, BMI, step tiers, adherence.
 // No Flutter, no database: unit-tested in test/track/.
 import 'dart:math' as math;
+import '../../core/providers.dart' show addDays;
 
 class WeightPoint {
   final DateTime day;
@@ -109,7 +110,7 @@ double? averageSteps(Map<DateTime, int> stepsByDay, DateTime end, {int days = 7}
   final e = _d(end);
   final vals = <int>[];
   for (var i = 0; i < days; i++) {
-    final v = stepsByDay[e.subtract(Duration(days: i))];
+    final v = stepsByDay[addDays(e, -i)];
     if (v != null && v > 0) vals.add(v);
   }
   if (vals.isEmpty) return null;

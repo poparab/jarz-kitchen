@@ -55,20 +55,40 @@ void main() {
     await db.close();
   });
 
-  testWidgets('one person chosen saves one rating; two quick taps submit once and pop once', (t) async {
+  testWidgets('one person chosen saves one rating', (t) async {
     final db = await pumpFinish(t);
     await t.tap(find.text('Keep').first);
     await t.pump();
-    expect(find.text('Save ratings'), findsOneWidget);
-    final save = find.text('Save ratings');
-    await t.tap(save);
-    await t.tap(save, warnIfMissed: false); // second tap before anything rebuilt
+    await t.tap(find.text('Save ratings'));
     await t.pumpAndSettle();
     final rows = await db.select(db.ratings).get();
     expect(rows.length, 1);
     expect(rows.single.person, 'him');
     expect(rows.single.verdict, 'keep');
-    expect(find.text('home'), findsOneWidget); // popped to home once, not past it
+    expect(find.text('home'), findsOneWidget);
+    await unmountAll(t);
+    await db.close();
+  });
+
+  // R2-C8: the rating id is deterministic, so two submits still leave one row; the tweak note is the
+  // part that would be appended twice. Without the _saving guard (or if it reopens while the route
+  // animates out) the note appears on two lines.
+  testWidgets('two quick taps on Save write the tweak note once', (t) async {
+    final db = await pumpFinish(t);
+    await t.tap(find.text('Tweak').first);
+    await t.pump();
+    await t.enterText(find.byType(TextField).first, 'more heat');
+    await t.pump();
+    final save = find.text('Save ratings');
+    await t.tap(save);
+    await t.tap(save, warnIfMissed: false); // no frame between the taps: only the _saving flag stops it
+    await t.pump(const Duration(milliseconds: 30)); // route still animating out
+
+    await t.tap(save, warnIfMissed: false);
+    await t.pumpAndSettle();
+    final dish = await (db.select(db.dishes)..where((d) => d.id.equals('d1'))).getSingle();
+    expect('more heat'.allMatches(dish.tweakNotes ?? '').length, 1);
+    expect(find.text('home'), findsOneWidget);
     await unmountAll(t);
     await db.close();
   });

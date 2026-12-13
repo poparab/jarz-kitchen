@@ -26,6 +26,40 @@ class OnceGuard {
   }
 }
 
+/// One pass at a time, but a call made during a pass is never lost: it marks the guard dirty and
+/// exactly one more pass runs after the current one (many calls in a row coalesce into one re-run).
+/// For housekeeping and reminder scheduling, where the running pass may already have read stale data.
+class CoalescingGuard {
+  Future<void>? _current;
+  bool _dirty = false;
+  Future<void> Function()? _latest;
+
+  bool get running => _current != null;
+
+  /// Runs [f] now, or schedules one re-run after the running pass. The returned future completes
+  /// when the pass (including the queued re-run) is done.
+  Future<void> run(Future<void> Function() f) {
+    _latest = f;
+    final cur = _current;
+    if (cur != null) {
+      _dirty = true;
+      return cur;
+    }
+    return _current = _loop();
+  }
+
+  Future<void> _loop() async {
+    try {
+      do {
+        _dirty = false;
+        await _latest!();
+      } while (_dirty);
+    } finally {
+      _current = null;
+    }
+  }
+}
+
 /// Pops the route that owns [context] only if it is still the current route, so a second tap
 /// (or a pop after an await) cannot remove the screen underneath.
 void popOnce(BuildContext context, [Object? result]) {

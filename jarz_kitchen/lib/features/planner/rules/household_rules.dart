@@ -5,7 +5,9 @@
 //   weekRhythm(entries, dishes)                          -> WeekRhythm (counts for banners)
 import '../../../core/db/database.dart';
 import '../../../core/models/models.dart';
+import '../../../core/providers.dart' show daysBetweenDates, prepWeekStart;
 import '../../cook/doneness.dart';
+import 'fridge_life.dart';
 
 enum Severity { block, warn, info }
 
@@ -343,6 +345,11 @@ bool cooksItself(Dish d) {
       (d.activeMin ?? 99) <= 20;
 }
 
+const _dayEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const _dayAr = ['الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت', 'الحد'];
+String _dayNameEn(int weekday) => _dayEn[weekday - 1];
+String _dayNameAr(int weekday) => _dayAr[weekday - 1];
+
 /// Week-level rhythm and day rules. [entries] = the Fri..Thu plan entries.
 /// [swimDays] = weekday ints (Mon=1..Sun=7) from Settings `train.schedule`.
 List<RuleIssue> checkWeek(
@@ -380,6 +387,14 @@ List<RuleIssue> checkWeek(
     final d = e.dishId == null ? null : byId[e.dishId];
     if (d == null) continue;
     final wd = e.day.weekday;
+    final life = fridgeOnlyDays(d);
+    if (life != null && !fridgeLifeOk(d, e.day)) {
+      final n = daysBetweenDates(prepWeekStart(e.day), e.day);
+      issues.add(RuleIssue(Severity.warn, 'fridge_life',
+          '${d.name} is not for the freezer and keeps $life ${life == 1 ? 'day' : 'days'} in the fridge: too old by ${_dayNameEn(wd)} (cook day +$n). Move it earlier in the week.',
+          messageAr: '${d.nameAr ?? d.name} مش للفريزر وبتتحفظ $life ${life == 1 ? 'يوم' : 'أيام'} في التلاجة: هتبقى قديمة بحلول ${_dayNameAr(wd)}. قدّمها في الأسبوع.',
+          dishId: d.id, day: e.day));
+    }
     if (wd == DateTime.saturday) continue; // chef's night: anything goes
     if (wd == DateTime.friday) {
       if (!cooksItself(d)) {

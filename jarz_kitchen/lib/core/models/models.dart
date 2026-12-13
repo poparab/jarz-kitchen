@@ -61,10 +61,23 @@ class IngredientLine implements JsonModel {
   /// True for calorie-dense finishers (oil, nuts, cheese, tahini, butter, toum)
   /// that scale ~1.3x instead of 2x for his smart double.
   final bool finisher;
-  const IngredientLine({this.ingredientId, required this.name, this.qty, this.unit, this.note, this.group, this.finisher = false});
+  /// Arabic name written on the line itself (the seed gives it to some lines); the ingredient's own
+  /// Arabic name is looked up by [ingredientId] (see [nameIn]).
+  final String? nameAr;
+  const IngredientLine({this.ingredientId, required this.name, this.nameAr, this.qty, this.unit, this.note, this.group, this.finisher = false});
+
+  /// The name in the app language. In Arabic: the line's own Arabic name, else the ingredient's
+  /// ([namesAr] by id), else the English name; never empty when [name] is not.
+  String nameIn(bool arabic, [Map<String, String> namesAr = const {}]) {
+    if (!arabic) return name;
+    if ((nameAr ?? '').trim().isNotEmpty) return nameAr!;
+    final byId = ingredientId == null ? null : namesAr[ingredientId];
+    return (byId ?? '').trim().isNotEmpty ? byId! : name;
+  }
   factory IngredientLine.fromJson(Map<String, dynamic> j) => IngredientLine(
         ingredientId: j['ingredientId'] as String?,
         name: j['name'] as String? ?? '',
+        nameAr: j['nameAr'] as String?,
         qty: _d(j['qty']),
         unit: j['unit'] as String?,
         note: j['note'] as String?,
@@ -75,6 +88,7 @@ class IngredientLine implements JsonModel {
   Map<String, dynamic> toJson() => {
         if (ingredientId != null) 'ingredientId': ingredientId,
         'name': name,
+        if (nameAr != null) 'nameAr': nameAr,
         if (qty != null) 'qty': qty,
         if (unit != null) 'unit': unit,
         if (note != null) 'note': note,
@@ -145,18 +159,21 @@ class FireStep implements JsonModel {
   final String? textAr;
   final int? minutes;
   final String? timerLabel;
+  /// Optional Arabic version of [timerLabel].
+  final String? timerLabelAr;
   final int? tempC;
 
   /// The component this step makes (e.g. air-fry the eggplant for the baba ghanoug). When a batch of
   /// that component is in stock, the step is replaced by "from the fridge" on the cook screens.
   final String? makesComponentId;
-  const FireStep({this.atMin = 0, required this.text, this.textAr, this.minutes, this.timerLabel, this.tempC, this.makesComponentId});
+  const FireStep({this.atMin = 0, required this.text, this.textAr, this.minutes, this.timerLabel, this.timerLabelAr, this.tempC, this.makesComponentId});
   factory FireStep.fromJson(Map<String, dynamic> j) => FireStep(
         atMin: _i(j['atMin']) ?? 0,
         text: j['text'] as String? ?? '',
         textAr: j['textAr'] as String?,
         minutes: _i(j['minutes']),
         timerLabel: j['timerLabel'] as String?,
+        timerLabelAr: j['timerLabelAr'] as String?,
         tempC: _i(j['tempC']),
         makesComponentId: j['makes'] as String?,
       );
@@ -167,6 +184,7 @@ class FireStep implements JsonModel {
         if (textAr != null) 'textAr': textAr,
         if (minutes != null) 'minutes': minutes,
         if (timerLabel != null) 'timerLabel': timerLabel,
+        if (timerLabelAr != null) 'timerLabelAr': timerLabelAr,
         if (tempC != null) 'tempC': tempC,
         if (makesComponentId != null) 'makes': makesComponentId,
       };
@@ -340,16 +358,19 @@ class CookStep implements JsonModel {
   final String? textAr;
   final int? minutes;
   final String? timerLabel;
+  /// Optional Arabic version of [timerLabel].
+  final String? timerLabelAr;
   final int? tempC;
 
   /// Component this step makes; see [FireStep.makesComponentId].
   final String? makesComponentId;
-  const CookStep({required this.text, this.textAr, this.minutes, this.timerLabel, this.tempC, this.makesComponentId});
+  const CookStep({required this.text, this.textAr, this.minutes, this.timerLabel, this.timerLabelAr, this.tempC, this.makesComponentId});
   factory CookStep.fromJson(Map<String, dynamic> j) => CookStep(
         text: j['text'] as String? ?? '',
         textAr: j['textAr'] as String?,
         minutes: _i(j['minutes']),
         timerLabel: j['timerLabel'] as String?,
+        timerLabelAr: j['timerLabelAr'] as String?,
         tempC: _i(j['tempC']),
         makesComponentId: j['makes'] as String?,
       );
@@ -359,6 +380,7 @@ class CookStep implements JsonModel {
         if (textAr != null) 'textAr': textAr,
         if (minutes != null) 'minutes': minutes,
         if (timerLabel != null) 'timerLabel': timerLabel,
+        if (timerLabelAr != null) 'timerLabelAr': timerLabelAr,
         if (tempC != null) 'tempC': tempC,
         if (makesComponentId != null) 'makes': makesComponentId,
       };

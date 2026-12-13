@@ -18,6 +18,7 @@ import '../../core/widgets/tap_guard.dart';
 import '../cook/cook_timer.dart';
 import '../cook/cook_timers_provider.dart';
 import '../freezer/label_widgets.dart';
+import '../library/library_repository.dart' show ingredientNamesArProvider;
 import 'midweek_day_picker.dart';
 import 'prep_list.dart';
 import 'prep_constants.dart';
@@ -66,6 +67,8 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
     var week = explicit ?? planningWeekStart(today);
     if (_kindPick != null) return (week: week, kind: _kindPick!);
     var kind = nextSessionKind(week, mi, today);
+    // Every session past but dinners still ahead this week: the late catch-up session (R2-M5).
+    if (kind == null && (ref.read(upcomingDinnersProvider(week)).value ?? false)) kind = effectiveNextKind(week, mi, today);
     if (kind == null) {
       if (explicit == null) week = week.add(const Duration(days: 7));
       kind = 'friday';
@@ -106,6 +109,15 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
   Future<void> _build({DateTime? startAt}) async {
     setState(() => _building = true);
     try {
+      // An unplanned week builds nothing: no empty session, no phantom shop walk.
+      if (!await ref.read(prepRepoProvider).weekHasPlan(_weekStart)) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.tr('No prep work found. Plan this week\'s dinners first.', 'مفيش تحضير لسه. خطّط عشاء الأسبوع الأول.'))),
+          );
+        }
+        return;
+      }
       final built = await ref.read(prepRepoProvider).buildAndSave(weekStart: _weekStart, kind: _kind, startAt: startAt, now: ref.read(clockProvider));
       if (!mounted) return;
       final real = built.result.tasks.where((t) => t.dishId != 'session' || !t.key.startsWith('session:shop')).length;
@@ -119,32 +131,23 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
     }
   }
 
-  /// Rebuild resets the ticks: with ticks it asks first, then offers Undo.
+  /// Rebuild keeps the ticks of every job that is still in the new timeline; only ticks of jobs that no
+  /// longer exist are cleared (said in a snackbar with Undo).
   Future<void> _rebuild(PrepSession? s) async {
     final ticks = s == null ? 0 : decodeDone(s.doneJson).values.where((v) => v).length;
-    if (s != null && ticks > 0) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(ctx.tr('Reset $ticks tick${ticks == 1 ? '' : 's'} and rebuild?', 'نمسح $ticks علامة ونعيد الإنشاء؟')),
-          content: Text(ctx.tr('The timeline is made again from the current plan and every tick is cleared.', 'الجدول بيتعمل تاني من الخطة الحالية وكل العلامات بتتمسح.')),
-          actions: [
-            TextButton(onPressed: () => popOnce(ctx, false), child: Text(ctx.tr('Cancel', 'إلغاء'))),
-            FilledButton.tonal(onPressed: () => popOnce(ctx, true), child: Text(ctx.tr('Rebuild', 'إعادة الإنشاء'))),
-          ],
-        ),
-      );
-      if (ok != true || !mounted) return;
-    }
     final old = s?.doneJson;
     await _build(startAt: s?.startAt);
     if (!mounted || s == null || ticks == 0 || old == null) return;
     final repo = ref.read(prepRepoProvider);
+    final fresh = await repo.sessionFor(s.day, s.kind);
+    final kept = fresh == null ? 0 : decodeDone(fresh.doneJson).values.where((v) => v).length;
+    final cleared = ticks - kept;
+    if (cleared <= 0 || !mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         duration: const Duration(seconds: 10),
-        content: Text(context.tr('Rebuilt, $ticks tick${ticks == 1 ? '' : 's'} cleared', 'اتعمل من جديد، اتمسح $ticks علامة')),
+        content: Text(context.tr('Rebuilt: $cleared tick${cleared == 1 ? '' : 's'} of jobs that are gone cleared, $kept kept', 'اتعمل من جديد: اتمسح $cleared علامة لشغل اتشال وفضل $kept')),
         action: SnackBarAction(label: context.tr('Undo', 'تراجع'), onPressed: () => repo.restoreDoneJson(s.id, old)),
       ));
   }
@@ -165,6 +168,7 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
   Widget build(BuildContext context) {
     ref.watch(midweekIndexProvider);
     ref.watch(todayProvider);
+    ref.watch(ingredientNamesArProvider); // kept alive for the batch sheet, which reads it
     // Sound + snackbar when a timer finishes (the only cue on web).
     ref.listen<List<CookTimer>>(cookTimersProvider, (prev, next) {
       final before = {for (final t in prev ?? const <CookTimer>[]) t.id: t.alerted};
@@ -177,6 +181,7 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
         }
       }
     });
+    ref.watch(upcomingDinnersProvider(_weekStart));
     final async = ref.watch(prepSessionProvider((day: _day, kind: _kind)));
     final names = ref.watch(dishNamesProvider).value ?? const <String, String>{};
     return Scaffold(
@@ -240,10 +245,10 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
   }
 
   Widget _controls(BuildContext context, PrepSession? s) {
-    final start = s?.startAt ?? defaultStart(_day, _kind);
+    final start = s?.startAt ?? sessionStartFor(_weekStart, _kind, ref.read(midweekIndexProvider), ref.read(todayProvider));
     final week = _weekStart;
     final mid = sessionDayOf(week, 'midweek', ref.read(midweekIndexProvider));
-    final rebuildLabel = Text(s == null ? context.tr('Build timeline', 'إنشاء الجدول') : context.tr('Rebuild (resets ticks)', 'إعادة الإنشاء (تمسح العلامات)'));
+    final rebuildLabel = Text(s == null ? context.tr('Build timeline', 'إنشاء الجدول') : context.tr('Rebuild (keeps ticks)', 'إعادة الإنشاء (بتحتفظ بالعلامات)'));
     final rebuildIcon = _building
         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
         : const Icon(Icons.auto_awesome_motion);
@@ -325,8 +330,9 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
   Widget _empty(BuildContext context) {
     final day = _day;
     final today = ref.read(todayProvider);
-    final past = day.isBefore(today);
-    final next = nextSessionKind(_weekStart, ref.read(midweekIndexProvider), today);
+    final mi = ref.read(midweekIndexProvider);
+    final past = day.isBefore(today) && !isCatchUpSession(_weekStart, _kind, mi, today);
+    final next = effectiveNextKind(_weekStart, mi, today);
     final String text;
     if (past) {
       text = next == null
@@ -387,17 +393,21 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
 
     void toggle(String key) => setTask(key, !(done[key] ?? false));
     void info(ScheduledTask t) {
-      final b = batches[t.key];
+      // The same total as the task title (fridge part + freezer part), from one function (R2-U9).
+      final shown = mise.displayFor(t.key);
       // The wanted state is decided once, when the sheet opens, so a double tap cannot flip it back.
-      if (b != null) _showBatch(context, b, s, done[t.key] ?? false, (wanted) => setTask(t.key, wanted), stock: stockById['pb-${s.id}-${b.key}']);
+      if (shown != null) {
+        _showBatch(context, shown.batch, s, done[t.key] ?? false, (wanted) => setTask(t.key, wanted),
+            stock: stockById['pb-${s.id}-${shown.batch.key}'], freezerPart: shown.freezerPart);
+      }
     }
 
     final summaryNums = summarizeSession(tasks, start: start);
     final makespan = summaryNums.makespanMin;
-    final window = windowMinutes(s.kind);
-    final over = overrunMinOf(s.kind, summaryNums);
+    final window = s.kind == 'midweek' && mise.capMin != null ? mise.capMin! : windowMinutes(s.kind);
+    final over = overrunMinOf(s.kind, summaryNums, capMin: mise.capMin);
     final nowMin = _now.difference(start).inMinutes;
-    final isToday = dateOnly(_now) == dateOnly(s.day);
+    final isToday = dateOnly(_now) == dateOnly(start);
 
     final summary = _Summary(
       tasks: tasks,
@@ -538,7 +548,7 @@ class _Summary extends StatelessWidget {
     final ar = context.isArabic;
     final by = _dur(over, ar: ar);
     final jobs = mise.hints.isEmpty ? null : _jobList(context);
-    final cap = '$midweekHandsCapMin';
+    final cap = '$window';
     if (jobs != null) {
       return kind == 'midweek'
           ? context.tr('Over the $cap min hands-on cap by $by. Biggest jobs: $jobs. Make one on Friday or drop it from the house set.',
@@ -584,7 +594,7 @@ class _Summary extends StatelessWidget {
       case 'friday':
         return context.tr('$fridayStartText-$fridayEndText, $fridayWindowHoursText h', '$fridayStartText-$fridayEndText، $fridayWindowHoursText ساعة');
       case 'midweek':
-        return context.tr('$midweekHandsCapMin min hands-on cap', 'حد أقصى $midweekHandsCapMin دقيقة شغل');
+        return context.tr('$window min hands-on cap', 'حد أقصى $window دقيقة شغل');
       default:
         return context.tr('$saturdayWindowMin min', '$saturdayWindowMin دقيقة');
     }
@@ -1126,18 +1136,25 @@ String _qtyLine(BuildContext context, IngredientLine l) {
 }
 
 /// Scaled recipe, steps, container and use-by of one component batch + a printable label.
-void _showBatch(BuildContext context, PlannedBatch b, PrepSession s, bool done, void Function(bool wanted) onSet, {PrepBatch? stock}) {
+void _showBatch(BuildContext context, PlannedBatch b, PrepSession s, bool done, void Function(bool wanted) onSet, {PrepBatch? stock, PlannedBatch? freezerPart}) {
   final ar = context.isArabic;
   String df(DateTime d) => fmtDate(context, 'EEE d MMM', d);
   final name = ar && (b.nameAr ?? '').isNotEmpty ? b.nameAr! : b.name;
   final container = ar && (b.containerAr ?? '').isNotEmpty ? b.containerAr : b.container;
   // One use-by formula everywhere: made on + keepsDays (freezer -> freezerDays). Already made: the
   // stock row's own made-on date; not yet: today, or the session day when it is still ahead.
-  final today = dateOnly(ProviderScope.containerOf(context, listen: false).read(clockProvider));
+  final scope = ProviderScope.containerOf(context, listen: false);
+  final namesAr = scope.read(ingredientNamesArProvider);
+  final today = dateOnly(scope.read(clockProvider));
   final madeOn = stock != null ? dateOnly(stock.madeOn) : (today.isAfter(dateOnly(s.day)) ? today : dateOnly(s.day));
   final useBy = stock != null ? dateOnly(stock.useBy) : b.useByWhenMadeOn(madeOn, s.day);
-  final qtyText = _qtyLine(context, IngredientLine(name: '', qty: b.qty, unit: b.unit));
-  final needText = _qtyLine(context, IngredientLine(name: '', qty: b.needQty, unit: b.unit));
+  // Same wording and rounding as the task title in the list (prepQtyText), so the two never differ.
+  String q(double v) => ar ? prepQtyTextAr(v, b.unit) : prepQtyText(v, b.unit);
+  final qtyText = q(b.qty);
+  final needText = q(b.needQty);
+  // A batch cooked once and split fridge / freezer: the sheet total is the whole cook, with the split named.
+  final freezerText = freezerPart == null ? null : q(freezerPart.qty);
+  final fridgeText = freezerPart == null ? null : q(b.qty - freezerPart.qty);
   // Decided once, when the sheet opens: a double tap on the button cannot tick and then untick.
   final wanted = !done;
   final guard = OnceGuard();
@@ -1159,7 +1176,11 @@ void _showBatch(BuildContext context, PlannedBatch b, PrepSession s, bool done, 
                   'الكمية $qtyText · المطلوب $needText + زيادة (×${b.scale.toStringAsFixed(2)})'))),
           Chip(
               avatar: Icon(b.frozen ? Icons.ac_unit : Icons.kitchen_outlined, size: 18),
-              label: Text(b.frozen ? ctx.tr('Freeze it', 'يتجمد') : ctx.tr('Fridge', 'التلاجة'))),
+              label: Text(freezerPart != null
+                  ? ctx.tr('Fridge $fridgeText, freezer $freezerText', 'التلاجة $fridgeText، الفريزر $freezerText')
+                  : b.frozen
+                      ? ctx.tr('Freeze it', 'يتجمد')
+                      : ctx.tr('Fridge', 'التلاجة'))),
           Chip(label: Text(ctx.tr('Use by ${df(useBy)}', 'يُستخدم قبل ${df(useBy)}'))),
           Chip(avatar: const Icon(Icons.timer_outlined, size: 18), label: Text(ctx.tr('${b.activeMin} min active${b.passiveMin > 0 ? ' + ${b.passiveMin} rest' : ''}', '${b.activeMin} د شغل${b.passiveMin > 0 ? ' + ${b.passiveMin} راحة' : ''}'))),
           if ((container ?? '').isNotEmpty) Chip(avatar: const Icon(Icons.inventory_2_outlined, size: 18), label: Text(container!)),
@@ -1177,12 +1198,12 @@ void _showBatch(BuildContext context, PlannedBatch b, PrepSession s, bool done, 
         const SizedBox(height: AppSpace.m),
         Text(ctx.tr('Ingredients (scaled)', 'المكونات (بعد التكبير)'), style: Theme.of(ctx).textTheme.titleMedium),
         for (final l in b.lines)
-          ListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(l.name), trailing: Text(l.unit == 'to_taste' ? ctx.tr('to taste', 'على الذوق') : _qtyLine(ctx, l), style: const TextStyle(fontSize: 16))),
+          ListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(l.nameIn(ar, namesAr)), trailing: Text(l.unit == 'to_taste' ? ctx.tr('to taste', 'على الذوق') : _qtyLine(ctx, l), style: const TextStyle(fontSize: 16))),
         if (b.atThawLines.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s),
           Text(ctx.tr('Add at thaw, not now (never frozen)', 'ضيفها وقت الفك، مش دلوقتي (متتجمدش)'), style: Theme.of(ctx).textTheme.titleMedium),
           for (final l in b.atThawLines)
-            ListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(l.name), trailing: Text(_qtyLine(ctx, l), style: const TextStyle(fontSize: 16))),
+            ListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(l.nameIn(ar, namesAr)), trailing: Text(_qtyLine(ctx, l), style: const TextStyle(fontSize: 16))),
         ],
         if (b.steps.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s),
@@ -1259,13 +1280,13 @@ class _TimerDialogState extends State<_TimerDialog> {
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         decoration: InputDecoration(labelText: context.tr('Minutes', 'دقائق'), suffixText: context.tr('min', 'د')),
-        onSubmitted: (_) => Navigator.pop(context, int.tryParse(_c.text)),
+        onSubmitted: (_) => popOnce(context, int.tryParse(_c.text)),
       ),
       actions: [
-        TextButton(style: TextButton.styleFrom(minimumSize: const Size(48, 48)), onPressed: () => Navigator.pop(context), child: Text(context.tr('Cancel', 'إلغاء'))),
+        TextButton(style: TextButton.styleFrom(minimumSize: const Size(48, 48)), onPressed: () => popOnce(context), child: Text(context.tr('Cancel', 'إلغاء'))),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-          onPressed: () => Navigator.pop(context, int.tryParse(_c.text)),
+          onPressed: () => popOnce(context, int.tryParse(_c.text)),
           child: Text(context.tr('Start', 'ابدأ')),
         ),
       ],

@@ -11,14 +11,17 @@
 @Timeout(Duration(minutes: 10))
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull, Component;
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import 'package:jarz_kitchen/core/clock.dart';
 import 'package:jarz_kitchen/core/data/seeder.dart';
 import 'package:jarz_kitchen/core/data/settings_repo.dart';
 import 'package:jarz_kitchen/core/db/database.dart';
@@ -42,6 +45,8 @@ import 'package:jarz_kitchen/features/prep/prep_summary.dart';
 import 'package:jarz_kitchen/features/prep/prep_stock.dart';
 import 'package:jarz_kitchen/features/prep/session_builder.dart';
 import 'package:jarz_kitchen/features/shop/shop_aisles.dart';
+import 'package:jarz_kitchen/features/planner/plan_repository.dart';
+import 'package:jarz_kitchen/features/prep/dish_status_service.dart';
 import 'package:jarz_kitchen/features/shop/shop_repository.dart';
 import 'package:jarz_kitchen/features/shop/shopping_generator.dart';
 
@@ -59,7 +64,7 @@ const rules = <String, (String, String)>{
   // acid marinades
   'acid_frozen_in_bag': ('P1', 'An acid marinade is frozen into a bag (house rule: acid goes on at thaw)'),
   'acid_marinade_frozen_batch': ('P1', 'A frozen prep batch of an acid marinade'),
-  'acid_beyond_window': ('P1', 'A marinate step runs longer than its stated hour window'),
+  'acid_beyond_window': ('P1', 'A marinate step in ANY session (Friday, Saturday, mid-week) runs longer than its stated hour window'),
   'atthaw_no_cookday_note': ('P2', 'An at-thaw marinade produces no cook-day note'),
   'atthaw_batch_without_note': ('P2', 'The prep list marks a marinade at-thaw but the cook-day note logic disagrees'),
   'atthaw_pull_flagged_missing': ('P2', 'Cook page flags an at-thaw marinade as "No prepped batch in stock"'),
@@ -69,8 +74,14 @@ const rules = <String, (String, String)>{
   'friday_overrun_unnamed': ('P2', 'Friday overruns 17:00-20:30 and names no job to move'),
   'saturday_overrun_unnamed': ('P2', 'Saturday overruns 60 min and names no job to move'),
   'midweek_overrun_unnamed': ('P2', 'Mid-week overruns its 2 h cap and names no job to move'),
-  'saturday_empty_today_claims_hour': ('P2', 'Saturday has no prep tasks but Today says "About an hour"'),
-  'midweek_minutes_mismatch': ('P2', 'Today mid-week card minutes differ from the Prep screen total'),
+  'saturday_empty_today_claims_hour': ('P2', 'The summary Today reads for Saturday disagrees with the saved session (empty vs routine jobs)'),
+  'midweek_minutes_mismatch': ('P2', 'The summary Today reads for mid-week differs from the saved timeline, or goes stale after a plan edit without the rebuild flag'),
+  'plan_edit_orphan_bag': ('P1', 'After a plan edit (swap, skip, move) a live bag or a thaw reminder points at a dinner that is gone'),
+  'catchup_reoffers_done': ('P1', 'The catch-up session offers a job that was already ticked, or ticking it makes a second jar'),
+  'buffer_not_consumed': ('P2', 'Cooking an emergency-buffer dinner does not use the buffer bag up'),
+  'topup_missing': ('P2', 'A ticked component whose need grew is neither topped up nor flagged'),
+  'midweek_start_batch_in_past_session': ('P1', 'Starting late in the week leaves a batch in a session that is already past'),
+  'arabic_prep_english': ('P2', 'Arabic prep text (task titles, at-thaw lines) is missing or contains an English word or a raw id'),
   'schedule_unplaced': ('P1', 'The scheduler could not place a task'),
   'her_on_burner': ('P1', 'A burner or oven task is given to her'),
   'task_no_owner': ('P2', 'A scheduled task has no owner (him / her)'),
@@ -157,7 +168,7 @@ class WeekCase {
 /// The app builds each session from its own fitted prep list; fitting is the slow part, so within one
 /// simulated week the list is computed once and shared (the plan does not change between the calls).
 class FitOnceRepo extends PrepRepository {
-  FitOnceRepo(super.db);
+  FitOnceRepo(super.db, {super.clock});
   final _cache = <String, PrepList>{};
   @override
   Future<PrepList> computePrepList(DateTime weekStart, {bool ignoreOwnWeekBatches = true}) async =>
@@ -379,7 +390,8 @@ Future<void> analyzeWeek(WeekCase wc) async {
     await (db.update(db.freezerBags)..where((t) => t.dishId.equals(d.id))).write(const FreezerBagsCompanion(cookDay: Value(null)));
   }
 
-  final repo = FitOnceRepo(db);
+  // The simulated Friday evening is when the ticks happen: a bag is "packed" on the day its task is ticked.
+  final repo = FitOnceRepo(db, clock: () => friday);
   final planned = await repo.plannedForWeek(friday);
   final mi = await repo.midweekIndex();
   final list = await timed('fit', () => repo.computePrepList(friday));
@@ -399,6 +411,10 @@ Future<void> analyzeWeek(WeekCase wc) async {
   await timed('pack', () => _checkPackAndBags(w, wc, repo, built['friday']!, dinnerEntries));
   await timed('acid', () => _checkAcidAndCookDay(w, list, built, dinnerEntries));
   _checkProtein(w, wc, entries);
+  _checkArabic(w, built, dinnerEntries);
+  // Real-life paths (plan edits after prep, catch-up, buffer, top-up, late start) on a fresh copy of the week;
+  // every 3rd week keeps the run time in bounds, the weeks cover every protein rhythm.
+  if (weekIndex % 3 == 1) await timed('live', () => _checkLivePaths(w, wc));
 }
 
 var weekIndex = 0;
@@ -516,34 +532,49 @@ Future<void> _checkSessions(String w, WeekCase wc, List<PlannedDish> planned, Pr
           (p.slot == 'breakfast' && DateTime(p.day.year, p.day.month, p.day.day) == sunday && p.tags.contains('office')));
       final routine = r.tasks.any((t) => t.key.startsWith('session:sat-'));
       if (qualifies && !routine) fail('saturday_empty_today_claims_hour', w, 'Saturday has a qualifying item (chickpeas, labneh or Sunday office box) but no routine task');
-      if (r.tasks.isEmpty && summarizeSession(r.tasks).taskCount != 0) fail('saturday_empty_today_claims_hour', w, 'empty Saturday does not report taskCount 0');
-    }
-    if (k == 'saturday' && r.tasks.isEmpty) {
-      bump('saturday_empty');
-      // Today's Saturday card ("Short prep, then chef's night") carries a fixed "About an hour" line.
-      final src = File('lib/features/today/today_screen.dart').readAsStringSync();
-      if (src.contains("About an hour: snacks, labneh")) {
-        fail('saturday_empty_today_claims_hour', w, 'Saturday session has 0 tasks; Today still says "About an hour: snacks, labneh, Sunday\'s office box"');
+      // What Today reads (prepSummaryProvider) must agree with the saved session: empty only when it has no tasks.
+      final sum = await _todaySummary('saturday');
+      final expectEmpty = summarizeSession(r.tasks).taskCount == 0;
+      if (sum == null || sum.isEmpty != expectEmpty) {
+        fail('saturday_empty_today_claims_hour', w, 'Today summary isEmpty=${sum?.isEmpty} but the saved Saturday has ${summarizeSession(r.tasks).taskCount} task(s)');
       }
+      if (qualifies && (sum == null || sum.isEmpty || sum.handsMin <= 0)) fail('saturday_empty_today_claims_hour', w, 'Today summary says no prep although a routine job exists');
     }
     if (k == 'midweek') {
-      final batches = list.forSession('midweek');
-      if (batches.isNotEmpty) {
-        // Today reads prepSummaryProvider (the saved timeline), the Prep header reads the same numbers.
-        final row = built[k]!.row;
-        final saved = summarizeSession(decodeList(row.timelineJson, ScheduledTask.fromJson));
-        final header = summarizeSession(r.tasks);
-        if (saved.handsMin != header.handsMin || saved.makespanMin != header.makespanMin || saved.taskCount != header.taskCount) {
-          fail('midweek_minutes_mismatch', w, 'saved summary ${saved.handsMin}/${saved.makespanMin} min vs Prep header ${header.handsMin}/${header.makespanMin} min');
-        }
-        // and Today's card must not sum batch minutes on its own any more
-        final cards = File('lib/features/today/mise_cards.dart').readAsStringSync();
-        if (cards.contains('m + b.activeMin')) {
-          fail('midweek_minutes_mismatch', w, 'Today mid-week card still sums batch activeMin instead of reading prepSummaryProvider');
-        }
+      // Today and the Prep header both read the saved timeline through the provider.
+      final row = built[k]!.row;
+      final saved = summarizeSession(decodeList(row.timelineJson, ScheduledTask.fromJson));
+      final sum = await _todaySummary('midweek');
+      if (sum == null || sum.handsMin != saved.handsMin || sum.makespanMin != saved.makespanMin || sum.taskCount != saved.taskCount) {
+        fail('midweek_minutes_mismatch', w, 'Today summary ${sum?.handsMin}/${sum?.makespanMin} min vs saved timeline ${saved.handsMin}/${saved.makespanMin} min');
       }
     }
   }
+}
+
+/// The summary Today / Prep read for [kind] of the test week, through the real provider.
+Future<PrepSummary?> _todaySummary(String kind) async {
+  final c = ProviderContainer(overrides: [dbProvider.overrideWithValue(db), clockProvider.overrideWith(() => _FixedClock(friday.subtract(const Duration(days: 1))))]);
+  try {
+    // A StreamProvider's .future never completes for a provider nobody listens to, so listen first.
+    c.listen(settingProvider(midweekDaySettingKey), (_, __) {});
+    await c.read(settingProvider(midweekDaySettingKey).future).timeout(const Duration(seconds: 20));
+    c.listen(midweekIndexProvider, (_, __) {});
+    final k = (fridayOfWeek: friday, kind: kind);
+    c.listen(prepSummaryProvider(k), (_, __) {});
+    return await c.read(prepSummaryProvider(k).future).timeout(const Duration(seconds: 20));
+  } on TimeoutException {
+    return null;
+  } finally {
+    c.dispose();
+  }
+}
+
+class _FixedClock extends ClockNotifier {
+  _FixedClock(this.t);
+  final DateTime t;
+  @override
+  DateTime now() => t;
 }
 
 // ---- pack & label, bags ------------------------------------------------------------------------
@@ -700,18 +731,16 @@ Future<void> _checkAcidAndCookDay(String w, PrepList list, Map<String, BuiltSess
       final info = FreezerInfo.parse(d.freezerJson);
       if (info.acidAtThaw && note == null) fail('acid_at_thaw_dish_no_note', w, '$label (bag label says "${info.labelNote}")');
     }
-    // marinate steps longer than their stated hours (regex independent of the app's own)
-    if (cook != friday) {
-      final hrs = hoursFromFriday(cook, friday);
-      for (final t in tasks.where((t) => t.when == 'friday')) {
-        final m = RegExp(r'(?:up to\s*)?(?:\d+\s*[-–]\s*)?(\d+)\s*h\b', caseSensitive: false).firstMatch(t.title);
-        if (m == null || !RegExp(r'marinat|fridge', caseSensitive: false).hasMatch(t.title)) continue;
+    // marinate steps longer than their stated hours, in EVERY session (regex independent of the app's own)
+    for (final k in sessionKinds) {
+      final sd = sessionDayOf(friday, k, await PrepRepository(db).midweekIndex());
+      for (final st in built[k]!.result.tasks.where((t) => t.dishId == d.id)) {
+        if (st.title.startsWith('Portion the ') || !RegExp(r'marinat|coat', caseSensitive: false).hasMatch(st.title)) continue;
+        final m = RegExp(r'(?:up to\s*)?(?:\d+\s*[-–]\s*)?(\d+)\s*h\b', caseSensitive: false).firstMatch(st.title);
+        if (m == null) continue;
         final win = int.parse(m.group(1)!);
-        final kept = built['friday']!.result.tasks.where((s) => s.key == '${d.id}:${t.id}' || s.key == '${d.id}:${packTaskId(cook)}').toList();
-        final applied = kept.any((s) => !s.title.startsWith('Portion the '));
-        if (hrs > win && applied && !RegExp(r'freeze', caseSensitive: false).hasMatch(t.title)) {
-          fail('acid_beyond_window', w, '$label: "${t.title}" on Friday is ${hrs}h before dinner (window $win h)');
-        }
+        final hrs = DateTime(cook.year, cook.month, cook.day).difference(DateTime(sd.year, sd.month, sd.day)).inHours;
+        if (hrs > win) fail('acid_beyond_window', w, '$label: "${st.title}" in the $k session is ${hrs}h before dinner (window $win h)');
       }
     }
     // cook page stock check
@@ -1026,4 +1055,170 @@ void main() {
       }, skip: knownFailing[r.key]);
     }
   });
+}
+
+
+// ---- Arabic prep text --------------------------------------------------------------------------
+final _latinWord = RegExp(r'[A-Za-z]{3,}');
+final _rawId = RegExp(r'\b(?:cmp|dish|ing)-[a-z0-9-]+');
+
+void _checkArabic(String w, Map<String, BuiltSession> built, List<PlanEntry> dinners) {
+  for (final k in sessionKinds) {
+    for (final t in built[k]!.result.tasks) {
+      final ar = t.titleAr ?? '';
+      if (ar.isEmpty) {
+        fail('arabic_prep_english', w, '$k: ${t.key} has no Arabic title ("${t.title}")');
+      } else if (_latinWord.hasMatch(ar) || _rawId.hasMatch(ar)) {
+        fail('arabic_prep_english', w, '$k: ${t.key} Arabic title "$ar" has an English word or a raw id');
+      }
+    }
+  }
+  for (final e in dinners) {
+    final d = dishes[e.dishId!]!;
+    final items = atThawItemsFor(
+      dishId: d.id,
+      proteinType: d.proteinType,
+      refs: decodeList(d.componentsJson, DishComponentRef.fromJson),
+      tasks: decodeList(d.prepTasksJson, PrepTask.fromJson),
+      freezer: FreezerInfo.parse(d.freezerJson),
+      components: comps,
+      cookDay: e.day,
+      ingredientNamesAr: {for (final i in ings.values) if ((i.nameAr ?? '').isNotEmpty) i.id: i.nameAr!},
+    );
+    for (final i in items) {
+      if (i.textAr.isEmpty || _latinWord.hasMatch(i.textAr)) fail('arabic_prep_english', w, '${d.name}: at-thaw line in Arabic "${i.textAr}"');
+    }
+  }
+}
+
+// ---- real-life paths ---------------------------------------------------------------------------
+Future<void> _loadPlan(WeekCase wc) async {
+  await resetWeek();
+  await setSetting(db, midweekDaySettingKey, '${wc.midweekWeekday}');
+  for (final e in wc.dinners.entries) {
+    await insertEntry(e.key, 'dinner', e.value);
+  }
+  for (final e in wc.breakfasts.entries) {
+    await insertEntry(e.key, 'breakfast', e.value);
+  }
+}
+
+Future<void> _tickAll(PrepRepository repo, BuiltSession s) async {
+  for (final t in s.result.tasks) {
+    await repo.setDone(s.row, t.key, true);
+  }
+}
+
+Future<List<String>> _orphans() async {
+  final entries = await (db.select(db.planEntries)..where((t) => t.deleted.equals(false) & t.slot.equals('dinner'))).get();
+  final live = {for (final e in entries) if (e.status == 'planned' && e.dishId != null) '${e.dishId}|${dateOnly(e.day)}'};
+  return [
+    for (final b in await FreezerRepository(db).all())
+      if (bagIsActive(b) && !b.emergencyBuffer && b.cookDay != null && !live.contains('${b.dishId}|${dateOnly(b.cookDay!)}'))
+        '${dishes[b.dishId]?.name} cook ${_dayFmt.format(b.cookDay!)}'
+  ];
+}
+
+Future<void> _checkLivePaths(String w, WeekCase wc) async {
+  final mdIdx = wc.midweekWeekday;
+  // ---- A. catch-up path, buffer, top-up, plan edits after Friday prep
+  await _loadPlan(wc);
+  final repo = PrepRepository(db, clock: () => friday);
+  final mi = await repo.midweekIndex();
+  final built = <String, BuiltSession>{};
+  for (final k in sessionKinds) {
+    built[k] = await repo.buildAndSave(weekStart: friday, kind: k, reminders: false, now: friday.subtract(const Duration(days: 1)));
+  }
+  await _tickAll(repo, built['friday']!);
+  final frKeys = built['friday']!.result.tasks.map((t) => t.key).toSet();
+  final sat = await repo.buildAndSave(weekStart: friday, kind: 'saturday', reminders: false, now: dayOf(1));
+  // Every session ends with its OWN "Label and store the jars" task (same id, own done map): it is a re-offer only
+  // when Saturday has no batch of its own to label.
+  const labelKey = 'component:cmp-labels';
+  final satBatchTasks = sat.result.tasks.where((t) => t.key.startsWith('component:') && t.key != labelKey).length;
+  for (final t in sat.result.tasks) {
+    if (t.key == labelKey && satBatchTasks > 0) continue;
+    if (frKeys.contains(t.key) && t.key.startsWith('component:')) fail('catchup_reoffers_done', w, 'Saturday offers "${t.title}" (${t.key}) again after a fully ticked Friday');
+  }
+  await _tickAll(repo, sat);
+  final mid = await repo.buildAndSave(weekStart: friday, kind: 'midweek', reminders: false, now: dayOf(1));
+  await _tickAll(repo, mid);
+  final seen = <String, String>{};
+  for (final b in await (db.select(db.prepBatches)..where((t) => t.deleted.equals(false))).get()) {
+    final key = b.id.split('-').skip(6).join('-'); // pb-<uuid: 5 parts>-<batch key>
+    final k = '${b.componentId}|${b.location}|${key.split('@').last.replaceAll('~frozen', '').replaceAll(topUpSuffix, '')}|${key.endsWith(topUpSuffix)}';
+    if (seen.containsKey(k)) fail('catchup_reoffers_done', w, 'two jars of ${b.name} (${b.location}) for the same batch: ${seen[k]} and ${b.id}');
+    seen[k] = b.id;
+  }
+  // top-up: one more planned use of an already made component
+  final planned = await repo.plannedForWeek(friday);
+  final dinnerDish = planned.where((p) => p.isDinner && p.componentIds.isNotEmpty && isAssembly(dishes[p.dishId]!)).firstOrNull;
+  if (dinnerDish != null) {
+    await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(id: newId(), day: dayOf(5), slot: 'lunch', dishId: Value(dinnerDish.dishId)));
+    final list = await repo.computePrepList(friday);
+    final now = dayOf(2);
+    final eff = effectiveNextKind(friday, mi, now)!;
+    final live = await repo.liveSession(friday, eff, now: now);
+    final jars = await (db.select(db.prepBatches)..where((t) => t.deleted.equals(false) & t.status.equals('active'))).get();
+    for (final b in list.batches.where((b) => !b.atThaw && !b.isTopUp)) {
+      final left = jars.where((j) => j.componentId == b.componentId && j.id.endsWith('-${b.key}')).fold<double>(0, (a, j) => a + j.qtyLeft);
+      final short = b.needQty - left;
+      final floor = (b.unit == 'g' || b.unit == 'ml') ? 5.0 : 0.5;
+      if (short > floor && short >= b.needQty * 0.1 && left > 0) {
+        final offered = live.list.batches.any((x) => x.isTopUp && x.componentId == b.componentId && x.frozen == b.frozen);
+        if (!offered) fail('topup_missing', w, '${b.name}: ${left.round()} ${b.unit} made, ${b.needQty.round()} needed, no top-up offered in $eff');
+      }
+    }
+  }
+  // plan edits after prep: swap, skip, move; then cook a spare bag as the buffer dinner
+  final dins = await (db.select(db.planEntries)..where((t) => t.deleted.equals(false) & t.slot.equals('dinner') & t.status.equals('planned'))).get();
+  final mt = [for (final e in dins) if (dateOnly(e.day).difference(friday).inDays >= 3) e]..sort((a, b) => a.day.compareTo(b.day));
+  if (mt.length >= 3) {
+    final plan = PlanRepository(db);
+    final a = mt[0], b = mt[1], c = mt[2];
+    final dA = dishes[a.dishId!]!;
+    final other = dishes.values.where((x) => x.mealType == 'dinner' && x.status == 'active' && x.proteinType == dA.proteinType && x.id != dA.id && !dins.any((e) => e.dishId == x.id)).firstOrNull;
+    if (other != null) await plan.setSlot(a.day, 'dinner', other.id);
+    await plan.setStatus(b.id, 'skipped');
+    final cEntries = [for (final e in mt) if (e.id != a.id && e.id != b.id && e.id != c.id) e];
+    if (cEntries.isNotEmpty) await plan.swapDays(c.day, cEntries.first.day, 'dinner');
+    final orphans = await _orphans();
+    if (orphans.isNotEmpty) fail('plan_edit_orphan_bag', w, 'bags of dinners that are gone: ${orphans.join(', ')}');
+    final bags = await FreezerRepository(db).all();
+    final remNow = DateTime(friday.year, friday.month, friday.day, 20);
+    final backed = {
+      for (final e in await (db.select(db.planEntries)..where((t) => t.deleted.equals(false) & t.slot.equals('dinner') & t.status.equals('planned'))).get()) '${e.dishId}|${dateOnly(e.day)}'
+    };
+    for (final r in planThawReminders(bags, remNow)) {
+      final bag = bags.firstWhere((x) => x.id == r.bagId);
+      if (!backed.contains('${bag.dishId}|${dateOnly(bag.cookDay!)}')) fail('plan_edit_orphan_bag', w, 'thaw reminder at ${r.at} for ${bag.label}: that dinner is not planned');
+    }
+    // buffer: cook a spare bag's dish on the skipped dinner's night
+    final spare = bags.where((x) => x.emergencyBuffer && bagIsActive(x) && x.dishId != null).firstOrNull;
+    if (spare != null) {
+      final before = bufferCount(bags);
+      await plan.setSlot(b.day, 'dinner', spare.dishId);
+      await FreezerRepository(db).moveToFridge(spare.id, now: b.day.subtract(const Duration(days: 1)));
+      final entry = (await (db.select(db.planEntries)..where((t) => t.deleted.equals(false) & t.slot.equals('dinner') & t.day.equals(dateOnly(b.day)))).get()).single;
+      await DishStatusService(db).setStatus(entry.id, 'cooked');
+      final after = await FreezerRepository(db).all();
+      final s2 = after.firstWhere((x) => x.id == spare.id);
+      if (s2.status != 'used' || bufferCount(after) != before - 1) fail('buffer_not_consumed', w, '${dishes[spare.dishId]?.name}: buffer bag is "${s2.status}", buffer $before -> ${bufferCount(after)}');
+    }
+  }
+
+  // ---- B. late start: Wednesday of the week, nothing prepped yet
+  await _loadPlan(wc);
+  final late = dayOf(5);
+  final eff = effectiveNextKind(friday, mi, late);
+  if (eff == null) {
+    fail('midweek_start_batch_in_past_session', w, 'no session carries the work on Wednesday (mid-week day $mdIdx)');
+  } else {
+    final live = await repo.liveSession(friday, eff, now: late);
+    final lost = [
+      for (final b in live.list.batches)
+        if (!b.atThaw && sessionDayOf(friday, b.session, mi).isBefore(late) && !(b.session == eff && isCatchUpSession(friday, eff, mi, late))) b.name
+    ];
+    if (lost.isNotEmpty) fail('midweek_start_batch_in_past_session', w, '${lost.length} batch(es) stay in a past session on Wednesday: ${lost.take(3).join(', ')}');
+  }
 }

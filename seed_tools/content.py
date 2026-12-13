@@ -26,13 +26,13 @@ OVERRIDES = {
 PROTEIN = {
     'A1': [('Sea bream (دنيس), whole', 1700, 'g', '2 fish, 800–900 g each, cleaned, scaled and scored; no bran (ردة) coating', 'sea-bream')],
     'A3': [('Chicken breast, cubed', 750, 'g', 'cut for skewers', 'chicken-breast')],
-    'A5': [('Chicken thighs, bone-in skinless', 1400, 'g', 'slashed', 'chicken-thigh-bone-in')],
+    'A5': [('Chicken thighs with bone, skin removed', 1400, 'g', 'slashed', 'chicken-thigh-bone-in')],
     'A7': [('Chicken leg quarters, skinless', 1400, 'g', None, 'chicken-leg-quarter')],
     'B2': [('Lamb chops (ريش), bone-in', 1500, 'g', 'fat cap trimmed; about half the weight is bone and fat', 'lamb-chops')],
     'B3': [('Chicken thighs or breast, boneless, cubed', 750, 'g', None, 'chicken-thigh-boneless')],
     'B4': [('Sea bass fillets, skin-on (فيليه قاروص)', 750, 'g', 'budget swap: tilapia fillet (فيليه بلطي)', 'sea-bass-fillet')],
     'B5': [('Beef tenderloin, sliced thin', 750, 'g', 'about 750 g clean from 850 g as sold', 'beef-tenderloin')],
-    'B6': [('Chicken thighs, bone-in skinless', 1400, 'g', 'slashed deeply', 'chicken-thigh-bone-in')],
+    'B6': [('Chicken thighs with bone, skin removed', 1400, 'g', 'slashed deeply', 'chicken-thigh-bone-in')],
     'B7': [('Chicken thighs, boneless skinless', 750, 'g', 'cut into 3 cm pieces', 'chicken-thigh-boneless')],
 }
 # lines in a dish's parts that must be replaced (exact segment -> lines)
@@ -191,16 +191,16 @@ PTYPE = {'A1': 'fish', 'A2': 'beef', 'A3': 'chicken', 'A4': 'shrimp', 'A5': 'chi
 # freezer: freezable, acidAtThaw, labelNote, keepsDaysFridge
 FREEZER = {
     'A1': (False, False, 'Cook fresh on prep night; no bag.', None),
-    'A2': (False, False, 'Tenderloin medallions · dry-brined · 750 g · him 2/3, her 1/3 · cook Sat', 2),
-    'A3': (False, False, 'Tawook cubes in marinade · 750 g · him 2/3, her 1/3 · cook Sun (fridge, up to 40 h)', 2),
+    'A2': (True, False, 'Tenderloin medallions · salted · 750 g · him 2/3, her 1/3 · Saturday dinner: uncovered in the fridge; any other day: frozen flat', 2),
+    'A3': (True, True, 'Tawook cubes in yogurt marinade (no lemon) · 750 g · him 2/3, her 1/3 · add 30 g lemon juice at thaw, up to 24 h in the lemon', 2),
     'A4': (True, False, 'Peeled shrimp · plain, frozen · 750 g · him 2/3, her 1/3 · cook Mon', None),
     'A5': (True, True, 'Peri-peri thighs · 1.4 kg · him 2/3, her 1/3 · cook Tue · add 30 g lemon juice at thaw', None),
     'A6': (True, False, 'Adana logs · 6 × 125 g · him 4, her 2 · cook Wed', None),
     'A7': (True, True, 'Brasa leg quarters · 1.4 kg · him 2, her 1 · cook Thu · add 30 g lime juice at thaw', None),
     'B1': (False, False, 'Cook fresh on prep night; stock keeps 3 days.', 3),
-    'B2': (False, False, 'Lamb chops in marinade · 1.5 kg bone-in · him 2/3, her 1/3 · cook Sat (fridge overnight, up to 24 h)', 1),
-    'B3': (False, False, 'Joojeh in saffron marinade · 750 g · him 2/3, her 1/3 · cook Sun (fridge, up to 40 h)', 2),
-    'B4': (True, True, 'Sea bass + chermoula (no lemon) · 750 g · him 2/3, her 1/3 · cook Mon · add 25 g lemon juice at thaw', None),
+    'B2': (True, False, 'Lamb chops · 1.5 kg bone-in · him 2/3, her 1/3 · Saturday dinner: marinated overnight in the fridge, up to 24 h; any other day: frozen plain, marinade mixed at thaw', 1),
+    'B3': (True, True, 'Joojeh in saffron marinade (no lemon) · 750 g · him 2/3, her 1/3 · add 30 g lemon juice at thaw, up to 24 h in the lemon', 2),
+    'B4': (True, False, 'Sea bass + chermoula (no lemon) · 750 g · him 2/3, her 1/3 · squeeze 25 g lemon juice over the cooked fish at the table', None),
     'B5': (True, False, 'Bulgogi beef · 750 g sliced · him 2/3, her 1/3 · cook Tue', None),
     'B6': (True, True, 'Tandoori thighs · 1.4 kg · him 2/3, her 1/3 · cook Wed · add 25 g lemon juice at thaw', None),
     'B7': (True, False, 'Yakitori pieces, salted · 750 g · him 2/3, her 1/3 · cook Thu', None),
@@ -215,7 +215,7 @@ SAFETY = {
     'A5': (74, 'Chicken to 74 °C at the bone (80 °C is more tender).'),
     'A6': (71, 'Mince to 71 °C.'),
     'A7': (74, 'Chicken to 74 °C at the bone. Pasteurized parmesan in the aji verde.'),
-    'B1': (None, 'Shrimp opaque, fish flaking; calamari 90 sec only. Fish is low-mercury (sea bass/tilapia).'),
+    'B1': (63, 'Fish to 63 °C and flaking, shrimp opaque; calamari 90 sec only. Fish is low-mercury (sea bass/tilapia).'),
     'B2': (63, 'His chops 56–58 °C (pink). Hers go to 63 °C plus a 3 min rest.'),
     'B3': (74, 'Chicken to 74 °C.'),
     'B4': (63, 'Fish to 63 °C and flaking.'),
@@ -279,11 +279,11 @@ PREP = {
 MOVE_TASKS = {
     'A4': 'Move the shrimp bag from freezer to fridge', 'A5': 'Move the bag to the fridge, add 30 g lemon juice and massage',
     'A6': 'Move the kebab logs from freezer to fridge', 'A7': 'Move the bag to the fridge and add 30 g lime juice',
-    'B4': 'Move the bag to the fridge and add 25 g lemon juice', 'B5': 'Move the bulgogi bag from freezer to fridge',
+    'B4': 'Move the bag from freezer to fridge', 'B5': 'Move the bulgogi bag from freezer to fridge',
     'B6': 'Move the bag to the fridge and add 25 g lemon juice', 'B7': 'Move the bag from freezer to fridge',
     'X1': 'Move the second pulled-beef bag from freezer to fridge',
 }
-ACID_AT_THAW = {'A5', 'A7', 'B4', 'B6'}
+ACID_AT_THAW = {'A5', 'A7', 'B6'}
 NO_AUTO_COOK = {'A1', 'B1', 'X1'}   # their cooking is already described in the prep tasks
 
 COOK_KIND = {'Oven or air fryer': 'oven', 'Air fryer': 'oven', 'Stovetop': 'burner', 'Heavy pan': 'burner'}

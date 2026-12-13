@@ -138,26 +138,14 @@ void main() {
   });
 
   group('W2-06 Rebuild asks first', () {
-    testW('dialog with the tick count; cancel keeps the ticks; confirm then Undo restores them', (t) async {
+    testW('rebuild keeps the ticks of jobs that still exist and does not ask', (t) async {
       final (db, repo, session) = await builtWeek(tick: true);
       addTearDown(db.close);
       await pumpApp(t, db, const PrepScreen(), at: DateTime(2026, 12, 4, 18));
-      await t.tap(find.text('Rebuild (resets ticks)'));
-      await t.pump(const Duration(milliseconds: 300));
-      expect(find.text('Reset 1 tick and rebuild?'), findsOneWidget);
-      await t.tap(find.text('Cancel'));
-      await t.pump(const Duration(milliseconds: 300));
-      expect(ticked((await repo.sessionFor(session.day, 'friday'))!, sauceKey), isTrue);
-
-      await t.tap(find.text('Rebuild (resets ticks)'));
-      await t.pump(const Duration(milliseconds: 300));
-      await t.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Rebuild')));
+      await t.tap(find.text('Rebuild (keeps ticks)'));
       await settle(t);
       await t.pump(const Duration(seconds: 1));
-      expect(find.text('Rebuilt, 1 tick cleared'), findsOneWidget);
-      expect(ticked((await repo.sessionFor(session.day, 'friday'))!, sauceKey), isFalse);
-      await t.tap(find.text('Undo'));
-      await settle(t);
+      expect(find.byType(AlertDialog), findsNothing);
       expect(ticked((await repo.sessionFor(session.day, 'friday'))!, sauceKey), isTrue);
       await unmountAll(t);
     });
@@ -166,7 +154,7 @@ void main() {
       final (db, _, _) = await builtWeek();
       addTearDown(db.close);
       await pumpApp(t, db, const PrepScreen(), at: DateTime(2026, 12, 4, 18));
-      expect(find.text('Rebuild (resets ticks)'), findsOneWidget);
+      expect(find.text('Rebuild (keeps ticks)'), findsOneWidget);
       expect(find.text('Build timeline'), findsNothing);
       await unmountAll(t);
     });

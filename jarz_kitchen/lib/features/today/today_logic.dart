@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import '../../core/models/models.dart' show BiText;
 import '../train/train_models.dart' show ProgramClock, TrainPhase, TrainSchedule;
+import '../../core/providers.dart' show addDays;
 
 /// From this hour the evening cards (night-before, tomorrow's marinade) show.
 const eveningHour = 17;
@@ -150,7 +151,7 @@ bool showWeighInCard({required DateTime now, required List<DateTime> weighInDays
   if (weighInDays.any((w) => DateTime(w.year, w.month, w.day) == d)) return false;
   if (d.weekday == DateTime.friday) return true;
   final back = (d.weekday - DateTime.friday) % 7;
-  final weekStart = d.subtract(Duration(days: back));
+  final weekStart = addDays(d, -back);
   return !weighInDays.any((w) => !DateTime(w.year, w.month, w.day).isBefore(weekStart));
 }
 

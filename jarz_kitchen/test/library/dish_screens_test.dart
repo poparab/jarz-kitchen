@@ -1,6 +1,11 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:jarz_kitchen/core/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -10,6 +15,13 @@ import 'package:jarz_kitchen/features/library/dish_detail_screen.dart';
 import 'package:jarz_kitchen/features/library/dish_edit_screen.dart';
 
 import '../planner/helpers.dart';
+
+class _Clock extends ClockNotifier {
+  _Clock(this.t);
+  final DateTime t;
+  @override
+  DateTime now() => t;
+}
 
 void main() {
   late AppDatabase db;
@@ -22,7 +34,7 @@ void main() {
   tearDown(() => db.close());
 
   late GoRouter router;
-  Widget app(String start, {Locale locale = const Locale('en')}) {
+  Widget app(String start, {Locale locale = const Locale('en'), List<Override> extra = const []}) {
     router = GoRouter(initialLocation: start, routes: [
       GoRoute(path: '/', builder: (c, s) => const Scaffold(body: Text('home'))),
       GoRoute(path: '/library/dish/:id', builder: (c, s) => DishDetailScreen(id: s.pathParameters['id']!)),
@@ -30,7 +42,7 @@ void main() {
       GoRoute(path: '/cook/:id', builder: (c, s) => const Scaffold(body: Text('cook'))),
     ]);
     return ProviderScope(
-      overrides: [dbProvider.overrideWithValue(db)],
+      overrides: [dbProvider.overrideWithValue(db), ...extra],
       child: MaterialApp.router(
         routerConfig: router,
         locale: locale,
@@ -86,6 +98,53 @@ void main() {
       expect(t.getRect(seg).width, greaterThan(300));
       await dispose(t);
     }
+  });
+
+  testWidgets('R2-C14: steps and prep tasks show their Arabic text in Arabic, English in English', (t) async {
+    t.view.physicalSize = const Size(800, 3000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await (t.runAsync(() => (db.update(db.dishes)..where((d) => d.id.equals('d1'))).write(DishesCompanion(
+          stepsJson: Value(jsonEncode([
+            {'text': 'Sear the chicken', 'textAr': 'حمّر الفراخ'}
+          ])),
+          prepTasksJson: Value(jsonEncode([
+            {'id': 't1', 'title': 'Marinate it', 'titleAr': 'متّل الفراخ', 'who': 'him', 'when': 'friday', 'kind': 'hands', 'minutes': 10}
+          ])),
+        ))));
+    await t.pumpWidget(app('/library/dish/d1', locale: const Locale('ar')));
+    await settle(t);
+    expect(find.text('حمّر الفراخ'), findsOneWidget);
+    expect(find.text('متّل الفراخ'), findsOneWidget);
+    expect(find.text('Sear the chicken'), findsNothing);
+    await dispose(t);
+    await t.pumpWidget(app('/library/dish/d1'));
+    await settle(t);
+    expect(find.text('Sear the chicken'), findsOneWidget);
+    expect(find.text('Marinate it'), findsOneWidget);
+    await dispose(t);
+  });
+
+  testWidgets('R2-S8: adding a fridge-only dish to a day beyond its fridge life shows a warning', (t) async {
+    t.view.physicalSize = const Size(800, 3000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.runAsync(() => (db.update(db.dishes)..where((d) => d.id.equals('d1'))).write(DishesCompanion(
+          freezerJson: Value(jsonEncode({'freezable': false, 'keepsDaysFridge': 2})),
+        )));
+    // Monday 21 Dec 2026 is three days after the prep Friday: beyond a 2-day life. The picker opens on today.
+    final clock = _Clock(DateTime(2026, 12, 21, 9));
+    await t.pumpWidget(app('/library/dish/d1', extra: [clockProvider.overrideWith(() => clock)]));
+    await settle(t);
+    await t.tap(find.text('Add to plan'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('fridge-life-warning')), findsOneWidget);
+    expect(find.textContaining('not for the freezer'), findsOneWidget);
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    await dispose(t);
   });
 
   testWidgets('Duplicate with two taps makes one copy (W4-16)', (t) async {

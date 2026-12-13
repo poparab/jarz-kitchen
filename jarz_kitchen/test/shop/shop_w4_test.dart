@@ -12,6 +12,7 @@ import 'package:jarz_kitchen/core/db/database.dart';
 import 'package:jarz_kitchen/core/models/models.dart';
 import 'package:jarz_kitchen/core/providers.dart';
 import 'package:jarz_kitchen/features/shop/shop_aisles.dart';
+import 'package:jarz_kitchen/features/today/service_on_today.dart' show pullTicksKey;
 import 'package:jarz_kitchen/features/shop/shop_repository.dart';
 import 'package:jarz_kitchen/features/shop/shop_screen.dart';
 import 'package:jarz_kitchen/features/shop/shopping_generator.dart';
@@ -239,6 +240,9 @@ void main() {
 
   test('pull-tick settings are shared household settings (W4-25)', () {
     expect(isSharedSettingKey('cook.pullTicks.2026-12-11'), isTrue);
+    // R2-C2: the key Today really writes is a shared key, and a tick reaches the synced mirror row.
+    final real = pullTicksKey(DateTime(2026, 12, 11), 'dish-b5');
+    expect(isSharedSettingKey(real), isTrue);
     expect(isSharedSettingKey('cook.other'), isFalse);
     expect(isSharedSettingKey('device.person'), isFalse);
   });

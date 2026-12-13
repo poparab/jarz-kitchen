@@ -18,7 +18,9 @@ import 'core/providers.dart';
 import 'core/router.dart';
 import 'core/sync/sync_providers.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/snack_on_navigation.dart';
 import 'core/widgets/tap_guard.dart';
+import 'features/coach/sprint_repository.dart' show autoStartNextSprint;
 import 'features/freezer/freezer_repository.dart';
 import 'features/security/app_lock.dart';
 import 'features/track/reminders.dart';
@@ -52,6 +54,7 @@ Future<void> main() async {
     }
   }
 
+  clearSnackbarsOnNavigation(appRouter, appMessengerKey);
   runApp(ProviderScope(
     overrides: [dbProvider.overrideWithValue(db)],
     child: const JarzKitchenApp(),
@@ -69,6 +72,7 @@ class JarzKitchenApp extends ConsumerWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       routerConfig: appRouter,
+      scaffoldMessengerKey: appMessengerKey,
       locale: ref.watch(appLocaleProvider),
       supportedLocales: supportedAppLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
@@ -122,7 +126,7 @@ class _AppLifecycleState extends ConsumerState<_AppLifecycle> with WidgetsBindin
     await setSetting(db, 'notifications.asked', 'true');
   }
 
-  final _housekeepingGuard = OnceGuard();
+  final _housekeepingGuard = CoalescingGuard();
 
   /// One run at a time: start and resume can overlap, and the jobs are not re-entrant.
   Future<void> _housekeeping() => _housekeepingGuard.run(_housekeepingNow);
@@ -131,6 +135,7 @@ class _AppLifecycleState extends ConsumerState<_AppLifecycle> with WidgetsBindin
     final db = ref.read(dbProvider);
     for (final job in <Future<void> Function()>[
       () => backfillSharedSettings(db),
+      () => autoStartNextSprint(db, today()),
       () => dedupeRatingsOnce(db),
       () => applyReminders(db),
       () => scheduleThawReminders(db),

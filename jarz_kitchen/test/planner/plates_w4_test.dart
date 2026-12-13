@@ -65,15 +65,42 @@ void main() {
       expect(kcalOver([e(mon, 'breakfast', 'bf'), e(mon, 'dinner', 'dn')], byId, him), isNull);
     });
 
-    test('the protein shortfall uses the very same totals as the card', () {
+    test('R2-C11: a day whose dinner is eaten out or skipped is not judged (no protein or kcal warning)', () {
+      for (final st in ['eaten_out', 'skipped']) {
+        final day = [e(mon, 'breakfast', 'bf'), e(mon, 'dinner', 'dn', status: st)];
+        for (final p in [him, her]) {
+          expect(proteinShortfall(day, byId, p), isNull, reason: '$st ${p.id}');
+        }
+        expect(kcalUnder(day, byId, her), isNull, reason: st);
+        expect(kcalOver(day, byId, him), isNull, reason: st);
+        expect(proteinIssues(day, byId, [him, her]), isEmpty, reason: st);
+      }
+      // the same day with the dinner planned is still judged
+      expect(proteinShortfall([e(mon, 'breakfast', 'bf'), e(mon, 'dinner', 'dn')], byId, him), isNotNull);
+    });
+
+    test('C39: the protein warning names the person as renamed in Settings', () {
+      final day = [e(mon, 'breakfast', 'bf'), e(mon, 'dinner', 'dn')];
+      final renamed = person('her', kcalMin: 1650, proteinMin: 90).copyWith(name: 'Mona');
+      final msg = proteinIssues(day, byId, [renamed]).single;
+      expect(msg.message, contains('Mona'));
+      expect(msg.messageAr, contains('Mona'));
+    });
+
+    test('R2-U2: the protein alert and the day card use one figure (card total + the reserve snack when none is planned)', () {
       final day = [e(mon, 'breakfast', 'bf'), e(mon, 'dinner', 'dn')];
       for (final p in [him, her]) {
-        final total = dayTotals(day, byId, p).proteinG;
-        final reserve = snackReserveProteinG[p.id]!;
-        final expected = p.proteinMinG! - (total + reserve);
-        final short = proteinShortfall(day, byId, p);
-        expect(short, expected > 0.5 ? closeTo(expected, 1e-9) : isNull);
+        final j = judgedProtein(day, byId, p);
+        expect(j.reserveSnack, isTrue);
+        expect(j.proteinG, dayTotals(day, byId, p).proteinG + snackReserveProteinG[p.id]!);
+        final expected = p.proteinMinG! - j.proteinG;
+        expect(proteinShortfall(day, byId, p), expected > 0.5 ? closeTo(expected, 1e-9) : isNull);
+        if (expected > 0.5) expect(proteinIssues(day, byId, [p]).single.message, contains('${expected.round()} g short'));
       }
+      // with a snack planned the card total is the judged total, no reserve
+      final withSnack = [...day, e(mon, 'snack', 'bf')];
+      expect(judgedProtein(withSnack, byId, him).reserveSnack, isFalse);
+      expect(judgedProtein(withSnack, byId, him).proteinG, dayTotals(withSnack, byId, him).proteinG);
     });
   });
 

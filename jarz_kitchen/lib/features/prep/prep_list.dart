@@ -130,6 +130,9 @@ class StockBatch {
       StockBatch(id: b.id, componentId: b.componentId, qtyLeft: b.qtyLeft, useBy: b.useBy, location: b.location);
 }
 
+/// Key suffix of a top-up batch.
+const topUpSuffix = '+top';
+
 /// One batch to make in a session.
 class PlannedBatch {
   /// `<componentId>@<session>` (+ `~frozen` for the freezer fallback). Unique within a week.
@@ -223,7 +226,7 @@ class PlannedBatch {
   int get totalMin => activeMin + passiveMin;
 
   /// The same batch with a few fields changed (re-sessioned catch-up work, merged split-freeze task).
-  PlannedBatch copyWith({String? session, double? qty, int? activeMin, int? passiveMin, bool? atThaw}) => PlannedBatch(
+  PlannedBatch copyWith({String? session, double? qty, double? needQty, double? scale, List<IngredientLine>? lines, List<IngredientLine>? atThawLines, int? activeMin, int? passiveMin, bool? atThaw}) => PlannedBatch(
         key: key,
         componentId: componentId,
         name: name,
@@ -231,11 +234,11 @@ class PlannedBatch {
         role: role,
         session: session ?? this.session,
         frozen: frozen,
-        needQty: needQty,
+        needQty: needQty ?? this.needQty,
         qty: qty ?? this.qty,
         unit: unit,
-        scale: scale,
-        lines: lines,
+        scale: scale ?? this.scale,
+        lines: lines ?? this.lines,
         steps: steps,
         activeMin: activeMin ?? this.activeMin,
         passiveMin: passiveMin ?? this.passiveMin,
@@ -250,10 +253,49 @@ class PlannedBatch {
         why: why,
         whyAr: whyAr,
         atThaw: atThaw ?? this.atThaw,
-        atThawLines: atThawLines,
+        atThawLines: atThawLines ?? this.atThawLines,
         storedShelfDays: storedShelfDays,
       );
   String get location => frozen ? 'freezer' : 'fridge';
+
+  /// A top-up batch (the plan grew after this component was made): its key ends with [topUpSuffix].
+  bool get isTopUp => key.endsWith(topUpSuffix);
+
+  /// The extra batch that makes up [diff] of this component for [session] (the same jar, scaled down to
+  /// the shortfall; its shelf life is the original's, counted from [shelf]).
+  PlannedBatch topUp(double diff, {required String session, required int shelf}) {
+    final f = qty <= 0 ? 1.0 : diff / qty;
+    return PlannedBatch(
+      key: '${key.endsWith(topUpSuffix) ? key : '$key$topUpSuffix'}',
+      componentId: componentId,
+      name: name,
+      nameAr: nameAr,
+      role: role,
+      session: session,
+      frozen: frozen,
+      needQty: diff,
+      qty: diff,
+      unit: unit,
+      scale: scale * f,
+      lines: [for (final l in lines) IngredientLine(ingredientId: l.ingredientId, name: l.name, nameAr: l.nameAr, qty: l.qty == null ? null : l.qty! * f, unit: l.unit, note: l.note, group: l.group, finisher: l.finisher)],
+      steps: steps,
+      activeMin: activeMin,
+      passiveMin: passiveMin,
+      resource: resource,
+      who: who,
+      container: container,
+      containerAr: containerAr,
+      useBy: useBy,
+      firstNeedDay: firstNeedDay,
+      lastNeedDay: lastNeedDay,
+      forDishes: forDishes,
+      why: why,
+      whyAr: whyAr,
+      atThaw: false,
+      atThawLines: atThawLines,
+      storedShelfDays: storedShelfDays ?? shelf,
+    );
+  }
 
   /// Shelf life in days (fridge keepsDays, or freezer days when frozen) for a batch made in the
   /// session held on [sessionDay].
@@ -409,6 +451,7 @@ List<IngredientLine> scaleLines(List<IngredientLine> lines, double factor) => [
         IngredientLine(
           ingredientId: l.ingredientId,
           name: l.name,
+          nameAr: l.nameAr,
           qty: l.qty == null ? null : double.parse((l.qty! * factor).toStringAsFixed(2)),
           unit: l.unit,
           note: l.note,
@@ -658,10 +701,10 @@ PrepList buildPrepList({
         forDishes: a.dishes,
         why: first == null
             ? null
-            : 'Fresh batch: the ${_sessionLabel(first.session)} batch keeps ${c.fridgeDays} days, so it does not reach ${_dayName(a.first)}.',
+            : 'Fresh batch: the ${_sessionLabel(first.session)} jar keeps ${c.fridgeDays} days, not to ${_dayName(a.first)}.',
         whyAr: first == null
             ? null
-            : 'دفعة طازجة: دفعة ${_sessionLabelAr(first.session)} بتعيش ${c.fridgeDays} أيام فمش بتوصل ${_dayNameAr(a.first)}.',
+            : 'دفعة طازجة: ${_sessionLabelAr(first.session)} بتعيش ${c.fridgeDays} أيام ومش لحد ${_dayNameAr(a.first)}.',
         // A marinade that cannot be made in advance (the fridge life or the dish's marinate window ends
         // before the dinner) is mixed on the cook day: no task in any session, shopping still counts.
         // A batch the window fitter moved to another session stays a real task.
@@ -720,8 +763,24 @@ int kitchenRank(PlannedBatch b) {
   }
 }
 
+/// [prepQtyText] / [prepQtyTextAr]: the one wording of a batch quantity, used by the task title and the batch sheet.
+String prepQtyText(double q, String unit) => _qtyText(q, unit);
+String prepQtyTextAr(double q, String unit) => _qtyTextAr(q, unit);
+
+/// A quantity for a prep task: whole pieces ("16 pc", never 16.1), grams and ml to the whole number
+/// (the nearest 5 from 100 up, one decimal only under 10).
 String _qtyText(double q, String unit) {
-  final v = q >= 100 ? q.round().toString() : (q == q.roundToDouble() ? q.toStringAsFixed(0) : q.toStringAsFixed(1));
+  final u = unit.trim().toLowerCase();
+  final String v;
+  if (u == 'pc' || u == 'piece' || u == 'pcs') {
+    v = math.max(1, q.round()).toString();
+  } else if (q >= 100) {
+    v = ((q / 5).round() * 5).toString();
+  } else if (q >= 10) {
+    v = q.round().toString();
+  } else {
+    v = q == q.roundToDouble() ? q.toStringAsFixed(0) : q.toStringAsFixed(1);
+  }
   return '$v $unit';
 }
 
@@ -734,28 +793,48 @@ String _qtyTextAr(double q, String unit) {
   return '\u200E$v ${_arUnits[u.toLowerCase()] ?? u}\u200E'.trim();
 }
 
+/// A component cooked once and split into a fridge part and a freezer part is ONE task with two outputs.
+/// This is the one place that adds the two parts up: the task title ("Make X - 569 g") and the batch sheet
+/// ("Makes 569 g") both use it, so the numbers cannot disagree (R2-U9). [sameSession] holds every batch of
+/// the session. Returns the batch to show (the fridge part, with the total quantity, needs, scale and
+/// ingredient lines) and the freezer part it absorbed, or null when there is none. For a lone freezer part
+/// that has a fridge sibling, [batch] is null: the fridge part carries the task.
+({PlannedBatch? batch, PlannedBatch? freezerPart}) mergeSplitFreeze(PlannedBatch b0, Iterable<PlannedBatch> sameSession) {
+  bool sibling(PlannedBatch o) => o.componentId == b0.componentId && o.isTopUp == b0.isTopUp && o.session == b0.session;
+  if (b0.frozen) {
+    return sameSession.any((o) => !o.frozen && sibling(o)) ? (batch: null, freezerPart: null) : (batch: b0, freezerPart: null);
+  }
+  final fz = sameSession.where((o) => o.frozen && sibling(o)).firstOrNull;
+  if (fz == null) return (batch: b0, freezerPart: null);
+  final total = b0.qty + fz.qty;
+  final f = b0.qty > 0 ? total / b0.qty : 1.0;
+  return (
+    batch: b0.copyWith(
+      qty: total,
+      needQty: b0.needQty + fz.needQty,
+      scale: b0.scale * f,
+      lines: scaleLines(b0.lines, f),
+      atThawLines: scaleLines(b0.atThawLines, f),
+      activeMin: math.max(b0.activeMin, fz.activeMin),
+      passiveMin: math.max(b0.passiveMin, fz.passiveMin),
+    ),
+    freezerPart: fz,
+  );
+}
+
 /// The session's component tasks for the scheduler (plus one labelling task at the end).
 List<SessionTask> miseSessionTasks(PrepList list, String session) {
   final out = <SessionTask>[];
   final terminals = <String>[];
   final inSession = list.forSession(session);
   for (final b0 in inSession) {
-    // A component cooked once and split into a fridge part and a freezer part is ONE task with two outputs.
-    final sibling = b0.frozen
-        ? null
-        : inSession.where((o) => o.frozen && o.componentId == b0.componentId).firstOrNull;
-    if (b0.frozen && inSession.any((o) => !o.frozen && o.componentId == b0.componentId)) continue;
-    final b = sibling == null
-        ? b0
-        : b0.copyWith(
-            qty: b0.qty + sibling.qty,
-            activeMin: math.max(b0.activeMin, sibling.activeMin),
-            passiveMin: math.max(b0.passiveMin, sibling.passiveMin),
-          );
+    final merged = mergeSplitFreeze(b0, inSession);
+    final b = merged.batch;
+    if (b == null) continue;
     final rank = kitchenRank(b);
-    final part = sibling != null;
-    final title = 'Make ${b.name}${b.frozen ? ' (freeze)' : (part ? ' (part to freeze)' : '')} - ${_qtyText(b.qty, b.unit)}';
-    final titleAr = 'حضّر ${b.nameAr ?? b.name}${b.frozen ? ' (للفريزر)' : (part ? ' (جزء للفريزر)' : '')} - ${_qtyTextAr(b.qty, b.unit)}';
+    final part = merged.freezerPart != null;
+    final title = '${b.isTopUp ? 'Top up' : 'Make'} ${b.name}${b.frozen ? ' (freeze)' : (part ? ' (part to freeze)' : '')} - ${_qtyText(b.qty, b.unit)}';
+    final titleAr = '${b.isTopUp ? 'كمّل' : 'حضّر'} ${b.nameAr ?? b.name}${b.frozen ? ' (للفريزر)' : (part ? ' (جزء للفريزر)' : '')} - ${_qtyTextAr(b.qty, b.unit)}';
     switch (b.resource) {
       case 'burner':
       case 'oven':
@@ -844,10 +923,21 @@ class MiseSnapshot {
 
   /// Marinades mixed on the cook day (listed on the session they were planned against, no task).
   final List<PlannedBatch> atThaw;
-  const MiseSnapshot(this.batches, this.flags, {this.moved = const [], this.hints = const [], this.atThaw = const []});
+  /// The mid-week hands-on cap this session was built with (45 min minus that night's dinner).
+  final int? capMin;
+  const MiseSnapshot(this.batches, this.flags, {this.moved = const [], this.hints = const [], this.atThaw = const [], this.capMin});
   static const empty = MiseSnapshot([], []);
 
   Map<String, PlannedBatch> get byTaskKey => {for (final b in batches) b.taskKey: b};
+
+  /// What the batch sheet shows for a task: the batch with its split-freeze part added in (same numbers as the
+  /// task title), and that freezer part. Null when the key is not a batch of this session.
+  ({PlannedBatch batch, PlannedBatch? freezerPart})? displayFor(String taskKey) {
+    final b0 = byTaskKey[taskKey];
+    if (b0 == null) return null;
+    final m = mergeSplitFreeze(b0, batches.where((o) => o.session == b0.session));
+    return (batch: m.batch ?? b0, freezerPart: m.freezerPart);
+  }
 
   String encode() => jsonEncode({
         'batches': batches.map((e) => e.toJson()).toList(),
@@ -855,6 +945,7 @@ class MiseSnapshot {
         if (moved.isNotEmpty) 'moved': moved.map((e) => e.toJson()).toList(),
         if (hints.isNotEmpty) 'hints': hints.map((e) => e.toJson()).toList(),
         if (atThaw.isNotEmpty) 'atThaw': atThaw.map((e) => e.toJson()).toList(),
+        if (capMin != null) 'capMin': capMin,
       });
 
   static List<T> _list<T>(Object? raw, T Function(Map<String, dynamic>) f) =>
@@ -871,6 +962,7 @@ class MiseSnapshot {
         moved: _list(raw['moved'], FitNote.fromJson),
         hints: _list(raw['hints'], FitNote.fromJson),
         atThaw: _list(raw['atThaw'], PlannedBatch.fromJson),
+        capMin: (raw['capMin'] as num?)?.round(),
       );
     } catch (_) {
       return empty;

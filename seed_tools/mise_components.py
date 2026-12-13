@@ -86,6 +86,10 @@ def fix(cid, **kw):
         c['freezable'] = True
     if 'ings' in kw:
         c['ingredients'] = LL(kw['ings'])
+    if 'drop' in kw:  # ingredient ids that leave the component (the acid moves to the dish's at-thaw group)
+        gone = [l for l in c['ingredients'] if l.get('ingredientId') in kw['drop']]
+        assert len(gone) == len(kw['drop']), (cid, kw['drop'])
+        c['ingredients'] = [l for l in c['ingredients'] if l not in gone]
     if 'steps' in kw:
         c['steps'] = ST(kw['steps'])
     _finish(c, **kw)
@@ -154,10 +158,10 @@ def existing():
         notes='One base, three names: mast-o-khiar (walnuts), cacik (mint, olive oil), raita (cumin). The cucumber goes in at service so the sauce stays thick.')
     fix('cmp-chermoula', name='Chermoula base (herbs at service)', ar='قاعدة شرمولة (الأعشاب وقت التقديم)', keeps=4, frz=90, heat=1, cont='jar',
         ings='garlic 16; cumin 5; sweet-paprika 4; smoked-paprika 2; red-pepper-flakes 2; olive-oil 40; salt 5', yld=74,
-        steps=[('Blend the garlic with the oil, spices and salt to a paste; the lemon juice is not in it (it goes in at thaw). Garlic in oil: fridge 4 days, or freeze flat.', 'اضرب الثوم مع الزيت والتوابل والملح لحد ما يبقى معجون؛ عصير الليمون مش فيه (بيتضاف وقت الفك). ثوم في زيت: التلاجة 4 أيام أو فريزر مسطّح.'),
+        steps=[('Blend the garlic with the oil, spices and salt to a paste; the lemon juice is not in it (lamb: it goes in at thaw; fish: on the cooked fillets at the table). Garlic in oil: fridge 4 days, or freeze flat.', 'اضرب الثوم مع الزيت والتوابل والملح لحد ما يبقى معجون؛ عصير الليمون مش فيه (الضاني: بيتضاف وقت الفك؛ السمك: على الفيليه المطبوخ على السفرة). ثوم في زيت: التلاجة 4 أيام أو فريزر مسطّح.'),
                ('Use it as the marinade; the herbs are added fresh at service.', 'استخدمه كتتبيلة؛ والأعشاب بتتضاف طازة وقت التقديم.')],
         fin='lemon-juice 25; cilantro 30 finely chopped; parsley 30 finely chopped',
-        fsteps=[('At thaw: add 25 g lemon juice per 74 g of base to the bag, never before it is frozen.', 'وقت الفك: ضيف 25 جم عصير ليمون لكل 74 جم قاعدة في الكيس، ومش قبل ما يتجمّد.'), ('Chop the cilantro and parsley fine and stir them into the part of the base you are using, for the spoon-over sauce.', 'قطّع الكزبرة والبقدونس ناعم وقلّبهم في الكمية اللي هتستخدمها من القاعدة لصوص الفوق.')])
+        fsteps=[('At thaw (lamb only): add 25 g lemon juice per 74 g of base to the bag, never before it is frozen; fish gets its lemon at the table.', 'وقت الفك (للضاني بس): ضيف 25 جم عصير ليمون لكل 74 جم قاعدة في الكيس، ومش قبل ما يتجمّد؛ والسمك بياخد الليمون على السفرة.'), ('Chop 30 g cilantro and 30 g parsley very fine and stir them into the base (per 74 g of base), for the spoon-over sauce.', 'قطّع 30 جم كزبرة و30 جم بقدونس ناعم جداً وقلّبهم في القاعدة (لكل 74 جم قاعدة) لصوص الفوق.')])
     fix('cmp-smoky-yogurt', keeps=4, yld=95)
     fix('cmp-mint-coriander-chutney', name='Mint-coriander chutney base (herbs at service)', ar='قاعدة شطنية نعناع وكزبرة (الأعشاب وقت التقديم)', keeps=4, heat=2,
         ings='greek-yogurt 100; green-chili 8; garlic 4; ginger 4; lemon-juice 20; cumin 1; salt 2', yld=139,
@@ -176,7 +180,7 @@ def existing():
     fix('cmp-greek-yogurt-from-milk', keeps=7, yld=1000, prep=(10, 480, 'passive', 'her'), cont='tub')
     fix('cmp-ricotta', keeps=5, yld=180, prep=(8, 10, 'burner', 'either'), cont='tub')
     fix('cmp-fresh-tomato-sauce', keeps=5, frz=180, yld=900, prep=(10, 45, 'oven', 'either'), cont='bag')
-    fix('cmp-harissa', keeps=14, heat=3, yld=150, prep=(10, 20, 'hands', 'either'), cont='jar')
+    fix('cmp-harissa', keeps=4, frz=90, heat=3, yld=150, prep=(10, 20, 'hands', 'either'), cont='jar')
     fix('cmp-pomegranate-molasses', keeps=30, yld=250, yu='ml', prep=(5, 60, 'burner', 'him'), cont='squeeze')
     fix('cmp-garlic-confit', role='oil', keeps=4, frz=60, ings='garlic 150; olive-oil 100', yld=250, prep=(5, 90, 'oven', 'him'), cont='jar',
         steps=[('Cover the peeled garlic with the olive oil in an oven dish.', 'غطّي الثوم المقشر بزيت الزيتون في طبق فرن.'),
@@ -207,7 +211,9 @@ def existing():
         steps=[('Whisk vinegar, oil, oregano and salt. Jar; keeps 7 days.', 'اخفق الخل والزيت والأوريجانو والملح. برطمان؛ بيعيش 7 أيام.')],
         fin='tomato 300 sliced; red-onion 40 thinly sliced; parsley 10 chopped',
         fsteps=[('Slice the tomato and onion, toss with the parsley and 25 g of the dressing.', 'قطّع الطماطم والبصل وقلّبهم مع البقدونس و25 جم من الصوص.')])
-    fix('cmp-shish-tawook-marinade', keeps=3, yld=190, notes='Marinate the chicken in it up to 48 h in the fridge, never longer.')
+    fix('cmp-shish-tawook-marinade', keeps=3, frz=60, cont='bag', yld=160, drop=['ing-lemon-juice'],
+        steps=[('Whisk everything except the lemon juice; coat the cubed chicken, bag it flat and freeze.', 'اخفق كل حاجة ما عدا عصير الليمون؛ غطّي مكعبات الفراخ وكيّسها مسطّحة وجمّدها.'),
+               ('At thaw: add 30 g lemon juice to the bag; the chicken takes the lemon for up to 24 h, never longer.', 'وقت الفك: ضيف 30 جم عصير ليمون للكيس؛ الفراخ تاخد الليمون لحد 24 ساعة، مش أكتر.')])
     fix('cmp-fattoush', name='Fattoush dressing + veg (no bread)', ings='pomegranate-molasses 24; lemon-juice 60; olive-oil 90; sumac 9; salt 4', keeps=7, yld=187,
         steps=[('Whisk molasses, lemon, oil, sumac and salt. Jar; keeps 7 days.', 'اخفق الدبس والليمون والزيت والسماق والملح. برطمان؛ بيعيش 7 أيام.')],
         fin='romaine 250 torn; tomato 250 diced; cucumber 250 diced; radish 80 sliced; parsley 15 chopped; mint 10 chopped; pumpkin-seeds 20 toasted',
@@ -233,7 +239,11 @@ def existing():
     fix('cmp-kababgy-lamb-marinade', keeps=2, yld=155)
     fix('cmp-baba-ghanoug', keeps=2, yld=640, prep=(10, 30, 'oven', 'either'), notes='Roasted eggplant dip; short life, make it Friday for Saturday chef\'s night.')
     fix('cmp-alexandrian-soup-base', keeps=4, frz=90, yld=2000, yu='ml', prep=(20, 25, 'burner', 'him'), cont='tub')
-    fix('cmp-joojeh-marinade', keeps=3, yld=231)
+    fix('cmp-joojeh-marinade', keeps=3, frz=60, cont='bag', yld=201, drop=['ing-lemon-juice'],
+        steps=[('Bloom the saffron in hot water.', 'فتّح الزعفران في مية سخنة.'),
+               ('Mix with the rest (no lemon juice); coat the cubed chicken, bag it flat and freeze.', 'اخلطه مع الباقي (من غير عصير ليمون)؛ غطّي مكعبات الفراخ وكيّسها مسطّحة وجمّدها.'),
+               ('At thaw: add 30 g lemon juice to the bag; the chicken takes the lemon for up to 24 h, never longer.', 'وقت الفك: ضيف 30 جم عصير ليمون للكيس؛ الفراخ تاخد الليمون لحد 24 ساعة، مش أكتر.')],
+        notes='Frozen flat on the raw chicken; the 30 g lemon juice goes in at thaw, up to 24 h in the lemon, never longer.')
     fix('cmp-bulgogi-marinade', keeps=3, frz=60, yld=269, cont='bag')
     fix('cmp-cucumber-quick-kimchi', name='Cucumber quick-kimchi dressing + cucumber', ings='rice-vinegar 60; garlic 15 grated; red-pepper-flakes 6; sesame-oil 9; sesame-seeds 6', keeps=7, heat=2, yld=96,
         steps=[('Stir vinegar, grated garlic, chili flakes, sesame oil and seeds. Jar; keeps 7 days.', 'قلّب الخل والثوم المبشور والشطة المجروشة وزيت السمسم والسمسم. برطمان؛ بيعيش 7 أيام.')],
@@ -348,24 +358,32 @@ def boosters():
         'lime-juice 40; fish-sauce 25; red-pepper-flakes 8; pomegranate-molasses 10; erythritol 3', [('Stir lime juice, fish sauce, flakes, molasses and erythritol until dissolved. Keeps 7 days.', 'قلّب الليمون الأخضر وصوص السمك والشطة والدبس والإريثريتول لحد ما يدوبوا. بيعيش 7 أيام.')],
         fin='red-onion 40 thinly sliced; mint 10; cilantro 10', fsteps=[('Fold the sliced onion, mint and cilantro into the dressing at service.', 'قلّب البصل المقطع والنعناع والكزبرة في الصوص وقت التقديم.')], heat=3, prep=(5, 0, 'hands', 'either'))
     new('cmp-lemon-garlic-marinade', 'Lemon-garlic yogurt marinade', 'تتبيلة زبادي بالليمون والثوم', 'marinade', 3,
-        'greek-yogurt 100; garlic 24; olive-oil 25; lemon-juice 40; black-pepper 2; salt 8', [('Whisk everything. Chicken marinates 12-48 h in the fridge. Base keeps 3 days.', 'اخفق كل حاجة. الفراخ بتتتبّل من 12 لـ 48 ساعة في التلاجة. القاعدة بتعيش 3 أيام.')], yld=200)
-    new('cmp-red-pepper-marinade', 'Red-pepper and harissa marinade', 'تتبيلة فلفل أحمر وهريسة', 'marinade', 7,
+        'greek-yogurt 100; garlic 24; olive-oil 25; black-pepper 2; salt 8',
+        [('Whisk everything except the lemon juice; coat the chicken, bag it flat and freeze. Base keeps 3 days.', 'اخفق كل حاجة ما عدا عصير الليمون؛ غطّي الفراخ وكيّسها مسطّحة وجمّدها. القاعدة بتعيش 3 أيام.'),
+         ('At thaw: add 40 g lemon juice to the bag; the chicken takes the lemon for up to 24 h, never longer.', 'وقت الفك: ضيف 40 جم عصير ليمون للكيس؛ الفراخ تاخد الليمون لحد 24 ساعة، مش أكتر.')],
+        frz=60, cont='bag', yld=159, notes='Frozen flat on the raw chicken; the 40 g lemon juice goes in at thaw, up to 24 h in the lemon, never longer.')
+    new('cmp-red-pepper-marinade', 'Red-pepper and harissa marinade', 'تتبيلة فلفل أحمر وهريسة', 'marinade', 4,
         'tomato-paste 30; harissa 18; red-pepper-flakes 6; sweet-paprika 6; smoked-paprika 5; garlic 16; cumin 3; olive-oil 28; salt 8',
-        [('Mix everything except the vinegar to a thick paste; it coats chicken thighs or beef cubes (Turkish tavuk sis, Peruvian anticuchos). Keeps 7 days. Freeze it on the meat and add the vinegar at thaw.', 'اخلط كل حاجة ما عدا الخل معجون تقيل؛ بيتحط على الفراخ أو مكعبات اللحمة (تافوك شيش تركي، أنتيكوتشو بيرو). بيعيش 7 أيام. جمّده على اللحمة وضيف الخل وقت الفك.')],
+        [('Mix everything except the vinegar to a thick paste; it coats chicken thighs or beef cubes (Turkish tavuk sis, Peruvian anticuchos). Garlic in oil: 4 days in the fridge, or freeze it flat on the meat and add the vinegar at thaw.', 'اخلط كل حاجة ما عدا الخل معجون تقيل؛ بيتحط على الفراخ أو مكعبات اللحمة (تافوك شيش تركي، أنتيكوتشو بيرو). ثوم في زيت: بيعيش 4 أيام في التلاجة، أو جمّده مسطّح على اللحمة وضيف الخل وقت الفك.')],
         heat=3, frz=60, cont='bag', yld=120, fin='apple-cider-vinegar 15',
         fsteps=[('At thaw: add 15 g cider vinegar per 120 g of paste to the bag, never before it is frozen.', 'وقت الفك: ضيف 15 جم خل تفاح لكل 120 جم معجون في الكيس، ومش قبل ما يتجمّد.')])
     new('cmp-citrus-asada-marinade', 'Citrus asada marinade', 'تتبيلة أسادا بالحمضيات', 'marinade', 3,
         'garlic 18; smoked-paprika 7; red-pepper-flakes 6; dried-oregano 2; cinnamon 1; allspice 1.5; olive-oil 25; salt 8',
-        [('Whisk the spices, garlic, oil and salt to a paste; the orange, lime and vinegar go in at thaw. Chicken thighs 4-12 h in the full marinade; steak 2-4 h only (acid turns beef mushy). Base keeps 3 days.', 'اخفق التوابل والثوم والزيت والملح معجون؛ البرتقال والليمون الأخضر والخل بيتضافوا وقت الفك. الفراخ من 4 لـ 12 ساعة في التتبيلة الكاملة؛ الستيك من ساعتين لـ 4 بس (الحمض بيفرّم اللحمة). القاعدة بتعيش 3 أيام.')],
+        [('Whisk the spices, garlic, oil and salt to a paste; the orange, lime and vinegar go in at thaw. Chicken thighs stay in the citrus up to 24 h, never longer. Base keeps 3 days.', 'اخفق التوابل والثوم والزيت والملح معجون؛ البرتقال والليمون الأخضر والخل بيتضافوا وقت الفك. الفراخ تفضل في الحمضيات لحد 24 ساعة، مش أكتر. القاعدة بتعيش 3 أيام.')],
         heat=2, frz=60, cont='bag', yld=69, yu='g', fin='orange-juice 50; lime-juice 30; apple-cider-vinegar 15',
         fsteps=[('At thaw: add 50 ml orange juice, 30 g lime juice and 15 g cider vinegar per 69 g of base to the bag, never before it is frozen.', 'وقت الفك: ضيف 50 مل عصير برتقال و30 جم عصير ليمون أخضر و15 جم خل تفاح لكل 69 جم قاعدة في الكيس، ومش قبل ما يتجمّد.')])
+    new('cmp-citrus-steak-marinade', 'Citrus asada steak paste', 'معجون أسادا للستيك (الحمضيات بعدين)', 'marinade', 3,
+        'garlic 18; smoked-paprika 7; red-pepper-flakes 6; dried-oregano 2; cinnamon 1; allspice 1.5; olive-oil 25; salt 8',
+        [('Whisk the spices, garlic, oil and salt to a paste; it freezes flat on the steaks. Base keeps 3 days.', 'اخفق التوابل والثوم والزيت والملح معجون؛ بيتجمّد مسطّح على الستيك. القاعدة بتعيش 3 أيام.'),
+         ('On the cook day, 2-4 h before cooking, add 50 ml orange juice, 30 g lime juice and 15 g cider vinegar per 69 g of paste to the steaks; longer and the citrus turns the beef mushy.', 'يوم الطبخ، قبل الطبخ بساعتين لـ 4، ضيف 50 مل عصير برتقال و30 جم عصير ليمون أخضر و15 جم خل تفاح لكل 69 جم معجون على الستيك؛ أكتر من كده والحمض بيفرّم اللحمة.')],
+        heat=2, frz=60, cont='bag', yld=69, notes='Steak only: the citrus goes on 2-4 h before cooking (cook-day afternoon), never at thaw.')
     new('cmp-gai-yang-marinade', 'Gai yang marinade', 'تتبيلة جاي يانج', 'marinade', 3,
         'garlic 25; ginger 15; cilantro 30; fish-sauce 25; soy-sauce-dark 10; black-pepper 3; coriander-ground 3; avocado-oil 20; erythritol 3',
         [('Blend everything except the lime juice to a green paste; the lime goes in at thaw. Chicken thighs 4-24 h. Base keeps 3 days (fresh cilantro).', 'اضرب كل حاجة ما عدا الليمون الأخضر معجون أخضر؛ الليمون بيتضاف وقت الفك. فخاد الفراخ من 4 لـ 24 ساعة. القاعدة بتعيش 3 أيام (كزبرة طازة).')],
         heat=1, frz=60, cont='bag', yld=134, fin='lime-juice 30',
         fsteps=[('At thaw: add 30 g lime juice per 134 g of paste to the bag, never before it is frozen.', 'وقت الفك: ضيف 30 جم عصير ليمون أخضر لكل 134 جم معجون في الكيس، ومش قبل ما يتجمّد.')])
-    new('cmp-crying-tiger-marinade', 'Soy-pepper steak marinade', 'تتبيلة صويا وفلفل للستيك', 'marinade', 7,
-        'black-pepper 4; garlic 15; soy-sauce 25; soy-sauce-dark 10; avocado-oil 15', [('Mix. Garlic in oil/soy: 7 days fridge or freeze.', 'اخلط. ثوم في زيت وصويا: 7 أيام تلاجة أو فريزر.')],
+    new('cmp-crying-tiger-marinade', 'Soy-pepper steak marinade', 'تتبيلة صويا وفلفل للستيك', 'marinade', 4,
+        'black-pepper 4; garlic 15; soy-sauce 25; soy-sauce-dark 10; avocado-oil 15', [('Mix. Garlic in oil and soy: 4 days in the fridge, or freeze flat.', 'اخلط. ثوم في زيت وصويا: 4 أيام في التلاجة أو جمّده مسطّح.')],
         frz=60, cont='bag', yld=69)
     new('cmp-pomegranate-marinade', 'Pomegranate-onion marinade', 'تتبيلة رمان وبصل', 'marinade', 3,
         'onion 100 grated; garlic 15; sweet-paprika 6; sumac 4; olive-oil 25; black-pepper 2; salt 8', [('Mix the grated onion, spices, oil and salt; the pomegranate juice goes in at thaw. Chicken marinates 6-24 h. Base keeps 3 days.', 'اخلط البصل المبشور والتوابل والزيت والملح؛ عصير الرمان بيتضاف وقت الفك. الفراخ بتتتبّل من 6 لـ 24 ساعة. القاعدة بتعيش 3 أيام.')],

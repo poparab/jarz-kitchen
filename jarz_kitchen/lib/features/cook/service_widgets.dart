@@ -5,10 +5,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:intl/intl.dart';
 
 import '../../core/clock.dart';
 import '../../core/db/database.dart' show Dish, PrepBatch;
+import '../../core/l10n/fmt.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart' show dateOnly;
@@ -47,7 +47,7 @@ IconData serviceApplianceIcon(String? a) => switch (a) {
     };
 
 /// Why a pull item may have no prepped batch (W3-01): only [fromPrep] is a real shortage.
-enum PullNeed { fromPrep, atThaw, makeFresh, notPlanned }
+enum PullNeed { fromPrep, atThaw, makeFresh, madeTonight, notPlanned }
 
 /// Decides what a pull line expects from stock.
 /// - [PullNeed.notPlanned]: the dish is not on the plan for [cookDay] (opened from the Library), so
@@ -71,27 +71,50 @@ PullNeed pullNeedFor({
   final makes = card.fire.any((f) => f.makesComponentId == id) ||
       decodeList(dish.stepsJson, CookStep.fromJson).any((s) => s.makesComponentId == id);
   if (makes) return PullNeed.makeFresh;
+  // A Friday dinner's sauces are made in that evening's prep, before it is cooked: not missing, not yet made.
+  if (dateOnly(cookDay).weekday == DateTime.friday) return PullNeed.madeTonight;
   return PullNeed.fromPrep;
+}
+
+/// Timer name in the app language: the Arabic label, else (in Arabic) the first clause of the Arabic step
+/// text, else the English label. Never an English name between Arabic text when Arabic text exists (R2-U14).
+String timerLabelText(BuildContext c, {String? label, String? labelAr, required String text, String? textAr}) {
+  if (!c.isArabic) return label ?? text;
+  if ((labelAr ?? '').isNotEmpty) return labelAr!;
+  if ((textAr ?? '').isNotEmpty) {
+    final clause = textAr!.split(RegExp(r'[،,.؛;]')).first.trim();
+    return clause.length > 28 ? '${clause.substring(0, 28).trim()}...' : clause;
+  }
+  return label ?? text;
 }
 
 /// Second line of a pull item: the prepped batch it comes from (made, use-by, left), or what is
 /// expected when none is in stock. Null for lines that are not a component, and for dishes not planned
 /// today. Only [PullNeed.fromPrep] can be `missing` (red). Shared by Today and Cook mode.
-({String text, bool missing})? pullStockLine(BuildContext c, PullItem item, PrepBatch? batch, {PullNeed need = PullNeed.fromPrep}) {
+({String text, bool missing})? pullStockLine(BuildContext c, PullItem item, PrepBatch? batch, {PullNeed need = PullNeed.fromPrep, double? needQty}) {
   if (item.componentId == null) return null;
   if (batch == null) {
     return switch (need) {
       PullNeed.fromPrep => (text: c.tr('No prepped batch in stock (tick it in Prep when it is made)', 'مفيش دفعة جاهزة في المخزون (علّمها في التحضير لما تخلص)'), missing: true),
       PullNeed.atThaw => (text: c.tr('Mixed when the protein thaws', 'بتتخلط وقت فك البروتين'), missing: false),
       PullNeed.makeFresh => (text: c.tr('Made fresh while cooking', 'بتتعمل طازة وانت بتطبخ'), missing: false),
+      PullNeed.madeTonight => (text: c.tr('Made in tonight\'s prep (tick it in Prep when it is made)', 'بتتعمل في تحضير الليلة (علّمها في التحضير لما تخلص)'), missing: false),
       PullNeed.notPlanned => null,
     };
   }
-  final df = DateFormat('EEE d MMM', Localizations.localeOf(c).toLanguageTag());
+  // Latin digits and Arabic unit words in both languages (fmtDate / fmtQty), never a mix of digit systems.
+  final made = fmtDate(c, 'EEE d MMM', batch.madeOn);
+  final by = fmtDate(c, 'EEE d MMM', batch.useBy);
+  final left = fmtQty(c, batch.qtyLeft.round(), batch.unit);
+  if (needQty != null && needQty > 0 && batch.qtyLeft + 1e-6 < needQty) {
+    final want = fmtQty(c, needQty.round(), batch.unit);
+    return (
+      text: c.tr('Made $made, use by $by: only $left left, need $want', 'اتعملت $made، تُستخدم قبل $by: فاضل $left بس والمطلوب $want'),
+      missing: true,
+    );
+  }
   return (
-    text: c.tr(
-        'Made ${df.format(batch.madeOn)}, use by ${df.format(batch.useBy)} (${batch.qtyLeft.round()} ${batch.unit} left)',
-        'اتعملت ${df.format(batch.madeOn)}، تُستخدم قبل ${df.format(batch.useBy)} (فاضل ${batch.qtyLeft.round()} ${batch.unit})'),
+    text: c.tr('Made $made, use by $by ($left left)', 'اتعملت $made، تُستخدم قبل $by (فاضل $left)'),
     missing: false,
   );
 }

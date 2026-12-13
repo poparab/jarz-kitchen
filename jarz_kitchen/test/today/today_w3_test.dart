@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:jarz_kitchen/features/prep/prep_summary.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -11,6 +13,7 @@ import 'package:jarz_kitchen/core/clock.dart';
 import 'package:jarz_kitchen/core/db/database.dart';
 import 'package:jarz_kitchen/features/today/sprint_today_card.dart';
 import 'package:jarz_kitchen/features/today/today_screen.dart';
+import 'package:jarz_kitchen/features/track/track_repository.dart' show parseWaterTargetL;
 
 import '../w3/w3_helpers.dart';
 
@@ -95,6 +98,28 @@ void main() {
     await db.close();
   });
 
+  testWidgets('R2-C10: last night stays asked/rated all day even when tonight has a dinner', (t) async {
+    final db = newDb();
+    await dish(db, 'a', 'Dish A');
+    await dish(db, 'b', 'Dish B');
+    await plan(db, 'p0', DateTime(2026, 12, 13), 'a');
+    await plan(db, 'p1', DateTime(2026, 12, 14), 'b');
+    await pumpScreen(t, db, const TodayScreen(), at: DateTime(2026, 12, 14, 9));
+    expect(find.text('Did you cook it?'), findsOneWidget);
+    expect(find.text('Cook'), findsOneWidget);
+    await t.tap(find.text('Yes, we cooked it'));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('Rate last night'), findsOneWidget);
+    expect(find.text('Keep'), findsOneWidget);
+    expect(find.text('Rate tonight\'s dinner'), findsNothing); // tonight's own rating waits for the evening
+    await t.tap(find.text('Keep'));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('Rate last night'), findsNothing); // answered by him, partner pending: tonight is still to cook
+    await unmountAll(t);
+    await db.close();
+  });
+
   testWidgets('"No" skips the dinner and nothing is rated', (t) async {
     final db = newDb();
     await dish(db, 'a', 'Dish A');
@@ -162,6 +187,8 @@ void main() {
     await dish(db, 'b', 'Dish B', freezer: thaw, tasks: tasks);
     await plan(db, 'p1', DateTime(2026, 12, 14), 'a');
     await plan(db, 'p2', DateTime(2026, 12, 15), 'b');
+    // Tomorrow's marinade note is only for a dinner that has a bag to marinate (no bag = bought fresh, nothing to mix).
+    await db.into(db.freezerBags).insert(FreezerBagsCompanion.insert(id: 'fb-b', label: 'Dish B', packedOn: DateTime(2026, 12, 11), dishId: const Value('b'), cookDay: Value(DateTime(2026, 12, 15))));
     final clock = FakeClock(DateTime(2026, 12, 14, 8));
     await pumpScreen(t, db, const TodayScreen(), clock: clock);
     await t.pump(const Duration(milliseconds: 300));
@@ -190,14 +217,36 @@ void main() {
     await plan(db, 'p1', DateTime(2026, 12, 15), 'a');
     await plan(db, 'p2', DateTime(2026, 12, 15), 'bf', slot: 'breakfast');
     await pumpScreen(t, db, const TodayScreen(), at: DateTime(2026, 12, 14, 18, 30));
-    expect(find.text('Nothing in the freezer for tomorrow: buy fresh.'), findsOneWidget);
+    expect(find.text('No frozen bag for tomorrow: buy fresh.'), findsOneWidget);
     expect(find.textContaining('Nothing to move'), findsNothing);
     expect(find.textContaining('Move 2 burritos'), findsNothing);
-    expect(find.text('Peel 2 boiled eggs for him'), findsOneWidget);
+    // "Peel 2 boiled eggs" is only said when eggs were actually boiled in a prep session (R2-U3)
+    expect(find.text('Peel 2 boiled eggs for him'), findsNothing);
     // with a frozen batch the move step is real
     await db.into(db.freezerBags).insert(FreezerBagsCompanion.insert(id: 'fb', label: 'Burritos', packedOn: DateTime(2026, 12, 11), dishId: const Value('bf')));
     await t.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('Move 2 burritos'), findsOneWidget);
+    await unmountAll(t);
+    await db.close();
+  });
+
+  testWidgets('night-before card says "Peel 2 boiled eggs" once a prep session boiled them (R2-U3)', (t) async {
+    final db = newDb();
+    await dish(db, 'a', 'Dish A');
+    await dish(db, 'bf', 'Beef burrito', mealType: 'breakfast', service: jsonEncode({
+      'nightBefore': [{'text': 'Peel 2 boiled eggs for him'}],
+    }));
+    await plan(db, 'p1', DateTime(2026, 12, 15), 'a');
+    await plan(db, 'p2', DateTime(2026, 12, 15), 'bf', slot: 'breakfast');
+    await db.into(db.prepSessions).insert(PrepSessionsCompanion.insert(
+        id: 'ps1',
+        day: DateTime(2026, 12, 11),
+        kind: 'friday',
+        timelineJson: Value(jsonEncode([{'key': 'dish-x:eggs', 'dishId': 'dish-x', 'title': 'Boil 12 eggs for the week'}])),
+        doneJson: Value(jsonEncode({'dish-x:eggs': true}))));
+    await pumpScreen(t, db, const TodayScreen(), at: DateTime(2026, 12, 14, 18, 30));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('Peel 2 boiled eggs for him'), findsOneWidget);
     await unmountAll(t);
     await db.close();
   });
@@ -218,6 +267,22 @@ void main() {
     await db.close();
   });
 
+  testWidgets('R2-U5: Saturday 10:00 shows the short-prep card; Tuesday 18:30 the sauce-session card with its time', (t) async {
+    final db = newDb();
+    PrepSummary sum(DateTime start) => PrepSummary(taskCount: 4, handsMin: 35, makespanMin: 50, startAt: start, doneBy: start.add(const Duration(minutes: 50)), built: true);
+    Override fake(DateTime sat, DateTime tue) => prepSummaryProvider.overrideWith((ref, k) => Stream.value(sum(k.kind == 'saturday' ? sat : tue)));
+    await pumpScreen(t, db, const TodayScreen(), at: DateTime(2026, 12, 19, 10), size: const Size(400, 2600), overrides: [fake(DateTime(2026, 12, 19, 10), DateTime(2026, 12, 22, 18, 30))]);
+    expect(find.text('Short prep, then chef\'s night'), findsOneWidget);
+    expect(find.textContaining('4 jobs'), findsOneWidget);
+    expect(find.textContaining('Starts 10:00'), findsOneWidget);
+    await unmountAll(t);
+    await pumpScreen(t, db, const TodayScreen(), at: DateTime(2026, 12, 22, 17), size: const Size(400, 2600), overrides: [fake(DateTime(2026, 12, 19, 10), DateTime(2026, 12, 22, 18, 30))]);
+    expect(find.text('Mid-week prep tonight'), findsOneWidget);
+    expect(find.textContaining('Starts 18:30'), findsOneWidget);
+    await unmountAll(t);
+    await db.close();
+  });
+
   testWidgets('three quick +250 ml taps give 0.75 L (W3-04)', (t) async {
     final db = newDb();
     await pumpScreen(t, db, const TodayScreen(), at: DateTime(2026, 12, 14, 12), size: const Size(400, 2200));
@@ -233,6 +298,27 @@ void main() {
     expect(row.waterL, 0.75);
     await unmountAll(t);
     await db.close();
+  });
+
+  testWidgets('C27: water target is 3 L for him, 2.5 L for her by default, and editable', (t) async {
+    final db = newDb();
+    await pumpScreen(t, db, const TodayScreen(), at: DateTime(2026, 12, 14, 12), size: const Size(400, 2200));
+    expect(find.textContaining('of 3 L'), findsOneWidget);
+    await unmountAll(t);
+    await db.close();
+
+    final db2 = newDb();
+    await db2.into(db2.settings).insert(SettingsCompanion.insert(key: 'device.person', value: 'her'));
+    await pumpScreen(t, db2, const TodayScreen(), at: DateTime(2026, 12, 14, 12), size: const Size(400, 2200));
+    expect(find.textContaining('of 2.5 L'), findsOneWidget);
+    await db2.into(db2.settings).insert(SettingsCompanion.insert(key: 'water.target.her', value: '2'));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('of 2 L'), findsOneWidget);
+    expect(parseWaterTargetL('junk', 'him'), 3.0);
+    expect(parseWaterTargetL('99', 'her'), 2.5);
+    await unmountAll(t);
+    await db2.close();
   });
 
   testWidgets('Arabic dinner card has no English sentence (W3-19)', (t) async {

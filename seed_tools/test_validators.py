@@ -179,6 +179,86 @@ class RuleFixtures(unittest.TestCase):
         self.assertTrue(run(V.rule_depends_on, dishes=[d]))
 
 
+class RoundTwoFixtures(unittest.TestCase):
+    """One failing fixture (and a passing twin) per audit round-2 rule."""
+
+    def test_freezable_dish_never_bags_a_non_freezable_acid_marinade(self):
+        m = comp(id='cmp-m', role='marinade', freezable=False, ingredients=[line('Lemon juice', 30, iid='ing-lemon-juice')])
+        d = dish(freezer={'freezable': True, 'acidAtThaw': True}, components=[{'role': 'marinade', 'componentId': 'cmp-m'}])
+        self.assertTrue(run(V.rule_acid_split, dishes=[d], comps=[m]))
+        ok = comp(id='cmp-m', role='marinade', freezable=False, ingredients=[line('Garlic', 10)])
+        self.assertFalse(run(V.rule_acid_split, dishes=[d], comps=[ok]))
+        # not freezable dish: the marinade is mixed on the cook day, fine
+        self.assertFalse(run(V.rule_acid_split, dishes=[dish(components=[{'role': 'marinade', 'componentId': 'cmp-m'}])], comps=[m]))
+
+    def test_one_marinating_window_per_dish(self):
+        m = comp(id='cmp-m', role='marinade', steps=[{'text': 'Chicken marinates up to 48 h.'}])
+        d = dish(components=[{'role': 'marinade', 'componentId': 'cmp-m'}],
+                 prepTasks=[{'id': 'thaw', 'when': 'at_thaw', 'title': 'Add the lemon (up to 24 h in the lemon)'}])
+        self.assertTrue(run(V.rule_marinate_window, dishes=[d], comps=[m]))
+        m2 = comp(id='cmp-m', role='marinade', steps=[{'text': 'Chicken takes the lemon 4-24 h.'}])
+        self.assertFalse(run(V.rule_marinate_window, dishes=[d], comps=[m2]))
+        # label disagrees with the task
+        d3 = dish(freezer={'freezable': True, 'acidAtThaw': False, 'labelNote': 'fridge, up to 40 h'},
+                  prepTasks=[{'id': 'marinate', 'when': 'friday', 'title': 'Coat the chicken (fridge, up to 24 h)'}])
+        self.assertTrue(run(V.rule_marinate_window, dishes=[d3]))
+
+    def test_no_raw_marinate_task_in_the_saturday_session(self):
+        d = dish(prepTasks=[{'id': 'marinate', 'when': 'saturday', 'title': 'Cube the chicken and marinate (Saturday session, fridge, up to 40 h)'}])
+        self.assertTrue(run(V.rule_marinate_session, dishes=[d]))
+        self.assertFalse(run(V.rule_marinate_session, dishes=[dish(prepTasks=[{'id': 'marinate', 'when': 'friday', 'title': 'Cube and marinate'}])]))
+        self.assertFalse(run(V.rule_marinate_session, dishes=[dish(tags=['sunday_only'], prepTasks=d['prepTasks'])]))
+        # a cooked Saturday batch is not a raw marinade
+        self.assertFalse(run(V.rule_marinate_session, dishes=[dish(prepTasks=[{'id': 'braise', 'when': 'saturday', 'title': 'Batch braise the beef'}])]))
+
+    def test_garlic_in_oil_keeps_four_days(self):
+        c = comp(id='cmp-g', keepsDays=7, ingredients=[line('Garlic', 16, iid='ing-garlic'), line('Olive oil', 28, iid='ing-olive-oil')])
+        self.assertTrue(run(V.rule_garlic_oil, comps=[c]))
+        self.assertFalse(run(V.rule_garlic_oil, comps=[dict(c, keepsDays=4)]))
+        # acidified (lemon) or a pinch in a big cooked batch: not this rule
+        acid = dict(c, ingredients=c['ingredients'] + [line('Lemon juice', 30, iid='ing-lemon-juice')])
+        self.assertFalse(run(V.rule_garlic_oil, comps=[acid]))
+        big = dict(c, ingredients=[line('Tomato', 2000, iid='ing-tomato'), line('Garlic', 6, iid='ing-garlic'), line('Olive oil', 30, iid='ing-olive-oil')])
+        self.assertFalse(run(V.rule_garlic_oil, comps=[big]))
+
+    def test_no_acid_at_thaw_for_fish(self):
+        d = dish(proteinType='fish', freezer={'freezable': True, 'acidAtThaw': True},
+                 prepTasks=[{'id': 'thaw', 'when': 'at_thaw', 'title': 'Move the bag and add 25 g lemon juice'}])
+        self.assertEqual(len(run(V.rule_fish_acid, dishes=[d])), 2)
+        ok = dish(proteinType='fish', freezer={'freezable': True, 'acidAtThaw': False}, prepTasks=[{'id': 'thaw', 'when': 'day_before', 'title': 'Move the bag'}])
+        self.assertFalse(run(V.rule_fish_acid, dishes=[ok]))
+        self.assertFalse(run(V.rule_fish_acid, dishes=[dish(freezer={'freezable': True, 'acidAtThaw': True})]))
+
+    def test_short_acid_window_is_not_at_thaw(self):
+        m = comp(id='cmp-m', role='marinade', steps=[{'text': 'Steak 2-4 h only.'}])
+        d = dish(freezer={'freezable': True, 'acidAtThaw': True}, components=[{'role': 'marinade', 'componentId': 'cmp-m'}])
+        self.assertTrue(run(V.rule_short_window, dishes=[d], comps=[m]))
+        long_ = comp(id='cmp-m', role='marinade', steps=[{'text': 'Thighs up to 24 h in the citrus.'}])
+        self.assertFalse(run(V.rule_short_window, dishes=[d], comps=[long_]))
+        cook_day = dish(freezer={'freezable': True, 'acidAtThaw': False}, components=[{'role': 'marinade', 'componentId': 'cmp-m'}])
+        self.assertFalse(run(V.rule_short_window, dishes=[cook_day], comps=[m]))
+
+    def test_at_thaw_text_has_arabic(self):
+        bad = dish(prepTasks=[{'id': 'thaw', 'when': 'at_thaw', 'title': 'Add lemon', 'titleAr': 'ضيف lemon juice'}])
+        self.assertTrue(run(V.rule_thaw_arabic, dishes=[bad]))
+        self.assertTrue(run(V.rule_thaw_arabic, dishes=[dish(prepTasks=[{'id': 'thaw', 'when': 'at_thaw', 'title': 'Add lemon'}])]))
+        ok = dish(prepTasks=[{'id': 'thaw', 'when': 'at_thaw', 'title': 'Add lemon', 'titleAr': 'ضيف عصير ليمون'}])
+        self.assertFalse(run(V.rule_thaw_arabic, dishes=[ok]))
+        # an at-thaw ingredient line without any Arabic name
+        d = dish(ingredients=[line('Lime juice', 30, iid='ing-unknown', group='At thaw (add to bag)')])
+        self.assertTrue(run(V.rule_thaw_arabic, dishes=[d]))
+        d2 = dish(ingredients=[dict(line('Lime juice', 30, iid='ing-unknown', group='At thaw (add to bag)'), nameAr='عصير ليمون أخضر')])
+        self.assertFalse(run(V.rule_thaw_arabic, dishes=[d2]))
+        m = comp(role='marinade', finish=[line('Apple cider vinegar', 15, iid='ing-unknown')])
+        self.assertTrue(run(V.rule_thaw_arabic, comps=[m]))
+
+    def test_freeze_months_match_freezer_days(self):
+        c = comp(freezable=True, freezerDays=90, steps=[{'text': 'Strain; freeze in portions (6 months).'}])
+        self.assertTrue(run(V.rule_freeze_months, comps=[c]))
+        self.assertFalse(run(V.rule_freeze_months, comps=[dict(c, freezerDays=180)]))
+        self.assertTrue(run(V.rule_freeze_months, comps=[dict(c, freezable=False, freezerDays=None)]))
+
+
 class LiveSeed(unittest.TestCase):
     def test_live_seed_passes_every_audit_rule(self):
         data = {fn: json.loads((SEED / fn).read_text(encoding='utf8')) for fn in ('dishes.json', 'components.json', 'substitutions.json')}

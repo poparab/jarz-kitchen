@@ -24,7 +24,7 @@ import 'cook_voice.dart';
 import 'dish_status.dart';
 import 'doneness.dart';
 import 'service_tab.dart';
-import 'service_widgets.dart' show StartTimerButton;
+import 'service_widgets.dart' show StartTimerButton, timerLabelText;
 import 'step_ingredients.dart';
 
 class CookModeScreen extends ConsumerWidget {
@@ -129,7 +129,11 @@ class _CookBodyState extends ConsumerState<_CookBody> with SingleTickerProviderS
     if (_page < _steps.length) _voice.speak(stepTextFor(_steps[_page], arabic: context.isArabic), arabic: context.isArabic);
   }
 
-  String _stepTimerLabel(int index) => _steps[index].timerLabel ?? '${_dishName(context)} - ${context.tr('step', 'خطوة')} ${index + 1}';
+  String _stepTimerLabel(int index) {
+    final s = _steps[index];
+    if (s.timerLabel == null && (s.timerLabelAr ?? '').isEmpty) return '${_dishName(context)} - ${context.tr('step', 'خطوة')} ${index + 1}';
+    return timerLabelText(context, label: s.timerLabel, labelAr: s.timerLabelAr, text: s.text, textAr: s.textAr);
+  }
 
   void _startStepTimer(int index) {
     final s = _steps[index];
@@ -364,7 +368,7 @@ class _StepPageState extends State<_StepPage> {
         ],
         if (step.minutes != null) ...[
           const SizedBox(height: AppSpace.m),
-          StartTimerButton(label: widget.timerLabel, minutes: step.minutes!, caption: step.timerLabel, height: 64, fontSize: 20),
+          StartTimerButton(label: widget.timerLabel, minutes: step.minutes!, caption: context.isArabic ? step.timerLabelAr : step.timerLabel, height: 64, fontSize: 20),
         ],
         if (done != null) ...[
           const SizedBox(height: AppSpace.m),
@@ -378,7 +382,6 @@ class _StepPageState extends State<_StepPage> {
     final key = '${l.ingredientId ?? l.name}|${l.group ?? ''}';
     final open = _open.contains(key);
     final ar = context.isArabic;
-    final nameAr = l.ingredientId == null ? null : widget.namesAr[l.ingredientId];
     final table = formatQty(l.qty, l.unit, arabic: ar);
     final himQ = plateQty(l, him);
     final herQ = plateQty(l, her);
@@ -393,7 +396,7 @@ class _StepPageState extends State<_StepPage> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
               Row(children: [
-                Expanded(child: Text(ar && nameAr != null ? nameAr : l.name, style: const TextStyle(fontSize: 20))),
+                Expanded(child: Text(l.nameIn(ar, widget.namesAr), style: const TextStyle(fontSize: 20))),
                 Text(table.isEmpty ? (l.unit == 'to_taste' ? context.tr('to taste', 'على الذوق') : '') : table,
                     style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
               ]),
@@ -462,6 +465,7 @@ class _FinishPageState extends ConsumerState<_FinishPage> {
   Future<void> _save() async {
     if (_saving) return;
     setState(() => _saving = true);
+    var left = false; // the screen is closing: keep the button locked while the route animates out (R2-C8)
     try {
       final db = ref.read(dbProvider);
       if (_verdict.isNotEmpty && await wouldDropDish(db, widget.dish.id, Map.of(_verdict))) {
@@ -474,13 +478,16 @@ class _FinishPageState extends ConsumerState<_FinishPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(cooked ? context.tr('Saved. Dinner marked as cooked.', 'تم الحفظ. العشاء اتحسب مطبوخ.') : context.tr('Rating saved.', 'تم حفظ التقييم.'))));
-      if (context.canPop()) popOnce(context);
+      if (context.canPop()) {
+        popOnce(context);
+        left = true;
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Could not save: $e', 'تعذر الحفظ: $e'))));
       }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted && !left) setState(() => _saving = false);
     }
   }
 
@@ -582,7 +589,6 @@ class _Checklist extends StatelessWidget {
           final k = i - 1;
           final l = lines[k];
           final q = formatQty(l.qty, l.unit, arabic: context.isArabic);
-          final nAr = l.ingredientId == null ? null : namesAr[l.ingredientId];
           return CheckboxListTile(
             value: set.contains(k),
             onChanged: (v) {
@@ -591,7 +597,7 @@ class _Checklist extends StatelessWidget {
               checked.value = n;
             },
             controlAffinity: ListTileControlAffinity.leading,
-            title: Text(context.isArabic && nAr != null ? nAr : l.name, style: TextStyle(decoration: set.contains(k) ? TextDecoration.lineThrough : null)),
+            title: Text(l.nameIn(context.isArabic, namesAr), style: TextStyle(decoration: set.contains(k) ? TextDecoration.lineThrough : null)),
             subtitle: (l.note ?? '').isEmpty ? null : Text(l.note!),
             secondary: Text(q.isEmpty && l.unit == 'to_taste' ? context.tr('to taste', 'على الذوق') : q, style: const TextStyle(fontSize: 16)),
           );

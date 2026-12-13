@@ -20,7 +20,7 @@ G, B, CH, FS = 'grocery', 'butcher', 'chicken_shop', 'fish_shop'
 # ---------------- poultry ----------------
 I('chicken-thigh-bone-in-skin-on', 'Chicken thighs, bone-in skin-on', 'أوراك فراخ بالجلد والعظم', 'poultry', CH, 'g', 158, 12.5, 0, 11.5, 0,
   ['chicken thighs bone-in skin-on'], pantry=['Chicken thighs (bone-in, skin-on)'], notes='Values per 100 g as purchased (about 75% edible).')
-I('chicken-thigh-bone-in', 'Chicken thighs, bone-in skinless', 'أوراك فراخ بالعظم بدون جلد', 'poultry', CH, 'g', 91, 14.8, 0, 3.1, 0,
+I('chicken-thigh-bone-in', 'Chicken thighs with bone, skin removed', 'أوراك فراخ بالعظم بدون جلد', 'poultry', CH, 'g', 91, 14.8, 0, 3.1, 0,
   ['skinless bone-in thighs', 'bone-in thighs', 'chicken thighs bone-in', 'thighs, bone-in skinless'], notes='Values per 100 g as purchased (about 75% edible).')
 I('chicken-thigh-boneless', 'Chicken thighs, boneless skinless', 'أوراك فراخ بدون عظم', 'poultry', CH, 'g', 121, 19.7, 0, 4.1, 0,
   ['boneless skinless thighs', 'boneless thighs', 'chicken thigh', 'chicken thighs', 'thighs'], pantry=['Chicken thighs (boneless, skinless)'])

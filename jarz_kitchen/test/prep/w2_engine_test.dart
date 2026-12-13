@@ -539,17 +539,17 @@ void main() {
   });
 
   group('W2-28 reminders do not overlap', () {
-    test('two concurrent passes run once', () async {
+    test('a call during a pass re-runs once after it (coalesced)', () async {
       var runs = 0;
       Future<void> job() async {
         runs++;
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
 
-      await Future.wait([guardedReminderRun(job), guardedReminderRun(job)]);
-      expect(runs, 1);
-      await guardedReminderRun(job);
+      await Future.wait([guardedReminderRun(job), guardedReminderRun(job), guardedReminderRun(job)]);
       expect(runs, 2);
+      await guardedReminderRun(job);
+      expect(runs, 3);
     });
   });
 

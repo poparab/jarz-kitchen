@@ -17,6 +17,7 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../cook/doneness.dart';
+import '../cook/cook_repository.dart' show needQtyByComponent;
 import '../cook/from_fridge.dart';
 import '../cook/service_widgets.dart';
 import '../planner/rules/breakfast_rules.dart' show isHimOnly;
@@ -24,8 +25,9 @@ import '../prep/prep_stock.dart' show prepBatchesProvider, stockForPull;
 import '../track/track_repository.dart' show dayKey, settingProvider;
 import '../track/track_widgets.dart' show dishTitle;
 
-/// Settings key of the fridge checklist ticks: local to this phone, one per day and dish.
-String pullTicksKey(DateTime day, String dishId) => 'today.pull.${dayKey(day)}.$dishId';
+/// Settings key of the fridge checklist ticks: shared with the household (the prefix is in
+/// `isSharedSettingKey`), one per day and dish.
+String pullTicksKey(DateTime day, String dishId) => 'cook.pullTicks.${dayKey(day)}.$dishId';
 
 final _tickQueue = SerialQueue();
 
@@ -74,7 +76,8 @@ class DinnerServiceSection extends ConsumerWidget {
     final finish = [for (final f in card.finish) f.of(ar)].where((s) => s.trim().isNotEmpty).toList();
     final stock = ref.watch(prepBatchesProvider).value ?? const <PrepBatch>[];
     // Same stock lookup as the checklist below: a make-step of an in-stock component reads "from the fridge".
-    final fire = fireWithStock(card, (id) => stockForPull(stock, id, day) != null);
+    final needQty = needQtyByComponent(dish);
+    final fire = fireWithStock(card, (id) => stockForPull(stock, id, day, needQty: needQty[id]) != null);
 
     Future<void> toggle(int i, bool on) => setPullTick(ref.read(dbProvider), key, i, on);
     final components = {for (final c in ref.watch(componentsProvider).value ?? const <Component>[]) c.id: MiseComponent.fromRow(c)};
@@ -88,7 +91,7 @@ class DinnerServiceSection extends ConsumerWidget {
             final item = card.pull[i];
             final id = item.componentId;
             final need = pullNeedFor(item: item, dish: dish, components: components, cookDay: day, plannedOnCookDay: true);
-            final line = pullStockLine(context, item, id == null ? null : stockForPull(stock, id, day), need: need);
+            final line = pullStockLine(context, item, id == null ? null : stockForPull(stock, id, day, needQty: needQty[id]), need: need, needQty: id == null ? null : needQty[id]);
             return PullTile(
               text: serviceText(context, item.text, item.textAr),
               done: ticks.contains(i),

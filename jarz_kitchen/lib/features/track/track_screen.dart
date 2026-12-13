@@ -10,6 +10,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/clock.dart' show todayProvider;
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import 'health_sync.dart';
@@ -57,7 +58,7 @@ class TrackScreen extends ConsumerWidget {
               _WeightCard(person: person),
               _StepsCard(person: person, isDevicePerson: device.value == person),
               _BodyMetricsCard(person: person),
-              _AdherenceCard(),
+              const _AdherenceCard(),
               _RatingsCard(person: person),
             ]),
             const SizedBox(height: AppSpace.xl),
@@ -322,7 +323,7 @@ class _StepsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final metrics = ref.watch(metricsProvider(person)).value ?? const <DailyMetric>[];
     final byDay = <DateTime, int>{for (final m in metrics) if (m.steps != null) dateOnly(m.day): m.steps!};
-    final now = today();
+    final now = ref.watch(todayProvider);
     final todaySteps = byDay[now];
     final avg = averageSteps(byDay, now);
     final tier = stepTier(avg);
@@ -348,7 +349,7 @@ class _StepsCard extends ConsumerWidget {
       ));
     }
 
-    final days = [for (var i = 13; i >= 0; i--) now.subtract(Duration(days: i))];
+    final days = [for (var i = 13; i >= 0; i--) addDays(now, -i)];
     return SectionCard(
       title: context.tr('Steps', 'الخطوات'),
       icon: Icons.directions_walk,
@@ -499,19 +500,19 @@ class _BodyMetricsCard extends ConsumerWidget {
 // ------------------------------------------------------------------ adherence
 
 class _AdherenceCard extends ConsumerWidget {
-  _AdherenceCard();
-  final _range = (from: prepWeekStart(today()).subtract(const Duration(days: 21)), to: today());
+  const _AdherenceCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final entries = ref.watch(dinnersProvider(_range)).value ?? const <PlanEntry>[];
-    final thisWeek = prepWeekStart(today());
-    final weeks = [for (var i = 0; i < 4; i++) thisWeek.subtract(Duration(days: 7 * i))];
+    final todayDay = ref.watch(todayProvider); // follows the clock: the 3-week window moves on Friday (R2-C12)
+    final thisWeek = prepWeekStart(todayDay);
+    final entries = ref.watch(dinnersProvider((from: addDays(thisWeek, -21), to: todayDay))).value ?? const <PlanEntry>[];
+    final weeks = [for (var i = 0; i < 4; i++) addDays(thisWeek, -(7 * i))];
     final theme = Theme.of(context);
     final rows = <Widget>[];
     var any = false;
     for (final w in weeks) {
-      final end = w.add(const Duration(days: 6));
+      final end = addDays(w, 6);
       final statuses = [
         for (final e in entries)
           if (e.dishId != null && !dateOnly(e.day).isBefore(w) && !dateOnly(e.day).isAfter(end)) e.status

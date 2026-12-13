@@ -160,7 +160,7 @@ class _PersonCard extends ConsumerWidget {
         if (s.goalKg != null) line(context.tr('Goal', 'الهدف'), '${kg(s.goalKg!)}${s.goalProgress == null ? '' : ' · ${(s.goalProgress! * 100).round()}%'}'),
         if (s.goalProgress != null) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: LinearProgressIndicator(value: s.goalProgress, color: color, minHeight: 8, borderRadius: BorderRadius.circular(4))),
         if (pts.length >= 2) SizedBox(height: 150, child: Directionality(textDirection: TextDirection.ltr, child: _MiniChart(points: pts, goal: s.goalKg, color: color))),
-        if (s.needsWeighIn && !ref.watch(clockProvider).isAfter(sprint.end.add(const Duration(days: sprintEndGraceDays))))
+        if (s.needsWeighIn && !ref.watch(clockProvider).isAfter(addDays(sprint.end, sprintEndGraceDays)))
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.s),
             child: SizedBox(
@@ -378,7 +378,7 @@ class _SprintFormScreenState extends ConsumerState<SprintFormScreen> {
     setState(() {
       if (isStart) {
         _start = dateOnly(d);
-        if (!_end.isAfter(_start)) _end = _start.add(const Duration(days: 90));
+        if (!_end.isAfter(_start)) _end = addDays(_start, 90);
       } else {
         _end = dateOnly(d);
       }

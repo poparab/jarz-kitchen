@@ -17,7 +17,7 @@ class CoachRepository {
 
   Future<WeeklyReview> compute(DateTime weekStart) async {
     final end = DateTime(weekStart.year, weekStart.month, weekStart.day + 7);
-    final since = weekStart.subtract(const Duration(days: 120)); // enough history for the weight baseline
+    final since = addDays(weekStart, -120); // enough history for the weight baseline
     final weighIns = await (db.select(db.weighIns)..where((w) => w.deleted.equals(false) & w.day.isBiggerOrEqualValue(since) & w.day.isSmallerThanValue(end))).get();
     final plan = await (db.select(db.planEntries)..where((p) => p.deleted.equals(false) & p.day.isBiggerOrEqualValue(weekStart) & p.day.isSmallerThanValue(end))).get();
     final ratings = await (db.select(db.ratings)..where((r) => r.deleted.equals(false) & r.day.isBiggerOrEqualValue(weekStart) & r.day.isSmallerThanValue(end))).get();

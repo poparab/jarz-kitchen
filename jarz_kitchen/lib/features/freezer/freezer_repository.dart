@@ -6,6 +6,9 @@ import '../../core/db/database.dart';
 import '../../core/models/models.dart';
 import '../../core/notifications/notifications.dart';
 import '../../core/providers.dart';
+import '../prep/at_thaw.dart';
+import '../prep/prep_list.dart' show MiseComponent;
+import '../prep/prep_reminders.dart' show guardedReminderRun;
 import 'freezer_logic.dart';
 
 /// Settings key holding the day a bag was thawed.
@@ -77,6 +80,46 @@ class FreezerRepository {
     await setSetting(db, thawedKey(id), day.toIso8601String());
   }
 
+  /// R2-M3: the bags follow the plan. A bag whose dinner was swapped, skipped, eaten out or cleared is
+  /// re-linked to the same dish's new day when it moved, otherwise it becomes a spare bag that counts toward
+  /// the emergency buffer. Returns how many bags changed.
+  Future<int> reconcileWithPlan() async {
+    final entries = await (db.select(db.planEntries)..where((e) => e.slot.equals('dinner') & e.dishId.isNotNull())).get();
+    final bags = await all();
+    final fixes = planBagFixes(bags, entries);
+    if (fixes.isEmpty) return 0;
+    final byId = {for (final b in bags) b.id: b};
+    final comps = {
+      for (final c in await (db.select(db.components)..where((t) => t.deleted.equals(false))).get()) c.id: MiseComponent.fromRow(c),
+    };
+    for (final f in fixes) {
+      final b = byId[f.bagId]!;
+      final label = bagLabelText(protein: b.protein, treatment: b.treatment ?? b.label, split: b.split, cookDay: f.newCookDay, packedOn: b.packedOn);
+      if (f.isSpare) {
+        await _upd(b.id, FreezerBagsCompanion(emergencyBuffer: const Value(true), cookDay: const Value(null), label: Value(label)));
+        continue;
+      }
+      var atThaw = b.atThaw;
+      final dish = b.dishId == null ? null : await (db.select(db.dishes)..where((d) => d.id.equals(b.dishId!))).getSingleOrNull();
+      if (dish != null) {
+        final items = atThawItemsFor(
+          dishId: dish.id,
+          proteinType: dish.proteinType,
+          refs: decodeList(dish.componentsJson, DishComponentRef.fromJson),
+          tasks: decodeList(dish.prepTasksJson, PrepTask.fromJson),
+          freezer: FreezerInfo.parse(dish.freezerJson),
+          components: comps,
+          cookDay: f.newCookDay!,
+          sessionDay: b.packedOn,
+          ingredientNamesAr: await ingredientNamesAr(db),
+        );
+        atThaw = atThawItemsNote(items) ?? atThawNote(FreezerInfo.parse(dish.freezerJson), cookDay: f.newCookDay);
+      }
+      await _upd(b.id, FreezerBagsCompanion(cookDay: Value(dateOnly(f.newCookDay!)), label: Value(label), atThaw: Value(atThaw)));
+    }
+    return fixes.length;
+  }
+
   Future<void> markUsed(String id) => _upd(id, const FreezerBagsCompanion(status: Value('used')));
 
   /// A dinner of [dishId] was cooked on [day]: its freezer/fridge bag(s) are used up.
@@ -92,8 +135,8 @@ class FreezerRepository {
   }
 
   /// Cooked was undone: the latest used bag of that dish goes back to thawing/frozen.
-  Future<void> restoreForUncooked(String dishId, DateTime day) async {
-    final id = bagToRestoreOnUncook(await all(), dishId, day);
+  Future<void> restoreForUncooked(String dishId, DateTime day, {bool allowNear = true}) async {
+    final id = bagToRestoreOnUncook(await all(), dishId, day, allowNear: allowNear);
     if (id != null) await restore(id);
   }
 
@@ -131,6 +174,14 @@ class FreezerRepository {
       );
 }
 
+/// Call after any plan change (swap, new dish, skipped, moved day): re-links or frees the bags whose dinner
+/// is gone, and re-plans the thaw reminders when something changed, so no 21:00 reminder fires for a
+/// dinner that is no longer planned.
+Future<void> syncBagsWithPlan(AppDatabase db) async {
+  final changed = await FreezerRepository(db).reconcileWithPlan();
+  if (changed > 0) await guardedReminderRun(() => scheduleThawReminders(db), name: 'thaw');
+}
+
 final freezerRepoProvider = Provider<FreezerRepository>((ref) => FreezerRepository(ref.watch(dbProvider)));
 final freezerBagsProvider = StreamProvider<List<FreezerBag>>((ref) => ref.watch(freezerRepoProvider).watchAll());
 
@@ -141,6 +192,8 @@ final freezerBagsProvider = StreamProvider<List<FreezerBag>>((ref) => ref.watch(
 Future<void> scheduleThawReminders(AppDatabase db, {DateTime? now}) async {
   final n = NotificationsService.instance;
   final t = now ?? DateTime.now();
+  // Reminders read the current plan: bags of dinners that are gone are re-linked or freed first.
+  await FreezerRepository(db).reconcileWithPlan();
   await n.cancelRange(thawReminderFirstId, thawReminderLastId);
   await n.cancelRange(breakfastReminderFirstId, breakfastReminderLastId);
   final bags = await FreezerRepository(db).all();

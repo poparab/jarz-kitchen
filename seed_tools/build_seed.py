@@ -12,7 +12,7 @@ import catalog
 from catalog import CATALOG, BY_KEY, resolve
 from lines import mk, parse_segment, parse_group, cap
 import content as C
-import mise_components, mise_dishes, mise_breakfast, mise_extra
+import mise_components, mise_dishes, mise_breakfast, mise_extra, mise_fixes2, arabic_polish
 
 DIET = HERE.parent.parent
 OUT = HERE.parent / 'jarz_kitchen' / 'assets' / 'seed'
@@ -358,7 +358,7 @@ def build_dinners(sprint):
         tags = ['sprint01', 'week-' + d['week'].lower(), d['day'].lower(), re.sub(r'[^a-z]+', '-', d['slot'].lower()).strip('-'), d['cat'].lower(), trad.lower()]
         dish = dict(id=lid, name=d['name'], nameAr=None, mealType='dinner', proteinType=C.PTYPE[did], tradition=trad, heat=d['heat'],
                     difficulty=difficulty(d['active']), activeMin=d['active'], totalMin=d['total'], status='active', source='sprint01', sourceUrl=None,
-                    equipment=d['tool'], summary='%s, %s. Buy: %s' % (d['slot'] if re.search('dinner', d['slot'], re.I) else d['slot'] + ' dinner', 'any day' if d['day'] == 'Any' else '%s (week %s)' % (d['day'], d['week']), d['buy']),
+                    equipment=d['tool'], summary='%s. Buy: %s' % (d['slot'] if re.search('dinner', d['slot'], re.I) else d['slot'] + ' dinner', d['buy']),
                     components=[{'role': r, 'componentId': c} for r, c in d['_refs']], ingredients=d['_lines'], steps=steps, prepTasks=tasks,
                     freezer=freezer, safety=safety, splitNote=d['split'], carbSide=d['carb'], costNote=d['cost'], photoUrl=None, tags=tags, tweakNotes=None)
         dish.update(per_portion(d['_lines']))
@@ -797,6 +797,8 @@ def main():
             assembly_nutrition(d, COMPONENTS)
     egg_report = mise_breakfast.add_eggs(dishes, COMPONENTS)
     mise_extra.apply(dishes, COMPONENTS, per_portion)
+    mise_fixes2.apply(dishes, COMPONENTS, per_portion)
+    arabic_polish.apply(dishes, list(COMPONENTS.values()))
     clean_label_notes(dishes)
     print('assembly dishes:', n_asm, '| breakfasts:', n_bf)
     for k, v in egg_report.items():

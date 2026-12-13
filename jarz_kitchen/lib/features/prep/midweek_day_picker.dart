@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../core/data/settings_repo.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/providers.dart';
+import '../../core/widgets/tap_guard.dart';
 import 'prep_list.dart';
 import 'prep_repository.dart';
 
@@ -28,7 +29,7 @@ Future<void> showMidweekDayPicker(BuildContext context, WidgetRef ref) async {
             minVerticalPadding: 14,
             leading: Icon(w == current ? Icons.radio_button_checked : Icons.radio_button_unchecked),
             title: Text(DateFormat('EEEE', locale).format(DateTime(2024, 1, w))),
-            onTap: () => Navigator.pop(ctx, w),
+            onTap: () => popOnce(ctx, w),
           ),
       ]),
     ),

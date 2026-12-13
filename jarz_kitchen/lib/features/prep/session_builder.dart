@@ -72,6 +72,9 @@ bool _taskInSession(PrepTask t, PlannedDish dish, String kind, DateTime sessionD
     case 'friday':
       return fri;
     case 'saturday':
+      // A Saturday step with a time window ("fridge, up to 40 h") for a dinner further out than the window
+      // is done on Friday as portion, bag, freeze (the marinade goes on at thaw): Saturday never holds it.
+      if (dish.isDinner && pastWindow(t, cook, _d(sessionDay))) return fri;
       return !fri;
     case 'day_before':
       // Weekend dinners get their day-before work done in the big Friday session.
@@ -123,6 +126,19 @@ bool dinnerStaysInFridge(PlannedDish dish, DateTime sessionDay) =>
       keepsDaysFridge: dish.freezer.keepsDaysFridge,
     ).location ==
     'fridge';
+
+/// A dinner whose dish says "not for the freezer" and gives a short fridge life, planned further out than
+/// that life: the pack step says so instead of quietly freezing it (R2-S8). Null when nothing is wrong.
+({String en, String ar})? fridgeOnlyWarning(PlannedDish dish, DateTime sessionDay) {
+  final keeps = dish.freezer.keepsDaysFridge;
+  if (dish.freezer.freezable || keeps == null || keeps <= 0) return null;
+  final days = _d(dish.day).difference(_d(sessionDay)).inDays;
+  if (days <= keeps) return null;
+  return (
+    en: ' (not for the freezer and keeps $keeps days in the fridge, but dinner is $days days out: move it to Fri-Sun or freeze it flat and expect a softer texture)',
+    ar: ' (مش للفريزر وبيعيش $keeps يوم في التلاجة، والعشا بعد $days يوم: انقله من الجمعة للأحد أو جمّده مسطّح وهتلاقي القوام أطرى)',
+  );
+}
 
 final _bagFreeze = RegExp(r'\b(?:bag(?: it)?)(?:,| and)\s+freezes?(?: flat)?(?: in a bag)?\b', caseSensitive: false);
 final _plainFreeze = RegExp(r'\s*[;,]?\s*(?:and\s+|then\s+)?\bfreezes?\b(?: wings)?(?: flat)?(?: in a bag)?(?!\w)', caseSensitive: false);
@@ -229,7 +245,7 @@ List<SessionTask> buildSessionTasks({
   // '<dish>:<task id>' of the identical jobs left out of this session -> the key of the one that stays.
   final dropped = <String, String>{};
   final survivors = <String, int>{};
-  final survivorDishes = <int, List<String>>{};
+  final survivorDishes = <int, List<({String en, String ar})>>{};
 
   for (final dish in planned) {
     if (!seen.add(dish.dishId)) continue;
@@ -244,11 +260,16 @@ List<SessionTask> buildSessionTasks({
     for (var t in included) {
       // A "marinate (fridge, up to 48 h)" step for a dinner further out than its window keeps only
       // the hands work (portion, bag flat, freeze); the marinade goes on at thaw.
-      final split = fri && dish.isDinner && pastWindow(t, _d(dish.day), _d(sessionDay));
+      final split = dish.isDinner && pastWindow(t, _d(dish.day), _d(sessionDay));
       if (split) {
-        t = splitMarinateTask(t, dishName: dish.name, protein: dish.proteinType);
+        t = splitMarinateTask(t, dishName: dish.name, dishNameAr: dish.nameAr, protein: dish.proteinType);
       } else if (stays) {
         t = _fridgeTask(t);
+      }
+      // A dinner sooner than the window's minimum ("12-40 h") says so instead of promising the window.
+      if (!split && dish.isDinner) {
+        final short = belowWindowMinimum(t, _d(dish.day), _d(sessionDay));
+        if (short != null) t = withShortWindowNote(t, short, marinateWindow(t.title)!.min!);
       }
       // The marinade of this dish was made in a later session: say so on the step that uses it.
       if (fri && !split && RegExp(r'marinat|coat', caseSensitive: false).hasMatch(t.title)) {
@@ -273,14 +294,14 @@ List<SessionTask> buildSessionTasks({
       final sig = '${t.when}|${_normTitle(t.title)}';
       final free = _sharedJob.hasMatch(t.title) && t.dependsOn.where(ids.contains).isEmpty;
       if (free && survivors.containsKey(sig) && out[survivors[sig]!].dishId != dish.dishId) {
-        survivorDishes[survivors[sig]!]!.add(dish.name);
+        survivorDishes[survivors[sig]!]!.add((en: dish.name, ar: (dish.nameAr ?? '').isEmpty ? dish.name : dish.nameAr!));
         dropped['${dish.dishId}:${t.id}'] = out[survivors[sig]!].key;
         continue;
       }
       out.add(SessionTask(dish.dishId, t));
       if (free) {
         survivors.putIfAbsent(sig, () => out.length - 1);
-        survivorDishes.putIfAbsent(out.length - 1, () => [dish.name]);
+        survivorDishes.putIfAbsent(out.length - 1, () => [(en: dish.name, ar: (dish.nameAr ?? '').isEmpty ? dish.name : dish.nameAr!)]);
       }
     }
   }
@@ -292,8 +313,8 @@ List<SessionTask> buildSessionTasks({
         s.dishId,
         PrepTask(
             id: s.task.id,
-            title: '${s.task.title} (for ${names.join(', ')})',
-            titleAr: '${s.task.titleAr ?? s.task.title} (لـ${names.join('، ')})',
+            title: '${s.task.title} (for ${names.map((n) => n.en).join(', ')})',
+            titleAr: '${s.task.titleAr ?? s.task.title} (لـ${names.map((n) => n.ar).join('، ')})',
             who: s.task.who,
             when: s.task.when,
             kind: s.task.kind,
@@ -382,8 +403,8 @@ List<SessionTask> buildSessionTasks({
           dish.dishId,
           PrepTask(
             id: id,
-            title: '${t.title} + pack & label',
-            titleAr: '${t.titleAr ?? t.title} + تعبئة وتسمية',
+            title: '${t.title} + pack & label${fridgeOnlyWarning(dish, sessionDay)?.en ?? ''}',
+            titleAr: '${t.titleAr ?? t.title} + تعبئة وتسمية${fridgeOnlyWarning(dish, sessionDay)?.ar ?? ''}',
             who: t.who,
             kind: t.kind,
             minutes: t.minutes + _packMin,
@@ -398,8 +419,8 @@ List<SessionTask> buildSessionTasks({
         dish.dishId,
         PrepTask(
           id: id,
-          title: 'Pack & label: ${dish.name}',
-          titleAr: 'تعبئة وتسمية: ${dish.nameAr ?? dish.name}',
+          title: 'Pack & label: ${dish.name}${fridgeOnlyWarning(dish, sessionDay)?.en ?? ''}',
+          titleAr: 'تعبئة وتسمية: ${dish.nameAr ?? dish.name}${fridgeOnlyWarning(dish, sessionDay)?.ar ?? ''}',
           who: 'her',
           kind: 'hands',
           minutes: _packMin,

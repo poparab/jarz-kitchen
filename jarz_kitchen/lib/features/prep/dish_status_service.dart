@@ -7,15 +7,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
+import '../freezer/freezer_repository.dart' show syncBagsWithPlan;
 import 'prep_stock.dart';
 
 class DishStatusService {
   final AppDatabase db;
   DishStatusService(this.db);
 
-  Future<void> setStatus(String entryId, String status) => stockQueue.run(() => db.transaction(() async {
+  Future<void> setStatus(String entryId, String status) async {
+    final changed = await stockQueue.run(() => _setStatusNow(entryId, status));
+    // A dinner skipped or eaten out leaves its bag behind: re-link or free it, re-plan the thaw reminders.
+    if (changed && (status == 'skipped' || status == 'eaten_out' || status == 'planned')) await syncBagsWithPlan(db);
+  }
+
+  Future<bool> _setStatusNow(String entryId, String status) => db.transaction(() async {
         final before = await (db.select(db.planEntries)..where((t) => t.id.equals(entryId))).getSingleOrNull();
-        if (before == null || before.status == status) return;
+        if (before == null || before.status == status) return false;
         await (db.update(db.planEntries)..where((t) => t.id.equals(entryId)))
             .write(PlanEntriesCompanion(status: Value(status), updatedAt: Value(DateTime.now())));
         final stock = PrepStockRepository(db);
@@ -24,7 +31,8 @@ class DishStatusService {
         } else if (before.status == 'cooked') {
           await stock.restoreForEntryNow(before);
         }
-      }));
+        return true;
+      });
 }
 
 final dishStatusServiceProvider = Provider<DishStatusService>((ref) => DishStatusService(ref.watch(dbProvider)));

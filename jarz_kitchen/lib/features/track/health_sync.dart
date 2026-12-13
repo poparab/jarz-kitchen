@@ -157,7 +157,7 @@ Future<HealthSyncResult> syncHealth(AppDatabase db, {int days = 14, bool request
       return const HealthSyncResult(available: true, message: 'No Health Connect permission granted.');
     }
     final now = DateTime.now();
-    final from = today().subtract(Duration(days: days));
+    final from = addDays(today(), -days);
     var weighCount = 0;
 
     // Weight: latest reading of each day; never overwrite a manual entry.
@@ -196,8 +196,8 @@ Future<HealthSyncResult> syncHealth(AppDatabase db, {int days = 14, bool request
     // Steps per day (Health Connect aggregate, de-duplicated across apps).
     var dayCount = 0;
     for (var i = 0; i <= 7; i++) {
-      final d = today().subtract(Duration(days: i));
-      final end = i == 0 ? now : d.add(const Duration(days: 1));
+      final d = addDays(today(), -i);
+      final end = i == 0 ? now : addDays(d, 1);
       final steps = await _health.getTotalStepsInInterval(d, end);
       if (steps > 0) {
         await saveMetric(db, person!, d, steps: steps, source: 'health_connect');

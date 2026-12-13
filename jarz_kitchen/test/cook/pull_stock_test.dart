@@ -36,7 +36,7 @@ void main() {
   });
 
   test('the pull tick key is per day and dish (Today and Cook mode read the same setting)', () {
-    expect(pullTicksKey(day, 'dish-b5'), 'today.pull.${pullTicksKey(day, 'dish-b5').split('.')[2]}.dish-b5');
+    expect(pullTicksKey(day, 'dish-b5'), 'cook.pullTicks.${pullTicksKey(day, 'dish-b5').split('.')[2]}.dish-b5');
     expect(pullTicksKey(day, 'dish-b5'), isNot(pullTicksKey(DateTime(2026, 12, 15), 'dish-b5')));
     expect(decodeTicks('[0,2]'), {0, 2});
   });

@@ -4,11 +4,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'swipe_repository.dart' show confirmStampProvider;
 
 import '../../../core/db/database.dart';
 import '../../../core/clock.dart';
 import '../../../core/l10n/fmt.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/l10n/person_names.dart' show personLabelById;
 import '../../../core/media/media.dart';
 import '../../../core/providers.dart';
 import '../../../core/rules/portions.dart' show defaultHerKcalMin;
@@ -27,6 +29,7 @@ import '../rules/protein_fix.dart';
 import '../../library/library_repository.dart' show ingredientMapProvider, componentMapProvider;
 import 'swipe_deck.dart';
 import 'swipe_state.dart';
+import '../rules/fridge_life.dart';
 
 enum SwipeDir { yes, no, never }
 
@@ -56,7 +59,7 @@ class SwipeScreen extends ConsumerStatefulWidget {
 }
 
 class _SwipeScreenState extends ConsumerState<SwipeScreen> {
-  late final DateTime _week = prepWeekStart(widget.week ?? planningWeekStart(ref.read(todayProvider)));
+  late final DateTime _week = prepWeekStart(widget.week ?? nextUnconfirmedWeek(ref.read(todayProvider), (w) => ref.read(confirmStampProvider(w)) != null));
   bool _confirming = false;
   bool _leaving = false;
   final _leaveGuard = OnceGuard();
@@ -146,7 +149,7 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
           leading: IconButton(tooltip: context.tr('Close', 'إغلاق'), icon: const Icon(Icons.close), onPressed: _leave),
           title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(context.tr('Plan the week', 'خطط الأسبوع')),
-            Text('${df(_week)} - ${df(_week.add(const Duration(days: 6)))}', style: Theme.of(context).textTheme.bodySmall),
+            Text('${df(_week)} - ${df(addDays(_week, 6))}', style: Theme.of(context).textTheme.bodySmall),
           ]),
         ),
         body: !s.isReady
@@ -647,7 +650,7 @@ class _Review extends ConsumerWidget {
     final ctl = ref.read(swipeControllerProvider.notifier);
     final ctx = s.ctx!;
     final dishById = {for (final d in ctx.dishes) d.id: d};
-    final days = [for (var i = 0; i < 7; i++) week.add(Duration(days: i))];
+    final days = [for (var i = 0; i < 7; i++) addDays(week, i)];
     final now = ref.watch(clockProvider);
 
     // the week as the planner will see it: kept entries + the picks
@@ -771,7 +774,7 @@ class _Review extends ConsumerWidget {
       weekEntries: entries,
       dishes: ctx.dishes,
       people: ctx.people,
-      allowed: (d) => !hasBlock(checkDish(d, people: ctx.people, ingredients: ing, components: comps)),
+      allowed: (d) => !hasBlock(checkDish(d, people: ctx.people, ingredients: ing, components: comps)) && fridgeLifeOk(d, i.day!),
     );
     if (fix == null) return IssueTile(i, note: noFixLeftText(context));
     final ctl = ref.read(swipeControllerProvider.notifier);
@@ -830,7 +833,10 @@ class _ReviewDay extends StatelessWidget {
     final him = himPerson == null ? const PlateNumbers(0, 0) : dayTotals(entries, dishById, himPerson);
     final her = herPerson == null ? const PlateNumbers(0, 0) : dayTotals(entries, dishById, herPerson);
     final herUnder = herPerson == null ? null : kcalUnder(entries, dishById, herPerson);
-    final himK = him.kcal, himP = him.proteinG, herK = her.kcal, herP = her.proteinG;
+    final himJ = himPerson == null ? null : judgedProtein(entries, dishById, himPerson);
+    final herJ = herPerson == null ? null : judgedProtein(entries, dishById, herPerson);
+    final snackSfx = ((himJ?.reserveSnack ?? false) || (herJ?.reserveSnack ?? false)) ? context.tr(' (with a snack)', ' (مع سناك)') : '';
+    final himK = him.kcal, himP = himJ?.proteinG ?? 0.0, herK = her.kcal, herP = herJ?.proteinG ?? 0.0;
     final label = fmtDate(context, 'EEEE d MMM', day);
 
     Widget dinnerTile() => Row(children: [
@@ -919,9 +925,9 @@ class _ReviewDay extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Wrap(spacing: 12, children: [
-                Text(context.tr('Abdelrahman ${fmtInt(context, himK)} kcal · ${fmtInt(context, himP)} g', 'عبد الرحمن ${fmtInt(context, himK)} سعرة · ${fmtInt(context, himP)} جم'),
+                Text(context.tr('${personLabelById(context, 'him')} ${fmtInt(context, himK)} kcal · ${fmtInt(context, himP)} g$snackSfx', '${personLabelById(context, 'him')} ${fmtInt(context, himK)} سعرة · ${fmtInt(context, himP)} جم$snackSfx'),
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.him)),
-                Text(context.tr('Reem ${fmtInt(context, herK)} kcal · ${fmtInt(context, herP)} g', 'ريم ${fmtInt(context, herK)} سعرة · ${fmtInt(context, herP)} جم'),
+                Text(context.tr('${personLabelById(context, 'her')} ${fmtInt(context, herK)} kcal · ${fmtInt(context, herP)} g$snackSfx', '${personLabelById(context, 'her')} ${fmtInt(context, herK)} سعرة · ${fmtInt(context, herP)} جم$snackSfx'),
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.her)),
               ]),
             ),
@@ -930,8 +936,8 @@ class _ReviewDay extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 context.tr(
-                  'Reem is about ${fmtInt(context, herUnder)} kcal under ${fmtInt(context, herPerson?.kcalMin ?? defaultHerKcalMin)}: add a snack or her carb side',
-                  'ريم ناقصها حوالي ${fmtInt(context, herUnder)} سعرة عن ${fmtInt(context, herPerson?.kcalMin ?? defaultHerKcalMin)}: زوّدي سناك أو النشويات بتاعتها',
+                  '${personLabelById(context, 'her')} is about ${fmtInt(context, herUnder)} kcal under ${fmtInt(context, herPerson?.kcalMin ?? defaultHerKcalMin)}: add a snack or her carb side',
+                  '${personLabelById(context, 'her')} ناقصها حوالي ${fmtInt(context, herUnder)} سعرة عن ${fmtInt(context, herPerson?.kcalMin ?? defaultHerKcalMin)}: زوّدي سناك أو النشويات بتاعتها',
                 ),
                 key: const ValueKey('her-kcal-hint'),
                 style: const TextStyle(fontSize: 12, color: AppColors.saffron),

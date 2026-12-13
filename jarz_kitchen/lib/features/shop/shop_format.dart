@@ -1,6 +1,7 @@
 // Pure formatting: quantities, share text (English / Arabic), spend summary.
 import '../../core/db/database.dart';
 import 'shopping_generator.dart' show normName;
+import '../../core/providers.dart' show addDays;
 
 const shopLabelsEn = {
   'butcher': 'Butcher',
@@ -62,7 +63,7 @@ String weekLabel(DateTime weekStart, {bool arabic = false}) {
 }
 
 String rangeLabel(DateTime weekStart) {
-  final end = weekStart.add(const Duration(days: 6));
+  final end = addDays(weekStart, 6);
   return '${weekLabel(weekStart)} - ${weekLabel(end)}';
 }
 

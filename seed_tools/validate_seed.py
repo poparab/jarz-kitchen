@@ -107,7 +107,7 @@ def main():
     def check_lines(owner, lines, forbid):
         for l in lines:
             for k in l:
-                if k not in ('ingredientId', 'name', 'qty', 'unit', 'note', 'group', 'finisher'):
+                if k not in ('ingredientId', 'name', 'qty', 'unit', 'note', 'group', 'finisher', 'nameAr'):
                     err('%s: IngredientLine key %s' % (owner, k))
             if l.get('unit') not in LINE_UNITS:
                 err('%s: bad line unit %r (%s)' % (owner, l.get('unit'), l.get('name')))
@@ -156,8 +156,13 @@ def main():
                 if dep not in tids:
                     err('%s: prepTask %s depends on unknown %s' % (o, t['id'], dep))
         for s in d['steps']:
-            if set(s) - {'text', 'textAr', 'minutes', 'timerLabel', 'tempC', 'makes'}:
+            if set(s) - {'text', 'textAr', 'minutes', 'timerLabel', 'timerLabelAr', 'tempC', 'makes'}:
                 err('%s: bad step keys %s' % (o, set(s)))
+            if s.get('timerLabel') and not s.get('timerLabelAr'):
+                err('%s: step timer %r has no timerLabelAr' % (o, s['timerLabel']))
+        for f in (d.get('service') or {}).get('fire', []):
+            if f.get('timerLabel') and not f.get('timerLabelAr'):
+                err('%s: fire timer %r has no timerLabelAr' % (o, f['timerLabel']))
         if set(d['freezer']) - {'freezable', 'acidAtThaw', 'labelNote', 'keepsDaysFridge'}:
             err(o + ': bad freezer keys')
         if set(d['safety']) - {'herTargetTempC', 'note', 'wholeCut', 'hisMinC', 'hisMaxC'}:

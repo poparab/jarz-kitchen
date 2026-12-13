@@ -5,6 +5,7 @@ import '../../core/db/database.dart';
 import '../track/trend_math.dart';
 import 'sprint.dart';
 import 'weekly_review.dart';
+import '../../core/providers.dart' show addDays, daysBetweenDates;
 
 DateTime _d(DateTime x) => DateTime(x.year, x.month, x.day);
 
@@ -145,7 +146,7 @@ double _scoreOf(Rating r) => r.stars?.toDouble() ?? const {'keep': 4.0, 'tweak':
 
 SprintPersonStats _personStats(String person, Sprint sprint, DateTime today, List<WeighIn> all, double? profileStartKg, bool isFirst) {
   final t = _d(today);
-  final cutoff = sprint.end.add(const Duration(days: sprintEndGraceDays));
+  final cutoff = addDays(sprint.end, sprintEndGraceDays);
   final mine = all.where((w) => !w.deleted && w.person == person).toList()..sort((a, b) => a.day.compareTo(b.day));
   final inSprint = mine.where((w) => !_d(w.day).isBefore(sprint.start) && !_d(w.day).isAfter(cutoff) && !_d(w.day).isAfter(t)).toList();
   final goal = sprint.goalKg(person);
@@ -153,7 +154,7 @@ SprintPersonStats _personStats(String person, Sprint sprint, DateTime today, Lis
   DateTime? startDay;
   var fromProfile = false;
   final first = inSprint.firstOrNull;
-  if (first != null && _d(first.day).difference(sprint.start).inDays <= 7) {
+  if (first != null && daysBetweenDates(sprint.start, _d(first.day)) <= 7) {
     startKg = first.kg;
     startDay = _d(first.day);
   } else if (isFirst && profileStartKg != null) {
@@ -177,11 +178,11 @@ SprintPersonStats _personStats(String person, Sprint sprint, DateTime today, Lis
   if (startKg != null && latestKg != null) {
     change = double.parse((latestKg - startKg).toStringAsFixed(1));
     pct = startKg == 0 ? null : double.parse(((latestKg - startKg) / startKg * 100).toStringAsFixed(1));
-    final span = daysBetween(startDay!, latestDay!);
+    final span = daysBetweenDates(startDay!, latestDay!);
     if (span >= 7) rate = double.parse(((latestKg - startKg) / span * 7).toStringAsFixed(2));
   }
   final ref = t.isBefore(sprint.end) ? t : sprint.end;
-  final needs = latestDay == null || ref.difference(latestDay).inDays > 6;
+  final needs = latestDay == null || daysBetweenDates(latestDay, ref) > 6;
   return SprintPersonStats(
     person: person,
     startKg: startKg,
@@ -231,14 +232,14 @@ SprintReview buildSprintReview({
     for (final w in workouts) if (!w.deleted) _d(w.startedAt),
   ]..sort();
   final dataStart = stamps.firstOrNull;
-  final late = dataStart != null && dataStart.difference(sprint.start).inDays > 3;
+  final late = dataStart != null && daysBetweenDates(sprint.start, dataStart) > 3;
 
   // week by week through the existing weekly computation
   var planned = 0, cooked = 0, skipped = 0, out = 0, weeks = 0, onRhythm = 0, rhythmWeeks = 0;
   final protein = {'chicken': 0, 'red_meat': 0, 'seafood': 0, 'other': 0};
   final wk = {'him': 0, 'her': 0};
   final sw = {'him': 0, 'her': 0};
-  var week = sprint.start.subtract(Duration(days: (sprint.start.weekday - DateTime.friday) % 7));
+  var week = addDays(sprint.start, -((sprint.start.weekday - DateTime.friday) % 7));
   while (!week.isAfter(sprint.end)) {
     final r = buildWeeklyReview(
       weekStart: week,

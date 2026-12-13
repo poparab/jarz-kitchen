@@ -13,7 +13,7 @@ class ShopWeekNotifier extends Notifier<DateTime> {
   @override
   DateTime build() => planningWeekStart(ref.watch(todayProvider));
 
-  void shift(int weeks) => state = state.add(Duration(days: 7 * weeks));
+  void shift(int weeks) => state = addDays(state, 7 * weeks);
 }
 
 final shopWeekProvider = NotifierProvider<ShopWeekNotifier, DateTime>(ShopWeekNotifier.new);

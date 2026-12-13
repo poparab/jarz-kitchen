@@ -68,7 +68,7 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
         for (final cf in widget.cd.finishes) ...[
           for (final l in cf.lines)
             if (_firstTime(shown, l.name, card.finish))
-              ServiceBullet('${_t(context, cf.name, cf.nameAr)}: ${l.name} ${formatQty(l.qty, l.unit, arabic: ar)}'.trim()),
+              ServiceBullet('${_t(context, cf.name, cf.nameAr)}: ${l.nameIn(ar, widget.namesAr)} ${formatQty(l.qty, l.unit, arabic: ar)}'.trim()),
           for (final s in cf.steps)
             if (!stepMentioned([...card.finish.map((f) => f.text), ...shown], s.text)) ServiceBullet(s.of(ar)),
         ],
@@ -80,7 +80,7 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
 
   Widget _pullTile(BuildContext context, int i, PullItem item, Set<int> pulled) {
     final batch = item.componentId == null ? null : widget.cd.batches[item.componentId];
-    final line = pullStockLine(context, item, batch, need: widget.cd.needOf(i));
+    final line = pullStockLine(context, item, batch, need: widget.cd.needOf(i), needQty: item.componentId == null ? null : widget.cd.needQty[item.componentId]);
     return PullTile(
       text: _t(context, item.text, item.textAr),
       done: pulled.contains(i),
@@ -99,7 +99,7 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
   }
 
   Widget _fireTile(BuildContext context, FireStep f) {
-    final label = f.timerLabel ?? _t(context, f.text, f.textAr);
+    final label = timerLabelText(context, label: f.timerLabel, labelAr: f.timerLabelAr, text: f.text, textAr: f.textAr);
     return FireStepTile(step: f, timerLabel: f.minutes == null ? null : label);
   }
 }

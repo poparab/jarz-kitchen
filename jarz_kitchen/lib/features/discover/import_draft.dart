@@ -361,6 +361,7 @@ ParsedRecipe? parseRecipeText(String text) {
 IngredientLine copyLine(IngredientLine l, {String? name, double? qty, String? unit, String? ingredientId}) => IngredientLine(
       ingredientId: ingredientId,
       name: name ?? l.name,
+      nameAr: l.nameAr,
       qty: qty,
       unit: unit,
       note: l.note,

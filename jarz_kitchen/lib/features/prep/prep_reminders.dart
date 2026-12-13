@@ -72,10 +72,10 @@ Future<void> schedulePrepReminders({
   }
 }
 
-final _reminderGuards = <String, OnceGuard>{};
+final _reminderGuards = <String, CoalescingGuard>{};
 
 /// Reminder (re)scheduling runs one pass at a time per [name] ('prep', 'thaw'): an app resume and a sync
 /// firing together would otherwise cancel and schedule the same ids twice over each other. A call made
-/// while a pass runs is ignored (that pass already reads the current plan).
+/// while a pass runs schedules one re-run after it (coalesced), so a change made mid-pass is not lost.
 Future<void> guardedReminderRun(Future<void> Function() job, {String name = 'prep'}) =>
-    (_reminderGuards[name] ??= OnceGuard()).run(job);
+    (_reminderGuards[name] ??= CoalescingGuard()).run(job);

@@ -299,27 +299,112 @@ String labelsAsText(Iterable<FreezerBag> bags, {bool arabic = false}) {
 
 /// Ids of the bags that a cooked dinner of [dishId] on [day] uses up. Exact match first: every
 /// non-buffer bag of the dish with cookDay == [day] that is still frozen/thawing. With no exact match,
-/// the oldest thawing bag of the dish whose cook day is within one day of [day].
+/// the oldest thawing bag of the dish whose cook day is within one day of [day]; with none of those, the
+/// oldest thawing emergency-buffer bag of the dish (the buffer dinner was cooked: the bag is eaten, the
+/// buffer count drops).
 List<String> bagsUsedByCooking(Iterable<FreezerBag> bags, String dishId, DateTime day) {
   final d = _d(day);
   final live = bags.where((b) => !b.deleted && b.dishId == dishId && bagIsActive(b)).toList();
   final exact = live.where((b) => !b.emergencyBuffer && b.cookDay != null && _d(b.cookDay!) == d).toList();
   if (exact.isNotEmpty) return [for (final b in exact) b.id];
   final near = live
-      .where((b) => b.status == 'thawing' && b.cookDay != null && _d(b.cookDay!).difference(d).inDays.abs() <= 1)
+      .where((b) => !b.emergencyBuffer && b.status == 'thawing' && b.cookDay != null && _d(b.cookDay!).difference(d).inDays.abs() <= 1)
       .toList()
     ..sort((a, b) => a.packedOn.compareTo(b.packedOn));
-  return near.isEmpty ? const [] : [near.first.id];
+  if (near.isNotEmpty) return [near.first.id];
+  final buffer = live.where((b) => b.emergencyBuffer && b.status == 'thawing').toList()..sort((a, b) => a.packedOn.compareTo(b.packedOn));
+  return buffer.isEmpty ? const [] : [buffer.first.id];
 }
 
 /// The bag to put back when a cooked dinner is set back to planned: the most recently changed `used` bag
-/// of the dish with exactly that cook day; only when there is none, one within one day of [day].
-String? bagToRestoreOnUncook(Iterable<FreezerBag> bags, String dishId, DateTime day) {
+/// of the dish with exactly that cook day; only when there is none, one within one day of [day] (and only
+/// when [allowNear]: a dinner with no use record cooked from no bag must not give back a neighbour's bag).
+String? bagToRestoreOnUncook(Iterable<FreezerBag> bags, String dishId, DateTime day, {bool allowNear = true}) {
   final d = _d(day);
   final used = bags.where((b) => !b.deleted && b.dishId == dishId && b.status == 'used' && b.cookDay != null).toList();
   List<FreezerBag> pick(bool Function(FreezerBag) f) => used.where(f).toList()..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
   final exact = pick((b) => _d(b.cookDay!) == d);
   if (exact.isNotEmpty) return exact.first.id;
+  if (!allowNear) return null;
   final near = pick((b) => _d(b.cookDay!).difference(d).inDays.abs() <= 1);
   return near.isEmpty ? null : near.first.id;
 }
+
+/// What to do with a bag whose dinner is gone from the plan (R2-M3).
+class BagFix {
+  final String bagId;
+
+  /// The dinner moved: the bag follows it to this day. Null = no dinner left, the bag becomes a spare
+  /// (emergency buffer).
+  final DateTime? newCookDay;
+  const BagFix(this.bagId, this.newCookDay);
+  bool get isSpare => newCookDay == null;
+
+  @override
+  String toString() => 'BagFix($bagId, ${newCookDay ?? 'spare'})';
+}
+
+/// The bags that no longer match a planned dinner. A bag with a dish and a cook day is backed when a
+/// planned or cooked dinner of that dish sits on that day. An unbacked bag is only touched when the plan
+/// shows its dinner went: another dinner on that day, or the dish's own dinner there was skipped, eaten
+/// out or cleared (so a hand-made bag for a day nobody planned stays). It follows the same dish to its
+/// new day when there is a planned dinner of it without a bag; otherwise it becomes a spare.
+List<BagFix> planBagFixes(Iterable<FreezerBag> bags, Iterable<PlanEntry> entries) {
+  String k(String dish, DateTime day) => '$dish|${_d(day)}';
+  final dinners = [for (final e in entries) if (e.slot == 'dinner' && e.dishId != null) e];
+  final backing = {for (final e in dinners) if (!e.deleted && (e.status == 'planned' || e.status == 'cooked')) k(e.dishId!, e.day)};
+  final liveDays = {for (final e in dinners) if (!e.deleted && (e.status == 'planned' || e.status == 'cooked')) _d(e.day)};
+  final gone = {for (final e in dinners) if (e.deleted || e.status == 'skipped' || e.status == 'eaten_out') k(e.dishId!, e.day)};
+  final active = [
+    for (final b in bags)
+      if (!b.deleted && bagIsActive(b) && !b.emergencyBuffer && b.dishId != null && b.cookDay != null) b
+  ]..sort((a, b) => _d(a.cookDay!).compareTo(_d(b.cookDay!)));
+  final claimed = {for (final b in active) if (backing.contains(k(b.dishId!, b.cookDay!))) k(b.dishId!, b.cookDay!)};
+  // planned dinners that have no bag yet, by dish
+  final open = <String, List<DateTime>>{};
+  for (final e in dinners) {
+    if (e.deleted || e.status != 'planned') continue;
+    if (claimed.contains(k(e.dishId!, e.day))) continue;
+    open.putIfAbsent(e.dishId!, () => []).add(_d(e.day));
+  }
+  final out = <BagFix>[];
+  for (final b in active) {
+    final key = k(b.dishId!, b.cookDay!);
+    if (backing.contains(key)) continue;
+    final evidence = gone.contains(key) || liveDays.contains(_d(b.cookDay!));
+    if (!evidence) continue;
+    final days = open[b.dishId] ?? const <DateTime>[];
+    if (days.isEmpty) {
+      out.add(BagFix(b.id, null));
+      continue;
+    }
+    final from = _d(b.cookDay!);
+    final best = ([...days]..sort((x, y) => x.difference(from).inDays.abs().compareTo(y.difference(from).inDays.abs()))).first;
+    open[b.dishId!] = [for (final x in days) if (x != best) x];
+    out.add(BagFix(b.id, best));
+  }
+  return out;
+}
+
+/// What Today says about tomorrow's protein when no frozen bag is due to be moved: it is already in the fridge
+/// (a Friday/Saturday/Sunday dinner packed or marinated in the fridge), or tomorrow is shopping day and the
+/// protein is bought fresh. Null = nothing is prepared for it ("no frozen bag: buy fresh" is then true).
+String? tomorrowProteinNote(DateTime tomorrow, Iterable<FreezerBag> bags, Set<String> dishIds, {bool arabic = false}) {
+  final d = _d(tomorrow);
+  final inFridge = [
+    for (final b in bags)
+      if (!b.deleted && bagIsActive(b) && b.dishId != null && dishIds.contains(b.dishId) && (b.location == 'fridge' || b.status == 'thawing') && (b.cookDay == null || _d(b.cookDay!) == d)) b
+  ];
+  if (inFridge.isNotEmpty) {
+    final names = inFridge.map((b) => b.treatment ?? b.label).toSet().join(arabic ? '، ' : ', ');
+    return arabic ? 'جاهز في التلاجة: $names. اطبخه بكرة.' : 'Already in the fridge: $names. Cook it tomorrow.';
+  }
+  if (d.weekday == DateTime.friday) {
+    return arabic ? 'بكرة يوم الشراء: البروتين بيتشترى ويتجهّز طازة.' : 'Tomorrow is shopping day: the protein is bought and prepped fresh.';
+  }
+  return null;
+}
+
+/// True when [bags] hold an active bag of [dishId] for the cook day [day] (a protein that was actually bought).
+bool hasBagFor(Iterable<FreezerBag> bags, String? dishId, DateTime day) =>
+    bags.any((b) => !b.deleted && bagIsActive(b) && b.dishId == dishId && b.cookDay != null && _d(b.cookDay!) == _d(day));

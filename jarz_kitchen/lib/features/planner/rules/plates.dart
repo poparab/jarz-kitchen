@@ -63,7 +63,7 @@ double? kcalOver(Iterable<PlanEntry> entries, Map<String, Dish> dishes, Person p
 }
 
 bool _complete(Iterable<PlanEntry> entries, Map<String, Dish> dishes) {
-  final live = [for (final e in entries) if (e.status != 'skipped' && e.dishId != null && dishes[e.dishId] != null) e];
+  final live = [for (final e in entries) if (e.status != 'skipped' && e.status != 'eaten_out' && e.dishId != null && dishes[e.dishId] != null) e];
   return live.any((e) => e.slot == 'breakfast') && live.any((e) => e.slot == 'dinner');
 }
 
@@ -71,23 +71,46 @@ bool _complete(Iterable<PlanEntry> entries, Map<String, Dish> dishes) {
 /// protein-first snack a day), per person.
 const snackReserveProteinG = {'him': 25.0, 'her': 15.0};
 
+/// The protein figure the alert judges and the day card shows: [dayTotals] plus, on a complete day (breakfast and dinner) with no
+/// planned snack, one reserve snack. [reserveSnack] tells the card to say so.
+({double proteinG, bool reserveSnack}) judgedProtein(Iterable<PlanEntry> dayEntries, Map<String, Dish> dishById, Person person, {bool assumeSnack = true}) {
+  final live = [for (final e in dayEntries) if (e.status != 'skipped' && e.status != 'eaten_out' && e.dishId != null && dishById[e.dishId] != null) e];
+  final base = dayTotals(live, dishById, person).proteinG;
+  final complete = live.any((e) => e.slot == 'breakfast') && live.any((e) => e.slot == 'dinner');
+  final reserve = assumeSnack && complete && !live.any((e) => e.slot == 'snack');
+  return (proteinG: base + (reserve ? (snackReserveProteinG[person.id] ?? 15.0) : 0.0), reserveSnack: reserve);
+}
+
 /// Grams of protein a person's planned day is short of their minimum, counting each planned
-/// slot with that person's plate (skipped slots don't count). When no snack is planned yet, one
-/// protein snack ([snackReserveProteinG]) is assumed. Null when the day is not short, the person
+/// slot with that person's plate (skipped and eaten-out slots don't count, and a day whose breakfast or dinner was skipped or eaten out is not judged). The figure is [judgedProtein], the same total the day card shows: [dayTotals] plus one reserve
+/// snack ([snackReserveProteinG]) while no snack is planned (R2-U2). Null when the day is not short, the person
 /// has no minimum (pass [assumeSnack] false to measure the gap with no snack counted at all), or the day lacks a planned breakfast or dinner (incomplete days aren't judged).
 double? proteinShortfall(Iterable<PlanEntry> dayEntries, Map<String, Dish> dishById, Person person, {bool assumeSnack = true}) {
   final min = person.proteinMinG;
   if (min == null) return null;
-  final live = [for (final e in dayEntries) if (e.status != 'skipped' && e.dishId != null && dishById[e.dishId] != null) e];
+  final live = [for (final e in dayEntries) if (e.status != 'skipped' && e.status != 'eaten_out' && e.dishId != null && dishById[e.dishId] != null) e];
   if (!live.any((e) => e.slot == 'breakfast') || !live.any((e) => e.slot == 'dinner')) return null;
-  var total = dayTotals(live, dishById, person).proteinG;
-  if (assumeSnack && !live.any((e) => e.slot == 'snack')) total += snackReserveProteinG[person.id] ?? 15;
+  final j = judgedProtein(live, dishById, person, assumeSnack: assumeSnack);
+  final total = j.proteinG;
   final short = min - total;
   return short > 0.5 ? short : null;
 }
 
 const _weekdayEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _weekdayAr = ['الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت', 'الحد'];
+
+/// The person's name as the app shows it (same rule as `resolvePersonName`): the seed placeholders become
+/// the household defaults, any other stored name (a rename in Settings) is used as typed.
+String _issueName(Person p, {required bool arabic}) {
+  final s = p.name.trim();
+  final placeholder = s.isEmpty || s == 'Him' || s == 'Her';
+  final isDefault = (s == 'Abdelrahman' && p.id == 'him') || (s == 'Reem' && p.id == 'her');
+  if (placeholder || isDefault) {
+    if (p.id == 'him') return arabic ? 'عبد الرحمن' : 'Abdelrahman';
+    if (p.id == 'her') return arabic ? 'ريم' : 'Reem';
+  }
+  return s.isEmpty ? p.id : s;
+}
 
 /// One warning per person per planned day whose protein is short of their minimum.
 ///
@@ -105,8 +128,8 @@ List<RuleIssue> proteinIssues(List<PlanEntry> entries, Map<String, Dish> dishByI
       final short = proteinShortfall(byDay[day]!, dishById, p);
       if (short == null) continue;
       final g = short.round();
-      final name = p.id == 'him' ? 'Abdelrahman' : (p.id == 'her' ? 'Reem' : p.name);
-      final nameAr = p.id == 'him' ? 'عبد الرحمن' : (p.id == 'her' ? 'ريم' : p.name);
+      final name = _issueName(p, arabic: false);
+      final nameAr = _issueName(p, arabic: true);
       out.add(RuleIssue(
         Severity.warn,
         'protein_short',

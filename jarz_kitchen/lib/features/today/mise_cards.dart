@@ -13,6 +13,7 @@ import '../planner/rules/breakfast_rules.dart';
 import '../../core/clock.dart';
 import '../../core/l10n/fmt.dart';
 import '../prep/at_thaw.dart' show AtThawItem, atThawItemsProvider;
+import '../freezer/freezer_logic.dart' show hasBagFor;
 import '../freezer/freezer_repository.dart' show freezerBagsProvider;
 import '../prep/prep_constants.dart';
 import '../prep/prep_repository.dart';
@@ -67,17 +68,19 @@ class MidweekPrepCard extends ConsumerWidget {
     final week = prepWeekStart(today);
     final idx = ref.watch(midweekIndexProvider);
     // Only on the mid-week sauce day itself.
-    if (sessionDayOf(week, 'midweek', idx) != today) return const SizedBox.shrink();
+    final catchUp = isCatchUpSession(week, 'midweek', idx, today);
+    if (sessionDayOf(week, 'midweek', idx) != today && !catchUp) return const SizedBox.shrink();
     final sum = ref.watch(prepSummaryProvider((fridayOfWeek: week, kind: 'midweek'))).value;
     if (sum == null || sum.isEmpty || sum.past) return const SizedBox.shrink();
     final over = sum.handsMin > midweekHandsCapMin;
     return SectionCard(
-      title: context.tr('Mid-week prep tonight', 'تحضير منتصف الأسبوع الليلة'),
+      title: catchUp ? context.tr('Prep catch-up today', 'تحضير تعويضي النهارده') : context.tr('Mid-week prep tonight', 'تحضير منتصف الأسبوع الليلة'),
       icon: Icons.soup_kitchen_outlined,
       accent: AppColors.ember,
       onTap: () => context.push('/prep'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(prepSummaryText(context, sum, nounEn: 'to make', nounAr: 'للتحضير')),
+        Text(prepSummaryText(context, sum, nounEn: 'to make', nounAr: 'للتحضير') +
+            (sum.startAt == null ? '' : context.tr(' Starts ${fmtTime(context, sum.startAt!)}.', ' بيبدأ ${fmtTime(context, sum.startAt!)}.'))),
         if (over) ...[
           const SizedBox(height: 4),
           Text(context.tr('More than the usual $midweekHandsCapMin min tonight; the Prep screen names the jobs.', 'أكتر من $midweekHandsCapMin دقيقة المعتادة الليلة؛ شاشة التحضير بتسمّي الشغل.')),
@@ -98,20 +101,23 @@ class AtThawCard extends ConsumerWidget {
     final today = ref.watch(todayProvider);
     final days = atThawCardDays(now);
     final ar = context.isArabic;
-    List<({String dish, String text})> notes(DateTime d) {
-      final items = ref.watch(atThawItemsProvider(d)).value ?? const <AtThawItem>[];
+    List<({String dish, String text})> notes(DateTime d, {bool nightBefore = false}) {
+      // An acid that goes on 2-4 h before cooking is a cook-day job: never listed the night before.
+      final items = [for (final i in ref.watch(atThawItemsProvider(d)).value ?? const <AtThawItem>[]) if (!(nightBefore && i.onCookDay)) i];
       final entries = ref.watch(planDayProvider(d)).value ?? const <PlanEntry>[];
       final dishes = ref.watch(dishesByIdProvider).value ?? const <String, Dish>{};
       final done = {for (final e in entries) if (e.slot == 'dinner' && e.status != 'planned') e.dishId};
+      final bags = ref.watch(freezerBagsProvider).value ?? const <FreezerBag>[];
       return [
         for (final i in items)
-          if (!done.contains(i.dishId) && dishes[i.dishId] != null)
+          // The night before, only a protein that exists: a dinner with no bag (bought on Friday) has nothing to marinate.
+          if (!done.contains(i.dishId) && dishes[i.dishId] != null && (!nightBefore || hasBagFor(bags, i.dishId, d)))
             (dish: dishTitle(context, dishes[i.dishId]!), text: i.text(ar)),
       ];
     }
 
     final todayNotes = days.showToday ? notes(today) : const <({String dish, String text})>[];
-    final tomorrowNotes = days.showTomorrow ? notes(today.add(const Duration(days: 1))) : const <({String dish, String text})>[];
+    final tomorrowNotes = days.showTomorrow ? notes(addDays(today, 1), nightBefore: true) : const <({String dish, String text})>[];
     if (todayNotes.isEmpty && tomorrowNotes.isEmpty) return const SizedBox.shrink();
     Widget section(String title, List<({String dish, String text})> list) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, style: Theme.of(context).textTheme.titleSmall),
@@ -138,7 +144,7 @@ class NightBeforeCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(clockProvider).hour < eveningHour) return const SizedBox.shrink();
-    final tomorrow = ref.watch(todayProvider).add(const Duration(days: 1));
+    final tomorrow = addDays(ref.watch(todayProvider), 1);
     final entries = ref.watch(planDayProvider(tomorrow)).value ?? const <PlanEntry>[];
     final dishes = ref.watch(dishesByIdProvider).value ?? const <String, Dish>{};
     final bags = ref.watch(freezerBagsProvider).value ?? const <FreezerBag>[];
@@ -150,7 +156,12 @@ class NightBeforeCard extends ConsumerWidget {
       if (d == null) continue;
       final compIds = {for (final r in decodeList(d.componentsJson, DishComponentRef.fromJson)) r.componentId};
       final stocked = bags.any((b) => b.dishId == d.id && b.status == 'frozen') || batches.any((b) => compIds.contains(b.componentId) && b.qtyLeft > 0);
-      steps.addAll(nightBeforeSteps(ServiceCard.parse(d.serviceJson).nightBefore, hasFrozenStock: stocked));
+      final eggs = ref.watch(boiledEggsMadeProvider(tomorrow)).value ?? false;
+      steps.addAll([
+        for (final s in nightBeforeSteps(ServiceCard.parse(d.serviceJson).nightBefore, hasFrozenStock: stocked))
+          // "Peel 2 boiled eggs" only when eggs were actually boiled (R2-U3).
+          if (eggs || !RegExp(r'boiled egg|بيض مسلوق', caseSensitive: false).hasMatch('${s.text} ${s.textAr ?? ''}')) s,
+      ]);
     }
     if (steps.isEmpty) return const SizedBox.shrink();
     return SectionCard(

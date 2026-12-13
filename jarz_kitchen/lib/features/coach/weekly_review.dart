@@ -1,5 +1,6 @@
 // Pure Dart weekly review: numbers from the week's data, a plain-English body and swap suggestions.
 import '../../core/db/database.dart';
+import '../../core/providers.dart' show addDays;
 
 class SwapSuggestion {
   const SwapSuggestion({required this.dropDishId, required this.dropName, this.replacementId, this.replacementName, required this.reason});
@@ -274,5 +275,5 @@ WeeklyReview buildWeeklyReview({
 /// The prep week (Friday..Thursday) that contains [now]: the Coach opens on the current week.
 DateTime defaultReviewWeek(DateTime now) {
   final day = DateTime(now.year, now.month, now.day);
-  return day.subtract(Duration(days: (day.weekday - DateTime.friday) % 7));
+  return addDays(day, -((day.weekday - DateTime.friday) % 7));
 }

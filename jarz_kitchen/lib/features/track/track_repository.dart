@@ -33,6 +33,20 @@ final devicePersonProvider = Provider<AsyncValue<String?>>((ref) {
   return ref.watch(settingProvider('device.person')).whenData((v) => (v == him || v == her) ? v : null);
 });
 
+/// Daily water target in litres: him 3 L+, her 2.5 L by default; each can be edited (stored per person,
+/// on this phone). A stored value outside 0.5 to 8 L is ignored.
+double defaultWaterTargetL(String person) => person == her ? 2.5 : 3.0;
+
+String waterTargetKey(String person) => 'water.target.$person';
+
+double parseWaterTargetL(String? raw, String person) {
+  final v = double.tryParse((raw ?? '').trim());
+  return v != null && v >= 0.5 && v <= 8 ? v : defaultWaterTargetL(person);
+}
+
+final waterTargetProvider = Provider.family<double, String>((ref, person) =>
+    parseWaterTargetL(ref.watch(settingProvider(waterTargetKey(person))).value, person));
+
 Future<void> setDevicePerson(AppDatabase db, String person) => writeSetting(db, 'device.person', person);
 
 // ------------------------------------------------------------------ people

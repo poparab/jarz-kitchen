@@ -2,6 +2,7 @@
 // shared setting `sprint.list`; this file parses it, decides each sprint's status and the Today card,
 // and builds the defaults of the next sprint. Unit-tested in test/coach/sprint_test.dart.
 import 'dart:convert';
+import '../../core/providers.dart' show addDays;
 
 const sprintListKey = 'sprint.list';
 
@@ -114,8 +115,8 @@ SprintStatus sprintStatus(Sprint s, DateTime today) {
 Sprint? sprintForReviewCard(DateTime now, List<Sprint> sprints) {
   final t = _d(now);
   for (final s in sprints) {
-    final from = s.end.subtract(const Duration(days: 3));
-    final to = s.end.add(const Duration(days: 7));
+    final from = addDays(s.end, -3);
+    final to = addDays(s.end, 7);
     if (t.isBefore(from) || t.isAfter(to)) continue;
     final nextStarted = sprints.any((o) => o.id != s.id && o.start.isAfter(s.end));
     if (!nextStarted) return s;
@@ -145,13 +146,13 @@ enum SprintCardKind { none, ending, startNext }
 Sprint nextSprintDefaults(Sprint prev, List<Sprint> all, {double? latestHimKg, double? latestHerKg, double? startHimKg, double? startHerKg}) {
   final m = RegExp(r'(\d+)\s*$').firstMatch(prev.name);
   final n = m != null ? int.parse(m.group(1)!) + 1 : all.length + 1;
-  final start = prev.end.add(const Duration(days: 1));
+  final start = addDays(prev.end, 1);
   double? goal(double? latest, double delta) => latest == null ? null : double.parse((latest - delta).toStringAsFixed(1));
   return Sprint(
     id: 's${n.toString().padLeft(2, '0')}',
     name: 'Sprint ${n.toString().padLeft(2, '0')}',
     start: start,
-    end: start.add(const Duration(days: 90)),
+    end: addDays(start, 90),
     goalHimKg: goal(latestHimKg ?? startHimKg, 13) ?? prev.goalHimKg,
     goalHerKg: goal(latestHerKg ?? startHerKg, 3) ?? prev.goalHerKg,
   );

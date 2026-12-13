@@ -248,11 +248,11 @@ class NotificationsService {
     var d = tz.TZDateTime(now.location, now.year, now.month, now.day, hour, minute);
     if (weekday != null) {
       while (d.weekday != weekday) {
-        d = d.add(const Duration(days: 1));
+        d = tz.TZDateTime(now.location, d.year, d.month, d.day + 1, hour, minute);
       }
     }
     while (!d.isAfter(now)) {
-      d = d.add(Duration(days: weekday == null ? 1 : 7));
+      d = tz.TZDateTime(now.location, d.year, d.month, d.day + (weekday == null ? 1 : 7), hour, minute);
     }
     return d;
   }

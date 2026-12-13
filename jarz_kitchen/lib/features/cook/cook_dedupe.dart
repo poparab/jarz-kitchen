@@ -69,9 +69,9 @@ class _Bucket {
   IngredientLine toLine() {
     final note = notes.isEmpty ? null : notes.join('; ');
     if (unit == null) {
-      return IngredientLine(ingredientId: first.ingredientId, name: first.name, qty: first.qty, unit: first.unit, note: note, group: first.group, finisher: first.finisher);
+      return IngredientLine(ingredientId: first.ingredientId, name: first.name, nameAr: first.nameAr, qty: first.qty, unit: first.unit, note: note, group: first.group, finisher: first.finisher);
     }
-    return IngredientLine(ingredientId: first.ingredientId, name: first.name, qty: qty, unit: unit, note: note, group: first.group, finisher: first.finisher);
+    return IngredientLine(ingredientId: first.ingredientId, name: first.name, nameAr: first.nameAr, qty: qty, unit: unit, note: note, group: first.group, finisher: first.finisher);
   }
 }
 

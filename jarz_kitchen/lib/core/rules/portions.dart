@@ -38,6 +38,7 @@ List<IngredientLine> scaleTable(List<IngredientLine> lines, double tables) => [
         IngredientLine(
           ingredientId: l.ingredientId,
           name: l.name,
+          nameAr: l.nameAr,
           qty: l.qty == null ? null : _round(l.qty! * tables),
           unit: l.unit,
           note: l.note,

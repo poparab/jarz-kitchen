@@ -28,6 +28,15 @@ Rules (issue class -> audit item):
   variant_tags          variant:<slug> format                                               W1-26
   total_min             sum of step minutes <= totalMin                                     W1-27
   depends_on            dependsOn only inside the same `when`                               W1-34
+Audit round 2:
+  acid_split            a freezable dish never bags a non-freezable acid marinade           R2-S3
+  marinate_window       one "up to N h" window per dish (tasks, label, marinade component)  R2-S3
+  marinate_session      no raw-protein marinate task in the Saturday session                R2-S1 / R2-M1
+  garlic_oil            garlic in oil without an acid keeps at most 4 days                   R2-S5
+  fish_acid             no lemon / vinegar at thaw for fish and seafood                      R2-S2
+  short_window          acid at thaw only when the acid window is at least the thaw night   R2-S2
+  thaw_arabic           at-thaw tasks, finish steps and acid lines have Arabic               R2-M7
+  freeze_months         "freeze (N months)" in a component text equals freezerDays          R2-S16
 """
 import re
 
@@ -81,8 +90,8 @@ def rule_acid_freezer(ctx, err):
                         err('%s: acid "%s" (group %s) is bagged and frozen with the meat; acidAtThaw must be true' % (o, l['name'], l.get('group')))
             for cid in _refs_marinade(d):
                 c = comps.get(cid)
-                if c and any(_is_acid(l) for l in c.get('finish') or []):
-                    need = True
+                if c and d.get('proteinType') not in ('fish', 'seafood') and any(_is_acid(l) for l in c.get('finish') or []):
+                    need = True  # (fish: the finish lemon is the table sauce / squeeze at the table, never an at-thaw step: rule_fish_acid)
                     if not fz.get('acidAtThaw'):
                         err('%s: marinade %s has an at-thaw acid but freezer.acidAtThaw is false' % (o, cid))
             if re.search(r'freezes in', fz.get('labelNote') or '', re.I) and need:
@@ -462,10 +471,174 @@ def rule_depends_on(ctx, err):
                     err('dish %s: task %s (%s) depends on %s (%s): dependsOn must stay inside the same `when`' % (d['id'], t['id'], t['when'], dep, by[dep]['when']))
 
 
+
+# =================================================================== audit round 2
+_UPTO = re.compile(r'up to\s+(\d+)\s*h\b', re.I)
+_RANGE = re.compile(r'(\d+)\s*(?:-|–|to)\s*(\d+)\s*h\b', re.I)
+RAW_PROTEIN = ('chicken', 'beef', 'lamb', 'fish', 'seafood', 'shrimp', 'mixed', 'veal')
+THAW_NIGHT_H = 20   # the bag moves to the fridge the night before: about 20-24 h before dinner
+
+
+def _tops(text):
+    """The top hour of every 'up to N h' / 'A-B h' window in a text."""
+    return {int(m.group(1)) for m in _UPTO.finditer(text or '')} | {int(m.group(2)) for m in _RANGE.finditer(text or '')}
+
+
+def _marinade_comps(ctx, d):
+    out = []
+    for r in d.get('components') or []:
+        c = ctx['comps'].get(r['componentId'])
+        if c and (r.get('role') == 'marinade' or c.get('role') == 'marinade'):
+            out.append(c)
+    return out
+
+
+def _window_texts(ctx, d):
+    texts = [(d.get('freezer') or {}).get('labelNote') or '']
+    for t in d.get('prepTasks') or []:
+        if t.get('id') in ('marinate', 'mar', 'thaw', 'bag', 'brine', 'coat', 'spatch') or t.get('when') == 'at_thaw':
+            texts.append(t.get('title') or '')
+    for c in _marinade_comps(ctx, d):
+        texts.append(c.get('notes') or '')
+        texts += [s['text'] if isinstance(s, dict) else s for s in c.get('steps') or []]
+    return texts
+
+
+# ---------------------------------------------------------------- acid_split
+def rule_acid_split(ctx, err):
+    for d in ctx['dishes']:
+        if not (d.get('freezer') or {}).get('freezable'):
+            continue
+        for c in _marinade_comps(ctx, d):
+            if not c.get('freezable') and any(_is_acid(l) for l in c['ingredients']):
+                err('dish %s: freezable, but marinade %s is not freezable and holds an acid; freeze the marinade without the acid and add it at thaw' % (d['id'], c['id']))
+
+
+# ---------------------------------------------------------------- marinate_window
+def rule_marinate_window(ctx, err):
+    for d in ctx['dishes']:
+        tops = set()
+        for t in _window_texts(ctx, d):
+            tops |= _tops(t)
+        if len(tops) > 1:
+            err('dish %s: the marinating window is not one number across its tasks, label and marinade component: up to %s h' % (d['id'], sorted(tops)))
+
+
+# ---------------------------------------------------------------- marinate_session
+def rule_marinate_session(ctx, err):
+    for d in ctx['dishes']:
+        if d.get('mealType') not in ('dinner', 'soup') or d.get('proteinType') not in RAW_PROTEIN or 'sunday_only' in (d.get('tags') or []):
+            continue
+        for t in d.get('prepTasks') or []:
+            if t.get('when') == 'saturday' and re.search(r'marinat|coat|cube', t.get('title') or '', re.I):
+                err('dish %s: task %s marinates raw protein in the Saturday session; the window cannot hold for a Mon-Thu dinner (marinate on Friday and freeze, or at thaw)' % (d['id'], t['id']))
+
+
+# ---------------------------------------------------------------- garlic_oil
+_OIL = re.compile(r'^ing-(olive-oil|avocado-oil|sesame-oil|butter|ghee|oil)', re.I)
+
+
+def _acidic(l):
+    txt = ((l.get('name') or '') + ' ' + (l.get('note') or '')).lower()
+    return bool(ACID_NAME.search(txt)) and 'zest' not in txt and l.get('unit') != 'to_taste' and l.get('qty') is not None
+
+
+def rule_garlic_oil(ctx, err):
+    for c in ctx['comps'].values():
+        ids = [l.get('ingredientId') or '' for l in c['ingredients']]
+        if not any(i == 'ing-garlic' for i in ids) or not any(_OIL.match(i) for i in ids):
+            continue
+        if c.get('role') == 'crunch':
+            continue   # dry fried chips, stored dry
+        garlic = sum(l.get('qty') or 0 for l in c['ingredients'] if l.get('ingredientId') == 'ing-garlic')
+        total = sum(l.get('qty') or 0 for l in c['ingredients'] if l.get('unit') in ('g', 'ml'))
+        if total and garlic / total < 0.03:
+            continue   # a pinch of garlic in a big batch of cooked tomato (fresh tomato sauce)
+        if any(_acidic(l) for l in c['ingredients']):
+            continue   # acidified (toum, chimichurri, preserved lemon): the shelf life is a separate decision
+        if c.get('keepsDays', 0) > 4:
+            err('component %s: garlic in oil without an acid keeps %s days in the fridge (house rule: 4; freeze for longer)' % (c['id'], c['keepsDays']))
+
+
+# ---------------------------------------------------------------- fish_acid
+def rule_fish_acid(ctx, err):
+    for d in ctx['dishes']:
+        if d.get('proteinType') not in ('fish', 'seafood'):
+            continue
+        fz = d.get('freezer') or {}
+        if fz.get('acidAtThaw'):
+            err('dish %s: fish / seafood with acid at thaw (lemon on fillets for a night cures them); squeeze it on the cooked fish at the table' % d['id'])
+        for t in d.get('prepTasks') or []:
+            if t.get('when') == 'at_thaw' and re.search(r'lemon|lime|vinegar|citrus', t.get('title') or '', re.I):
+                err('dish %s: task %s adds acid to fish at thaw' % (d['id'], t['id']))
+
+
+# ---------------------------------------------------------------- short_window
+def rule_short_window(ctx, err):
+    for d in ctx['dishes']:
+        if not (d.get('freezer') or {}).get('acidAtThaw'):
+            continue
+        tops = set()
+        for t in _window_texts(ctx, d):
+            tops |= _tops(t)
+        if tops and min(tops) < THAW_NIGHT_H:
+            err('dish %s: acid is added at thaw (the night before, about %d h) but its window is only %s h; add it on the cook day (task "N-M h before cooking") instead' % (d['id'], THAW_NIGHT_H, min(tops)))
+
+
+# ---------------------------------------------------------------- thaw_arabic
+_LATIN_WORD = re.compile(r'[A-Za-z]{3,}')
+
+
+def _has_ar(s):
+    return bool(AR.search(s or ''))
+
+
+def _line_ar(ctx, l):
+    return bool(l.get('nameAr')) or bool((ctx['ings'].get(l.get('ingredientId')) or {}).get('nameAr'))
+
+
+def rule_thaw_arabic(ctx, err):
+    for d in ctx['dishes']:
+        for t in d.get('prepTasks') or []:
+            if t.get('when') == 'at_thaw' or re.search(r'h before cooking', t.get('title') or ''):
+                ar = t.get('titleAr') or ''
+                if not _has_ar(ar):
+                    err('dish %s: task %s has no Arabic title' % (d['id'], t['id']))
+                elif _LATIN_WORD.search(ar):
+                    err('dish %s: task %s Arabic title has English words: %r' % (d['id'], t['id'], ar))
+        for l in d['ingredients']:
+            if re.search(r'at thaw|citrus|at the table', l.get('group') or '', re.I) and not _line_ar(ctx, l):
+                err('dish %s: at-thaw line "%s" has no Arabic name' % (d['id'], l['name']))
+    for c in ctx['comps'].values():
+        if c.get('role') == 'marinade':
+            for l in c.get('finish') or []:
+                if not _line_ar(ctx, l):
+                    err('component %s: at-thaw line "%s" has no Arabic name' % (c['id'], l['name']))
+        for fs in (c.get('prep') or {}).get('finishSteps') or []:
+            if (fs.get('text') or '').startswith('At thaw'):
+                if not _has_ar(fs.get('textAr')) or _LATIN_WORD.search(fs.get('textAr') or ''):
+                    err('component %s: at-thaw finish step needs clean Arabic: %r' % (c['id'], fs.get('textAr')))
+
+
+# ---------------------------------------------------------------- freeze_months
+_FREEZE_MONTHS = re.compile(r'freez\w*[^.;]{0,40}?(\d+)\s*months?', re.I)
+
+
+def rule_freeze_months(ctx, err):
+    for c in ctx['comps'].values():
+        fd = c.get('freezerDays')
+        texts = [c.get('notes') or ''] + [s['text'] if isinstance(s, dict) else s for s in c['steps']]
+        for t in texts:
+            for m in _FREEZE_MONTHS.finditer(t):
+                if fd is None or abs(int(m.group(1)) * 30 - fd) > 5:
+                    err('component %s: text says freezes %s months but freezerDays is %s' % (c['id'], m.group(1), fd))
+
+
 RULES = [rule_acid_freezer, rule_protein_qty, rule_keep_days, rule_substitutions, rule_protein_type, rule_her_temp, rule_shelf_life,
          rule_finish_hardcoded, rule_step_at_thaw, rule_one_window, rule_step_vs_ingredient, rule_fish_names, rule_temp_c, rule_cooked_in_bowl,
          rule_whole_cut, rule_breakfast_light, rule_arabic_text, rule_step_order, rule_passive_min, rule_session_components, rule_timers,
-         rule_variant_tags, rule_total_min, rule_depends_on]
+         rule_variant_tags, rule_total_min, rule_depends_on,
+         rule_acid_split, rule_marinate_window, rule_marinate_session, rule_garlic_oil, rule_fish_acid, rule_short_window, rule_thaw_arabic, rule_freeze_months]
 
 
 def run(data, ings, err):

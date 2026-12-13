@@ -58,6 +58,25 @@ void main() {
     });
   });
 
+  group('CoalescingGuard', () {
+    test('a call during a pass is re-run once after it, not dropped', () async {
+      final g = CoalescingGuard();
+      var n = 0;
+      final gate = Completer<void>();
+      final first = g.run(() async {
+        n++;
+        if (n == 1) await gate.future;
+      });
+      final b = g.run(() async => n++);
+      final c = g.run(() async => n++); // coalesces with b
+      expect(n, 1);
+      gate.complete();
+      await Future.wait([first, b, c]);
+      expect(n, 2);
+      expect(g.running, isFalse);
+    });
+  });
+
   testWidgets('popOnce pops one route on a double tap', (t) async {
     final key = GlobalKey<NavigatorState>();
     await t.pumpWidget(MaterialApp(navigatorKey: key, home: const Text('root')));

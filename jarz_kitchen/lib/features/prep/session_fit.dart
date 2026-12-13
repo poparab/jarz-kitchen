@@ -8,6 +8,7 @@
 // jobs so the screen can say what to move.
 import 'dart:math' as math;
 
+import 'prep_constants.dart' show midweekHandsCapMin;
 import 'prep_list.dart';
 import 'prep_summary.dart' show overrunOf;
 import 'scheduler.dart';
@@ -32,7 +33,7 @@ ScheduleResult scheduleWeekSession({
     ...miseSessionTasks(list, kind),
     ...extra,
   ];
-  return scheduleBest(tasks, config: SchedulerConfig(burners: burners, shopWalkMin: kind == 'friday' ? 30 : 0));
+  return scheduleBest(tasks, config: SchedulerConfig(burners: burners, shopWalkMin: kind == 'friday' && tasks.isNotEmpty ? 30 : 0));
 }
 
 /// A session that is already past when the week is planned or opened (E17).
@@ -50,11 +51,16 @@ class PastSession {
 PrepList withCatchUp(PrepList list, String to, List<PastSession> past) {
   final from = {for (final p in past) p.kind};
   final done = {for (final p in past) ...p.doneKeys};
+  // A component cooked once and split into a fridge and a freezer jar is ONE task (the fridge batch's key):
+  // ticking it made both jars, so the freezer sibling counts as done with it.
+  bool isDone(PlannedBatch b) =>
+      done.contains(b.taskKey) ||
+      (b.frozen && list.batches.any((o) => !o.frozen && o.componentId == b.componentId && o.session == b.session && done.contains(o.taskKey)));
   return PrepList(
     [
       for (final b in list.batches)
         if (!b.atThaw && from.contains(b.session))
-          (done.contains(b.taskKey) ? null : b.copyWith(session: to))
+          (isDone(b) ? null : b.copyWith(session: to))
         else
           b,
     ].whereType<PlannedBatch>().toList(),
@@ -84,14 +90,28 @@ class _Eval {
   const _Eval(this.results, this.overrun);
 }
 
+/// The mid-week session's hands-on cap: the 45 min a weeknight can spare for the session AND that night's
+/// dinner. A 15 min dinner leaves 30 min of sauce work (never less than 15).
+int midweekCapFor(List<PlannedDish> planned, DateTime midweekDay) {
+  var dinner = 0;
+  for (final p in planned) {
+    if (!p.isDinner || DateTime(p.day.year, p.day.month, p.day.day) != DateTime(midweekDay.year, midweekDay.month, midweekDay.day)) continue;
+    for (final t in p.tasks) {
+      if (t.when == 'cook_day' && (t.kind == 'burner' || t.kind == 'oven') && t.minutes > dinner) dinner = t.minutes;
+    }
+  }
+  return math.max(15, midweekHandsCapMin - dinner);
+}
+
 _Eval _evaluate(PrepList list, DateTime weekStart, int midweekIndex, List<PlannedDish> planned, int burners) {
+  final cap = midweekCapFor(planned, DateTime(weekStart.year, weekStart.month, weekStart.day + midweekIndex));
   final results = <String, ScheduleResult>{};
   var over = 0;
   for (final k in sessionKinds) {
     final day = DateTime(weekStart.year, weekStart.month, weekStart.day + (k == 'friday' ? 0 : (k == 'saturday' ? 1 : midweekIndex)));
     final r = scheduleWeekSession(kind: k, sessionDay: day, planned: planned, list: list, burners: burners);
     results[k] = r;
-    over += overrunOf(k, r);
+    over += overrunOf(k, r, capMin: cap);
   }
   return _Eval(results, over);
 }
@@ -130,6 +150,7 @@ List<FitNote> overrunHints(String kind, ScheduleResult r, PrepList list, List<Pl
         avoid: avoid,
       );
 
+  final cap = midweekCapFor(planned, DateTime(weekStart.year, weekStart.month, weekStart.day + midweekIndex));
   final avoid = <String>{};
   var list = plan(avoid);
   var eval = _evaluate(list, weekStart, midweekIndex, planned, burners);
@@ -140,7 +161,7 @@ List<FitNote> overrunHints(String kind, ScheduleResult r, PrepList list, List<Pl
     // hands-on cap) pulls it back to Friday when the jar still keeps until its first dinner.
     final overKinds = [
       for (final k in sessionKinds)
-        if (overrunOf(k, eval.results[k]!) > 0) k,
+        if (overrunOf(k, eval.results[k]!, capMin: cap) > 0) k,
     ];
     if (overKinds.isEmpty) break;
     _Eval? bestEval;
@@ -186,7 +207,7 @@ List<FitNote> overrunHints(String kind, ScheduleResult r, PrepList list, List<Pl
 
   final hints = <String, List<FitNote>>{};
   for (final k in sessionKinds) {
-    if (overrunOf(k, eval.results[k]!) <= 0) continue;
+    if (overrunOf(k, eval.results[k]!, capMin: cap) <= 0) continue;
     hints[k] = overrunHints(k, eval.results[k]!, list, planned);
   }
   return (

@@ -58,6 +58,10 @@ final allRatingsProvider = StreamProvider<List<Rating>>((ref) {
       .watch();
 });
 
+/// ingredient id -> Arabic name, for screens that show an ingredient line in Arabic.
+final ingredientNamesArProvider = Provider<Map<String, String>>((ref) =>
+    {for (final i in ref.watch(ingredientsProvider).value ?? const <Ingredient>[]) if ((i.nameAr ?? '').isNotEmpty) i.id: i.nameAr!});
+
 /// Maps for rule checks.
 final ingredientMapProvider = Provider<Map<String, Ingredient>>((ref) =>
     {for (final i in ref.watch(ingredientsProvider).value ?? const <Ingredient>[]) i.id: i});

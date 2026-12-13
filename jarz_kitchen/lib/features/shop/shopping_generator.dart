@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import '../../core/db/database.dart';
 import '../../core/models/models.dart';
 import '../prep/prep_list.dart' show isAssembly, isReheatEntry, reheatShare;
+import '../../core/providers.dart' show addDays;
 
 /// Shop keys stored in ShoppingItems.shop / Ingredients.defaultShop.
 const shopKeys = ['butcher', 'chicken_shop', 'fish_shop', 'grocery'];
@@ -203,7 +204,7 @@ class ShoppingInputs {
 /// Plan entries of the prep week that need shopping.
 List<PlanEntry> weekEntries(List<PlanEntry> all, DateTime weekStart) {
   final from = DateTime(weekStart.year, weekStart.month, weekStart.day);
-  final to = from.add(const Duration(days: 7));
+  final to = addDays(from, 7);
   return all
       .where((e) =>
           !e.deleted &&
@@ -227,11 +228,11 @@ GeneratedList generateNeeds(ShoppingInputs inp) {
   // to the week of the day it is cooked (the day before).
   final scales = <Dish, double>{};
   final from = DateTime(inp.weekStart.year, inp.weekStart.month, inp.weekStart.day);
-  final to = from.add(const Duration(days: 7));
+  final to = addDays(from, 7);
   for (final e in inp.entries) {
     if (e.deleted || e.dishId == null || skippedStatuses.contains(e.status)) continue;
     final reheat = isReheatEntry(e);
-    final cook = reheat ? e.day.subtract(const Duration(days: 1)) : e.day;
+    final cook = reheat ? addDays(e.day, -1) : e.day;
     final cd = DateTime(cook.year, cook.month, cook.day);
     if (cd.isBefore(from) || !cd.isBefore(to)) continue;
     final d = inp.dishes[e.dishId];

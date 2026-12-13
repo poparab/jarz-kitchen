@@ -70,7 +70,7 @@ Future<void> _scheduleRateDinner(AppDatabase db, ReminderSlot slot, bool ar) asy
   final n = NotificationsService.instance;
   final person = await readSetting(db, 'device.person');
   final start = today();
-  final end = start.add(const Duration(days: 6));
+  final end = addDays(start, 6);
   final plan = await (db.select(db.planEntries)
         ..where((t) =>
             t.deleted.equals(false) &

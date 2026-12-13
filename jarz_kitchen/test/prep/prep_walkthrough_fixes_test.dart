@@ -121,6 +121,10 @@ void main() {
       expect(fresh.why, contains('Fresh batch'));
       expect(fresh.why, contains('Saturday'));
       expect(fresh.why, contains('Thursday'));
+      // R2-U6: one short line, in both languages.
+      expect(fresh.why!.length, lessThanOrEqualTo(60), reason: fresh.why);
+      expect(fresh.whyAr!.length, lessThanOrEqualTo(60), reason: fresh.whyAr);
+      expect(fresh.why, isNot(contains('so it does not reach')));
       expect(l.forSession('saturday').single.why, isNull);
     });
   });

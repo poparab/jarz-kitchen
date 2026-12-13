@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/data/settings_repo.dart';
 import '../../core/db/database.dart';
+import '../../core/clock.dart' show todayProvider;
 import '../../core/providers.dart';
 import '../../core/serial_queue.dart';
 import '../library/library_repository.dart' show peopleProvider;
@@ -29,6 +30,41 @@ Future<void> addSprint(AppDatabase db, Sprint s) => _sprintQueue.run(() async {
       final list = await loadSprints(db);
       await saveSprints(db, [for (final x in list) if (x.id != s.id) x, s]);
     });
+
+/// Starts the next sprint by itself once the last one has ended (Sprint 02 on 16 Dec 2026): start = the day
+/// after the previous end, goals = latest weigh-in minus 13 kg (him) / 3 kg (her), falling back to the start
+/// weight, all editable later in Coach > Sprints. Does nothing while a sprint is running or planned.
+/// Returns the sprint it added, or null.
+Future<Sprint?> autoStartNextSprint(AppDatabase db, DateTime now) => _sprintQueue.run(() async {
+      final all = await loadSprints(db);
+      if (all.isEmpty || !needsNextSprint(now, all)) return null;
+      final prev = all.reduce((a, b) => b.end.isAfter(a.end) ? b : a);
+      Future<double?> latest(String p) async => (await (db.select(db.weighIns)
+                ..where((t) => t.person.equals(p) & t.deleted.equals(false))
+                ..orderBy([(t) => OrderingTerm.desc(t.day)])
+                ..limit(1))
+              .get())
+          .firstOrNull
+          ?.kg;
+      final ppl = await (db.select(db.people)..where((t) => t.deleted.equals(false))).get();
+      double? startOf(String id) => ppl.where((p) => p.id == id).firstOrNull?.startKg;
+      final next = nextSprintDefaults(prev, all,
+          latestHimKg: await latest(him), latestHerKg: await latest(her), startHimKg: startOf(him), startHerKg: startOf(her));
+      var id = next.id;
+      while (all.any((s) => s.id == id)) {
+        id = '${id}x';
+      }
+      final s = Sprint(id: id, name: next.name, start: next.start, end: next.end, goalHimKg: next.goalHimKg, goalHerKg: next.goalHerKg);
+      await saveSprints(db, [...all, s]);
+      return s;
+    });
+
+/// Today watches this so the next sprint is running without anyone finding "Start next sprint".
+final sprintAutoStartProvider = FutureProvider<void>((ref) async {
+  final db = ref.watch(dbProvider);
+  final now = ref.watch(todayProvider);
+  await autoStartNextSprint(db, now);
+});
 
 Future<SprintReview> computeSprintReview(AppDatabase db, Sprint sprint, {DateTime? now}) async {
   final all = await loadSprints(db);

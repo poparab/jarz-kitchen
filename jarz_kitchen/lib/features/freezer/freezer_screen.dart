@@ -12,6 +12,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/tap_guard.dart';
 import '../prep/prep_constants.dart';
+import '../prep/prep_stock.dart' show prepBatchesProvider;
 import 'freezer_logic.dart';
 import 'freezer_repository.dart';
 import 'label_widgets.dart';
@@ -24,6 +25,7 @@ class FreezerScreen extends ConsumerWidget {
     final async = ref.watch(freezerBagsProvider);
     final repo = ref.watch(freezerRepoProvider);
     final db = ref.watch(dbProvider);
+    final jars = ref.watch(prepBatchesProvider).value ?? const <PrepBatch>[];
 
     Future<void> after() => scheduleThawReminders(db);
 
@@ -79,13 +81,13 @@ class FreezerScreen extends ConsumerWidget {
                           'علّم ${bufferTarget - buffer} عشاء مجمّد كمان كاحتياطي (كباب زيادة، فراخ متبلة).')),
                 ),
               ),
-              if (bags.isEmpty)
+              if (bags.isEmpty && jars.isEmpty)
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpace.l),
                     child: Text(
-                      context.tr('No bags yet. Tick "Pack & label" in the Friday prep session and they appear here, or add one by hand. Sauces and pickles you tick are in Prep fridge.',
-                          'مفيش أكياس لسه. علّم "تغليف وملصق" في جلسة تحضير الجمعة وهتظهر هنا، أو أضف كيس بإيدك. الصوصات والمخللات اللي بتعلّمها في تلاجة التحضير.'),
+                      context.tr('Nothing here yet. Tick a "Pack & label" job or a "Make ..." job in the prep session and it appears here, or add a bag by hand.',
+                          'مفيش حاجة هنا لسه. علّم شغلانة "تعبئة وتسمية" أو "حضّر ..." في جلسة التحضير وهتظهر هنا، أو أضف كيس بإيدك.'),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -96,6 +98,19 @@ class FreezerScreen extends ConsumerWidget {
               _header(context.tr('Fridge', 'الثلاجة'), sections[BagSection.fridge]!.length),
               if (sections[BagSection.fridge]!.isEmpty && bags.isNotEmpty) _EmptyLine(context.tr('Nothing thawing.', 'مفيش حاجة بتفك تجميد.')),
               bagList(sections[BagSection.fridge]!),
+              if (jars.isNotEmpty) ...[
+                _header(context.tr('Prepped sauces and jars', 'صوصات وبرطمانات التحضير'), jars.length),
+                for (final j in jars)
+                  Card(
+                    child: ListTile(
+                      leading: Icon(j.location == 'freezer' ? Icons.ac_unit : Icons.kitchen_outlined),
+                      title: Text(j.name),
+                      subtitle: Text(context.tr(
+                          '${fmtQty(context, j.qtyLeft.round(), j.unit)} left, ${j.location == 'freezer' ? 'freezer' : 'fridge'}, use by ${fmtDate(context, 'EEE d MMM', j.useBy)}',
+                          'فاضل ${fmtQty(context, j.qtyLeft.round(), j.unit)}، ${j.location == 'freezer' ? 'فريزر' : 'تلاجة'}، يُستخدم قبل ${fmtDate(context, 'EEE d MMM', j.useBy)}')),
+                    ),
+                  ),
+              ],
               if (sections[BagSection.used]!.isNotEmpty)
                 Card(
                   child: ExpansionTile(
@@ -137,7 +152,7 @@ class FreezerScreen extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.m),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            BagLabelCard(bag: bag, width: 340),
+            BagLabelCard(bag: bag),
             const SizedBox(height: AppSpace.m),
             Row(children: [
               if (bag.location == 'freezer' && bag.status == 'frozen')
@@ -320,7 +335,7 @@ class _BagCardState extends ConsumerState<_BagCard> {
                   case 'label':
                     showDialog<void>(
                       context: context,
-                      builder: (_) => Dialog(child: Padding(padding: const EdgeInsets.all(AppSpace.m), child: BagLabelCard(bag: bag, width: 320))),
+                      builder: (_) => Dialog(child: Padding(padding: const EdgeInsets.all(AppSpace.m), child: BagLabelCard(bag: bag))),
                     );
                   case 'buffer':
                     run(() => repo.setBuffer(bag.id, !bag.emergencyBuffer));

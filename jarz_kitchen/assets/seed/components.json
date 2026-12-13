@@ -168,14 +168,16 @@
     "name": "Parsley (flat-leaf)",
     "qty": 20,
     "unit": "g",
-    "note": "finely chopped"
+    "note": "finely chopped",
+    "nameAr": "بقدونس"
    },
    {
     "ingredientId": "ing-oregano-fresh",
     "name": "Oregano (fresh)",
     "qty": 2,
     "unit": "g",
-    "note": "finely chopped"
+    "note": "finely chopped",
+    "nameAr": "أوريجانو طازج"
    }
   ]
  },
@@ -434,7 +436,8 @@
     "name": "Cilantro (kosbara)",
     "qty": 25,
     "unit": "g",
-    "note": "finely chopped"
+    "note": "finely chopped",
+    "nameAr": "كزبرة خضراء"
    }
   ]
  },
@@ -497,14 +500,16 @@
     "name": "Cucumber",
     "qty": 150,
     "unit": "g",
-    "note": "grated and squeezed dry"
+    "note": "grated and squeezed dry",
+    "nameAr": "خيار"
    },
    {
     "ingredientId": "ing-mint",
     "name": "Mint",
     "qty": 6,
     "unit": "g",
-    "note": "chopped"
+    "note": "chopped",
+    "nameAr": "نعناع"
    },
    {
     "ingredientId": "ing-walnuts",
@@ -512,14 +517,16 @@
     "qty": 15,
     "unit": "g",
     "note": "chopped",
-    "finisher": true
+    "finisher": true,
+    "nameAr": "عين جمل"
    },
    {
     "ingredientId": "ing-cumin",
     "name": "Cumin (ground)",
     "qty": 1,
     "unit": "g",
-    "note": "raita only"
+    "note": "raita only",
+    "nameAr": "كمون"
    }
   ]
  },
@@ -575,8 +582,8 @@
   ],
   "steps": [
    {
-    "text": "Blend the garlic with the oil, spices and salt to a paste; the lemon juice is not in it (it goes in at thaw). Garlic in oil: fridge 4 days, or freeze flat.",
-    "textAr": "اضرب الثوم مع الزيت والتوابل والملح لحد ما يبقى معجون؛ عصير الليمون مش فيه (بيتضاف وقت الفك). ثوم في زيت: التلاجة 4 أيام أو فريزر مسطّح."
+    "text": "Blend the garlic with the oil, spices and salt to a paste; the lemon juice is not in it (lamb: it goes in at thaw; fish: on the cooked fillets at the table). Garlic in oil: fridge 4 days, or freeze flat.",
+    "textAr": "اضرب الثوم مع الزيت والتوابل والملح لحد ما يبقى معجون؛ عصير الليمون مش فيه (الضاني: بيتضاف وقت الفك؛ السمك: على الفيليه المطبوخ على السفرة). ثوم في زيت: التلاجة 4 أيام أو فريزر مسطّح."
    },
    {
     "text": "Use it as the marinade; the herbs are added fresh at service.",
@@ -594,12 +601,12 @@
    "who": "either",
    "finishSteps": [
     {
-     "text": "At thaw: add 25 g lemon juice per 74 g of base to the bag, never before it is frozen.",
-     "textAr": "وقت الفك: ضيف 25 جم عصير ليمون لكل 74 جم قاعدة في الكيس، ومش قبل ما يتجمّد."
+     "text": "At thaw (lamb only): add 25 g lemon juice per 74 g of base to the bag, never before it is frozen; fish gets its lemon at the table.",
+     "textAr": "وقت الفك (للضاني بس): ضيف 25 جم عصير ليمون لكل 74 جم قاعدة في الكيس، ومش قبل ما يتجمّد؛ والسمك بياخد الليمون على السفرة."
     },
     {
-     "text": "Chop the cilantro and parsley fine and stir them into the part of the base you are using, for the spoon-over sauce.",
-     "textAr": "قطّع الكزبرة والبقدونس ناعم وقلّبهم في الكمية اللي هتستخدمها من القاعدة لصوص الفوق."
+     "text": "Chop 30 g cilantro and 30 g parsley very fine and stir them into the base (per 74 g of base), for the spoon-over sauce.",
+     "textAr": "قطّع 30 جم كزبرة و30 جم بقدونس ناعم جداً وقلّبهم في القاعدة (لكل 74 جم قاعدة) لصوص الفوق."
     }
    ],
    "container": "Glass jar with lid",
@@ -613,21 +620,24 @@
     "ingredientId": "ing-lemon-juice",
     "name": "Lemon juice",
     "qty": 25,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "عصير ليمون"
    },
    {
     "ingredientId": "ing-cilantro",
     "name": "Cilantro (kosbara)",
     "qty": 30,
     "unit": "g",
-    "note": "finely chopped"
+    "note": "finely chopped",
+    "nameAr": "كزبرة خضراء"
    },
    {
     "ingredientId": "ing-parsley",
     "name": "Parsley (flat-leaf)",
     "qty": 30,
     "unit": "g",
-    "note": "finely chopped"
+    "note": "finely chopped",
+    "nameAr": "بقدونس"
    }
   ]
  },
@@ -802,14 +812,16 @@
     "name": "Mint",
     "qty": 14,
     "unit": "g",
-    "note": "chopped"
+    "note": "chopped",
+    "nameAr": "نعناع"
    },
    {
     "ingredientId": "ing-cilantro",
     "name": "Cilantro (kosbara)",
     "qty": 18,
     "unit": "g",
-    "note": "chopped"
+    "note": "chopped",
+    "nameAr": "كزبرة خضراء"
    }
   ]
  },
@@ -1682,14 +1694,14 @@
     "textAr": "اضربها مع الثوم والتوابل والزيت والملح."
    },
    {
-    "text": "Store under a layer of oil.",
-    "textAr": "احفظها تحت طبقة زيت."
+    "text": "Store under a layer of oil in the fridge (4 days) or freeze in small cubes.",
+    "textAr": "احفظها تحت طبقة زيت في التلاجة (4 أيام) أو جمّدها مكعبات صغيرة."
    }
   ],
-  "keepsDays": 14,
-  "freezable": false,
+  "keepsDays": 4,
+  "freezable": true,
   "heat": 3,
-  "notes": "Fridge 14 days under a layer of oil; 5–10 g on the side.",
+  "notes": "Garlic in oil: fridge 4 days under a layer of oil; freeze in ice-cube portions for longer. 5–10 g on the side.",
   "prep": {
    "activeMin": 10,
    "passiveMin": 20,
@@ -1699,7 +1711,7 @@
    "container": "Glass jar with lid",
    "containerAr": "برطمان زجاج بغطا"
   },
-  "freezerDays": null,
+  "freezerDays": 90,
   "yieldUnit": "g",
   "yieldQty": 150,
   "finish": []
@@ -2069,26 +2081,30 @@
     "name": "Olive oil (extra virgin / light)",
     "qty": 24,
     "unit": "g",
-    "finisher": true
+    "finisher": true,
+    "nameAr": "زيت زيتون"
    },
    {
     "ingredientId": "ing-lemon-juice",
     "name": "Lemon juice",
     "qty": 30,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "عصير ليمون"
    },
    {
     "ingredientId": "ing-cumin",
     "name": "Cumin (ground)",
     "qty": 2,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "كمون"
    },
    {
     "ingredientId": "ing-parsley",
     "name": "Parsley (flat-leaf)",
     "qty": 10,
     "unit": "g",
-    "note": "chopped"
+    "note": "chopped",
+    "nameAr": "بقدونس"
    }
   ]
  },
@@ -2293,8 +2309,8 @@
     "textAr": "القدر البطيء 12 ساعة أو حلة الضغط ساعتين."
    },
    {
-    "text": "Strain; freeze in portions (6 months).",
-    "textAr": "صفّيه وجمّده في أكياس (6 شهور)."
+    "text": "Strain and freeze in bags (3 months).",
+    "textAr": "صفّيه وجمّده في أكياس (3 شهور)."
    }
   ],
   "keepsDays": 4,
@@ -2393,13 +2409,15 @@
     "name": "Olive oil (extra virgin / light)",
     "qty": 10,
     "unit": "g",
-    "finisher": true
+    "finisher": true,
+    "nameAr": "زيت زيتون"
    },
    {
     "ingredientId": "ing-smoked-paprika",
     "name": "Smoked paprika",
     "qty": 1,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "بابريكا مدخنة"
    }
   ]
  },
@@ -2581,28 +2599,32 @@
     "name": "Tomato",
     "qty": 350,
     "unit": "g",
-    "note": "diced"
+    "note": "diced",
+    "nameAr": "طماطم"
    },
    {
     "ingredientId": "ing-cucumber",
     "name": "Cucumber",
     "qty": 300,
     "unit": "g",
-    "note": "diced"
+    "note": "diced",
+    "nameAr": "خيار"
    },
    {
     "ingredientId": "ing-onion",
     "name": "White / yellow onion",
     "qty": 60,
     "unit": "g",
-    "note": "finely chopped"
+    "note": "finely chopped",
+    "nameAr": "بصل"
    },
    {
     "ingredientId": "ing-parsley",
     "name": "Parsley (flat-leaf)",
     "qty": 15,
     "unit": "g",
-    "note": "chopped"
+    "note": "chopped",
+    "nameAr": "بقدونس"
    }
   ]
  },
@@ -2671,21 +2693,24 @@
     "name": "Tomato",
     "qty": 300,
     "unit": "g",
-    "note": "sliced"
+    "note": "sliced",
+    "nameAr": "طماطم"
    },
    {
     "ingredientId": "ing-red-onion",
     "name": "Red onion",
     "qty": 40,
     "unit": "g",
-    "note": "thinly sliced"
+    "note": "thinly sliced",
+    "nameAr": "بصل أحمر"
    },
    {
     "ingredientId": "ing-parsley",
     "name": "Parsley (flat-leaf)",
     "qty": 10,
     "unit": "g",
-    "note": "chopped"
+    "note": "chopped",
+    "nameAr": "بقدونس"
    }
   ]
  },
@@ -2739,12 +2764,6 @@
     "unit": "g"
    },
    {
-    "ingredientId": "ing-lemon-juice",
-    "name": "Lemon juice",
-    "qty": 30,
-    "unit": "g"
-   },
-   {
     "ingredientId": "ing-lemon",
     "name": "Lemon zest",
     "unit": "to_taste",
@@ -2766,26 +2785,30 @@
   ],
   "steps": [
    {
-    "text": "Whisk everything; add the cubed chicken; fridge up to 40 h.",
-    "textAr": "اخفق كل حاجة وحط مكعبات الفراخ؛ في التلاجة لحد 40 ساعة."
+    "text": "Whisk everything except the lemon juice; coat the cubed chicken, bag it flat and freeze.",
+    "textAr": "اخفق كل حاجة ما عدا عصير الليمون؛ غطّي مكعبات الفراخ وكيّسها مسطّحة وجمّدها."
+   },
+   {
+    "text": "At thaw: add 30 g lemon juice to the bag; the chicken takes the lemon for up to 24 h, never longer.",
+    "textAr": "وقت الفك: ضيف 30 جم عصير ليمون للكيس؛ الفراخ تاخد الليمون لحد 24 ساعة، مش أكتر."
    }
   ],
   "keepsDays": 3,
-  "freezable": false,
+  "freezable": true,
   "heat": 1,
-  "notes": "Marinate the chicken in it up to 40 h in the fridge, never longer.",
+  "notes": "Frozen flat on the raw chicken; the 30 g lemon juice goes in at thaw, up to 24 h in the lemon, never longer.",
   "prep": {
    "activeMin": 8,
    "passiveMin": 0,
    "resource": "hands",
    "who": "either",
    "finishSteps": [],
-   "container": "Glass jar with lid",
-   "containerAr": "برطمان زجاج بغطا"
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
   },
-  "freezerDays": null,
+  "freezerDays": 60,
   "yieldUnit": "g",
-  "yieldQty": 190,
+  "yieldQty": 160,
   "finish": []
  },
  {
@@ -2859,42 +2882,48 @@
     "name": "Romaine lettuce",
     "qty": 250,
     "unit": "g",
-    "note": "torn"
+    "note": "torn",
+    "nameAr": "خس رومين"
    },
    {
     "ingredientId": "ing-tomato",
     "name": "Tomato",
     "qty": 250,
     "unit": "g",
-    "note": "diced"
+    "note": "diced",
+    "nameAr": "طماطم"
    },
    {
     "ingredientId": "ing-cucumber",
     "name": "Cucumber",
     "qty": 250,
     "unit": "g",
-    "note": "diced"
+    "note": "diced",
+    "nameAr": "خيار"
    },
    {
     "ingredientId": "ing-radish",
     "name": "Radish",
     "qty": 80,
     "unit": "g",
-    "note": "sliced"
+    "note": "sliced",
+    "nameAr": "فجل"
    },
    {
     "ingredientId": "ing-parsley",
     "name": "Parsley (flat-leaf)",
     "qty": 15,
     "unit": "g",
-    "note": "chopped"
+    "note": "chopped",
+    "nameAr": "بقدونس"
    },
    {
     "ingredientId": "ing-mint",
     "name": "Mint",
     "qty": 10,
     "unit": "g",
-    "note": "chopped"
+    "note": "chopped",
+    "nameAr": "نعناع"
    },
    {
     "ingredientId": "ing-pumpkin-seeds",
@@ -2902,7 +2931,8 @@
     "qty": 20,
     "unit": "g",
     "note": "toasted",
-    "finisher": true
+    "finisher": true,
+    "nameAr": "لب قرع"
    }
   ]
  },
@@ -3055,41 +3085,47 @@
     "name": "Romaine lettuce",
     "qty": 200,
     "unit": "g",
-    "note": "chopped"
+    "note": "chopped",
+    "nameAr": "خس رومين"
    },
    {
     "ingredientId": "ing-tomato",
     "name": "Tomato",
     "qty": 250,
     "unit": "g",
-    "note": "wedges"
+    "note": "wedges",
+    "nameAr": "طماطم"
    },
    {
     "ingredientId": "ing-cucumber",
     "name": "Cucumber",
     "qty": 200,
     "unit": "g",
-    "note": "sliced"
+    "note": "sliced",
+    "nameAr": "خيار"
    },
    {
     "ingredientId": "ing-bell-pepper",
     "name": "Bell pepper",
     "qty": 100,
     "unit": "g",
-    "note": "sliced"
+    "note": "sliced",
+    "nameAr": "فلفل رومي"
    },
    {
     "ingredientId": "ing-red-onion",
     "name": "Red onion",
     "qty": 40,
     "unit": "g",
-    "note": "thin"
+    "note": "thin",
+    "nameAr": "بصل أحمر"
    },
    {
     "ingredientId": "ing-olives-black",
     "name": "Black olives",
     "qty": 30,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "زيتون أسود"
    }
   ]
  },
@@ -3177,35 +3213,40 @@
     "name": "Tomato",
     "qty": 300,
     "unit": "g",
-    "note": "finely diced"
+    "note": "finely diced",
+    "nameAr": "طماطم"
    },
    {
     "ingredientId": "ing-bell-pepper",
     "name": "Bell pepper",
     "qty": 120,
     "unit": "g",
-    "note": "finely diced"
+    "note": "finely diced",
+    "nameAr": "فلفل رومي"
    },
    {
     "ingredientId": "ing-onion",
     "name": "White / yellow onion",
     "qty": 50,
     "unit": "g",
-    "note": "finely chopped"
+    "note": "finely chopped",
+    "nameAr": "بصل"
    },
    {
     "ingredientId": "ing-parsley",
     "name": "Parsley (flat-leaf)",
     "qty": 15,
     "unit": "g",
-    "note": "chopped"
+    "note": "chopped",
+    "nameAr": "بقدونس"
    },
    {
     "ingredientId": "ing-mint",
     "name": "Mint",
     "qty": 5,
     "unit": "g",
-    "note": "chopped"
+    "note": "chopped",
+    "nameAr": "نعناع"
    }
   ]
  },
@@ -3273,7 +3314,8 @@
     "name": "Parsley (flat-leaf)",
     "qty": 10,
     "unit": "g",
-    "note": "chopped"
+    "note": "chopped",
+    "nameAr": "بقدونس"
    }
   ]
  },
@@ -3333,7 +3375,8 @@
     "ingredientId": "ing-lemon-juice",
     "name": "Lemon juice",
     "qty": 10,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "عصير ليمون"
    }
   ]
  },
@@ -3742,12 +3785,6 @@
     "unit": "g"
    },
    {
-    "ingredientId": "ing-lemon-juice",
-    "name": "Lemon juice",
-    "qty": 30,
-    "unit": "g"
-   },
-   {
     "ingredientId": "ing-lemon",
     "name": "Lemon zest",
     "unit": "to_taste",
@@ -3786,26 +3823,30 @@
     "textAr": "فتّح الزعفران في مية سخنة."
    },
    {
-    "text": "Mix with the rest; marinate the chicken; fridge up to 40 h.",
-    "textAr": "اخلطه مع الباقي وتبّل الفراخ؛ في التلاجة لحد 40 ساعة."
+    "text": "Mix with the rest (no lemon juice); coat the cubed chicken, bag it flat and freeze.",
+    "textAr": "اخلطه مع الباقي (من غير عصير ليمون)؛ غطّي مكعبات الفراخ وكيّسها مسطّحة وجمّدها."
+   },
+   {
+    "text": "At thaw: add 30 g lemon juice to the bag; the chicken takes the lemon for up to 24 h, never longer.",
+    "textAr": "وقت الفك: ضيف 30 جم عصير ليمون للكيس؛ الفراخ تاخد الليمون لحد 24 ساعة، مش أكتر."
    }
   ],
   "keepsDays": 3,
-  "freezable": false,
+  "freezable": true,
   "heat": 1,
-  "notes": null,
+  "notes": "Frozen flat on the raw chicken; the 30 g lemon juice goes in at thaw, up to 24 h in the lemon, never longer.",
   "prep": {
    "activeMin": 8,
    "passiveMin": 0,
    "resource": "hands",
    "who": "either",
    "finishSteps": [],
-   "container": "Glass jar with lid",
-   "containerAr": "برطمان زجاج بغطا"
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
   },
-  "freezerDays": null,
+  "freezerDays": 60,
   "yieldUnit": "g",
-  "yieldQty": 231,
+  "yieldQty": 201,
   "finish": []
  },
  {
@@ -3970,7 +4011,8 @@
     "name": "Cucumber",
     "qty": 400,
     "unit": "g",
-    "note": "salted and drained"
+    "note": "salted and drained",
+    "nameAr": "خيار"
    }
   ]
  },
@@ -4217,28 +4259,32 @@
     "name": "Cucumber",
     "qty": 300,
     "unit": "g",
-    "note": "diced"
+    "note": "diced",
+    "nameAr": "خيار"
    },
    {
     "ingredientId": "ing-tomato",
     "name": "Tomato",
     "qty": 300,
     "unit": "g",
-    "note": "diced"
+    "note": "diced",
+    "nameAr": "طماطم"
    },
    {
     "ingredientId": "ing-red-onion",
     "name": "Red onion",
     "qty": 60,
     "unit": "g",
-    "note": "diced"
+    "note": "diced",
+    "nameAr": "بصل أحمر"
    },
    {
     "ingredientId": "ing-cilantro",
     "name": "Cilantro (kosbara)",
     "qty": 10,
     "unit": "g",
-    "note": "chopped"
+    "note": "chopped",
+    "nameAr": "كزبرة خضراء"
    }
   ]
  },
@@ -4379,7 +4425,8 @@
     "name": "Cucumber",
     "qty": 400,
     "unit": "g",
-    "note": "paper-thin salted and drained"
+    "note": "paper-thin salted and drained",
+    "nameAr": "خيار"
    }
   ]
  },
@@ -4442,7 +4489,8 @@
     "name": "Spinach",
     "qty": 300,
     "unit": "g",
-    "note": "wilted"
+    "note": "wilted",
+    "nameAr": "سبانخ"
    }
   ]
  },
@@ -4578,21 +4626,24 @@
     "name": "Tomato",
     "qty": 350,
     "unit": "g",
-    "note": "diced"
+    "note": "diced",
+    "nameAr": "طماطم"
    },
    {
     "ingredientId": "ing-red-onion",
     "name": "Red onion",
     "qty": 80,
     "unit": "g",
-    "note": "diced"
+    "note": "diced",
+    "nameAr": "بصل أحمر"
    },
    {
     "ingredientId": "ing-cilantro",
     "name": "Cilantro (kosbara)",
     "qty": 20,
     "unit": "g",
-    "note": "chopped"
+    "note": "chopped",
+    "nameAr": "كزبرة خضراء"
    }
   ]
  },
@@ -4677,7 +4728,8 @@
     "name": "Garlic",
     "qty": 3,
     "unit": "g",
-    "note": "grated"
+    "note": "grated",
+    "nameAr": "ثوم"
    }
   ]
  },
@@ -5019,7 +5071,8 @@
     "name": "Parsley (flat-leaf)",
     "qty": 30,
     "unit": "g",
-    "note": "finely chopped"
+    "note": "finely chopped",
+    "nameAr": "بقدونس"
    }
   ]
  },
@@ -5109,19 +5162,22 @@
     "ingredientId": "ing-lemon-juice",
     "name": "Lemon juice",
     "qty": 40,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "عصير ليمون"
    },
    {
     "ingredientId": "ing-cilantro",
     "name": "Cilantro (kosbara)",
     "qty": 40,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "كزبرة خضراء"
    },
    {
     "ingredientId": "ing-parsley",
     "name": "Parsley (flat-leaf)",
     "qty": 20,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "بقدونس"
    }
   ]
  },
@@ -5195,13 +5251,15 @@
     "ingredientId": "ing-parsley",
     "name": "Parsley (flat-leaf)",
     "qty": 25,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "بقدونس"
    },
    {
     "ingredientId": "ing-cilantro",
     "name": "Cilantro (kosbara)",
     "qty": 15,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "كزبرة خضراء"
    }
   ]
  },
@@ -5683,14 +5741,16 @@
     "name": "Parsley (flat-leaf)",
     "qty": 20,
     "unit": "g",
-    "note": "chopped"
+    "note": "chopped",
+    "nameAr": "بقدونس"
    },
    {
     "ingredientId": "ing-mint",
     "name": "Mint",
     "qty": 5,
     "unit": "g",
-    "note": "chopped"
+    "note": "chopped",
+    "nameAr": "نعناع"
    }
   ]
  },
@@ -6118,19 +6178,22 @@
     "name": "Red onion",
     "qty": 40,
     "unit": "g",
-    "note": "thinly sliced"
+    "note": "thinly sliced",
+    "nameAr": "بصل أحمر"
    },
    {
     "ingredientId": "ing-mint",
     "name": "Mint",
     "qty": 10,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "نعناع"
    },
    {
     "ingredientId": "ing-cilantro",
     "name": "Cilantro (kosbara)",
     "qty": 10,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "كزبرة خضراء"
    }
   ]
  },
@@ -6160,12 +6223,6 @@
     "finisher": true
    },
    {
-    "ingredientId": "ing-lemon-juice",
-    "name": "Lemon juice",
-    "qty": 40,
-    "unit": "g"
-   },
-   {
     "ingredientId": "ing-black-pepper",
     "name": "Black pepper",
     "qty": 2,
@@ -6180,26 +6237,30 @@
   ],
   "steps": [
    {
-    "text": "Whisk everything. Chicken marinates 12-48 h in the fridge. Base keeps 3 days.",
-    "textAr": "اخفق كل حاجة. الفراخ بتتتبّل من 12 لـ 48 ساعة في التلاجة. القاعدة بتعيش 3 أيام."
+    "text": "Whisk everything except the lemon juice; coat the chicken, bag it flat and freeze. Base keeps 3 days.",
+    "textAr": "اخفق كل حاجة ما عدا عصير الليمون؛ غطّي الفراخ وكيّسها مسطّحة وجمّدها. القاعدة بتعيش 3 أيام."
+   },
+   {
+    "text": "At thaw: add 40 g lemon juice to the bag; the chicken takes the lemon for up to 24 h, never longer.",
+    "textAr": "وقت الفك: ضيف 40 جم عصير ليمون للكيس؛ الفراخ تاخد الليمون لحد 24 ساعة، مش أكتر."
    }
   ],
   "keepsDays": 3,
-  "freezable": false,
+  "freezable": true,
   "heat": 0,
-  "notes": null,
+  "notes": "Frozen flat on the raw chicken; the 40 g lemon juice goes in at thaw, up to 24 h in the lemon, never longer.",
   "prep": {
    "activeMin": 8,
    "passiveMin": 0,
    "resource": "hands",
    "who": "either",
    "finishSteps": [],
-   "container": "Glass jar with lid",
-   "containerAr": "برطمان زجاج بغطا"
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
   },
-  "freezerDays": null,
+  "freezerDays": 60,
   "yieldUnit": "g",
-  "yieldQty": 200,
+  "yieldQty": 159,
   "finish": []
  },
  {
@@ -6266,11 +6327,11 @@
   ],
   "steps": [
    {
-    "text": "Mix everything except the vinegar to a thick paste; it coats chicken thighs or beef cubes (Turkish tavuk sis, Peruvian anticuchos). Keeps 7 days. Freeze it on the meat and add the vinegar at thaw.",
-    "textAr": "اخلط كل حاجة ما عدا الخل معجون تقيل؛ بيتحط على الفراخ أو مكعبات اللحمة (تافوك شيش تركي، أنتيكوتشو بيرو). بيعيش 7 أيام. جمّده على اللحمة وضيف الخل وقت الفك."
+    "text": "Mix everything except the vinegar to a thick paste; it coats chicken thighs or beef cubes (Turkish tavuk sis, Peruvian anticuchos). Garlic in oil: 4 days in the fridge, or freeze it flat on the meat and add the vinegar at thaw.",
+    "textAr": "اخلط كل حاجة ما عدا الخل معجون تقيل؛ بيتحط على الفراخ أو مكعبات اللحمة (تافوك شيش تركي، أنتيكوتشو بيرو). ثوم في زيت: بيعيش 4 أيام في التلاجة، أو جمّده مسطّح على اللحمة وضيف الخل وقت الفك."
    }
   ],
-  "keepsDays": 7,
+  "keepsDays": 4,
   "freezable": true,
   "heat": 3,
   "notes": null,
@@ -6296,7 +6357,8 @@
     "ingredientId": "ing-apple-cider-vinegar",
     "name": "Apple cider vinegar",
     "qty": 15,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "خل تفاح"
    }
   ]
  },
@@ -6358,8 +6420,8 @@
   ],
   "steps": [
    {
-    "text": "Whisk the spices, garlic, oil and salt to a paste; the orange, lime and vinegar go in at thaw. Chicken thighs 4-12 h in the full marinade; steak 2-4 h only (acid turns beef mushy). Base keeps 3 days.",
-    "textAr": "اخفق التوابل والثوم والزيت والملح معجون؛ البرتقال والليمون الأخضر والخل بيتضافوا وقت الفك. الفراخ من 4 لـ 12 ساعة في التتبيلة الكاملة؛ الستيك من ساعتين لـ 4 بس (الحمض بيفرّم اللحمة). القاعدة بتعيش 3 أيام."
+    "text": "Whisk the spices, garlic, oil and salt to a paste; the orange, lime and vinegar go in at thaw. Chicken thighs stay in the citrus up to 24 h, never longer. Base keeps 3 days.",
+    "textAr": "اخفق التوابل والثوم والزيت والملح معجون؛ البرتقال والليمون الأخضر والخل بيتضافوا وقت الفك. الفراخ تفضل في الحمضيات لحد 24 ساعة، مش أكتر. القاعدة بتعيش 3 أيام."
    }
   ],
   "keepsDays": 3,
@@ -6388,21 +6450,108 @@
     "ingredientId": "ing-orange-juice",
     "name": "Orange juice (fresh)",
     "qty": 50,
-    "unit": "ml"
+    "unit": "ml",
+    "nameAr": "عصير برتقال"
    },
    {
     "ingredientId": "ing-lime-juice",
     "name": "Lime juice",
     "qty": 30,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "عصير ليمون أخضر"
    },
    {
     "ingredientId": "ing-apple-cider-vinegar",
     "name": "Apple cider vinegar",
     "qty": 15,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "خل تفاح"
    }
   ]
+ },
+ {
+  "id": "cmp-citrus-steak-marinade",
+  "name": "Citrus asada steak paste",
+  "nameAr": "معجون أسادا للستيك (الحمضيات بعدين)",
+  "role": "marinade",
+  "ingredients": [
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 18,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 7,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes (pul biber / dried shatta)",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-dried-oregano",
+    "name": "Dried oregano",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 1,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-allspice",
+    "name": "Allspice (ground)",
+    "qty": 1.5,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 25,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 8,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk the spices, garlic, oil and salt to a paste; it freezes flat on the steaks. Base keeps 3 days.",
+    "textAr": "اخفق التوابل والثوم والزيت والملح معجون؛ بيتجمّد مسطّح على الستيك. القاعدة بتعيش 3 أيام."
+   },
+   {
+    "text": "On the cook day, 2-4 h before cooking, add 50 ml orange juice, 30 g lime juice and 15 g cider vinegar per 69 g of paste to the steaks; longer and the citrus turns the beef mushy.",
+    "textAr": "يوم الطبخ، قبل الطبخ بساعتين لـ 4، ضيف 50 مل عصير برتقال و30 جم عصير ليمون أخضر و15 جم خل تفاح لكل 69 جم معجون على الستيك؛ أكتر من كده والحمض بيفرّم اللحمة."
+   }
+  ],
+  "keepsDays": 3,
+  "freezable": true,
+  "heat": 2,
+  "notes": "Steak only: the citrus goes on 2-4 h before cooking (cook-day afternoon), never at thaw.",
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 0,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Freezer bag, laid flat",
+   "containerAr": "كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 60,
+  "yieldUnit": "g",
+  "yieldQty": 69,
+  "finish": []
  },
  {
   "id": "cmp-gai-yang-marinade",
@@ -6498,7 +6647,8 @@
     "ingredientId": "ing-lime-juice",
     "name": "Lime juice",
     "qty": 30,
-    "unit": "g"
+    "unit": "g",
+    "nameAr": "عصير ليمون أخضر"
    }
   ]
  },
@@ -6542,11 +6692,11 @@
   ],
   "steps": [
    {
-    "text": "Mix. Garlic in oil/soy: 7 days fridge or freeze.",
-    "textAr": "اخلط. ثوم في زيت وصويا: 7 أيام تلاجة أو فريزر."
+    "text": "Mix. Garlic in oil and soy: 4 days in the fridge, or freeze flat.",
+    "textAr": "اخلط. ثوم في زيت وصويا: 4 أيام في التلاجة أو جمّده مسطّح."
    }
   ],
-  "keepsDays": 7,
+  "keepsDays": 4,
   "freezable": true,
   "heat": 0,
   "notes": null,
@@ -6647,7 +6797,8 @@
     "ingredientId": "ing-pomegranate-juice",
     "name": "Pomegranate juice (unsweetened)",
     "qty": 100,
-    "unit": "ml"
+    "unit": "ml",
+    "nameAr": "عصير رمان"
    }
   ]
  },

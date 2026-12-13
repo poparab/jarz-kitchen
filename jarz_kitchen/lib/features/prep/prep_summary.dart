@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/clock.dart';
+import '../../core/data/settings_repo.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import 'prep_list.dart';
@@ -30,6 +31,9 @@ class PrepSummary {
   /// The session's day is already past (E17): nothing is prepped, its work moved to the next session.
   final bool past;
 
+  /// The late "today, catch-up" session (every session of the week is past, today is still in the week).
+  final bool catchUp;
+
   /// Ticked tasks of the saved session.
   final int doneCount;
 
@@ -43,6 +47,7 @@ class PrepSummary {
     this.doneBy,
     this.built = false,
     this.past = false,
+    this.catchUp = false,
     this.doneCount = 0,
     this.planChanged = false,
   });
@@ -52,7 +57,7 @@ class PrepSummary {
   /// "about 48 min" or, when waiting makes the session clearly longer, "about 48 min hands-on".
   bool get longerThanHands => makespanMin - handsMin > 10;
 
-  PrepSummary copyWith({bool? built, bool? past, int? doneCount, bool? planChanged}) => PrepSummary(
+  PrepSummary copyWith({bool? built, bool? past, bool? catchUp, int? doneCount, bool? planChanged}) => PrepSummary(
         taskCount: taskCount,
         handsMin: handsMin,
         makespanMin: makespanMin,
@@ -60,6 +65,7 @@ class PrepSummary {
         doneBy: doneBy,
         built: built ?? this.built,
         past: past ?? this.past,
+        catchUp: catchUp ?? this.catchUp,
         doneCount: doneCount ?? this.doneCount,
         planChanged: planChanged ?? this.planChanged,
       );
@@ -84,11 +90,11 @@ PrepSummary summarizeSession(List<ScheduledTask> tasks, {DateTime? start}) {
 
 /// Hands-on minutes of a schedule result that count against the session cap: Friday and Saturday are
 /// judged by the clock (makespan), mid-week by hands-on minutes ([midweekHandsCapMin]).
-int overrunOf(String kind, ScheduleResult r) => overrunMinOf(kind, summarizeSession(r.tasks));
+int overrunOf(String kind, ScheduleResult r, {int? capMin}) => overrunMinOf(kind, summarizeSession(r.tasks), capMin: capMin);
 
 /// Minutes a session runs over its window (Friday, Saturday: clock; mid-week: hands-on cap).
-int overrunMinOf(String kind, PrepSummary s) {
-  final window = sessionWindowMin(kind);
+int overrunMinOf(String kind, PrepSummary s, {int? capMin}) {
+  final window = kind == 'midweek' && capMin != null ? capMin : sessionWindowMin(kind);
   final used = kind == 'midweek' ? s.handsMin : s.makespanMin;
   return used > window ? used - window : 0;
 }
@@ -114,16 +120,17 @@ final prepSummaryProvider = StreamProvider.autoDispose.family<PrepSummary?, Prep
   final week = dateOnly(k.fridayOfWeek);
   final day = sessionDayOf(week, k.kind, midweek);
   ref.watch(prepPlanTickProvider(week));
-  final past = day.isBefore(today);
+  final catchUp = isCatchUpSession(week, k.kind, midweek, today);
+  final past = day.isBefore(today) && !catchUp;
   return (db.select(db.prepSessions)..where((s) => s.deleted.equals(false) & s.kind.equals(k.kind) & s.day.equals(day))).watchSingleOrNull().asyncMap((row) async {
     if (row != null) {
       final tasks = decodeList(row.timelineJson, ScheduledTask.fromJson);
       final done = decodeDone(row.doneJson);
-      final start = row.startAt ?? defaultStart(day, k.kind);
-      return summarizeSession(tasks, start: start).copyWith(past: past, doneCount: tasks.where((t) => done[t.key] ?? false).length);
+      final start = row.startAt ?? sessionStartFor(week, k.kind, midweek, today);
+      return summarizeSession(tasks, start: start).copyWith(past: past, catchUp: catchUp, doneCount: tasks.where((t) => done[t.key] ?? false).length);
     }
     final live = await repo.liveSession(week, k.kind);
-    return summarizeSession(live.result.tasks, start: defaultStart(day, k.kind)).copyWith(built: false, past: past);
+    return summarizeSession(live.result.tasks, start: sessionStartFor(week, k.kind, midweek, today)).copyWith(built: false, past: past, catchUp: catchUp);
   });
 });
 
@@ -136,7 +143,8 @@ final prepPlanChangedProvider = FutureProvider.autoDispose.family<bool, PrepSumm
   final day = sessionDayOf(week, k.kind, midweek);
   final row = await repo.sessionFor(day, k.kind);
   if (row == null) return false;
-  final saved = decodeList(row.timelineJson, ScheduledTask.fromJson).map((t) => t.key).toSet();
-  final live = (await repo.liveSession(week, k.kind)).result.tasks.map((t) => t.key).toSet();
-  return saved.length != live.length || !saved.containsAll(live);
+  // Only a real plan change counts: compare the fingerprint saved at build time with the plan now.
+  final saved = await getSetting(repo.db, prepFingerprintKey(row.id));
+  if (saved == null) return false;
+  return saved != await repo.planFingerprint(week);
 });

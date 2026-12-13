@@ -6,6 +6,7 @@ import '../../core/clock.dart';
 import '../../core/db/database.dart';
 import '../../core/l10n/fmt.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/l10n/person_names.dart' show personLabelById;
 import '../../core/rules/portions.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
@@ -25,6 +26,7 @@ import 'rules/plates.dart';
 import 'rules/protein_fix.dart';
 import 'swipe/swipe_repository.dart';
 import 'swipe/swipe_state.dart';
+import 'rules/fridge_life.dart';
 
 const _slots = ['breakfast', 'dinner', 'snack'];
 const _entryStatuses = ['planned', 'cooked', 'skipped', 'eaten_out'];
@@ -115,7 +117,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       weekEntries: entries,
       dishes: dishes,
       people: people,
-      allowed: (d) => !hasBlock(checkDish(d, people: people, ingredients: ing, components: comps)),
+      allowed: (d) => !hasBlock(checkDish(d, people: people, ingredients: ing, components: comps)) && fridgeLifeOk(d, i.day!),
     );
     if (fix == null) return IssueTile(i, note: noFixLeftText(context));
     final prevSnack = entries.where((e) => e.day == fix.day && e.slot == 'snack').firstOrNull?.dishId;
@@ -170,7 +172,8 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     String df(DateTime d) => fmtDate(context, 'd MMM', d);
     final todayDate = ref.watch(todayProvider);
     final isThisWeek = week == prepWeekStart(todayDate);
-    final days = [for (var i = 0; i < 7; i++) week.add(Duration(days: i))];
+    final isNextWeek = week == addDays(prepWeekStart(todayDate), 7);
+    final days = [for (var i = 0; i < 7; i++) addDays(week, i)];
 
     final narrow = MediaQuery.sizeOf(context).width < 600;
     final stamp = ref.watch(confirmStampProvider(week));
@@ -244,11 +247,11 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(context.tr('Plan', 'الخطة')),
-          Text('${df(week)} - ${df(week.add(const Duration(days: 6)))}${isThisWeek ? context.tr(' (this week)', ' (الأسبوع ده)') : ''}', style: Theme.of(context).textTheme.bodySmall),
+          Text('${df(week)} - ${df(addDays(week, 6))}${isThisWeek ? context.tr(' (this week)', ' (الأسبوع ده)') : (isNextWeek ? context.tr(' (next week)', ' (الأسبوع الجاي)') : '')}', style: Theme.of(context).textTheme.bodySmall),
         ]),
         actions: [
           IconButton(tooltip: context.tr('Previous week', 'الأسبوع اللي فات'), icon: const Icon(Icons.chevron_left), onPressed: () => ref.read(planWeekProvider.notifier).shift(-1)),
-          if (!isThisWeek) TextButton(onPressed: () => ref.read(planWeekProvider.notifier).set(prepWeekStart(todayDate)), child: Text(context.tr('This week', 'الأسبوع ده'))),
+          if (!isThisWeek) TextButton(onPressed: () => ref.read(planWeekProvider.notifier).set(prepWeekStart(todayDate)), child: Text(context.tr('Back to this week', 'ارجع للأسبوع ده'))),
           IconButton(tooltip: context.tr('Next week', 'الأسبوع الجاي'), icon: const Icon(Icons.chevron_right), onPressed: () => ref.read(planWeekProvider.notifier).shift(1)),
         ],
       ),
@@ -476,8 +479,11 @@ class _DayCard extends StatelessWidget {
     final himPerson = p('him'), herPerson = p('her');
     final himTotals = himPerson == null ? null : dayTotals(entries, dishById, himPerson);
     final herTotals = herPerson == null ? null : dayTotals(entries, dishById, herPerson);
-    final himK = himTotals?.kcal ?? 0, himP = himTotals?.proteinG ?? 0;
-    final herK = herTotals?.kcal ?? 0, herP = herTotals?.proteinG ?? 0;
+    final himJ = himPerson == null ? null : judgedProtein(entries, dishById, himPerson);
+    final herJ = herPerson == null ? null : judgedProtein(entries, dishById, herPerson);
+    final himK = himTotals?.kcal ?? 0, himP = himJ?.proteinG ?? 0;
+    final herK = herTotals?.kcal ?? 0, herP = herJ?.proteinG ?? 0;
+    final snackNote = (himJ?.reserveSnack ?? false) || (herJ?.reserveSnack ?? false);
     final himMax = himPerson?.kcalMax;
     final herUnder = herPerson == null ? null : kcalUnder(entries, dishById, herPerson);
     final himOver = himPerson == null ? null : kcalOver(entries, dishById, himPerson);
@@ -496,16 +502,16 @@ class _DayCard extends StatelessWidget {
               child: Wrap(spacing: 8, children: [
                 Text.rich(TextSpan(style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600), children: [
                   TextSpan(
-                      text: context.tr('Abdelrahman ${fmtInt(context, himK)} kcal', 'عبد الرحمن ${fmtInt(context, himK)} سعرة'),
+                      text: context.tr('${personLabelById(context, 'him')} ${fmtInt(context, himK)} kcal', '${personLabelById(context, 'him')} ${fmtInt(context, himK)} سعرة'),
                       style: TextStyle(color: himMax != null && himK > himMax ? AppColors.chili : AppColors.him)),
                   TextSpan(
-                      text: context.tr(' · ${fmtInt(context, himP)} g', ' · ${fmtInt(context, himP)} جم'),
+                      text: context.tr(' · ${fmtInt(context, himP)} g${snackNote ? ' (with a snack)' : ''}', ' · ${fmtInt(context, himP)} جم${snackNote ? ' (مع سناك)' : ''}'),
                       style: TextStyle(color: himShort != null ? AppColors.saffron : AppColors.him)),
                 ])),
                 Text.rich(TextSpan(style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600), children: [
-                  TextSpan(text: context.tr('Reem ${fmtInt(context, herK)} kcal', 'ريم ${fmtInt(context, herK)} سعرة'), style: const TextStyle(color: AppColors.her)),
+                  TextSpan(text: context.tr('${personLabelById(context, 'her')} ${fmtInt(context, herK)} kcal', '${personLabelById(context, 'her')} ${fmtInt(context, herK)} سعرة'), style: const TextStyle(color: AppColors.her)),
                   TextSpan(
-                      text: context.tr(' · ${fmtInt(context, herP)} g', ' · ${fmtInt(context, herP)} جم'),
+                      text: context.tr(' · ${fmtInt(context, herP)} g${snackNote ? ' (with a snack)' : ''}', ' · ${fmtInt(context, herP)} جم${snackNote ? ' (مع سناك)' : ''}'),
                       style: TextStyle(color: herShort != null ? AppColors.saffron : AppColors.her)),
                 ])),
               ]),
@@ -515,8 +521,8 @@ class _DayCard extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
                 context.tr(
-                  'Reem is about ${fmtInt(context, herUnder)} kcal under ${fmtInt(context, herPerson?.kcalMin ?? defaultHerKcalMin)}: add a snack or her carb side',
-                  'ريم ناقصها حوالي ${fmtInt(context, herUnder)} سعرة عن ${fmtInt(context, herPerson?.kcalMin ?? defaultHerKcalMin)}: زوّدي سناك أو النشويات بتاعتها',
+                  '${personLabelById(context, 'her')} is about ${fmtInt(context, herUnder)} kcal under ${fmtInt(context, herPerson?.kcalMin ?? defaultHerKcalMin)}: add a snack or her carb side',
+                  '${personLabelById(context, 'her')} ناقصها حوالي ${fmtInt(context, herUnder)} سعرة عن ${fmtInt(context, herPerson?.kcalMin ?? defaultHerKcalMin)}: زوّدي سناك أو النشويات بتاعتها',
                 ),
                 key: const ValueKey('her-kcal-hint'),
                 style: const TextStyle(fontSize: 12, color: AppColors.saffron),
@@ -527,8 +533,8 @@ class _DayCard extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
                 context.tr(
-                  'Abdelrahman is about ${fmtInt(context, himOver)} kcal over ${fmtInt(context, himMax ?? defaultHimKcalMax)}: go lighter on the finishers',
-                  'عبد الرحمن زايد حوالي ${fmtInt(context, himOver)} سعرة عن ${fmtInt(context, himMax ?? defaultHimKcalMax)}: خفف التشطيبات',
+                  '${personLabelById(context, 'him')} is about ${fmtInt(context, himOver)} kcal over ${fmtInt(context, himMax ?? defaultHimKcalMax)}: go lighter on the finishers',
+                  '${personLabelById(context, 'him')} زايد حوالي ${fmtInt(context, himOver)} سعرة عن ${fmtInt(context, himMax ?? defaultHimKcalMax)}: خفف التشطيبات',
                 ),
                 key: const ValueKey('him-kcal-note'),
                 style: const TextStyle(fontSize: 12, color: AppColors.saffron),
@@ -546,7 +552,7 @@ class _DayCard extends StatelessWidget {
               carbCount: allEntries.where((x) => x.slot == 'dinner' && x.carbDay && x.status != 'skipped').length,
               hasReheat: slot == 'dinner' &&
                   allEntries.any((r) =>
-                      r.slot == 'lunch' && isReheatEntry(r) && r.dishId == _entry('dinner')?.dishId && r.day == day.add(const Duration(days: 1))),
+                      r.slot == 'lunch' && isReheatEntry(r) && r.dishId == _entry('dinner')?.dishId && r.day == addDays(day, 1)),
             ),
         ]),
       ),

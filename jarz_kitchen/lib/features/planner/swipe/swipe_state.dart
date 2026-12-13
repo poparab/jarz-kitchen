@@ -220,6 +220,16 @@ class SwipeController extends Notifier<SwipeState> {
 
 final swipeControllerProvider = NotifierProvider<SwipeController, SwipeState>(SwipeController.new);
 
+/// The week the swipe planner opens on when none is given, and the one Today's "Plan next week" card names:
+/// the planning week of [today], moved on while a week is already confirmed (R2-U16).
+DateTime nextUnconfirmedWeek(DateTime today, bool Function(DateTime week) isConfirmed) {
+  var w = planningWeekStart(today);
+  for (var i = 0; i < 8 && isConfirmed(w); i++) {
+    w = addDays(w, 7);
+  }
+  return w;
+}
+
 /// Used by the planner screen to open the swipe flow on the viewed week.
 String swipeRoute(DateTime week) {
   final w = dateOnly(week);

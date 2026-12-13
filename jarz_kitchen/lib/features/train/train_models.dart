@@ -4,6 +4,7 @@ import 'dart:convert';
 import '../../core/db/database.dart';
 import '../../core/models/models.dart';
 import 'progression.dart';
+import '../../core/providers.dart' show addDays, daysBetweenDates;
 
 // Settings keys (all in the Settings key/value table).
 const kSettingEquipment = 'train.equipment';
@@ -207,7 +208,7 @@ class WeeklySummary {
 
 /// Summary for the 7 days starting at [weekStart] (Monday-based by caller choice).
 WeeklySummary summarizeWeek(DateTime weekStart, List<WorkoutSession> sessions, List<WorkoutSet> sets) {
-  final end = weekStart.add(const Duration(days: 7));
+  final end = addDays(weekStart, 7);
   final inWeek = sessions.where((s) => !s.deleted && s.endedAt != null && !s.startedAt.isBefore(weekStart) && s.startedAt.isBefore(end)).toList();
   final ids = {for (final s in inWeek) s.id};
   var minutes = 0;
@@ -293,7 +294,7 @@ int programMonthOf(DateTime start, DateTime now) {
 /// One clock for Today and Train (E6). [start] is the start of the first sprint (shared by both phones),
 /// so a new sprint never resets the training week.
 ProgramClock programClock(DateTime start, DateTime now) {
-  final diff = DateTime(now.year, now.month, now.day).difference(DateTime(start.year, start.month, start.day)).inDays;
+  final diff = daysBetweenDates(start, now);
   final day = diff < 0 ? 1 : diff + 1;
   final month = programMonthOf(start, now);
   return ProgramClock(day, (day - 1) ~/ 7 + 1, month, month <= 1 ? TrainPhase.home : TrainPhase.gymSwim);
@@ -302,7 +303,7 @@ ProgramClock programClock(DateTime start, DateTime now) {
 /// 1-based training week since [start] (first session). Week 1 if no start.
 int trainingWeek(DateTime? start, DateTime now) {
   if (start == null) return 1;
-  final d = DateTime(now.year, now.month, now.day).difference(DateTime(start.year, start.month, start.day)).inDays;
+  final d = daysBetweenDates(start, now);
   return d < 0 ? 1 : d ~/ 7 + 1;
 }
 
@@ -349,5 +350,5 @@ Set<String> loggedExerciseIds(List<WorkoutSession> sessions, List<WorkoutSet> se
 /// Monday 00:00 of the week containing [d].
 DateTime mondayOf(DateTime d) {
   final day = DateTime(d.year, d.month, d.day);
-  return day.subtract(Duration(days: day.weekday - 1));
+  return addDays(day, -(day.weekday - 1));
 }

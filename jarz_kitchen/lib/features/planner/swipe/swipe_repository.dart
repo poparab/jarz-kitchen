@@ -81,7 +81,7 @@ class SwipeRepository {
   Future<List<PlanEntry>> weekEntries(DateTime week) {
     final fri = dateOnly(week);
     return (db.select(db.planEntries)
-          ..where((t) => t.deleted.equals(false) & t.day.isBiggerOrEqualValue(fri) & t.day.isSmallerThanValue(fri.add(const Duration(days: 7)))))
+          ..where((t) => t.deleted.equals(false) & t.day.isBiggerOrEqualValue(fri) & t.day.isSmallerThanValue(addDays(fri, 7))))
         .get();
   }
 
@@ -122,7 +122,7 @@ class SwipeRepository {
       Future<void> put(String slot, Map<DateTime, String> m) async {
         for (final e in m.entries) {
           final day = dateOnly(e.key);
-          if (day.isBefore(fri) || !day.isBefore(fri.add(const Duration(days: 7)))) continue;
+          if (day.isBefore(fri) || !day.isBefore(addDays(fri, 7))) continue;
           if (past.contains(day) || stay.contains('${_ymd(day)}|$slot')) continue;
           await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(
                 id: newId(),
@@ -241,7 +241,10 @@ class SwipeRepository {
     final prep = PrepRepository(db);
     final midweek = await prep.midweekIndex();
     final built = <String>[], kept = <String>[];
+    final today = planClock();
     for (final kind in const ['friday', 'saturday', 'midweek']) {
+      // A session whose day is past is not built live: the next session carries its work (catch-up).
+      if (!isLiveSession(fri, kind, midweek, today)) continue;
       final s = await prep.sessionFor(sessionDayOf(fri, kind, midweek), kind);
       if (s != null && _started(s)) {
         kept.add(kind);

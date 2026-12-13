@@ -2,6 +2,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/clock.dart';
 import '../../core/data/settings_repo.dart';
 import '../../core/db/database.dart';
 import '../../core/sync/done_merge.dart';
@@ -48,6 +49,31 @@ String? nextSessionKind(DateTime weekStart, int midweekIdx, DateTime today) {
   return null;
 }
 
+bool _inWeek(DateTime weekStart, DateTime today) {
+  final w = dateOnly(weekStart);
+  final t = dateOnly(today);
+  return !t.isBefore(w) && t.isBefore(DateTime(w.year, w.month, w.day + 7));
+}
+
+/// The session that carries the work now: the first one not past; when every session of the week is past
+/// but today is still inside the week (first use or planning late in the week), the mid-week session runs
+/// late as "today, catch-up" so the remaining sauces always have somewhere to be made.
+String? effectiveNextKind(DateTime weekStart, int midweekIdx, DateTime today) =>
+    nextSessionKind(weekStart, midweekIdx, today) ?? (_inWeek(weekStart, today) ? 'midweek' : null);
+
+/// True when [kind] is the late "today, catch-up" session (see [effectiveNextKind]).
+bool isCatchUpSession(DateTime weekStart, String kind, int midweekIdx, DateTime today) =>
+    kind == 'midweek' && nextSessionKind(weekStart, midweekIdx, today) == null && _inWeek(weekStart, today);
+
+/// A session still worth building: its day is not past, or it is the late catch-up session.
+bool isLiveSession(DateTime weekStart, String kind, int midweekIdx, DateTime today) =>
+    !sessionDayOf(weekStart, kind, midweekIdx).isBefore(dateOnly(today)) || isCatchUpSession(weekStart, kind, midweekIdx, today);
+
+/// Start time of a session: its default start on its day, or this evening for the late catch-up session.
+DateTime sessionStartFor(DateTime weekStart, String kind, int midweekIdx, DateTime today) => isCatchUpSession(weekStart, kind, midweekIdx, today)
+    ? defaultStart(dateOnly(today), kind)
+    : defaultStart(sessionDayOf(weekStart, kind, midweekIdx), kind);
+
 /// Settings key holding the component-batch details (and flags) of one prep session.
 String miseSettingKey(String sessionId) => 'prep.mise.$sessionId';
 
@@ -90,7 +116,10 @@ final _doneQueue = SerialQueue();
 
 class PrepRepository {
   final AppDatabase db;
-  PrepRepository(this.db);
+
+  /// The clock a tick is stamped with (a bag is "packed" on the day its pack task is ticked).
+  final DateTime Function() clock;
+  PrepRepository(this.db, {DateTime Function()? clock}) : clock = clock ?? DateTime.now;
 
   /// Dishes planned in the prep week starting at [weekStart] (a Friday).
   Future<List<PlannedDish>> plannedForWeek(DateTime weekStart) async {
@@ -167,6 +196,27 @@ class PrepRepository {
     ).list;
   }
 
+  /// True when the week has at least one planned dish: an unplanned week gets no session (no phantom shop walk).
+  Future<bool> weekHasPlan(DateTime weekStart) async => (await plannedForWeek(weekStart)).isNotEmpty;
+
+  /// A fingerprint of what the plan means for prep: dish, day, slot, note and whether the entry is still
+  /// to be cooked (planned and cooked count the same; skipped and eaten out differ). The saved session
+  /// stores it; "Plan changed, rebuild?" shows only when it differs.
+  Future<String> planFingerprint(DateTime weekStart) async {
+    final from = dateOnly(weekStart);
+    final rows = await (db.select(db.planEntries)
+          ..where((e) => e.deleted.equals(false) & e.dishId.isNotNull() & e.day.isBiggerOrEqualValue(from.subtract(const Duration(days: 1))) & e.day.isSmallerThanValue(from.add(const Duration(days: 8)))))
+        .get();
+    final lines = [
+      for (final e in rows) '${dayStamp(e.day)}|${e.slot}|${e.dishId}|${e.status == 'skipped' || e.status == 'eaten_out' ? e.status : 'on'}|${e.note ?? ''}',
+    ]..sort();
+    var h = 0x811c9dc5;
+    for (final c in lines.join('\n').codeUnits) {
+      h = ((h ^ c) * 0x01000193) & 0xffffffff;
+    }
+    return h.toRadixString(16);
+  }
+
   Stream<PrepSession?> watchSession(DateTime day, String kind) =>
       (db.select(db.prepSessions)..where((s) => s.deleted.equals(false) & s.kind.equals(kind) & s.day.equals(dateOnly(day))))
           .watchSingleOrNull();
@@ -183,18 +233,19 @@ class PrepRepository {
     final mi = await midweekIndex();
     final day = sessionDayOf(week, kind, mi);
     final planned = await plannedForWeek(week);
-    final list = await computePrepList(week);
+    var list = await computePrepList(week);
     final today = dateOnly(now ?? DateTime.now());
     final order = [for (final k in sessionKinds) (k, sessionDayOf(week, k, mi))]..sort((a, b) => a.$2.compareTo(b.$2));
-    final next = order.where((e) => !e.$2.isBefore(today)).firstOrNull;
+    final carries = effectiveNextKind(week, mi, today) == kind;
     final past = <PastSession>[];
-    if (next != null && next.$1 == kind) {
+    if (carries) {
       for (final e in order) {
         if (!e.$2.isBefore(today) || e.$1 == kind) continue;
         final row = await sessionFor(e.$2, e.$1);
         final done = row == null ? const <String, bool>{} : decodeDone(row.doneJson);
         past.add(PastSession(e.$1, e.$2, doneKeys: {for (final x in done.entries) if (x.value) x.key}));
       }
+      list = await _withTopUps(week, list, mi, kind);
     }
     final merged = past.isEmpty ? list : withCatchUp(list, kind, past);
     final later = [for (final b in list.batches) if (b.role == 'marinade' && !b.atThaw && !b.frozen && b.session != 'friday') b];
@@ -209,6 +260,45 @@ class PrepRepository {
     return LiveSession(result, merged, planned, past);
   }
 
+  /// R2-M6: a component that was ticked (jars made) and whose need grew since (dinners added after the
+  /// prep) gets a top-up batch for the difference in the session that carries the work now. "Made" is what
+  /// is still in the week's own jars (what the cooked dinners did not use), so a dinner cooked from the jar
+  /// never counts as a shortfall.
+  Future<PrepList> _withTopUps(DateTime week, PrepList list, int mi, String target) async {
+    final rows = {
+      for (final k in sessionKinds) k: await sessionFor(sessionDayOf(week, k, mi), k),
+    };
+    if (rows.values.every((r) => r == null)) return list;
+    final ids = [for (final r in rows.values) if (r != null) r.id];
+    final jars = await (db.select(db.prepBatches)..where((t) => t.deleted.equals(false) & t.status.equals('active') & t.sessionId.isIn(ids))).get();
+    final done = {for (final e in rows.entries) e.key: e.value == null ? const <String, bool>{} : decodeDone(e.value!.doneJson)};
+    bool isDone(PlannedBatch b) {
+      final m = done[b.session] ?? const {};
+      if (m[b.taskKey] ?? false) return true;
+      if (!b.frozen) return false;
+      return list.batches.any((o) => !o.frozen && o.componentId == b.componentId && o.session == b.session && (m[o.taskKey] ?? false));
+    }
+
+    final extra = <PlannedBatch>[];
+    for (final b in list.batches) {
+      if (b.atThaw || b.isTopUp || !isDone(b)) continue;
+      var left = 0.0;
+      for (final j in jars) {
+        if (j.componentId != b.componentId) continue;
+        for (final sid in ids) {
+          if (j.id == 'pb-$sid-${b.key}' || j.id == 'pb-$sid-${b.key}$topUpSuffix') left += j.qtyLeft;
+        }
+      }
+      final diff = b.needQty - left;
+      final floor = (b.unit == 'g' || b.unit == 'ml') ? 5.0 : 0.5;
+      if (diff <= floor || diff < b.needQty * 0.1) continue;
+      final shelf = b.shelfDays(sessionDayOf(week, b.session, mi));
+      extra.add(b.topUp(diff, session: target, shelf: shelf));
+    }
+    if (extra.isEmpty) return list;
+    return PrepList([...list.batches, ...extra], list.flags, moved: list.moved, hints: list.hints);
+  }
+
   /// Runs the scheduler for the week's planned dishes, saves the session and sets reminders.
   Future<BuiltSession> buildAndSave({
     required DateTime weekStart,
@@ -218,13 +308,16 @@ class PrepRepository {
     bool reminders = true,
     DateTime? now,
   }) async {
-    final day = sessionDayOf(weekStart, kind, await midweekIndex());
+    final mi = await midweekIndex();
+    final day = sessionDayOf(weekStart, kind, mi);
     final live = await liveSession(weekStart, kind, now: now, burners: burners);
     final planned = live.planned;
     final mise = live.list;
     // The shop walk belongs to Friday only.
     final result = live.result;
-    final start = startAt ?? defaultStart(day, kind);
+    final today = dateOnly(now ?? DateTime.now());
+    // The late "today, catch-up" session starts this evening, not on its (past) day.
+    final start = startAt ?? (isCatchUpSession(dateOnly(weekStart), kind, mi, today) ? defaultStart(today, kind) : defaultStart(day, kind));
     final json = encodeList(result.tasks);
     final existing = await sessionFor(day, kind);
     final id = existing?.id ?? newId();
@@ -241,7 +334,8 @@ class PrepRepository {
     } else {
       await (db.update(db.prepSessions)..where((s) => s.id.equals(id))).write(PrepSessionsCompanion(
         timelineJson: Value(json),
-        doneJson: Value(freshDoneJson(DateTime.now())),
+        // A rebuild keeps the ticks of every task that is still in the new timeline.
+        doneJson: Value(_keptDoneJson(existing.doneJson, result.tasks.map((t) => t.key).toSet())),
         startAt: Value(start),
         updatedAt: Value(DateTime.now()),
       ));
@@ -250,6 +344,8 @@ class PrepRepository {
       await guardedReminderRun(() => schedulePrepReminders(startAt: start, kind: kind, planned: planned));
     }
     final row = (await sessionFor(day, kind))!;
+    final cap = midweekCapFor(planned, DateTime(day.year, day.month, day.day));
+    await setSetting(db, prepFingerprintKey(row.id), await planFingerprint(weekStart));
     await setSetting(
       db,
       miseSettingKey(row.id),
@@ -257,7 +353,8 @@ class PrepRepository {
         mise.forSession(kind),
         mise.flags,
         moved: [for (final m in mise.moved) if (m.from == kind || m.to == kind) m],
-        hints: overrunOf(kind, result) > 0 ? overrunHints(kind, result, mise, planned) : const [],
+        hints: overrunOf(kind, result, capMin: cap) > 0 ? overrunHints(kind, result, mise, planned) : const [],
+        capMin: kind == 'midweek' ? cap : null,
         atThaw: mise.atThawFor(kind),
       ).encode(),
     );
@@ -312,7 +409,7 @@ class PrepRepository {
     final pack = parsePackKey(key);
     if (pack != null) {
       if (done) {
-        final id = await createBagForPack(pack.dishId, pack.cookDay, packedOn: session.day);
+        final id = await createBagForPack(pack.dishId, pack.cookDay, packedOn: dateOnly(clock()));
         final bag = id == null ? null : await FreezerRepository(db).byId(id);
         return bag == null ? null : '${bag.label} (${bag.location})';
       } else {
@@ -334,7 +431,7 @@ class PrepRepository {
     // A component cooked once and split into a fridge and a freezer part is one task: it makes both jars.
     if (!b.frozen) {
       for (final o in snap.batches) {
-        if (o.frozen && o.componentId == b.componentId && o.session == b.session) await _syncOneBatch(session, o, done, now: now);
+        if (o.frozen && o.componentId == b.componentId && o.session == b.session && o.isTopUp == b.isTopUp) await _syncOneBatch(session, o, done, now: now);
       }
     }
   }
@@ -352,7 +449,10 @@ class PrepRepository {
         }
         return;
       }
-      final madeOn = dateOnly(now ?? DateTime.now());
+      // Never a second jar of what an earlier session of the same week already made (a catch-up list that
+      // still offers a ticked job): the same batch key in a sibling session counts as made.
+      if (await _madeInSiblingSession(session, batchKey, b.componentId)) return;
+      final madeOn = dateOnly(now ?? clock());
       await db.into(db.prepBatches).insert(PrepBatchesCompanion.insert(
             id: id,
             updatedAt: stamp,
@@ -370,6 +470,17 @@ class PrepRepository {
       await (db.update(db.prepBatches)..where((t) => t.id.equals(id)))
           .write(PrepBatchesCompanion(deleted: const Value(true), updatedAt: stamp));
     }
+  }
+
+  Future<bool> _madeInSiblingSession(PrepSession session, String batchKey, String componentId) async {
+    final week = prepWeekStart(session.day);
+    final sessions = await (db.select(db.prepSessions)
+          ..where((s) => s.deleted.equals(false) & s.day.isBiggerOrEqualValue(week) & s.day.isSmallerThanValue(DateTime(week.year, week.month, week.day + 7))))
+        .get();
+    final others = [for (final s in sessions) if (s.id != session.id) 'pb-${s.id}-$batchKey'];
+    if (others.isEmpty) return false;
+    final hit = await (db.select(db.prepBatches)..where((t) => t.id.isIn(others) & t.deleted.equals(false) & t.componentId.equals(componentId))).get();
+    return hit.isNotEmpty;
   }
 
   /// Creates (once) the bag for a packed dinner: Mon-Thu -> freezer, Sat/Sun -> fridge.
@@ -391,6 +502,7 @@ class PrepRepository {
       components: comps,
       cookDay: cookDay,
       sessionDay: packedOn,
+      ingredientNamesAr: await ingredientNamesAr(db),
     );
     final nb = buildBag(
       atThawOverride: atThawItemsNote(items),
@@ -417,6 +529,20 @@ class PrepRepository {
   }
 }
 
+/// Settings key of the plan fingerprint a session was built from.
+String prepFingerprintKey(String sessionId) => 'prep.fp.$sessionId';
+
+/// done_json of a rebuilt session: a reset marker plus the ticked tasks that are still in the timeline.
+String _keptDoneJson(String old, Set<String> keys) {
+  final now = DateTime.now().toUtc();
+  final kept = <String, DoneEntry>{doneResetKey: DoneEntry(true, now)};
+  for (final e in parseDoneEntries(old).entries) {
+    if (e.key == doneResetKey || !e.value.v || !keys.contains(e.key)) continue;
+    kept[e.key] = DoneEntry(true, now);
+  }
+  return encodeDoneEntries(kept);
+}
+
 /// Task key -> done flag. Reads both the timestamped and the old `{"key": true}` format.
 Map<String, bool> decodeDone(String json) => doneFlags(json);
 
@@ -426,4 +552,39 @@ final prepRepoProvider = Provider<PrepRepository>((ref) => PrepRepository(ref.wa
 final dishNamesProvider = StreamProvider<Map<String, String>>((ref) {
   final db = ref.watch(dbProvider);
   return db.select(db.dishes).watch().map((rows) => {for (final d in rows) d.id: d.name});
+});
+
+/// True when a "boil ... eggs" job was ticked in a prep session that is on or before [day] and at most 5 days
+/// earlier (boiled eggs keep about 5 days). Today shows "peel boiled eggs" only then.
+final boiledEggsMadeProvider = FutureProvider.autoDispose.family<bool, DateTime>((ref, day) async {
+  final db = ref.watch(dbProvider);
+  final d = dateOnly(day);
+  final rows = await (db.select(db.prepSessions)
+        ..where((s) => s.deleted.equals(false) & s.day.isSmallerOrEqualValue(d) & s.day.isBiggerOrEqualValue(d.subtract(const Duration(days: 5)))))
+      .get();
+  final re = RegExp(r'boil.*eggs?|eggs?.*boil', caseSensitive: false);
+  for (final r in rows) {
+    final done = decodeDone(r.doneJson);
+    for (final t in decodeList(r.timelineJson, ScheduledTask.fromJson)) {
+      if ((done[t.key] ?? false) && re.hasMatch(t.title)) return true;
+    }
+  }
+  return false;
+});
+
+/// True while the week still has a planned dinner today or later (so the late catch-up session is worth showing).
+final upcomingDinnersProvider = StreamProvider.autoDispose.family<bool, DateTime>((ref, week) {
+  final db = ref.watch(dbProvider);
+  final today = ref.watch(todayProvider);
+  final from = dateOnly(week);
+  return (db.select(db.planEntries)
+        ..where((e) =>
+            e.deleted.equals(false) &
+            e.slot.equals('dinner') &
+            e.dishId.isNotNull() &
+            e.status.equals('planned') &
+            e.day.isBiggerOrEqualValue(today) &
+            e.day.isSmallerThanValue(from.add(const Duration(days: 7)))))
+      .watch()
+      .map((rows) => rows.isNotEmpty);
 });

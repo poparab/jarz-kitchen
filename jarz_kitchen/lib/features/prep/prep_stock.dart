@@ -186,7 +186,9 @@ class PrepStockRepository {
     // The jars must be good on the day the dinner was cooked (not on the day someone ticked it).
     final taken = await consumeForDishNow(e.dishId!, scale: scale, now: now ?? e.day);
     final rec = ConsumeRecord(taken, bags);
-    if (!rec.isEmpty) await setSetting(db, consumedKey(e.id), rec.encode());
+    // Always written (an empty record too): "cooked, nothing used" must not look like "cooked on an older
+    // version" when it is undone, or a neighbour's bag would be given back.
+    await setSetting(db, consumedKey(e.id), rec.encode());
     return rec;
   }
 
@@ -195,7 +197,8 @@ class PrepStockRepository {
   Future<void> restoreForEntryNow(PlanEntry e) async {
     final raw = await getSetting(db, consumedKey(e.id));
     if (raw == null) {
-      if (e.slot == 'dinner' && e.dishId != null) await FreezerRepository(db).restoreForUncooked(e.dishId!, e.day);
+      // No record = cooked on an older version (or on another phone): only a bag with exactly this cook day.
+      if (e.slot == 'dinner' && e.dishId != null) await FreezerRepository(db).restoreForUncooked(e.dishId!, e.day, allowNear: false);
       return;
     }
     final rec = ConsumeRecord.decode(raw);

@@ -212,7 +212,7 @@ void main() {
       for (final (i, d) in [DateTime(2026, 12, 12), DateTime(2026, 12, 14)].indexed) {
         await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(id: 'pe$i', day: d, slot: 'dinner', dishId: const Value('dish-1')));
       }
-      final prep = PrepRepository(db);
+      final prep = PrepRepository(db, clock: () => DateTime(2026, 12, 11, 18));
       final built = await prep.buildAndSave(weekStart: fri, kind: 'friday', reminders: false);
       expect(built.result.tasks.where((t) => t.key.contains(':pack-')).length, 2);
       expect(built.row.startAt, DateTime(2026, 12, 11, 17));

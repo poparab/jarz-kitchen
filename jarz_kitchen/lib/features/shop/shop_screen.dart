@@ -15,6 +15,7 @@ import 'shop_aisles.dart';
 import 'shop_format.dart';
 import 'shop_repository.dart';
 import 'shopping_generator.dart';
+import '../../core/providers.dart' show addDays;
 
 class ShopScreen extends ConsumerStatefulWidget {
   const ShopScreen({super.key});
@@ -139,7 +140,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     final week = ref.watch(shopWeekProvider);
     final ui = ref.watch(shopUiProvider);
     final itemsAsync = ref.watch(shopItemsProvider(week));
-    final lastAsync = ref.watch(shopItemsProvider(week.subtract(const Duration(days: 7))));
+    final lastAsync = ref.watch(shopItemsProvider(addDays(week, -7)));
     final namesAr = _namesAr();
     _lookup = CategoryLookup(ref.watch(shopIngredientsProvider).value ?? const <Ingredient>[]);
 
@@ -306,7 +307,7 @@ class _Header extends ConsumerWidget {
           IconButton(
               tooltip: context.tr('Previous week', 'الأسبوع السابق'), onPressed: () => weekN.shift(-1), icon: const Icon(Icons.chevron_left)),
           Expanded(
-            child: Text('${fmtDate(context, 'EEE d MMM', week)} - ${fmtDate(context, 'EEE d MMM', week.add(const Duration(days: 6)))}',
+            child: Text('${fmtDate(context, 'EEE d MMM', week)} - ${fmtDate(context, 'EEE d MMM', addDays(week, 6))}',
                 textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
           ),
           IconButton(tooltip: context.tr('Next week', 'الأسبوع التالي'), onPressed: () => weekN.shift(1), icon: const Icon(Icons.chevron_right)),
