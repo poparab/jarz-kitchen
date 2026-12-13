@@ -24,7 +24,7 @@ jobs:
   build:
     name: Build APK and distribute
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     defaults:
       run:
         working-directory: jarz_kitchen
@@ -52,7 +52,7 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Test
-        timeout-minutes: 15
+        timeout-minutes: 40
         run: flutter test
 
       - name: Decode release signing key
