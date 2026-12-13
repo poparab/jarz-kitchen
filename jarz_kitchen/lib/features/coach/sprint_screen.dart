@@ -44,7 +44,7 @@ class SprintReviewScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final review = ref.watch(sprintReviewProvider(id));
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Sprint review', 'مراجعة السبرنت'))),
+      appBar: AppBar(leading: deepLinkBack(context, '/coach'), title: Text(context.tr('Sprint review', 'مراجعة السبرنت'))),
       body: review.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(context.tr('Could not build the review: $e', 'مقدرناش نعمل المراجعة: $e')))),
@@ -412,7 +412,7 @@ class _SprintFormScreenState extends ConsumerState<SprintFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Start next sprint', 'ابدأ السبرنت الجاي'))),
+      appBar: AppBar(leading: deepLinkBack(context, '/coach'), title: Text(context.tr('Start next sprint', 'ابدأ السبرنت الجاي'))),
       body: !_ready
           ? const Center(child: CircularProgressIndicator())
           : ListView(padding: const EdgeInsets.all(AppSpace.m), children: [

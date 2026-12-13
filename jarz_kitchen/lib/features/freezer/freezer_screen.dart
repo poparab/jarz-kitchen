@@ -13,6 +13,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/tap_guard.dart';
 import '../prep/prep_constants.dart';
 import '../prep/prep_stock.dart' show prepBatchesProvider, jarName, componentNamesProvider;
+import '../track/track_repository.dart' show dishesByIdProvider;
 import 'freezer_logic.dart';
 import 'freezer_repository.dart';
 import 'label_widgets.dart';
@@ -212,8 +213,13 @@ Color _expiryColor(Expiry e) {
   }
 }
 
-String _expiryText(BuildContext context, Expiry e, DateTime useBy) {
+String expiryChipText(BuildContext context, Expiry e, DateTime useBy, {DateTime? forDinner, DateTime? today}) {
   final d = fmtDate(context, 'EEE d MMM', useBy);
+  // R6-U4: a bag that is for a later dinner says what it is for, not "Use today" (Today says "Cook it tomorrow")
+  if (e == Expiry.today && forDinner != null && today != null && dateOnly(forDinner).isAfter(dateOnly(today))) {
+    final f = fmtDate(context, 'EEE', forDinner);
+    return context.tr('For $f dinner', 'لعشاء $f');
+  }
   switch (e) {
     case Expiry.ok:
     case Expiry.soon:
@@ -248,6 +254,12 @@ class _BagCardState extends ConsumerState<_BagCard> {
     final active = bagIsActive(bag);
     final today = ref.watch(todayProvider);
     final ar = context.isArabic ? ref.watch(bagArabicProvider(bag)).value : null;
+    // R6-U9: the Arabic title never waits for (or falls back to) the English label: it comes from the dish's Arabic name
+    // as soon as the dishes are loaded, so a re-labelled bag (after a swap) is Arabic at once.
+    final dishId = bag.dishId;
+    final dishMap = context.isArabic ? (ref.watch(dishesByIdProvider).value ?? const <String, Dish>{}) : const <String, Dish>{};
+    final dish = dishId == null ? null : dishMap[dishId];
+    final arTitle = ar?.title ?? bagTitleArabic(bag, dish);
     final exp = expiryOf(bag.useBy, today, location: bag.location);
     final inFreezer = bag.location == 'freezer' && bag.status == 'frozen';
     // A bag moved out of the freezer remembers the day it thawed (never refrozen, never an emergency buffer).
@@ -263,7 +275,7 @@ class _BagCardState extends ConsumerState<_BagCard> {
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.m),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(ar?.title ?? bag.label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          Text(arTitle ?? bag.label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           if (bag.cookDay != null)
             Padding(
               padding: const EdgeInsets.only(top: 2),
@@ -290,7 +302,7 @@ class _BagCardState extends ConsumerState<_BagCard> {
               Chip(
                 backgroundColor: _expiryColor(exp).withValues(alpha: 0.18),
                 side: BorderSide(color: _expiryColor(exp)),
-                label: Text(_expiryText(context, exp, bag.useBy!), style: TextStyle(color: _expiryColor(exp), fontWeight: FontWeight.w700)),
+                label: Text(expiryChipText(context, exp, bag.useBy!, forDinner: bag.cookDay, today: today), style: TextStyle(color: _expiryColor(exp), fontWeight: FontWeight.w700)),
               ),
             if (bag.emergencyBuffer && active)
               Chip(avatar: const Icon(Icons.shield, size: 18), label: Text(context.tr('Emergency buffer', 'احتياطي طوارئ'))),

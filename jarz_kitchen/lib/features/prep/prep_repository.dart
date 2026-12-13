@@ -366,6 +366,36 @@ class PrepRepository {
     int burners = 4,
     bool reminders = true,
     DateTime? now,
+    bool cascade = true,
+  }) async {
+    final built = await _buildOne(weekStart: weekStart, kind: kind, startAt: startAt, burners: burners, reminders: reminders, now: now);
+    if (!cascade) return built;
+    // R6-U1: the fit is one split of the whole week. A rebuilt session may move jobs to a later session (or pull
+    // them back), so every later, not-yet-started session that was already built is rebuilt too (ticks kept, own
+    // start time kept). Then each scheduled job is in exactly one saved session.
+    final mi = await midweekIndex();
+    final today = dateOnly(now ?? DateTime.now());
+    final week = dateOnly(weekStart);
+    final myDay = sessionDayOf(week, kind, mi);
+    final later = [for (final k in sessionKinds) if (k != kind && sessionDayOf(week, k, mi).isAfter(myDay)) k]
+      ..sort((a, b) => sessionDayOf(week, a, mi).compareTo(sessionDayOf(week, b, mi)));
+    for (final k in later) {
+      final d = sessionDayOf(week, k, mi);
+      if (d.isBefore(today)) continue;
+      final row = await sessionFor(d, k);
+      if (row == null) continue;
+      await _buildOne(weekStart: weekStart, kind: k, startAt: row.startAt, burners: burners, reminders: reminders, now: now);
+    }
+    return built;
+  }
+
+  Future<BuiltSession> _buildOne({
+    required DateTime weekStart,
+    required String kind,
+    DateTime? startAt,
+    int burners = 4,
+    bool reminders = true,
+    DateTime? now,
   }) async {
     final mi = await midweekIndex();
     final day = sessionDayOf(weekStart, kind, mi);
@@ -380,6 +410,8 @@ class PrepRepository {
     final json = encodeList(result.tasks);
     final existing = await sessionFor(day, kind);
     final id = existing?.id ?? newId();
+    // R6-U2: the fingerprint is saved BEFORE the row changes, so whoever reacts to the row write reads the new one.
+    await setSetting(db, prepFingerprintKey(id), await planFingerprint(weekStart));
     if (existing == null) {
       await db.into(db.prepSessions).insert(PrepSessionsCompanion.insert(
             id: id,
@@ -404,7 +436,6 @@ class PrepRepository {
     }
     final row = (await sessionFor(day, kind))!;
     final cap = midweekCapFor(planned, DateTime(day.year, day.month, day.day));
-    await setSetting(db, prepFingerprintKey(row.id), await planFingerprint(weekStart));
     await setSetting(
       db,
       miseSettingKey(row.id),

@@ -106,6 +106,7 @@ class CookRepository {
     final cookDay = dateOnly(day ?? DateTime.now());
     final card = serviceCardOf(dish, cookDay: cookDay, namesAr: await ingredientNamesAr(db));
     final finishes = <ComponentFinish>[];
+    final finishStepLines = <IngredientLine>[];
     final batches = <String, PrepBatch>{};
     if (!card.isEmpty) {
       final all = stock ??
@@ -130,6 +131,12 @@ class CookRepository {
         final steps = ComponentPrep.parse(c.prepJson).finishSteps;
         if (lines.isEmpty && steps.isEmpty) continue;
         finishes.add(ComponentFinish(c.id, c.name, c.nameAr, lines, steps));
+        // R6-U5: the component's own finishing lines (the salad's veg at the salad's amounts) are lines of a group of their own,
+        // so a step that dices and dresses the salad lists these and not the tray's or the grill's amounts.
+        for (final l in lines) {
+          finishStepLines.add(IngredientLine(
+              ingredientId: l.ingredientId, name: l.name, nameAr: l.nameAr, qty: l.qty, unit: l.unit, note: l.note, finisher: l.finisher, group: ref.role == 'salad' ? 'Salad' : c.name));
+        }
       }
     }
     final raw = expandDishLines(dish, byId);
@@ -142,7 +149,7 @@ class CookRepository {
         i: pullNeedFor(item: card.pull[i], dish: dish, components: mise, cookDay: cookDay, plannedOnCookDay: planned.isNotEmpty),
     };
     final thawItems = await atThawItemsForDish(db, dish, cookDay, components: mise);
-    return CookDish(dish, mergeIngredientLines(raw), stepLines: raw, card: card, finishes: finishes, batches: batches, needQty: needQtyByComponent(dish),
+    return CookDish(dish, mergeIngredientLines(raw), stepLines: [...raw, ...finishStepLines], card: card, finishes: finishes, batches: batches, needQty: needQtyByComponent(dish),
         atThaw: atThawItemsNote(thawItems), atThawAr: atThawItemsNote(thawItems, arabic: true), needs: needs);
   }
 

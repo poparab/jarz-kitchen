@@ -1,6 +1,7 @@
 // Pure sprint review: weight numbers per person and, for the weeks the app has data, dinners,
 // protein rhythm, ratings and training. Reuses [buildWeeklyReview] week by week. Unit-tested in
 // test/coach/sprint_review_test.dart.
+import '../library/library_repository.dart' show ratingScore;
 import '../../core/db/database.dart';
 import '../track/trend_math.dart';
 import 'sprint.dart';
@@ -143,7 +144,7 @@ class SprintReview {
   }
 }
 
-double _scoreOf(Rating r) => r.stars?.toDouble() ?? const {'keep': 4.0, 'tweak': 3.0, 'drop': 1.0}[r.verdict] ?? 3.0;
+double _scoreOf(Rating r) => ratingScore(r);
 
 SprintPersonStats _personStats(String person, Sprint sprint, DateTime today, List<WeighIn> all, double? profileStartKg, bool isFirst) {
   final t = _d(today);

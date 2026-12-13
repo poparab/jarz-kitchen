@@ -1,3 +1,4 @@
+import '../../core/nav.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,6 +34,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       if (mounted && context.isArabic && !ref.read(shopUiProvider).arabic) {
         ref.read(shopUiProvider.notifier).setArabic(true);
       }
+      // a plan edited since the list was built is picked up on opening, too
+      if (mounted) _autoRegenerate(onlyIfPlanChanged: true);
     });
   }
 
@@ -47,6 +50,22 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
         if (i.nameAr != null && i.nameAr!.isNotEmpty) ...{i.id: i.nameAr!, 'n:${normName(i.nameEn)}': i.nameAr!},
     };
   }
+
+  final _autoGuard = OnceGuard();
+
+  /// R6-P3: the plan changed while the list is open (or was changed before it was opened): bring the list in line.
+  /// Only a week that already has a list is touched; the result is said once in a snackbar.
+  Future<void> _autoRegenerate({bool onlyIfPlanChanged = false}) => _autoGuard.run(() async {
+        final week = ref.read(shopWeekProvider);
+        final repo = ref.read(shopRepositoryProvider);
+        final items = await repo.watchItems(week).first;
+        if (items.isEmpty || !mounted) return;
+        if (onlyIfPlanChanged && !await repo.planChangedSinceList(week)) return;
+        final r = await ref.read(shopRepositoryProvider).regenerate(week, includeBuffer: ref.read(shopUiProvider).buffer);
+        if (!mounted || (r.inserted == 0 && r.updated == 0 && r.removed == 0)) return;
+        _snack(context.tr('Shopping list updated from the plan: added ${r.inserted}, updated ${r.updated}, removed ${r.removed}',
+            'قائمة التسوق اتحدّثت من الخطة: إضافة ${r.inserted}، تحديث ${r.updated}، حذف ${r.removed}'));
+      });
 
   Future<void> _regenerate() async {
     final week = ref.read(shopWeekProvider);
@@ -139,6 +158,10 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
   Widget build(BuildContext context) {
     final week = ref.watch(shopWeekProvider);
     final ui = ref.watch(shopUiProvider);
+    ref.listen<AsyncValue<int>>(shopPlanTickProvider(week), (prev, next) {
+      final a = prev?.value, b = next.value;
+      if (a != null && b != null && a != b) _autoRegenerate();
+    });
     final itemsAsync = ref.watch(shopItemsProvider(week));
     final lastAsync = ref.watch(shopItemsProvider(addDays(week, -7)));
     final namesAr = _namesAr();
@@ -146,6 +169,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: deepLinkBack(context, '/plan'),
         title: Text(context.tr('Shopping', 'التسوق')),
         actions: [
           IconButton(
@@ -292,6 +316,11 @@ class _AddedAfterHeader {
   const _AddedAfterHeader();
 }
 
+/// The heading of the rest of a shop's list (no aisles) under the "added after shopping" group.
+class _RestHeader {
+  const _RestHeader();
+}
+
 class _Header extends ConsumerWidget {
   final DateTime week;
   final ShopUi ui;
@@ -413,7 +442,7 @@ class _ShopSection extends StatelessWidget {
           ? [
               for (final g in groupByAisle(rest, lookup)) ...[g.$1, ...g.$2],
             ]
-          : rest),
+          : [if (late.isNotEmpty && rest.isNotEmpty) const _RestHeader(), ...rest]),
     ];
     return Column(children: [
       Padding(
@@ -456,6 +485,14 @@ class _ShopSection extends StatelessWidget {
                       padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.m, AppSpace.m, AppSpace.m, AppSpace.xs),
                       child: Text(context.tr('ADDED AFTER SHOPPING', 'اتضاف بعد الشراء'),
                           style: theme.textTheme.labelLarge?.copyWith(color: AppColors.saffron, letterSpacing: 0.6, fontWeight: FontWeight.w800)),
+                    );
+                  }
+                  if (row is _RestHeader) {
+                    return Padding(
+                      key: const Key('shop-rest-heading'),
+                      padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.m, AppSpace.m, AppSpace.m, AppSpace.xs),
+                      child: Text(context.tr('THE REST OF THE LIST', 'باقي القائمة'),
+                          style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary, letterSpacing: 0.6, fontWeight: FontWeight.w800)),
                     );
                   }
                   if (row is Aisle) {

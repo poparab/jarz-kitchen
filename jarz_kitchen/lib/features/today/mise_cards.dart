@@ -70,8 +70,10 @@ String prepRouteFor(DateTime week) => '/prep?week=${week.year}-${week.month.toSt
 /// and a planned dinner is still ahead; a normal week (Friday and Tuesday done) shows nothing.
 bool showMidweekPrepCard({required bool onMidweekDay, required bool lateWindow, required PrepSummary? sum, required bool dinnersAhead}) {
   if (sum == null || sum.isEmpty || sum.past) return false;
+  // R6-U3: the same count as Friday's card and the Prep header: nothing left to do, no card.
+  if (sum.doneCount >= sum.taskCount) return false;
   if (onMidweekDay) return true;
-  return lateWindow && dinnersAhead && sum.doneCount < sum.taskCount;
+  return lateWindow && dinnersAhead;
 }
 
 class MidweekPrepCard extends ConsumerWidget {

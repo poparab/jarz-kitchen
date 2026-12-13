@@ -254,7 +254,7 @@ class _PeopleCard extends ConsumerWidget {
     final nameC = TextEditingController(text: _pName(context, p));
     final fib = TextEditingController(text: t(p.fiberMinG)), goal = TextEditingController(text: t(p.goalKg));
     final picked = decodeStrings(p.exclusionsJson).toSet();
-    final options = <String>[..._exclusionKeys, ...picked.where((k) => !_exclusionKeys.contains(k))];
+    final options = exclusionOptionsFor(p.id, picked);
     Widget num2(TextEditingController a, String la, TextEditingController b, String lb) => Row(children: [
           Expanded(child: TextField(controller: a, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: la))),
           const SizedBox(width: 12),
@@ -331,6 +331,22 @@ const _exclusionKeys = [
   'no_okra',
   'no_mushrooms',
 ];
+
+/// What both of them avoid (allergies, religion, the household's cabbage rule).
+const _commonExclusions = ['allergen:oats', 'allergen:quinoa', 'allergen:wheat_bran', 'allergen:bulgur', 'no_pork', 'no_alcohol', 'no_cabbage'];
+const _himExclusions = ['no_minced_chicken', 'no_salmon', 'dislike:mullet', 'dislike:canned_tuna', 'dislike:chicken_liver'];
+const _herExclusions = ['no_molokhia', 'no_okra', 'no_mushrooms'];
+
+/// The avoid chips of one person's targets dialog (R6-P3): the shared rules plus HIS OWN or HER OWN list, never the
+/// other person's. Anything already picked stays in the list so it can be un-ticked.
+List<String> exclusionOptionsFor(String personId, Set<String> picked) {
+  final own = switch (personId) {
+    'him' => [..._commonExclusions, ..._himExclusions],
+    'her' => [..._commonExclusions, ..._herExclusions],
+    _ => _exclusionKeys,
+  };
+  return [...own, ...picked.where((k) => !own.contains(k))];
+}
 
 const _exAr = {
   'oats': 'شوفان',

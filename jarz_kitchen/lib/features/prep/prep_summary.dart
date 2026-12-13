@@ -144,6 +144,14 @@ final prepSummaryProvider = StreamProvider.autoDispose.family<PrepSummary?, Prep
   });
 });
 
+/// Changes whenever the saved session row of [k] is written (built, rebuilt, ticked).
+final prepSessionStampProvider = StreamProvider.autoDispose.family<int, ({DateTime day, String kind})>((ref, k) {
+  final db = ref.watch(dbProvider);
+  return (db.select(db.prepSessions)..where((s) => s.deleted.equals(false) & s.kind.equals(k.kind) & s.day.equals(dateOnly(k.day))))
+      .watchSingleOrNull()
+      .map((r) => r == null ? 0 : Object.hash(r.id, r.updatedAt, r.timelineJson.length));
+});
+
 /// True when the live plan's session differs from the saved timeline (same task keys = unchanged).
 final prepPlanChangedProvider = FutureProvider.autoDispose.family<bool, PrepSummaryKey>((ref, k) async {
   final repo = ref.watch(prepRepoProvider);
@@ -151,6 +159,8 @@ final prepPlanChangedProvider = FutureProvider.autoDispose.family<bool, PrepSumm
   final week = dateOnly(k.fridayOfWeek);
   ref.watch(prepPlanTickProvider(week));
   final day = sessionDayOf(week, k.kind, midweek);
+  // R6-U2: a rebuild writes the session row (and the new fingerprint with it): re-check then, so the chip clears.
+  ref.watch(prepSessionStampProvider((day: day, kind: k.kind)));
   final row = await repo.sessionFor(day, k.kind);
   if (row == null) return false;
   // Only a real plan change counts: compare the fingerprint saved at build time with the plan now.

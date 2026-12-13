@@ -73,9 +73,11 @@ final appRouter = GoRouter(
         path: path,
         builder: (c, s) => SwipeScreen(week: DateTime.tryParse(s.uri.queryParameters['week'] ?? '')),
       ),
-    GoRoute(path: '/library', builder: (c, s) => const LibraryScreen()),
-    GoRoute(path: '/library/dish/:id', builder: (c, s) => DishDetailScreen(id: s.pathParameters['id']!)),
-    GoRoute(path: '/library/edit/:id', builder: (c, s) => DishEditScreen(id: s.pathParameters['id']!)),
+    // R5-U10: the Library pages are framed: opened by their address (a refresh) they get the bottom navigation, and their
+    // back arrow (deepLinkBack) leads to the Library instead of nowhere.
+    GoRoute(path: '/library', builder: (c, s) => const DeepLinkFrame(tab: 2, child: LibraryScreen())),
+    GoRoute(path: '/library/dish/:id', builder: (c, s) => DeepLinkFrame(tab: 2, child: DishDetailScreen(id: s.pathParameters['id']!))),
+    GoRoute(path: '/library/edit/:id', builder: (c, s) => DeepLinkFrame(tab: 2, child: DishEditScreen(id: s.pathParameters['id']!))),
     for (final path in const ['/plan/shopping', '/shop']) GoRoute(path: path, builder: (c, s) => const ShopScreen()),
     GoRoute(path: '/cook/:dishId', builder: (c, s) => CookModeScreen(dishId: s.pathParameters['dishId']!)),
     GoRoute(
@@ -95,8 +97,8 @@ final appRouter = GoRouter(
     ),
     GoRoute(path: '/discover', builder: (c, s) => const DiscoverScreen()),
     GoRoute(path: '/coach', builder: (c, s) => const CoachScreen()),
-    GoRoute(path: '/coach/sprint/:id', builder: (c, s) => SprintReviewScreen(id: s.pathParameters['id']!)),
-    GoRoute(path: '/coach/sprint-new', builder: (c, s) => SprintFormScreen(afterId: s.uri.queryParameters['after'])),
+    GoRoute(path: '/coach/sprint/:id', builder: (c, s) => DeepLinkFrame(tab: 4, child: SprintReviewScreen(id: s.pathParameters['id']!))),
+    GoRoute(path: '/coach/sprint-new', builder: (c, s) => DeepLinkFrame(tab: 4, child: SprintFormScreen(afterId: s.uri.queryParameters['after']))),
     GoRoute(path: '/settings', builder: (c, s) => const SettingsScreen()),
   ],
 );
@@ -112,13 +114,40 @@ class _Shell extends StatelessWidget {
       bottomNavigationBar: NavigationBar(
         selectedIndex: shell.currentIndex,
         onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-        destinations: [
-          NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today), label: context.tr('Today', 'اليوم')),
-          NavigationDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: context.tr('Plan', 'الخطة')),
-          NavigationDestination(icon: Icon(Icons.restaurant_outlined), selectedIcon: Icon(Icons.restaurant), label: context.tr('Kitchen', 'المطبخ')),
-          NavigationDestination(icon: Icon(Icons.fitness_center_outlined), selectedIcon: Icon(Icons.fitness_center), label: context.tr('Train', 'التمرين')),
-          NavigationDestination(icon: Icon(Icons.monitor_weight_outlined), selectedIcon: Icon(Icons.monitor_weight), label: context.tr('Track', 'المتابعة')),
-        ],
+        destinations: _tabDestinations(context),
+      ),
+    );
+  }
+}
+
+const _tabPaths = ['/', '/plan', '/kitchen', '/train', '/track'];
+
+List<NavigationDestination> _tabDestinations(BuildContext context) => [
+      NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today), label: context.tr('Today', 'اليوم')),
+      NavigationDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: context.tr('Plan', 'الخطة')),
+      NavigationDestination(icon: Icon(Icons.restaurant_outlined), selectedIcon: Icon(Icons.restaurant), label: context.tr('Kitchen', 'المطبخ')),
+      NavigationDestination(icon: Icon(Icons.fitness_center_outlined), selectedIcon: Icon(Icons.fitness_center), label: context.tr('Train', 'التمرين')),
+      NavigationDestination(icon: Icon(Icons.monitor_weight_outlined), selectedIcon: Icon(Icons.monitor_weight), label: context.tr('Track', 'المتابعة')),
+    ];
+
+/// A page that is normally pushed on top of a tab. When it is the only page (opened by its address after a refresh or
+/// from a copied link) it gets the bottom navigation of [tab], so the app is not a dead end (R5-U10); pushed from a
+/// tab it is shown as it is.
+class DeepLinkFrame extends StatelessWidget {
+  const DeepLinkFrame({super.key, required this.tab, required this.child});
+  final int tab;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (context.canPop()) return child;
+    return Scaffold(
+      body: child,
+      bottomNavigationBar: NavigationBar(
+        key: const Key('deep-link-nav'),
+        selectedIndex: tab,
+        onDestinationSelected: (i) => context.go(_tabPaths[i]),
+        destinations: _tabDestinations(context),
       ),
     );
   }

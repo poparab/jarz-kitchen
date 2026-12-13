@@ -365,6 +365,14 @@ const _proteinAr = {
   'eggs': 'بيض',
 };
 
+/// The Arabic title of a bag from its dish: "جمبري · <Arabic dish name>"; null without an Arabic dish name.
+String? bagTitleArabic(FreezerBag bag, Dish? dish) {
+  final name = (dish?.nameAr ?? '').trim();
+  if (name.isEmpty) return null;
+  final prot = proteinArabic(bag.protein ?? dish?.proteinType);
+  return [if (prot != null) prot, name].join(' · ');
+}
+
 String? proteinArabic(String? protein) => _proteinAr[(protein ?? '').toLowerCase()];
 
 final bagArabicProvider = FutureProvider.autoDispose.family<BagArabic, FreezerBag>((ref, bag) async {
@@ -372,9 +380,7 @@ final bagArabicProvider = FutureProvider.autoDispose.family<BagArabic, FreezerBa
   if (bag.dishId == null) return const BagArabic(null, null);
   final dish = await (db.select(db.dishes)..where((d) => d.id.equals(bag.dishId!))).getSingleOrNull();
   if (dish == null) return const BagArabic(null, null);
-  final name = (dish.nameAr ?? '').trim();
-  final prot = proteinArabic(bag.protein ?? dish.proteinType);
-  final title = name.isEmpty ? null : [if (prot != null) prot, name].join(' · ');
+  final title = bagTitleArabic(bag, dish);
   String? note;
   if (bag.cookDay != null && (bag.atThaw ?? '').isNotEmpty) {
     final items = await atThawItemsForDish(db, dish, bag.cookDay!);

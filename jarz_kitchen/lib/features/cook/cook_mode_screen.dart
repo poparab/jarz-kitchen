@@ -1,3 +1,4 @@
+import '../../core/nav.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -36,11 +37,11 @@ class CookModeScreen extends ConsumerWidget {
     final async = ref.watch(cookDishProvider(dishId));
     return async.when(
       skipLoadingOnReload: true,
-      loading: () => Scaffold(appBar: AppBar(title: Text(context.tr('Cook', 'الطبخ'))), body: const Center(child: CircularProgressIndicator())),
-      error: (e, _) => Scaffold(appBar: AppBar(title: Text(context.tr('Cook', 'الطبخ'))), body: Center(child: Text(context.tr('Could not load dish: $e', 'تعذر تحميل الطبق: $e')))),
+      loading: () => Scaffold(appBar: AppBar(leading: deepLinkBack(context, '/'), title: Text(context.tr('Cook', 'الطبخ'))), body: const Center(child: CircularProgressIndicator())),
+      error: (e, _) => Scaffold(appBar: AppBar(leading: deepLinkBack(context, '/'), title: Text(context.tr('Cook', 'الطبخ'))), body: Center(child: Text(context.tr('Could not load dish: $e', 'تعذر تحميل الطبق: $e')))),
       data: (cd) => cd == null
           ? Scaffold(
-              appBar: AppBar(title: Text(context.tr('Cook', 'الطبخ'))),
+              appBar: AppBar(leading: deepLinkBack(context, '/'), title: Text(context.tr('Cook', 'الطبخ'))),
               body: Center(child: Text(context.tr('This dish was not found.', 'الطبق ده مش موجود.'))),
             )
           : _CookBody(cd: cd),
@@ -216,6 +217,7 @@ class _CookBodyState extends ConsumerState<_CookBody> with SingleTickerProviderS
     final namesAr = _namesAr();
     return Scaffold(
       appBar: AppBar(
+        leading: deepLinkBack(context, '/'),
         title: Text(_dishName(context), overflow: TextOverflow.ellipsis),
         bottom: _tabBar(context),
         actions: [
@@ -299,18 +301,22 @@ class _CookBodyState extends ConsumerState<_CookBody> with SingleTickerProviderS
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSpace.s),
-                Expanded(
-                  flex: 2,
-                  child: SizedBox(
-                    height: 64,
-                    child: FilledButton.icon(
-                      onPressed: _page < _last ? () => _go(_page + 1) : null,
-                      icon: const Icon(Icons.arrow_forward),
-                      label: Text(_page == _last - 1 ? context.tr('Finish', 'إنهاء') : context.tr('Next', 'التالي'), style: const TextStyle(fontSize: 20)),
+                // R6-P3: on the Done page there is no next step: no inert button
+                if (_page < _last) ...[
+                  const SizedBox(width: AppSpace.s),
+                  Expanded(
+                    flex: 2,
+                    child: SizedBox(
+                      height: 64,
+                      child: FilledButton.icon(
+                        key: const Key('cook-next'),
+                        onPressed: () => _go(_page + 1),
+                        icon: const Icon(Icons.arrow_forward),
+                        label: Text(_page == _last - 1 ? context.tr('Finish', 'إنهاء') : context.tr('Next', 'التالي'), style: const TextStyle(fontSize: 20)),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ]),
             ),
           ),
@@ -352,7 +358,7 @@ class _StepPageState extends State<_StepPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final step = widget.step;
-    final matched = stepQuantityLines(step.text, widget.lines);
+    final matched = stepQuantityLines(step.text, widget.lines, stepTextAr: step.textAr);
     final done = step.tempC != null ? donenessFor(widget.dish) : null;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpace.m),

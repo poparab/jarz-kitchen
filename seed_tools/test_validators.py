@@ -207,6 +207,25 @@ class RuleFixtures(unittest.TestCase):
         dormant = dish(status='want_to_try', freezer={'freezable': True, 'labelNote': 'Poached chicken | 750 g | reheat steaming'})
         self.assertFalse(run(V.rule_label_note_ar, dishes=[dormant]))
 
+    def test_dish_text_ar_required_for_every_active_dish(self):
+        # R5-U9: summary and split note have an Arabic version without English words
+        d = dish(status='active', summary='Grill dinner. Buy: chicken 750 g.', splitNote='Him: two-thirds. Her: one-third.')
+        self.assertEqual(len(run(V.rule_dish_text_ar, dishes=[d])), 2)
+        d['summaryAr'] = 'عشا مشويات. الشراء: فراخ 750 جم.'
+        d['splitNoteAr'] = 'Him: ثلثين. هي: التلت.'
+        self.assertEqual(len(run(V.rule_dish_text_ar, dishes=[d])), 1)
+        d['splitNoteAr'] = 'هو: ثلثين. هي: التلت.'
+        self.assertFalse(run(V.rule_dish_text_ar, dishes=[d]))
+        d['ingredients'] = [line('Onion', 100, note='sliced')]
+        self.assertTrue(run(V.rule_dish_text_ar, dishes=[d]))
+        d['ingredients'][0]['noteAr'] = 'متقطّع شرايح'
+        self.assertFalse(run(V.rule_dish_text_ar, dishes=[d]))
+        self.assertFalse(run(V.rule_dish_text_ar, dishes=[dish(status='want_to_try', summary='x', splitNote='y')]))
+
+    def test_shared_library_label_notes_have_arabic(self):
+        d = dish(status='want_to_try', freezer={'freezable': True, 'labelNote': 'Whole cut, bag with salt only; thaw in fridge.'})
+        self.assertTrue(run(V.rule_label_note_ar, dishes=[d]))
+
     def test_arabic_spelling(self):
         self.assertTrue(run(V.rule_arabic_dish_spelling, dishes=[dish(nameAr='جوجه \u06a9باب')]))
         self.assertFalse(run(V.rule_arabic_dish_spelling, dishes=[dish(nameAr='جوجه كباب')]))

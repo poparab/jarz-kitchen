@@ -745,10 +745,10 @@ class _StepsWaterCard extends ConsumerWidget {
     final water = metrics.where((m) => dateOnly(m.day) == now).map((m) => m.waterL ?? 0).fold<double>(0, (a, b) => a + b);
     final color = personColor(person);
     final target = ref.watch(waterTargetProvider(person));
-    final targetTxt = fmtNum(target);
+    final targetTxt = fmtNum(target, places: 2);
     Future<void> editTarget() async {
       final r = await showKeypadSheet(context, title: context.tr('Daily water target', 'هدف المياه اليومي'), color: color, fields: [
-        KeypadField(label: context.tr('Litres', 'لتر'), unit: 'L', initial: target, min: 0.5, max: 8),
+        KeypadField(label: context.tr('Litres', 'لتر'), unit: 'L', initial: target, min: minWaterTargetL, max: 8, step: 0.25),
       ]);
       if (r == null || r[0] == null) return;
       await writeSetting(ref.read(dbProvider), waterTargetKey(person), r[0]!.toString());

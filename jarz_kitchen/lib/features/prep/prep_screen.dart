@@ -608,19 +608,25 @@ class _Summary extends StatelessWidget {
       case 'friday':
         return context.tr('$fridayStartText-$fridayEndText, $fridayWindowHoursText h', '$fridayStartText-$fridayEndText، $fridayWindowHoursText ساعة');
       case 'midweek':
-        return context.tr('$window min hands-on cap', 'حد أقصى $window دقيقة شغل');
+        return context.tr('hands-on cap $window min for both of you', 'حد الشغل $window دقيقة للاتنين');
       default:
         return context.tr('$saturdayWindowMin min', '$saturdayWindowMin دقيقة');
     }
   }
 
-  /// "About 48 min hands-on, done by 20:45" when waiting makes the session clearly longer, else "About 48 min".
+  /// Both of them have hands work in the session: the hands-on minutes are a SUM of two people (R5-U7).
+  bool get _bothWork =>
+      {for (final t in tasks) if (t.kind != 'passive' && !t.key.startsWith('session:shop') && (t.who == 'him' || t.who == 'her')) t.who}.length >= 2;
+
+  /// "About 48 min hands-on, done by 20:45": ONE hands-on figure; when it is the sum of both people's work it says
+  /// "for both of you", so it is never read against the clock window.
   String headline(BuildContext context) {
     final done = fmtTime(context, start.add(Duration(minutes: nums.makespanMin)));
     final hands = _dur(nums.handsMin, ar: context.isArabic);
-    return nums.longerThanHands
-        ? context.tr('About $hands hands-on, done by $done', 'حوالي $hands شغل، نخلص $done')
-        : context.tr('About $hands, done by $done', 'حوالي $hands، نخلص $done');
+    final both = _bothWork;
+    return both
+        ? context.tr('About $hands hands-on for both of you, done by $done', 'حوالي $hands شغل للاتنين مع بعض، نخلص $done')
+        : context.tr('About $hands hands-on, done by $done', 'حوالي $hands شغل، نخلص $done');
   }
 
   @override

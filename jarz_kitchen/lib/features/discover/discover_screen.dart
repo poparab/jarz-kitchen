@@ -1,3 +1,4 @@
+import '../../core/nav.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -25,6 +26,7 @@ class DiscoverScreen extends ConsumerWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
+          leading: deepLinkBack(context, '/kitchen'),
           title: Text(context.tr('Discover', 'اكتشف')),
           bottom: TabBar(tabs: [Tab(text: context.tr('Import', 'استيراد')), Tab(text: context.tr('Want to try', 'عايزين نجرب')), Tab(text: context.tr('Scout', 'استكشاف'))]),
         ),

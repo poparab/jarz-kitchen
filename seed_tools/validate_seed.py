@@ -64,6 +64,10 @@ def load():
     return data
 
 
+# R5-U9: Arabic summary / split note are stored inside the dish's service JSON by the seeder (no extra column, no sync schema change)
+SEED_ONLY_DISH_KEYS = {'summaryAr', 'splitNoteAr', 'carbSideAr'}
+
+
 def check_keys(fn, table, rows, cols):
     ids = set()
     for r in rows:
@@ -73,6 +77,8 @@ def check_keys(fn, table, rows, cols):
         ids.add(rid)
         for k, v in r.items():
             if k not in cols:
+                if table == 'Dishes' and k in SEED_ONLY_DISH_KEYS:
+                    continue
                 err('%s %s: key "%s" is not a column of %s' % (fn, rid, k, table))
                 continue
             c = cols[k]
@@ -107,7 +113,7 @@ def main():
     def check_lines(owner, lines, forbid):
         for l in lines:
             for k in l:
-                if k not in ('ingredientId', 'name', 'qty', 'unit', 'note', 'group', 'finisher', 'nameAr'):
+                if k not in ('ingredientId', 'name', 'qty', 'unit', 'note', 'noteAr', 'group', 'finisher', 'nameAr'):
                     err('%s: IngredientLine key %s' % (owner, k))
             if l.get('unit') not in LINE_UNITS:
                 err('%s: bad line unit %r (%s)' % (owner, l.get('unit'), l.get('name')))
@@ -165,7 +171,7 @@ def main():
                 err('%s: fire timer %r has no timerLabelAr' % (o, f['timerLabel']))
         if set(d['freezer']) - {'freezable', 'acidAtThaw', 'labelNote', 'labelNoteAr', 'keepsDaysFridge'}:
             err(o + ': bad freezer keys')
-        if set(d['safety']) - {'herTargetTempC', 'note', 'wholeCut', 'hisMinC', 'hisMaxC'}:
+        if set(d['safety']) - {'herTargetTempC', 'note', 'noteAr', 'wholeCut', 'hisMinC', 'hisMaxC'}:
             err(o + ': bad safety keys')
         if d['source'] == 'sprint01' and d['mealType'] == 'dinner' and d['kcalPerPortion'] is None:
             err(o + ': no nutrition')

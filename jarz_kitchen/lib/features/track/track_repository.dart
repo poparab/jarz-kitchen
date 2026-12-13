@@ -39,9 +39,12 @@ double defaultWaterTargetL(String person) => person == her ? 2.5 : 3.0;
 
 String waterTargetKey(String person) => 'water.target.$person';
 
+/// The lowest daily water target the keypad accepts (R6-P3): half a litre is not a target.
+const minWaterTargetL = 1.5;
+
 double parseWaterTargetL(String? raw, String person) {
   final v = double.tryParse((raw ?? '').trim());
-  return v != null && v >= 0.5 && v <= 8 ? v : defaultWaterTargetL(person);
+  return v != null && v >= minWaterTargetL && v <= 8 ? v : defaultWaterTargetL(person);
 }
 
 final waterTargetProvider = Provider.family<double, String>((ref, person) =>

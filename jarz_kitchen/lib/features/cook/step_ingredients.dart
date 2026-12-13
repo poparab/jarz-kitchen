@@ -47,6 +47,17 @@ String _normText(String t) => t
     .map(_stem)
     .join(' ');
 
+/// R6-U5: does the step name the recipe group [group] (already normalised)? Outright ("the chimichurri"), or by what
+/// the group is for: a salad group is named by "salad", "salata", "dress", "dressing" (and by their Arabic words).
+bool stepNamesGroup(String group, String hay) {
+  if (group.isEmpty) return false;
+  if (hay.contains(' $group ')) return true;
+  if (RegExp(r'salad|salata|سلطة|سلطه').hasMatch(group)) {
+    return RegExp(r' (salad|salata|dress|dressing|dresses|dressed) |سلطة|سلطه|صوص|تبّل|تبل').hasMatch(hay);
+  }
+  return false;
+}
+
 class _Hit {
   final IngredientLine line;
 
@@ -65,8 +76,8 @@ class _Hit {
 /// salad's red onion), only the one that belongs to what the step is about stays: the group most of
 /// the step's other ingredients belong to, else the group the step names, else the plainest name.
 /// A specific name ("red onion") is never reduced to its bare word.
-List<IngredientLine> matchStepIngredients(String stepText, List<IngredientLine> lines) {
-  final hay = ' ${_normText(stepText)} ';
+List<IngredientLine> matchStepIngredients(String stepText, List<IngredientLine> lines, {String? stepTextAr}) {
+  final hay = ' ${_normText(stepText)} ${_normText(stepTextAr ?? '')} ';
   final hits = <_Hit>[];
   for (final l in lines) {
     if (l.name.trim().isEmpty) continue;
@@ -105,7 +116,7 @@ List<IngredientLine> matchStepIngredients(String stepText, List<IngredientLine> 
       if (inTop.isNotEmpty) keep = inTop;
     }
     if (keep.length > 1) {
-      final named = keep.where((h) => h.group.isNotEmpty && hay.contains(' ${h.group} ')).toList();
+      final named = keep.where((h) => stepNamesGroup(h.group, hay)).toList();
       if (named.isNotEmpty) keep = named;
     }
     if ({for (final h in keep) lineKey(h.line)}.length > 1) {
@@ -127,9 +138,9 @@ String stepTextFor(CookStep step, {required bool arabic}) =>
 /// same ingredient in two groups (parsley for the kofta and for the salad) shows only the group the
 /// step names; when the step names neither, each card says its group, so nobody adds the salad's
 /// share to the kofta. Repeats within one group are merged.
-List<IngredientLine> stepQuantityLines(String stepText, List<IngredientLine> rawLines) {
-  final matched = [...matchStepIngredients(stepText, rawLines)];
-  final hay = ' ${_normText(stepText)} ';
+List<IngredientLine> stepQuantityLines(String stepText, List<IngredientLine> rawLines, {String? stepTextAr}) {
+  final matched = [...matchStepIngredients(stepText, rawLines, stepTextAr: stepTextAr)];
+  final hay = ' ${_normText(stepText)} ${_normText(stepTextAr ?? '')} ';
   // R4-U3: a step that works "the meat" / "the steaks" names the protein by its kind, not by the line's own name;
   // and a step that names a recipe group ("stir the chimichurri") needs every line of that group.
   if (RegExp(r' (meat|steaks?|beef|lamb|chicken|fish|fillets?|shrimp|protein|chops|kebabs?|kofta|wings|thighs?|skewers) ').hasMatch(hay)) {
@@ -154,8 +165,7 @@ List<IngredientLine> stepQuantityLines(String stepText, List<IngredientLine> raw
       continue;
     }
     final named = group.where((l) {
-      final g = _normText(l.group ?? '');
-      return g.isNotEmpty && hay.contains(' $g ');
+      return stepNamesGroup(_normText(l.group ?? ''), hay);
     }).toList();
     if (named.isNotEmpty) {
       out.addAll(mergeIngredientLines(named));

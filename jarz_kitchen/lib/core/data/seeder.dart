@@ -297,6 +297,15 @@ ComponentsCompanion _component(Map<String, dynamic> m) => ComponentsCompanion(
       prepJson: _j(m, 'prep'),
     );
 
+/// The dish's service JSON with its Arabic summary, split note and carb-side note folded in (R5-U9): the seed keeps them
+/// as dish keys, the database keeps them inside `serviceJson` (no extra column, no sync schema change).
+Value<String> _dishService(Map<String, dynamic> m) {
+  final extra = {for (final k in const ['summaryAr', 'splitNoteAr', 'carbSideAr']) if ((m[k] as String?)?.trim().isNotEmpty ?? false) k: m[k]};
+  if (extra.isEmpty) return _j(m, 'service');
+  final base = m['service'] is Map ? Map<String, dynamic>.from(m['service'] as Map) : <String, dynamic>{};
+  return Value(jsonEncode({...base, ...extra}));
+}
+
 DishesCompanion _dish(Map<String, dynamic> m) => DishesCompanion(
       id: Value(_req(m, 'id')),
       updatedAt: _updated(m),
@@ -330,7 +339,7 @@ DishesCompanion _dish(Map<String, dynamic> m) => DishesCompanion(
       photoUrl: _sn(m, 'photoUrl'),
       tagsJson: _j(m, 'tags'),
       tweakNotes: _sn(m, 'tweakNotes'),
-      serviceJson: _j(m, 'service'),
+      serviceJson: _dishService(m),
     );
 
 ExercisesCompanion _exercise(Map<String, dynamic> m) => ExercisesCompanion(

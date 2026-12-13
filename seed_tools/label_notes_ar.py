@@ -90,7 +90,20 @@ def _piece(p):
     return None
 
 
+# R5-U9: the notes the library dishes share (a library dish swapped into the plan gets a bag with this note)
+EXACT = {
+    'Acid (lemon/vinegar) added at thaw.': 'الحموضة (ليمون أو خل) بتتضاف وقت الفك.',
+    'Steak bagged with salt only; sauce separate.': 'الستيك في الكيس بملح بس؛ والصوص لوحده.',
+    'Whole cut, bag with salt only; thaw in fridge.': 'القطعة كاملة، في كيس بملح بس؛ تتفك في التلاجة.',
+    'Marinade without lime; add lime at thaw.': 'التتبيلة من غير ليمون أخضر؛ ضيف الليمون الأخضر وقت الفك.',
+    'Marinade freezes in.': 'التتبيلة بتتجمد مع اللحمة.',
+    'Cook fresh on prep night; no bag.': 'يتطبخ طازة ليلة التجهيز؛ من غير كيس.',
+}
+
+
 def translate(note):
+    if note in EXACT:
+        return EXACT[note]
     parts = [x for x in re.split(r' · | \| ', note)]
     out = [_piece(p) for p in parts]
     if any(o is None for o in out):
@@ -107,7 +120,7 @@ def apply(dishes):
         fz = d.get('freezer') or {}
         note = fz.get('labelNote')
         # R5-B5: every ACTIVE freezable dish has one (the validator requires it), templated or not
-        if not note or not (TEMPLATED.search(note) or (d.get('status') == 'active' and fz.get('freezable'))):
+        if not note or not (note in EXACT or TEMPLATED.search(note) or (d.get('status') == 'active' and fz.get('freezable'))):
             fz.pop('labelNoteAr', None)
             continue
         ar = translate(note)

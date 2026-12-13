@@ -47,7 +47,8 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
   @override
   Widget build(BuildContext context) {
     final review = ref.watch(weeklyReviewProvider(_week));
-    final ready = ref.watch(backendStatusProvider) == BackendStatus.ready;
+    final backend = ref.watch(backendControllerProvider);
+    final ready = backend.status == BackendStatus.ready;
     final history = ref.watch(coachHistoryProvider).value ?? const [];
     final fmt = DateFormat('d MMM', Localizations.localeOf(context).toLanguageTag());
     return Scaffold(
@@ -64,6 +65,7 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
           data: (r) => _ReviewCard(
             r: r,
             ready: ready,
+            backend: backend,
             asking: _asking,
             onSave: () async {
               await ref.read(coachRepositoryProvider).saveLocal(r);
@@ -106,10 +108,11 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
 }
 
 class _ReviewCard extends ConsumerWidget {
-  const _ReviewCard({required this.r, required this.ready, required this.asking, required this.onSave, required this.onAsk, required this.onSnack});
+  const _ReviewCard({required this.r, required this.ready, required this.backend, required this.asking, required this.onSave, required this.onAsk, required this.onSnack});
   final void Function(String) onSnack;
   final WeeklyReview r;
   final bool ready;
+  final BackendState backend;
   final bool asking;
   final VoidCallback onSave;
   final VoidCallback onAsk;
@@ -151,11 +154,11 @@ class _ReviewCard extends ConsumerWidget {
               ),
             ),
           ]),
-          if (!ready)
+          if (coachBackendHint(backend, arabic: context.isArabic) case final hint?)
             Padding(
               padding: const EdgeInsetsDirectional.only(top: 8),
               child: Row(children: [
-                Expanded(child: Text(context.tr('Connect backend in Settings to ask the AI coach.', 'اربط السيرفر من الإعدادات علشان تسأل المدرب الذكي.'))),
+                Expanded(child: Text(hint, key: const Key('coach-backend-hint'))),
                 TextButton(onPressed: () => context.push('/settings'), child: Text(context.tr('Settings', 'الإعدادات'))),
               ]),
             ),
@@ -233,4 +236,18 @@ class _SprintsSection extends ConsumerWidget {
         ),
     ]);
   }
+}
+
+
+/// What the Coach card says when the AI coach cannot be asked (R6-P3). Nothing while the connection is being checked
+/// or once it is ready; "connect" only when no backend is configured at all; a configured backend that is signed out or
+/// unreachable says so, never "Connect backend".
+String? coachBackendHint(BackendState s, {required bool arabic}) {
+  if (s.ready || s.checking) return null;
+  return switch (s.status) {
+    BackendStatus.notConfigured => arabic ? 'اربط السيرفر من الإعدادات علشان تسأل المدرب الذكي.' : 'Connect backend in Settings to ask the AI coach.',
+    BackendStatus.signedOut => arabic ? 'سجّل الدخول من الإعدادات علشان تسأل المدرب الذكي.' : 'Sign in from Settings to ask the AI coach.',
+    BackendStatus.error => arabic ? 'السيرفر مش بيرد دلوقتي. بص على الإعدادات.' : 'The server is not answering right now. Check Settings.',
+    BackendStatus.ready => null,
+  };
 }

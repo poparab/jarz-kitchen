@@ -1,3 +1,4 @@
+import '../../core/nav.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -34,6 +35,7 @@ class LibraryScreen extends ConsumerWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
+          leading: deepLinkBack(context, '/kitchen'),
           title: Text(context.tr('Library', 'المكتبة')),
           bottom: TabBar(tabs: [Tab(text: context.tr('Dishes', 'الأطباق')), Tab(text: context.tr('Components', 'المكونات الأساسية')), Tab(text: context.tr('Ingredients', 'المكونات'))]),
         ),

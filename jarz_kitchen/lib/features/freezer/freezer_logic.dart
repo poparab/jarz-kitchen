@@ -490,3 +490,20 @@ String? tomorrowProteinNote(DateTime tomorrow, Iterable<FreezerBag> bags, Set<St
 /// True when [bags] hold an active bag of [dishId] for the cook day [day] (a protein that was actually bought).
 bool hasBagFor(Iterable<FreezerBag> bags, String? dishId, DateTime day) =>
     bags.any((b) => !b.deleted && bagIsActive(b) && b.dishId == dishId && b.cookDay != null && _d(b.cookDay!) == _d(day));
+
+
+/// R6-U4: the active bag of [dishId] for the cook day [day] when it is STILL in the freezer (a swapped-in dinner
+/// whose bag was never moved). Null when there is no such bag.
+FreezerBag? frozenBagForDinner(Iterable<FreezerBag> bags, String? dishId, DateTime day) {
+  if (dishId == null) return null;
+  for (final b in bags) {
+    if (b.deleted || !bagIsActive(b) || b.dishId != dishId || b.cookDay == null || _d(b.cookDay!) != _d(day)) continue;
+    if (b.location == 'freezer' && b.status == 'frozen') return b;
+  }
+  return null;
+}
+
+/// What Today says about a dinner whose bag is still frozen: never "from the fridge".
+String stillFrozenNote({bool arabic = false}) => arabic
+    ? 'لسه متجمّد: فُكّه في مياه باردة حوالي 20 دقيقة، أو انقله للتلاجة دلوقتي.'
+    : 'Still frozen: thaw the bag in cold water for about 20 min, or move it to the fridge now.';

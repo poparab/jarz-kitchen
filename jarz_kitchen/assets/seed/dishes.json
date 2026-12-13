@@ -46,7 +46,8 @@
     "qty": 1700,
     "unit": "g",
     "note": "2 fish, 800–900 g each, cleaned, scaled and scored; no bran (ردة) coating",
-    "group": "Protein"
+    "group": "Protein",
+    "noteAr": "سمكتين، 800 لـ 900 جم للواحدة، متنضفة ومتقشرة ومشرّطة؛ من غير تغطية بالردة"
    },
    {
     "ingredientId": "ing-onion",
@@ -54,7 +55,8 @@
     "qty": 150,
     "unit": "g",
     "note": "sliced",
-    "group": "Tray bed"
+    "group": "Tray bed",
+    "noteAr": "متقطّع شرايح"
    },
    {
     "ingredientId": "ing-bell-pepper",
@@ -62,7 +64,8 @@
     "qty": 150,
     "unit": "g",
     "note": "sliced",
-    "group": "Tray bed"
+    "group": "Tray bed",
+    "noteAr": "متقطّع شرايح"
    },
    {
     "ingredientId": "ing-tomato",
@@ -70,7 +73,8 @@
     "qty": 150,
     "unit": "g",
     "note": "sliced",
-    "group": "Tray bed"
+    "group": "Tray bed",
+    "noteAr": "متقطّع شرايح"
    },
    {
     "ingredientId": "ing-lemon",
@@ -78,7 +82,8 @@
     "qty": 1,
     "unit": "pc",
     "note": "sliced",
-    "group": "Tray bed"
+    "group": "Tray bed",
+    "noteAr": "متقطّع شرايح"
    }
   ],
   "steps": [
@@ -127,11 +132,13 @@
   "freezer": {
    "freezable": false,
    "acidAtThaw": false,
-   "labelNote": "Cook fresh on prep night; no bag."
+   "labelNote": "Cook fresh on prep night; no bag.",
+   "labelNoteAr": "يتطبخ طازة ليلة التجهيز؛ من غير كيس."
   },
   "safety": {
    "note": "Fish to 63 °C at the thickest point, opaque and flaking, for both plates.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "noteAr": "السمك لحد 63 درجة عند أسمك نقطة، معتم ويتفتت، للطبقين."
   },
   "splitNote": "Him: 1 whole fish + a third of the second. Her: two-thirds of the second.",
   "carbSide": "Carb night option (him): 150 g cooked basmati with toasted cumin.",
@@ -229,7 +236,10 @@
    ],
    "herNote": "Her fillet from the thick part: 63 °C and opaque to the bone. Pull bones for her.",
    "herNoteAr": "الفيليه من الجزء السميك يوصل 63 درجة ويبقى معتم لحد العضم. شيل الشوك من طبقها."
-  }
+  },
+  "summaryAr": "ليلة التجهيز. الشراء: محل السمك: 2 دنيس، 800 لـ 900 جم للواحدة، متنضفة ومتقشرة ومشرّطة. من غير تغطية بالردة، الردة نخالة قمح.",
+  "splitNoteAr": "هو: سمكة كاملة + تلت السمكة التانية. هي: ثلثين السمكة التانية.",
+  "carbSideAr": "خيار ليلة النشويات (هو): 150 جم رز بسمتي مطبوخ مع كمون محمّص."
  },
  {
   "id": "dish-a2",
@@ -299,7 +309,8 @@
     "name": "Flaky salt",
     "unit": "to_taste",
     "note": "to finish",
-    "group": "Steak"
+    "group": "Steak",
+    "noteAr": "للتشطيب"
    },
    {
     "ingredientId": "ing-bell-pepper",
@@ -307,7 +318,8 @@
     "qty": 400,
     "unit": "g",
     "note": "thick strips",
-    "group": "Grilled veg"
+    "group": "Grilled veg",
+    "noteAr": "شرايح سميكة"
    },
    {
     "ingredientId": "ing-red-onion",
@@ -315,7 +327,8 @@
     "qty": 200,
     "unit": "g",
     "note": "wedges",
-    "group": "Grilled veg"
+    "group": "Grilled veg",
+    "noteAr": "حتت"
    },
    {
     "ingredientId": "ing-olive-oil",
@@ -423,7 +436,8 @@
    "herTargetTempC": 63,
    "wholeCut": true,
    "hisMinC": 54,
-   "hisMaxC": 56
+   "hisMaxC": 56,
+   "noteAr": "ميدالياته 54 لـ 56 درجة. ميدالياتها لحد 63 درجة وراحة 3 دقايق."
   },
   "splitNote": "Him: two-thirds of the medallions. Her: one-third.",
   "carbSide": "Carb night option (him): 200 g baby potatoes boiled Friday, smashed and air-fried 15 min.",
@@ -525,7 +539,10 @@
    ],
    "herNote": "Her medallions to 63 °C plus a 3 min rest; no pink centre.",
    "herNoteAr": "الميداليون يوصل 63 درجة ويرتاح 3 دقايق؛ من غير أي لون وردي في النص."
-  }
+  },
+  "summaryAr": "عشا ليلة الشيف. الشراء: الجزار: تندرلوين بقري 1.2 كجم زي ما بيتباع. خلّي الفرمة اللي بتطلع منه (حوالي 300 جم) لكباب أضنة أو فطار كفتة.",
+  "splitNoteAr": "هو: ثلثين الميداليات. هي: التلت.",
+  "carbSideAr": "خيار ليلة النشويات (هو): 200 جم بطاطس صغيرة مسلوقة يوم الجمعة، تتفعص وتتحمّر في القلاية الهوائية 15 دقيقة."
  },
  {
   "id": "dish-a3",
@@ -582,7 +599,8 @@
     "qty": 750,
     "unit": "g",
     "note": "cut for skewers",
-    "group": "Protein"
+    "group": "Protein",
+    "noteAr": "مقطّع للأسياخ"
    },
    {
     "ingredientId": "ing-tomato",
@@ -590,7 +608,8 @@
     "qty": 200,
     "unit": "g",
     "note": "halved",
-    "group": "Grill alongside"
+    "group": "Grill alongside",
+    "noteAr": "متقسّم نصين"
    },
    {
     "ingredientId": "ing-bell-pepper",
@@ -683,7 +702,8 @@
   },
   "safety": {
    "note": "Chicken to 74 °C.",
-   "herTargetTempC": 74
+   "herTargetTempC": 74,
+   "noteAr": "الفراخ لحد 74 درجة."
   },
   "splitNote": "Him: two-thirds of the skewers and a double salad. Her: one-third.",
   "carbSide": "Carb night option (him): 150 g cooked legumes with the plate; the hummus on the side can come out of that 150 g.",
@@ -773,7 +793,10 @@
    ],
    "herNote": "Chicken to 74 °C, same for both; pasteurized toum is fine.",
    "herNoteAr": "الفراخ على 74 درجة للاتنين؛ الثومية المبسترة مفيهاش مشكلة."
-  }
+  },
+  "summaryAr": "عشا مشويات. الشراء: محل الفراخ: صدور فراخ 750 جم (اطلب منهم يقطّعوها مكعبات).",
+  "splitNoteAr": "هو: ثلثين الأسياخ وسلطة دبل. هي: التلت.",
+  "carbSideAr": "خيار ليلة النشويات (هو): 150 جم بقوليات مطبوخة مع الطبق؛ والحمص بالطحينة على الجنب يتحسب من الـ 150 جم دي."
  },
  {
   "id": "dish-a4",
@@ -958,7 +981,8 @@
    "labelNoteAr": "جمبري مقشّر · سادة، متجمد · 750 جم · هو ثلثين، هي ثلث"
   },
   "safety": {
-   "note": "Shrimp fully opaque, no grey center."
+   "note": "Shrimp fully opaque, no grey center.",
+   "noteAr": "الجمبري معتم تمامًا من غير قلب رمادي."
   },
   "splitNote": "Him: two-thirds. Her: one-third.",
   "carbSide": "Carb night option (him): 150 g white beans warmed in the garlic butter.",
@@ -1046,7 +1070,10 @@
    ],
    "herNote": "Her shrimp fully opaque and firm (about 63 °C).",
    "herNoteAr": "الجمبري يبقى معتم ومتماسك تماماً (حوالي 63 درجة)."
-  }
+  },
+  "summaryAr": "عشا في المقلاة. الشراء: محل السمك: جمبري كبير مقشّر ومنزوع الخيط 800 جم (المجمد مناسب).",
+  "splitNoteAr": "هو: ثلثين. هي: التلت.",
+  "carbSideAr": "خيار ليلة النشويات (هو): 150 جم فاصوليا بيضا مسخّنة في زبدة الثوم."
  },
  {
   "id": "dish-a5",
@@ -1095,7 +1122,8 @@
     "qty": 1400,
     "unit": "g",
     "note": "slashed",
-    "group": "Protein"
+    "group": "Protein",
+    "noteAr": "مشرّط"
    },
    {
     "ingredientId": "ing-lemon-juice",
@@ -1111,7 +1139,8 @@
     "qty": 500,
     "unit": "g",
     "note": "halved lengthwise",
-    "group": "Veg"
+    "group": "Veg",
+    "noteAr": "متقسّم نصين بالطول"
    },
    {
     "ingredientId": "ing-olive-oil",
@@ -1207,7 +1236,8 @@
   },
   "safety": {
    "note": "Chicken to 74 °C at the bone (80 °C is more tender).",
-   "herTargetTempC": 74
+   "herTargetTempC": 74,
+   "noteAr": "الفراخ لحد 74 درجة عند العضم (80 درجة أطرى)."
   },
   "splitNote": "Him: two-thirds of the thighs. Her: one-third.",
   "carbSide": "Carb night option (him): 200 g sweet potato wedges, air fryer 18 min.",
@@ -1297,7 +1327,10 @@
    ],
    "herNote": "Thigh to 74 °C minimum, same for both; peri-peri sauce for her on the side.",
    "herNoteAr": "الفخذة على 74 درجة على الأقل للاتنين؛ وصوص البيري بيري على الجنب."
-  }
+  },
+  "summaryAr": "عشا في القلاية الهوائية. الشراء: محل الفراخ: وراك فراخ بالعضم من غير جلد 1.4 كجم.",
+  "splitNoteAr": "هو: ثلثين الوراك. هي: التلت.",
+  "carbSideAr": "خيار ليلة النشويات (هو): 200 جم بطاطا حلوة أصابع، قلاية هوائية 18 دقيقة."
  },
  {
   "id": "dish-a6",
@@ -1352,7 +1385,8 @@
     "qty": 450,
     "unit": "g",
     "note": "lamb mince, 15–20% fat",
-    "group": "Kebab mix"
+    "group": "Kebab mix",
+    "noteAr": "كفتة ضاني، نسبة الدهن 15 لـ 20%"
    },
    {
     "ingredientId": "ing-beef-mince",
@@ -1360,7 +1394,8 @@
     "qty": 300,
     "unit": "g",
     "note": "tenderloin trimmings from Saturday",
-    "group": "Kebab mix"
+    "group": "Kebab mix",
+    "noteAr": "فرمة التندرلوين من السبت"
    },
    {
     "ingredientId": "ing-onion",
@@ -1368,7 +1403,8 @@
     "qty": 80,
     "unit": "g",
     "note": "squeezed dry",
-    "group": "Kebab mix"
+    "group": "Kebab mix",
+    "noteAr": "متعصور ومنشّف"
    },
    {
     "ingredientId": "ing-garlic",
@@ -1383,7 +1419,8 @@
     "qty": 6,
     "unit": "g",
     "note": "bold amount; medium 4 g",
-    "group": "Kebab mix"
+    "group": "Kebab mix",
+    "noteAr": "كمية جريئة؛ المتوسط 4 جم"
    },
    {
     "ingredientId": "ing-salt",
@@ -1398,7 +1435,8 @@
     "qty": 15,
     "unit": "g",
     "note": "finely chopped",
-    "group": "Kebab mix"
+    "group": "Kebab mix",
+    "noteAr": "مفروم ناعم"
    },
    {
     "ingredientId": "ing-long-green-pepper",
@@ -1497,7 +1535,8 @@
   "safety": {
    "note": "Mince to 71 °C.",
    "herTargetTempC": 71,
-   "wholeCut": false
+   "wholeCut": false,
+   "noteAr": "المفروم لحد 71 درجة."
   },
   "splitNote": "Him: 4 kebabs. Her: 2.",
   "carbSide": "No carb for him tonight. Her: warm saj or baladi bread if she wants.",
@@ -1596,7 +1635,10 @@
    ],
    "herNote": "Her kebab to 71 °C (mince), no pink.",
    "herNoteAr": "الكباب يوصل 71 درجة (مفروم) ومن غير أي لون وردي."
-  }
+  },
+  "summaryAr": "عشا مشويات. الشراء: الجزار: كفتة ضاني 450 جم (نسبة الدهن 15 لـ 20%). الـ 300 جم لحمة مفرومة بقري مكتوبة في المكونات، وفرمة التندرلوين من عشا الستيك تنفع بدلها.",
+  "splitNoteAr": "هو: 4 أسياخ كباب. هي: 2.",
+  "carbSideAr": "مفيش نشويات له الليلة. هي: خبز صاج أو عيش بلدي سخن لو عايزة."
  },
  {
   "id": "dish-a7",
@@ -1660,7 +1702,8 @@
     "qty": 400,
     "unit": "g",
     "note": "trimmed; olive oil 8 g",
-    "group": "Veg + salad"
+    "group": "Veg + salad",
+    "noteAr": "متنضّف؛ زيت زيتون 8 جم"
    },
    {
     "ingredientId": "ing-tomato",
@@ -1774,7 +1817,8 @@
   },
   "safety": {
    "note": "Chicken to 74 °C at the bone. Pasteurized parmesan in the aji verde.",
-   "herTargetTempC": 74
+   "herTargetTempC": 74,
+   "noteAr": "الفراخ لحد 74 درجة عند العضم. بارميزان مبستر في صوص الأجي فيردي."
   },
   "splitNote": "Him: two leg quarters. Her: one.",
   "carbSide": "Carb night option (him): 200 g potato wedges, air fryer 20 min.",
@@ -1864,7 +1908,10 @@
    ],
    "herNote": "Leg quarter to 74 °C at the bone, same for both.",
    "herNoteAr": "الورك على 74 درجة عند العضم للاتنين."
-  }
+  },
+  "summaryAr": "عشا في القلاية الهوائية. الشراء: محل الفراخ: أوراك فراخ من غير جلد 1.4 كجم.",
+  "splitNoteAr": "هو: وركين. هي: ورك.",
+  "carbSideAr": "خيار ليلة النشويات (هو): 200 جم بطاطس أصابع، قلاية هوائية 20 دقيقة."
  },
  {
   "id": "dish-b2",
@@ -1917,7 +1964,8 @@
     "qty": 1500,
     "unit": "g",
     "note": "fat cap trimmed; about half the weight is bone and fat",
-    "group": "Protein"
+    "group": "Protein",
+    "noteAr": "دهن الغطا متشال؛ حوالي نص الوزن عضم ودهن"
    },
    {
     "ingredientId": "ing-onion",
@@ -1925,7 +1973,8 @@
     "qty": 300,
     "unit": "g",
     "note": "halved",
-    "group": "Grill alongside"
+    "group": "Grill alongside",
+    "noteAr": "متقسّم نصين"
    },
    {
     "ingredientId": "ing-tomato",
@@ -2027,7 +2076,8 @@
    "herTargetTempC": 63,
    "wholeCut": true,
    "hisMinC": 56,
-   "hisMaxC": 58
+   "hisMaxC": 58,
+   "noteAr": "ريشه 56 لـ 58 درجة (وردي). ريشها لحد 63 درجة وراحة 3 دقايق."
   },
   "splitNote": "Him: ≈1 kg of chops (bone-in). Her: ≈500 g.",
   "carbSide": "Carb night option (him): 150 g cooked basmati.",
@@ -2139,7 +2189,10 @@
    ],
    "herNote": "Her chops to 63 °C plus a 3 min rest.",
    "herNoteAr": "الريش توصل 63 درجة وترتاح 3 دقايق."
-  }
+  },
+  "summaryAr": "عشا ليلة الشيف. الشراء: الجزار: ريش ضاني 1.5 كجم بالعضم، ودهن الغطا متشال. العضم والدهن حوالي نص الوزن، فبتديك حوالي 750 جم لحمة.",
+  "splitNoteAr": "هو: حوالي 1 كجم ريش (بالعضم). هي: حوالي 500 جم.",
+  "carbSideAr": "خيار ليلة النشويات (هو): 150 جم رز بسمتي مطبوخ."
  },
  {
   "id": "dish-b1",
@@ -2298,7 +2351,8 @@
   },
   "safety": {
    "note": "Fish to 63 °C and flaking, shrimp opaque; calamari 90 sec only. Fish is low-mercury (sea bass/tilapia).",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "noteAr": "السمك لحد 63 درجة ويتفتت، والجمبري معتم؛ الكاليماري 90 ثانية بس. السمك قليل الزئبق (قاروص أو بلطي)."
   },
   "splitNote": "Him: two-thirds of the pot. Her: one-third.",
   "carbSide": "Carb night option (him): 120 g cooked basmati in the bowl, Alexandrian style.",
@@ -2378,7 +2432,10 @@
    ],
    "herNote": "Her seafood fully opaque (fish 63 °C, shrimp opaque); calamari firm.",
    "herNoteAr": "المأكولات البحرية تبقى معتمة تماماً (السمك 63 درجة)، والكاليماري متماسك."
-  }
+  },
+  "summaryAr": "ليلة التجهيز. الشراء: محل السمك: جمبري بقشره 500 جم، حلقات كاليماري 300 جم، فيليه سمك أبيض 300 جم (قاروص أو بلطي)، ومعاهم عضم سمك أو راس (غالبًا ببلاش).",
+  "splitNoteAr": "هو: ثلثين الحلة. هي: التلت.",
+  "carbSideAr": "خيار ليلة النشويات (هو): 120 جم رز بسمتي مطبوخ في الطبق على الطريقة الإسكندراني."
  },
  {
   "id": "dish-b3",
@@ -2434,7 +2491,8 @@
     "qty": 500,
     "unit": "g",
     "note": "halved; grilled",
-    "group": "Plate"
+    "group": "Plate",
+    "noteAr": "متقسّم نصين؛ مشوي"
    },
    {
     "ingredientId": "ing-mint",
@@ -2442,7 +2500,8 @@
     "qty": 15,
     "unit": "g",
     "note": "herb plate",
-    "group": "Plate"
+    "group": "Plate",
+    "noteAr": "طبق أعشاب"
    },
    {
     "ingredientId": "ing-basil",
@@ -2450,7 +2509,8 @@
     "qty": 10,
     "unit": "g",
     "note": "herb plate",
-    "group": "Plate"
+    "group": "Plate",
+    "noteAr": "طبق أعشاب"
    },
    {
     "ingredientId": "ing-parsley",
@@ -2458,7 +2518,8 @@
     "qty": 15,
     "unit": "g",
     "note": "herb plate",
-    "group": "Plate"
+    "group": "Plate",
+    "noteAr": "طبق أعشاب"
    },
    {
     "ingredientId": "ing-radish",
@@ -2558,7 +2619,8 @@
   },
   "safety": {
    "note": "Chicken to 74 °C.",
-   "herTargetTempC": 74
+   "herTargetTempC": 74,
+   "noteAr": "الفراخ لحد 74 درجة."
   },
   "splitNote": "Him: two-thirds of the skewers. Her: one-third.",
   "carbSide": "Carb night option (him): 150 g cooked basmati with a spoon of the saffron water.",
@@ -2639,7 +2701,10 @@
    ],
    "herNote": "Chicken to 74 °C, same for both.",
    "herNoteAr": "الفراخ على 74 درجة للاتنين."
-  }
+  },
+  "summaryAr": "عشا مشويات. الشراء: محل الفراخ: وراك فراخ بدون عضم أو صدور 750 جم مقطّعة مكعبات.",
+  "splitNoteAr": "هو: ثلثين الأسياخ. هي: التلت.",
+  "carbSideAr": "خيار ليلة النشويات (هو): 150 جم رز بسمتي مطبوخ مع معلقة من مية الزعفران."
  },
  {
   "id": "dish-b4",
@@ -2690,7 +2755,8 @@
     "qty": 750,
     "unit": "g",
     "note": "budget swap: tilapia fillet (فيليه بلطي)",
-    "group": "Protein"
+    "group": "Protein",
+    "noteAr": "بديل أرخص: فيليه بلطي"
    },
    {
     "ingredientId": "ing-carrot",
@@ -2846,7 +2912,8 @@
   },
   "safety": {
    "note": "Fish to 63 °C and flaking.",
-   "herTargetTempC": 63
+   "herTargetTempC": 63,
+   "noteAr": "السمك لحد 63 درجة ويتفتت."
   },
   "splitNote": "Him: two-thirds. Her: one-third.",
   "carbSide": "Carb night option (him): 150 g chickpeas warmed with cumin and lemon.",
@@ -2943,7 +3010,10 @@
    ],
    "herNote": "Her fillet to 63 °C and opaque.",
    "herNoteAr": "الفيليه يوصل 63 درجة ويبقى معتم."
-  }
+  },
+  "summaryAr": "عشا في القلاية الهوائية. الشراء: محل السمك: فيليه قاروص بجلده 750 جم (اطلب فيليه قاروص). بديل أرخص: فيليه بلطي.",
+  "splitNoteAr": "هو: ثلثين. هي: التلت.",
+  "carbSideAr": "خيار ليلة النشويات (هو): 150 جم حمص مسخّن بالكمون والليمون."
  },
  {
   "id": "dish-b5",
@@ -2990,7 +3060,8 @@
     "qty": 750,
     "unit": "g",
     "note": "about 750 g clean from 850 g as sold",
-    "group": "Protein"
+    "group": "Protein",
+    "noteAr": "حوالي 750 جم صافي من 850 جم زي ما بيتباع"
    },
    {
     "ingredientId": "ing-romaine",
@@ -3005,7 +3076,8 @@
     "qty": 350,
     "unit": "g",
     "note": "strips",
-    "group": "Wraps + veg"
+    "group": "Wraps + veg",
+    "noteAr": "شرايح طويلة"
    }
   ],
   "steps": [
@@ -3090,7 +3162,8 @@
   "safety": {
    "note": "Thin strips cooked through, no pink left on her plate.",
    "herTargetTempC": 63,
-   "wholeCut": false
+   "wholeCut": false,
+   "noteAr": "الشرائح الرفيعة مستوية تمامًا، من غير أي لون وردي في طبقها."
   },
   "splitNote": "Him: two-thirds. Her: one-third.",
   "carbSide": "Carb night option (him): 150 g cooked basmati.",
@@ -3182,7 +3255,10 @@
    ],
    "herNote": "Her beef to 63 °C, then rest 3 min (cook her portion last, 1 min more).",
    "herNoteAr": "اللحمة توصل 63 درجة وترتاح 3 دقايق (اطبخ طبقها آخر واحد بدقيقة زيادة)."
-  }
+  },
+  "summaryAr": "عشا في المقلاة. الشراء: الجزار: تندرلوين بقري 850 جم زي ما بيتباع (حوالي 750 جم صافي). الفرمة تتحول لكفتة الفطار.",
+  "splitNoteAr": "هو: ثلثين. هي: التلت.",
+  "carbSideAr": "خيار ليلة النشويات (هو): 150 جم رز بسمتي مطبوخ."
  },
  {
   "id": "dish-b6",
@@ -3229,7 +3305,8 @@
     "qty": 1400,
     "unit": "g",
     "note": "slashed deeply",
-    "group": "Protein"
+    "group": "Protein",
+    "noteAr": "مشرّط بعمق"
    },
    {
     "ingredientId": "ing-lemon-juice",
@@ -3246,14 +3323,16 @@
     "unit": "g",
     "note": "melted",
     "group": "Finish",
-    "finisher": true
+    "finisher": true,
+    "noteAr": "مذاب"
    },
    {
     "ingredientId": "ing-lemon",
     "name": "Lemon wedges",
     "unit": "to_taste",
     "note": "to serve",
-    "group": "Finish"
+    "group": "Finish",
+    "noteAr": "للتقديم"
    },
    {
     "ingredientId": "ing-cauliflower",
@@ -3261,7 +3340,8 @@
     "qty": 500,
     "unit": "g",
     "note": "olive oil 10 g, turmeric 1 g, cumin 1 g",
-    "group": "Kachumber + veg"
+    "group": "Kachumber + veg",
+    "noteAr": "زيت زيتون 10 جم، كركم 1 جم، كمون 1 جم"
    }
   ],
   "steps": [
@@ -3342,7 +3422,8 @@
   },
   "safety": {
    "note": "Chicken to 74 °C at the bone.",
-   "herTargetTempC": 74
+   "herTargetTempC": 74,
+   "noteAr": "الفراخ لحد 74 درجة عند العضم."
   },
   "splitNote": "Him: two-thirds of the thighs. Her: one-third.",
   "carbSide": "Carb night option (him): 150 g cooked basmati with cumin seeds.",
@@ -3432,7 +3513,10 @@
    ],
    "herNote": "Thigh to 74 °C minimum, same for both.",
    "herNoteAr": "الفخذة على 74 درجة على الأقل للاتنين."
-  }
+  },
+  "summaryAr": "عشا في القلاية الهوائية. الشراء: محل الفراخ: وراك فراخ بالعضم من غير جلد 1.4 كجم، مشرّطة بعمق.",
+  "splitNoteAr": "هو: ثلثين الوراك. هي: التلت.",
+  "carbSideAr": "خيار ليلة النشويات (هو): 150 جم رز بسمتي مطبوخ مع حب الكمون."
  },
  {
   "id": "dish-b7",
@@ -3479,7 +3563,8 @@
     "qty": 750,
     "unit": "g",
     "note": "cut into 3 cm pieces",
-    "group": "Protein"
+    "group": "Protein",
+    "noteAr": "مقطّع قطع 3 سم"
    },
    {
     "ingredientId": "ing-bell-pepper",
@@ -3487,7 +3572,8 @@
     "qty": 150,
     "unit": "g",
     "note": "chunks, for the grill",
-    "group": "Grill alongside"
+    "group": "Grill alongside",
+    "noteAr": "مكعبات، للشوي"
    },
    {
     "ingredientId": "ing-onion",
@@ -3495,7 +3581,8 @@
     "qty": 150,
     "unit": "g",
     "note": "chunks, for the grill",
-    "group": "Grill alongside"
+    "group": "Grill alongside",
+    "noteAr": "مكعبات، للشوي"
    }
   ],
   "steps": [
@@ -3583,7 +3670,8 @@
   },
   "safety": {
    "note": "Chicken to 74 °C.",
-   "herTargetTempC": 74
+   "herTargetTempC": 74,
+   "noteAr": "الفراخ لحد 74 درجة."
   },
   "splitNote": "Him: two-thirds of the skewers. Her: one-third.",
   "carbSide": "Carb night option (him): 150 g cooked basmati.",
@@ -3680,7 +3768,10 @@
    ],
    "herNote": "Chicken to 74 °C, same for both.",
    "herNoteAr": "الفراخ على 74 درجة للاتنين."
-  }
+  },
+  "summaryAr": "عشا مشويات. الشراء: محل الفراخ: وراك فراخ من غير عضم ولا جلد 750 جم.",
+  "splitNoteAr": "هو: ثلثين الأسياخ. هي: التلت.",
+  "carbSideAr": "خيار ليلة النشويات (هو): 150 جم رز بسمتي مطبوخ."
  },
  {
   "id": "dish-x1",
@@ -3741,7 +3832,8 @@
     "qty": 750,
     "unit": "g",
     "note": "5–6 cm chunks",
-    "group": "Beef + rub"
+    "group": "Beef + rub",
+    "noteAr": "مكعبات 5 لـ 6 سم"
    },
    {
     "ingredientId": "ing-olive-oil",
@@ -3757,7 +3849,8 @@
     "qty": 150,
     "unit": "g",
     "note": "sliced",
-    "group": "Braise"
+    "group": "Braise",
+    "noteAr": "متقطّع شرايح"
    },
    {
     "ingredientId": "ing-garlic",
@@ -3765,7 +3858,8 @@
     "qty": 15,
     "unit": "g",
     "note": "(1 head)",
-    "group": "Braise"
+    "group": "Braise",
+    "noteAr": "(راس واحدة)"
    },
    {
     "ingredientId": "ing-tomato-paste",
@@ -3808,7 +3902,8 @@
     "qty": 30,
     "unit": "g",
     "note": "+ zest of 1 lime",
-    "group": "Finish"
+    "group": "Finish",
+    "noteAr": "+ قشر ليمونة خضرا"
    },
    {
     "ingredientId": "ing-cilantro",
@@ -3816,7 +3911,8 @@
     "qty": 20,
     "unit": "g",
     "note": "chopped",
-    "group": "Finish"
+    "group": "Finish",
+    "noteAr": "مفروم"
    },
    {
     "ingredientId": "ing-romaine",
@@ -3916,7 +4012,8 @@
   "safety": {
    "note": "Fork-tender far past 71 °C; reheated portions must be steaming hot all through. Pasteurized labneh in the smoky yogurt.",
    "herTargetTempC": 74,
-   "wholeCut": false
+   "wholeCut": false,
+   "noteAr": "طري بالشوكة وبعد 71 درجة بكتير؛ الحصص المتسخّنة لازم تكون سخنة بخار من جوه. لبنة مبسترة في الزبادي المدخّن."
   },
   "splitNote": "Per dinner: him ≈315 g cooked beef, her ≈160 g. Him ≈900–950 kcal and 85 g protein with the fat removed.",
   "carbSide": "Carb night option (him): 150 g cooked basmati or 200 g sweet potato wedges. Her: a warm white tortilla or saj (check there's no bran).",
@@ -4012,7 +4109,10 @@
    ],
    "herNote": "Reheated steaming hot: 74 °C all through.",
    "herNoteAr": "تتسخّن لحد ما تبقى سخنة جداً: 74 درجة في النص."
-  }
+  },
+  "summaryAr": "عشا من الفريزر. الشراء: الجزار: كتف لحمة بقري 1.5 كجم، يعني عشاءين للسفرة. اطلب منهم يشيلوا الدهن الخارجي السميك.",
+  "splitNoteAr": "لكل عشا: هو حوالي 315 جم لحمة مطبوخة، هي حوالي 160 جم. هو حوالي 900 لـ 950 سعرة و85 جم بروتين بعد شيل الدهن.",
+  "carbSideAr": "خيار ليلة النشويات (هو): 150 جم رز بسمتي مطبوخ أو 200 جم بطاطا حلوة أصابع. هي: تورتيلا بيضا سخنة أو خبز صاج (اتأكدي إن مفيهوش نخالة)."
  },
  {
   "id": "dish-br1",
@@ -4062,7 +4162,8 @@
     "name": "Tomato",
     "qty": 150,
     "unit": "g",
-    "note": "1 small"
+    "note": "1 small",
+    "noteAr": "واحدة صغيرة"
    },
    {
     "ingredientId": "ing-bell-pepper",
@@ -4144,7 +4245,8 @@
    "acidAtThaw": false
   },
   "safety": {
-   "note": "Eggs fully set for her; cooked cold chicken within 3 days; pasteurized dairy only."
+   "note": "Eggs fully set for her; cooked cold chicken within 3 days; pasteurized dairy only.",
+   "noteAr": "البيض مستوي تمامًا ليها؛ الفراخ المطبوخة الباردة خلال 3 أيام؛ ألبان مبسترة بس."
   },
   "splitNote": "Him: full portion. Her: Half of his box.",
   "carbSide": null,
@@ -4159,7 +4261,9 @@
   "kcalPerPortion": 289,
   "proteinPerPortion": 29.3,
   "carbsPerPortion": 9.1,
-  "fiberPerPortion": 2.3
+  "fiberPerPortion": 2.3,
+  "summaryAr": "حوالي 575 سعرة و55 جم بروتين له. جهّزه من الليلة اللي قبلها مع كيس تلج.",
+  "splitNoteAr": "هو: الحصة كاملة. هي: نص علبته."
  },
  {
   "id": "dish-br2",
@@ -4204,7 +4308,8 @@
     "qty": 13,
     "unit": "g",
     "note": "cautious try",
-    "finisher": true
+    "finisher": true,
+    "noteAr": "تجربة بحذر"
    },
    {
     "ingredientId": "ing-cinnamon",
@@ -4217,7 +4322,8 @@
     "name": "Eggs, boiled",
     "qty": 3,
     "unit": "pc",
-    "note": "on the side"
+    "note": "on the side",
+    "noteAr": "على الجنب"
    }
   ],
   "steps": [
@@ -4250,7 +4356,8 @@
    "acidAtThaw": false
   },
   "safety": {
-   "note": "Eggs fully set for her; pasteurized dairy only."
+   "note": "Eggs fully set for her; pasteurized dairy only.",
+   "noteAr": "البيض مستوي تمامًا ليها؛ ألبان مبسترة بس."
   },
   "splitNote": "Him: full portion. Her: 200 g yogurt, 10 g walnuts, fruit, 1 egg.",
   "carbSide": null,
@@ -4265,7 +4372,9 @@
   "kcalPerPortion": 390,
   "proteinPerPortion": 27.1,
   "carbsPerPortion": 22.1,
-  "fiberPerPortion": 6.7
+  "fiberPerPortion": 6.7,
+  "summaryAr": "حوالي 600 سعرة و50 جم بروتين له. الفولات والألياف من الفاكهة والشيا.",
+  "splitNoteAr": "هو: الحصة كاملة. هي: 200 جم زبادي، 10 جم عين جمل، فاكهة، بيضة."
  },
  {
   "id": "dish-br3",
@@ -4360,7 +4469,8 @@
    "acidAtThaw": false
   },
   "safety": {
-   "note": "Cooked cold chicken within 3 days; pasteurized dairy only."
+   "note": "Cooked cold chicken within 3 days; pasteurized dairy only.",
+   "noteAr": "الفراخ المطبوخة الباردة خلال 3 أيام؛ ألبان مبسترة بس."
   },
   "splitNote": "Him: full portion. Her: 90 g chicken, 40 g labneh, veg sticks.",
   "carbSide": null,
@@ -4375,7 +4485,9 @@
   "kcalPerPortion": 233,
   "proteinPerPortion": 30.2,
   "carbsPerPortion": 10.4,
-  "fiberPerPortion": 2.7
+  "fiberPerPortion": 2.7,
+  "summaryAr": "حوالي 480 سعرة و55 جم بروتين له. أخف فطار.",
+  "splitNoteAr": "هو: الحصة كاملة. هي: 90 جم فراخ، 40 جم لبنة، أصابع خضار."
  },
  {
   "id": "dish-br4",
@@ -4449,7 +4561,8 @@
     "name": "Guava or pear",
     "qty": 160,
     "unit": "g",
-    "note": "1 piece of fruit"
+    "note": "1 piece of fruit",
+    "noteAr": "حبة فاكهة"
    }
   ],
   "steps": [
@@ -4516,7 +4629,8 @@
    "labelNoteAr": "مافن البيض · 12"
   },
   "safety": {
-   "note": "Eggs fully set for her; pasteurized dairy only."
+   "note": "Eggs fully set for her; pasteurized dairy only.",
+   "noteAr": "البيض مستوي تمامًا ليها؛ ألبان مبسترة بس."
   },
   "splitNote": "Him: 5 muffins and 150 g yogurt. Her: 3 muffins and 100 g yogurt. 4 muffins spare.",
   "carbSide": null,
@@ -4533,7 +4647,9 @@
   "kcalPerPortion": 430,
   "proteinPerPortion": 34.0,
   "carbsPerPortion": 17.7,
-  "fiberPerPortion": 4.7
+  "fiberPerPortion": 4.7,
+  "summaryAr": "دفعة 12 قطعة يوم الجمعة (10 بيضات، 60 جم جبنة فيتا، 100 جم سبانخ، 100 جم فلفل، 50 جم بصل، بقدونس، فلفل أسود) على 180 درجة 20 دقيقة. بتعيش 4 أيام في التلاجة وشهرين في الفريزر. تتاكل باردة أو 40 ثانية في الميكروويف. كميات البيض والفيتا والخضار للدفعة كلها (12 قطعة): هو 5 قطع، هي 3، و4 احتياطي؛ الزبادي والفاكهة له وليها لليوم.",
+  "splitNoteAr": "هو: 5 قطع و150 جم زبادي. هي: 3 قطع و100 جم زبادي. 4 قطع احتياطي."
  },
  {
   "id": "dish-br5",
@@ -4608,7 +4724,8 @@
     "name": "Roast chicken, cold",
     "qty": 150,
     "unit": "g",
-    "note": "on the side"
+    "note": "on the side",
+    "noteAr": "على الجنب"
    }
   ],
   "steps": [
@@ -4651,7 +4768,8 @@
    "acidAtThaw": false
   },
   "safety": {
-   "note": "Eggs fully set for her; cooked cold chicken within 3 days; pasteurized dairy only."
+   "note": "Eggs fully set for her; cooked cold chicken within 3 days; pasteurized dairy only.",
+   "noteAr": "البيض مستوي تمامًا ليها؛ الفراخ المطبوخة الباردة خلال 3 أيام؛ ألبان مبسترة بس."
   },
   "splitNote": "Him: full portion. Her: 2 eggs, cooked until fully set.",
   "carbSide": null,
@@ -4666,7 +4784,9 @@
   "kcalPerPortion": 326,
   "proteinPerPortion": 31.9,
   "carbsPerPortion": 9.9,
-  "fiberPerPortion": 2.6
+  "fiberPerPortion": 2.6,
+  "summaryAr": "حوالي 45 جم بروتين. البيض لها مستوي تمامًا وإحنا بنحاول نحمل.",
+  "splitNoteAr": "هو: الحصة كاملة. هي: بيضتين مستويين تمامًا."
  },
  {
   "id": "dish-br6",
@@ -4691,7 +4811,8 @@
     "name": "Ful medames, cooked",
     "qty": 250,
     "unit": "g",
-    "note": "from the freezer batch"
+    "note": "from the freezer batch",
+    "noteAr": "من دفعة الفريزر"
    },
    {
     "ingredientId": "ing-cumin",
@@ -4781,7 +4902,8 @@
    "acidAtThaw": false
   },
   "safety": {
-   "note": "Eggs fully set for her; pasteurized dairy only."
+   "note": "Eggs fully set for her; pasteurized dairy only.",
+   "noteAr": "البيض مستوي تمامًا ليها؛ ألبان مبسترة بس."
   },
   "splitNote": "Him: full portion. Her: 100 g ful, 1–2 eggs, salata.",
   "carbSide": "Ful counts as one of his measured carb days.",
@@ -4796,7 +4918,10 @@
   "kcalPerPortion": 367,
   "proteinPerPortion": 22.9,
   "carbsPerPortion": 23.5,
-  "fiberPerPortion": 6.1
+  "fiberPerPortion": 6.1,
+  "summaryAr": "بيتحسب يوم نشويات من أيامه المحسوبة. ممتاز لألياف وفولات هي.",
+  "splitNoteAr": "هو: الحصة كاملة. هي: 100 جم فول، بيضة أو بيضتين، سلطة.",
+  "carbSideAr": "الفول بيتحسب يوم نشويات من أيامه المحسوبة."
  },
  {
   "id": "dish-br7",
@@ -4821,7 +4946,8 @@
     "name": "Mini kofta (beef mince)",
     "qty": 225,
     "unit": "g",
-    "note": "from the freezer: Adana extra or tenderloin trimmings"
+    "note": "from the freezer: Adana extra or tenderloin trimmings",
+    "noteAr": "من الفريزر: زيادة الأضنة أو فرمة التندرلوين"
    },
    {
     "ingredientId": "ing-tomato",
@@ -4890,7 +5016,8 @@
   },
   "safety": {
    "note": "Eggs fully set for her; mince to 71 c.",
-   "herTargetTempC": 71
+   "herTargetTempC": 71,
+   "noteAr": "البيض مستوي تمامًا ليها؛ المفروم لحد 71 درجة."
   },
   "splitNote": "Him: full portion. Her: 75 g kofta and 1 egg, fully set.",
   "carbSide": null,
@@ -4906,7 +5033,9 @@
   "kcalPerPortion": 219,
   "proteinPerPortion": 22.1,
   "carbsPerPortion": 3.7,
-  "fiberPerPortion": 1.1
+  "fiberPerPortion": 1.1,
+  "summaryAr": "حوالي 50 جم بروتين. بيستخدم فرمة الجزار.",
+  "splitNoteAr": "هو: الحصة كاملة. هي: 75 جم كفتة وبيضة مستوية تمامًا."
  },
  {
   "id": "dish-br8",
@@ -4975,7 +5104,8 @@
     "name": "Za'atar",
     "qty": 4.5,
     "unit": "g",
-    "note": "on the labneh"
+    "note": "on the labneh",
+    "noteAr": "فوق اللبنة"
    },
    {
     "ingredientId": "ing-roast-chicken-breast",
@@ -4988,7 +5118,8 @@
     "name": "Cucumber",
     "qty": 150,
     "unit": "g",
-    "note": "big veg plate"
+    "note": "big veg plate",
+    "noteAr": "طبق خضار كبير"
    },
    {
     "ingredientId": "ing-tomato",
@@ -5033,7 +5164,8 @@
    "acidAtThaw": false
   },
   "safety": {
-   "note": "Eggs fully set for her; cooked cold chicken within 3 days; pasteurized dairy only."
+   "note": "Eggs fully set for her; cooked cold chicken within 3 days; pasteurized dairy only.",
+   "noteAr": "البيض مستوي تمامًا ليها؛ الفراخ المطبوخة الباردة خلال 3 أيام؛ ألبان مبسترة بس."
   },
   "splitNote": "Him: full portion. Her: 2 eggs, 30 g labneh, veg.",
   "carbSide": null,
@@ -5048,7 +5180,9 @@
   "kcalPerPortion": 362,
   "proteinPerPortion": 33.3,
   "carbsPerPortion": 9.5,
-  "fiberPerPortion": 2.0
+  "fiberPerPortion": 2.0,
+  "summaryAr": "حوالي 60 جم بروتين.",
+  "splitNoteAr": "هو: الحصة كاملة. هي: بيضتين، 30 جم لبنة، خضار."
  },
  {
   "id": "dish-sn1",
@@ -5105,7 +5239,9 @@
   "kcalPerPortion": 84,
   "proteinPerPortion": 7.7,
   "carbsPerPortion": 3.7,
-  "fiberPerPortion": 0.3
+  "fiberPerPortion": 0.3,
+  "summaryAr": "حوالي 150 سعرة و17 جم بروتين (حصته 170 جم).",
+  "splitNoteAr": "هو حصة واحدة (زي الوصف)، هي نصها. الكميات للسفرة كلها."
  },
  {
   "id": "dish-sn2",
@@ -5130,7 +5266,8 @@
     "name": "Eggs, boiled",
     "qty": 3,
     "unit": "pc",
-    "note": "from the Friday batch"
+    "note": "from the Friday batch",
+    "noteAr": "من دفعة الجمعة"
    },
    {
     "ingredientId": "ing-cucumber",
@@ -5163,7 +5300,9 @@
   "kcalPerPortion": 79,
   "proteinPerPortion": 6.6,
   "carbsPerPortion": 2.1,
-  "fiberPerPortion": 0.2
+  "fiberPerPortion": 0.2,
+  "summaryAr": "حوالي 150 سعرة و13 جم بروتين.",
+  "splitNoteAr": "هو حصة واحدة (زي الوصف)، هي نصها. الكميات للسفرة كلها."
  },
  {
   "id": "dish-sn3",
@@ -5194,7 +5333,8 @@
     "name": "Cucumber",
     "qty": 90,
     "unit": "g",
-    "note": "cut into sticks"
+    "note": "cut into sticks",
+    "noteAr": "مقطّع أصابع"
    },
    {
     "ingredientId": "ing-dijon",
@@ -5227,7 +5367,9 @@
   "kcalPerPortion": 72,
   "proteinPerPortion": 12.7,
   "carbsPerPortion": 1.2,
-  "fiberPerPortion": 0.1
+  "fiberPerPortion": 0.1,
+  "summaryAr": "حوالي 130 سعرة و24 جم بروتين.",
+  "splitNoteAr": "هو حصة واحدة (زي الوصف)، هي نصها. الكميات للسفرة كلها."
  },
  {
   "id": "dish-sn4",
@@ -5280,7 +5422,9 @@
   "kcalPerPortion": 85,
   "proteinPerPortion": 4.1,
   "carbsPerPortion": 12.5,
-  "fiberPerPortion": 3.6
+  "fiberPerPortion": 3.6,
+  "summaryAr": "حوالي 150 سعرة و7 جم بروتين في كيس 40 جم (وزن بعد التحميص).",
+  "splitNoteAr": "هو حصة واحدة (زي الوصف)، هي نصها. الكميات للسفرة كلها."
  },
  {
   "id": "dish-sn5",
@@ -5306,7 +5450,8 @@
     "qty": 40,
     "unit": "g",
     "note": "pre-bagged",
-    "finisher": true
+    "finisher": true,
+    "noteAr": "متعبّي جاهز"
    }
   ],
   "steps": [
@@ -5333,7 +5478,9 @@
   "kcalPerPortion": 75,
   "proteinPerPortion": 2.7,
   "carbsPerPortion": 3.7,
-  "fiberPerPortion": 1.3
+  "fiberPerPortion": 1.3,
+  "summaryAr": "حوالي 150 سعرة و5 جم بروتين.",
+  "splitNoteAr": "هو حصة واحدة (زي الوصف)، هي نصها. الكميات للسفرة كلها."
  },
  {
   "id": "dish-sn6",
@@ -5391,7 +5538,9 @@
   "kcalPerPortion": 86,
   "proteinPerPortion": 4.1,
   "carbsPerPortion": 7.4,
-  "fiberPerPortion": 2.7
+  "fiberPerPortion": 2.7,
+  "summaryAr": "حوالي 180 سعرة و6 جم بروتين.",
+  "splitNoteAr": "هو حصة واحدة (زي الوصف)، هي نصها. الكميات للسفرة كلها."
  },
  {
   "id": "dish-lib-main-001",
@@ -16618,7 +16767,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Marinade without lime; add lime at thaw.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "التتبيلة من غير ليمون أخضر؛ ضيف الليمون الأخضر وقت الفك."
   },
   "safety": {
    "note": "Beef strips to 63 °C for her (cook hers 1 min longer), sliced thin.",
@@ -16863,7 +17013,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Marinade without lime; add lime at thaw.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "التتبيلة من غير ليمون أخضر؛ ضيف الليمون الأخضر وقت الفك."
   },
   "safety": {
    "note": "Chicken strips to 74 °C for both plates.",
@@ -17954,7 +18105,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Whole cut, bag with salt only; thaw in fridge.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "القطعة كاملة، في كيس بملح بس؛ تتفك في التلاجة."
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
@@ -18172,7 +18324,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Whole cut, bag with salt only; thaw in fridge.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "القطعة كاملة، في كيس بملح بس؛ تتفك في التلاجة."
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
@@ -18595,7 +18748,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Whole cut, bag with salt only; thaw in fridge.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "القطعة كاملة، في كيس بملح بس؛ تتفك في التلاجة."
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
@@ -22256,7 +22410,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Acid (lemon/vinegar) added at thaw.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "الحموضة (ليمون أو خل) بتتضاف وقت الفك."
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates.",
@@ -22700,7 +22855,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Acid (lemon/vinegar) added at thaw.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "الحموضة (ليمون أو خل) بتتضاف وقت الفك."
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates.",
@@ -22914,7 +23070,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Marinade freezes in.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "التتبيلة بتتجمد مع اللحمة."
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates.",
@@ -23125,7 +23282,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Acid (lemon/vinegar) added at thaw.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "الحموضة (ليمون أو خل) بتتضاف وقت الفك."
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates.",
@@ -23332,7 +23490,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Marinade freezes in.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "التتبيلة بتتجمد مع اللحمة."
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates.",
@@ -23550,7 +23709,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Acid (lemon/vinegar) added at thaw.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "الحموضة (ليمون أو خل) بتتضاف وقت الفك."
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates.",
@@ -23775,7 +23935,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Steak bagged with salt only; sauce separate.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "الستيك في الكيس بملح بس؛ والصوص لوحده."
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
@@ -23970,7 +24131,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Steak bagged with salt only; sauce separate.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "الستيك في الكيس بملح بس؛ والصوص لوحده."
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
@@ -24188,7 +24350,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Steak bagged with salt only; sauce separate.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "الستيك في الكيس بملح بس؛ والصوص لوحده."
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
@@ -24428,7 +24591,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Steak bagged with salt only; sauce separate.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "الستيك في الكيس بملح بس؛ والصوص لوحده."
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
@@ -39063,6 +39227,8 @@
   "kcalPerPortion": 96,
   "proteinPerPortion": 2.9,
   "carbsPerPortion": 3.8,
-  "fiberPerPortion": 0.5
+  "fiberPerPortion": 0.5,
+  "summaryAr": "سناك خفيف في دقيقتين: لبنة مصفّاة، أصابع خيار، زعتر وخيط زيت. اللبنة من دفعة السبت.",
+  "splitNoteAr": "هو 80 جم لبنة، هي 40 جم. الكميات للسفرة كلها."
  }
 ]

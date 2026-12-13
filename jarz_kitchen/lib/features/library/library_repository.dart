@@ -68,11 +68,15 @@ final ingredientMapProvider = Provider<Map<String, Ingredient>>((ref) =>
 final componentMapProvider = Provider<Map<String, Component>>((ref) =>
     {for (final c in ref.watch(componentsProvider).value ?? const <Component>[]) c.id: c});
 
-/// Average star rating per dish id (both people), null when unrated.
+/// One rating as a score out of 5: its stars, else its verdict (keep 4, tweak 3, drop 1). Coach and the Library use this
+/// one rule, so a dish Coach scores 3.5 is never "unrated" in the Library (R6-P3).
+double ratingScore(Rating r) => r.stars?.toDouble() ?? const {'keep': 4.0, 'tweak': 3.0, 'drop': 1.0}[r.verdict] ?? 3.0;
+
+/// Average score per dish id (both people), absent when the dish has no rating at all.
 final avgRatingProvider = Provider<Map<String, double>>((ref) {
-  final sums = <String, List<int>>{};
+  final sums = <String, List<double>>{};
   for (final r in ref.watch(allRatingsProvider).value ?? const <Rating>[]) {
-    if (r.stars != null) (sums[r.dishId] ??= []).add(r.stars!);
+    if (!r.deleted) (sums[r.dishId] ??= []).add(ratingScore(r));
   }
   return {for (final e in sums.entries) e.key: e.value.reduce((a, b) => a + b) / e.value.length};
 });

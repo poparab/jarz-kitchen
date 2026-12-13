@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 /// Leaves the page: pops when something is under it, else goes to [fallback]. A page reached by its address
@@ -10,3 +10,7 @@ void popOrGo(BuildContext context, String fallback) {
     context.go(fallback);
   }
 }
+
+/// Back arrow of a detail page (R5-U10): pops when something is under it, else goes to [fallback], so a page opened by
+/// its address (a refresh, a copied link) still leads back to its parent.
+Widget deepLinkBack(BuildContext context, String fallback) => BackButton(onPressed: () => popOrGo(context, fallback));

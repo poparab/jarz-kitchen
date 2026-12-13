@@ -122,7 +122,7 @@ class DevicePersonCard extends ConsumerWidget {
 }
 
 class KeypadField {
-  const KeypadField({required this.label, required this.unit, this.initial, this.decimal = true, this.min = 0, this.max = 1000, this.optional = false});
+  const KeypadField({required this.label, required this.unit, this.initial, this.decimal = true, this.min = 0, this.max = 1000, this.optional = false, this.step});
   final String label;
   final String unit;
   final double? initial;
@@ -130,10 +130,21 @@ class KeypadField {
   final double min;
   final double max;
   final bool optional;
+
+  /// Only multiples of [step] are valid (0.25 L of water); a field with a step takes two decimals (R6-P3).
+  final double? step;
+  int get places => step == null ? 1 : 2;
 }
 
-String fmtNum(double v, {bool decimal = true}) {
+/// True when [v] is a multiple of [step] (or there is no step).
+bool onStep(double v, double? step) => step == null || ((v / step) - (v / step).round()).abs() < 1e-6;
+
+String fmtNum(double v, {bool decimal = true, int places = 1}) {
   if (!decimal) return v.round().toString();
+  if (places > 1) {
+    final t = v.toStringAsFixed(places);
+    return t.contains('.') ? t.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '') : t;
+  }
   final s = v.toStringAsFixed(1);
   return s.endsWith('.0') ? s.substring(0, s.length - 2) : s;
 }
@@ -187,7 +198,7 @@ String? _digitOf(LogicalKeyboardKey k) {
 }
 
 class _KeypadSheetState extends State<_KeypadSheet> {
-  late final List<String> _text = [for (final f in widget.fields) f.initial == null ? '' : fmtNum(f.initial!, decimal: f.decimal)];
+  late final List<String> _text = [for (final f in widget.fields) f.initial == null ? '' : fmtNum(f.initial!, decimal: f.decimal, places: f.places)];
   int _focus = 0;
   bool _fresh = true; // first key replaces the prefilled value
 
@@ -260,8 +271,8 @@ class _KeypadSheetState extends State<_KeypadSheet> {
         if (_f.decimal && !t.contains('.')) t = t.isEmpty ? '0.' : '$t.';
       } else {
         final dot = t.indexOf('.');
-        if (dot >= 0 && t.length - dot > 1) {
-          // one decimal only
+        if (dot >= 0 && t.length - dot > _f.places) {
+          // one decimal only (two for a field with a step)
         } else if (t.length < 6) {
           t = t == '0' ? k : '$t$k';
         }
@@ -281,6 +292,7 @@ class _KeypadSheetState extends State<_KeypadSheet> {
         continue;
       }
       if (v < f.min || v > f.max) return false;
+      if (!onStep(v, f.step)) return false;
     }
     return true;
   }
@@ -330,6 +342,16 @@ class _KeypadSheetState extends State<_KeypadSheet> {
                 ),
               ),
             ),
+          for (final f in widget.fields)
+            if (f.step != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                    context.tr('${fmtNum(f.min, places: 2)} to ${fmtNum(f.max, places: 2)} ${f.unit}, in steps of ${fmtNum(f.step!, places: 2)}',
+                        '${fmtNum(f.min, places: 2)} لـ ${fmtNum(f.max, places: 2)} ${f.unit}، بزيادة ${fmtNum(f.step!, places: 2)}'),
+                    key: const Key('keypad-step-hint'),
+                    style: Theme.of(context).textTheme.bodySmall),
+              ),
           const SizedBox(height: AppSpace.s),
           // The keypad keeps its familiar left-to-right layout in both languages.
           Directionality(

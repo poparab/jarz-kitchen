@@ -439,6 +439,12 @@ class _Banner extends StatelessWidget {
   }
 }
 
+/// R6-P3: the days a [slot] can be swapped with: not itself, and never a day whose [slot] is already cooked.
+List<DateTime> swapTargets(List<DateTime> weekDays, List<PlanEntry> entries, String slot, DateTime day) {
+  final cooked = {for (final e in entries) if (e.slot == slot && e.status == 'cooked' && !e.deleted) dateOnly(e.day)};
+  return [for (final d in weekDays) if (d != day && !cooked.contains(dateOnly(d))) d];
+}
+
 class _DayCard extends StatelessWidget {
   final DateTime day;
   final List<PlanEntry> entries;
@@ -548,7 +554,7 @@ class _DayCard extends StatelessWidget {
               dish: _entry(slot)?.dishId == null ? null : dishById[_entry(slot)!.dishId],
               onPick: () => onPick(slot),
               repo: repo,
-              weekDays: weekDays,
+              weekDays: swapTargets(weekDays, allEntries, slot, day),
               carbCount: allEntries.where((x) => x.slot == 'dinner' && x.carbDay && x.status != 'skipped').length,
               hasReheat: slot == 'dinner' &&
                   allEntries.any((r) =>

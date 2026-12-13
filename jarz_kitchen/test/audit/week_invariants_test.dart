@@ -85,6 +85,7 @@ const rules = <String, (String, String)>{
   'midweek_overrun_unnamed': ('P2', 'Mid-week overruns its 2 h cap and names no job to move'),
   'saturday_empty_today_claims_hour': ('P2', 'The summary Today reads for Saturday disagrees with the saved session (empty vs routine jobs)'),
   'midweek_minutes_mismatch': ('P2', 'The summary Today reads for mid-week differs from the saved timeline, or goes stale after a plan edit without the rebuild flag'),
+  'job_in_exactly_one_session_after_rebuild': ('P2', 'After a plan edit and a rebuild of one session, a scheduled job is in no saved session, or in two (R5-U1)'),
   'plan_edit_orphan_bag': ('P1', 'After a plan edit (swap, skip, move) a live bag or a thaw reminder points at a dinner that is gone'),
   'catchup_reoffers_done': ('P1', 'The catch-up session offers a job that was already ticked, or ticking it makes a second jar'),
   'buffer_not_consumed': ('P2', 'Cooking an emergency-buffer dinner does not use the buffer bag up'),
@@ -1228,6 +1229,8 @@ Future<List<String>> _orphans() async {
   ];
 }
 
+var _rebuildChecked = 0;
+
 Future<void> _checkLivePaths(String w, WeekCase wc) async {
   final mdIdx = wc.midweekWeekday;
   // ---- A. catch-up path, buffer, top-up, plan edits after Friday prep
@@ -1364,6 +1367,51 @@ Future<void> _checkLivePaths(String w, WeekCase wc) async {
       final snapNames = live.list.forSession(effC).map((b) => b.name).toSet();
       for (final m in live.list.moved) {
         if (m.from == effC && m.to != effC && snapNames.contains(m.name)) fail('midweek_over_cap_after_edit', w, '"${m.name}" is said to move from $effC to ${m.to} but is still in the $effC list');
+      }
+    }
+  }
+  // ---- D. R5-U1: a plan edit after the week was built, then ONE session rebuilt: every job is in exactly one session
+  // (every third week: the check rebuilds three sessions twice and the whole run has a 12 minute limit)
+  if ((_rebuildChecked++) % 3 != 0) return;
+  await _loadPlan(wc);
+  final repoD = PrepRepository(db, clock: () => friday);
+  final eve = friday.subtract(const Duration(days: 1));
+  for (final k in sessionKinds) {
+    await repoD.buildAndSave(weekStart: friday, kind: k, reminders: false, now: eve);
+  }
+  final usedD = wc.dinners.values.toSet();
+  final freshD = [
+    for (final d in dishes.values)
+      if (d.mealType == 'dinner' && d.status == 'active' && !usedD.contains(d.id) && decodeList(d.componentsJson, DishComponentRef.fromJson).length >= 2) d
+  ]..sort((a, b) => a.id.compareTo(b.id));
+  final nights = wc.dinners.keys.toList()..sort();
+  if (freshD.length >= 3 && nights.length >= 4) {
+    for (var i = 0; i < 3; i++) {
+      await PlanRepository(db).setSlot(dayOf(nights[i + 1]), 'dinner', freshD[(w.codeUnits.fold<int>(0, (a, b) => a + b) + i * 7) % freshD.length].id);
+    }
+    await repoD.buildAndSave(weekStart: friday, kind: 'friday', reminders: false, now: eve);
+    final listD = await repoD.computePrepList(friday);
+    final where = <String, List<String>>{};
+    for (final k in sessionKinds) {
+      final row = await repoD.sessionFor(sessionDayOf(friday, k, mi), k);
+      if (row == null) continue;
+      for (final t in decodeList(row.timelineJson, ScheduledTask.fromJson)) {
+        if (batchKeyOfTask(t.key) != null) (where[t.key] ??= []).add(k);
+      }
+    }
+    final expectedD = <String>{};
+    for (final b in listD.batches) {
+      if (b.atThaw) continue;
+      expectedD.add(b.taskKey);
+      final in_ = where[b.taskKey] ?? const <String>[];
+      if (in_.length == 1) continue;
+      if (b.frozen && in_.isEmpty && listD.batches.any((o) => !o.frozen && o.componentId == b.componentId && o.session == b.session)) continue;
+      fail('job_in_exactly_one_session_after_rebuild', w, '${b.name} (${b.session}) is in ${in_.isEmpty ? 'no session' : in_.join(' and ')} after the edit and a Friday rebuild');
+    }
+    for (final e in where.entries) {
+      if (e.value.length > 1) fail('job_in_exactly_one_session_after_rebuild', w, '${e.key} is listed in ${e.value.join(' and ')}');
+      if (!expectedD.contains(e.key) && !e.key.contains('~frozen') && !e.key.endsWith(topUpSuffix)) {
+        fail('job_in_exactly_one_session_after_rebuild', w, '${e.key} stays in ${e.value.join(', ')} but the plan no longer has it');
       }
     }
   }

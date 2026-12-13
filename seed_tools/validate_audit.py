@@ -733,7 +733,7 @@ def rule_label_note_ar(ctx, err):
         note = fz.get('labelNote')
         # R5-B5: every freezable dish that is in use (status active) needs the Arabic note, templated or not;
         # the dormant library (want_to_try) is checked once it is promoted.
-        needs = bool(label_notes_ar.TEMPLATED.search(note or '')) or (d.get('status') == 'active' and fz.get('freezable'))
+        needs = bool(label_notes_ar.TEMPLATED.search(note or '')) or (note in label_notes_ar.EXACT) or (d.get('status') == 'active' and fz.get('freezable'))
         if not note or not needs:
             continue
         ar = fz.get('labelNoteAr') or ''
@@ -741,6 +741,32 @@ def rule_label_note_ar(ctx, err):
             err('dish %s: freezer note %r has no Arabic version (labelNoteAr)' % (d['id'], note))
         elif re.search(r'[A-Za-z]{3,}', ar):
             err('dish %s: labelNoteAr has English words: %r' % (d['id'], ar))
+
+
+def rule_dish_text_ar(ctx, err):
+    """R5-U9: every active dish has an Arabic summary and split note (summaryAr / splitNoteAr) without English words,
+    so the Arabic dish page shows no English description."""
+    for d in ctx['dishes']:
+        if d.get('status') != 'active':
+            continue
+        for en, ar in (('summary', 'summaryAr'), ('splitNote', 'splitNoteAr')):
+            if not (d.get(en) or '').strip():
+                continue
+            v = d.get(ar) or ''
+            if not _has_ar(v):
+                err('dish %s: %s has no Arabic version (%s)' % (d['id'], en, ar))
+            elif re.search(r'[A-Za-z]{2,}', v):
+                err('dish %s: %s has English words: %r' % (d['id'], ar, v))
+        for l in d.get('ingredients') or []:
+            if (l.get('note') or '').strip():
+                nar = l.get('noteAr') or ''
+                if not _has_ar(nar) or re.search(r'[A-Za-z]{2,}', nar):
+                    err('dish %s: ingredient note %r has no clean Arabic version (noteAr)' % (d['id'], l['note']))
+        # the carb-side and the safety note are shown on the dish page too
+        if (d.get('carbSide') or '').strip() and not _has_ar(d.get('carbSideAr')):
+            err('dish %s: carbSide has no Arabic version (carbSideAr)' % d['id'])
+        if ((d.get('safety') or {}).get('note') or '').strip() and not _has_ar((d.get('safety') or {}).get('noteAr')):
+            err('dish %s: safety.note has no Arabic version (noteAr)' % d['id'])
 
 
 def rule_arabic_dish_spelling(ctx, err):
@@ -763,7 +789,7 @@ RULES = [rule_acid_freezer, rule_protein_qty, rule_keep_days, rule_substitutions
          rule_whole_cut, rule_breakfast_light, rule_arabic_text, rule_step_order, rule_passive_min, rule_session_components, rule_timers, rule_step_timer_text,
          rule_component_cook_min, rule_variant_tags, rule_total_min, rule_depends_on,
          rule_acid_split, rule_marinate_window, rule_marinate_session, rule_garlic_oil, rule_fish_acid, rule_short_window, rule_thaw_arabic, rule_freeze_months,
-         rule_no_dev_notes, rule_component_name_ar, rule_label_note_ar, rule_arabic_dish_spelling]
+         rule_no_dev_notes, rule_component_name_ar, rule_label_note_ar, rule_dish_text_ar, rule_arabic_dish_spelling]
 
 
 def run(data, ings, err):

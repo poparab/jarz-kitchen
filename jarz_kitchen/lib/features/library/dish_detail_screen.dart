@@ -12,7 +12,9 @@ import '../../core/media/media.dart';
 import '../../core/models/models.dart';
 import '../../core/clock.dart' show todayProvider;
 import '../../core/providers.dart';
+import '../../core/group_names_ar.dart' show ingredientGroupAr;
 import '../../core/rules/portions.dart';
+import '../../core/tag_names_ar.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/tap_guard.dart';
 import '../cook/service_widgets.dart' show serviceText;
@@ -82,7 +84,7 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
     final dish = ref.watch(dishProvider(widget.id));
     if (dish == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(context.tr('Dish', 'الطبق'))),
+        appBar: AppBar(leading: deepLinkBack(context, '/library'), title: Text(context.tr('Dish', 'الطبق'))),
         body: Center(child: loading ? const CircularProgressIndicator() : Text(context.tr('This dish was not found', 'الطبق ده مش موجود'))),
       );
     }
@@ -98,7 +100,14 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
     final refs = decodeList(dish.componentsJson, DishComponentRef.fromJson);
     final freezer = FreezerInfo.parse(dish.freezerJson);
     final safety = SafetyInfo.parse(dish.safetyJson);
-    final tags = decodeStrings(dish.tagsJson);
+    final tags = displayTags(decodeStrings(dish.tagsJson), arabic: context.isArabic);
+    final svc = ServiceCard.parse(dish.serviceJson);
+    final fzNote = context.isArabic ? freezer.labelNoteAr : freezer.labelNote;
+    final ar = context.isArabic;
+    final summary = ar ? svc.summaryAr : dish.summary;
+    final splitNote = ar ? svc.splitNoteAr : dish.splitNote;
+    final carbSide = ar ? svc.carbSideAr : dish.carbSide;
+    final tradition = traditionIn(dish.tradition, arabic: ar);
     final repo = ref.read(libraryRepositoryProvider);
     final t = Theme.of(context).textTheme;
 
@@ -122,6 +131,7 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: deepLinkBack(context, '/library'),
         title: Text(dishTitle(context, dish), overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(tooltip: context.tr('Edit', 'تعديل'), icon: const Icon(Icons.edit), onPressed: () => context.push('/library/edit/${dish.id}')),
@@ -172,7 +182,8 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
             child: Text(credit, style: t.bodySmall?.copyWith(color: Colors.grey)),
           ),
         const SizedBox(height: 12),
-        if (context.isArabic ? dishTitle(context, dish) != dish.name : dish.nameAr != null) Text(context.isArabic ? dish.name : dish.nameAr!, style: t.titleLarge),
+        // the other-language name: the Arabic name under the English title; in Arabic no English line
+        if (!context.isArabic && dish.nameAr != null) Text(dish.nameAr!, style: t.titleLarge),
         const SizedBox(height: 8),
         Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
           StatusPill(dish.status),
@@ -180,12 +191,12 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
           StarsRow(avg),
           Chip(label: Text(tlabel(context, dish.mealType))),
           if (dish.proteinType != null) Chip(label: Text(tlabel(context, dish.proteinType!))),
-          if (dish.tradition != null) Chip(label: Text(dish.tradition!)),
+          if (tradition != null) Chip(label: Text(tradition)),
           Chip(label: Text(tlabel(context, dish.difficulty))),
           if (dish.activeMin != null) Chip(label: Text(context.tr('${dish.activeMin} min active', '${dish.activeMin} دقيقة شغل فعلي'))),
           if (dish.totalMin != null) Chip(label: Text(context.tr('${dish.totalMin} min total', '${dish.totalMin} دقيقة إجمالي'))),
         ]),
-        if (dish.summary != null) Padding(padding: const EdgeInsetsDirectional.only(top: 8), child: Text(dish.summary!)),
+        if (summary != null && summary.isNotEmpty) Padding(padding: const EdgeInsetsDirectional.only(top: 8), child: Text(summary)),
         const SizedBox(height: 8),
         Row(children: [
           Text(context.tr('Status: ', 'الحالة: ')),
@@ -232,21 +243,21 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
             onSelectionChanged: (s) => setState(() => view = s.first),
           ),
         ),
-        if (dish.splitNote != null) Padding(padding: const EdgeInsetsDirectional.only(top: 4), child: Text(context.tr('Split: ${dish.splitNote}', 'التقسيم: ${dish.splitNote}'), style: t.bodySmall)),
+        if (splitNote != null && splitNote.isNotEmpty) Padding(padding: const EdgeInsetsDirectional.only(top: 4), child: Text(context.tr('Split: $splitNote', 'التقسيم: $splitNote'), style: t.bodySmall)),
         if (lines.isEmpty) Padding(padding: const EdgeInsets.all(8), child: Text(context.tr('No ingredients yet. Tap Edit to add them.', 'مفيش مكونات لسه. اضغط تعديل علشان تضيفها.'))),
         for (final g in groups.entries) ...[
-          if (g.key.isNotEmpty) Padding(padding: const EdgeInsetsDirectional.only(top: 8), child: Text(g.key, style: t.titleSmall)),
+          if (g.key.isNotEmpty) Padding(padding: const EdgeInsetsDirectional.only(top: 8), child: Text(ar ? (ingredientGroupAr[g.key] ?? 'المكونات') : g.key, style: t.titleSmall)),
           for (final l in g.value)
             ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
               leading: view == PlateView.table ? null : Icon(Icons.circle, size: 10, color: view == PlateView.him ? AppColors.him : AppColors.her),
               title: Text(l.nameIn(context.isArabic, {if (l.ingredientId != null && (ings[l.ingredientId]?.nameAr ?? '').isNotEmpty) l.ingredientId!: ings[l.ingredientId]!.nameAr!}) + (l.finisher ? context.tr('  (finisher)', '  (للتشطيب)') : '')),
-              subtitle: [if (!context.isArabic) ings[l.ingredientId]?.nameAr, l.note].whereType<String>().isEmpty ? null : Text([if (!context.isArabic) ings[l.ingredientId]?.nameAr, l.note].whereType<String>().join(' · ')),
+              subtitle: [if (!context.isArabic) ings[l.ingredientId]?.nameAr, context.isArabic ? l.noteAr : l.note].whereType<String>().isEmpty ? null : Text([if (!context.isArabic) ings[l.ingredientId]?.nameAr, context.isArabic ? l.noteAr : l.note].whereType<String>().join(' · ')),
               trailing: Text(qtyFor(l), style: t.titleSmall),
             ),
         ],
-        if (dish.carbSide != null) Padding(padding: const EdgeInsetsDirectional.only(top: 8), child: Text(context.tr('Carb side: ${dish.carbSide}', 'طبق النشويات: ${dish.carbSide}'))),
+        if (carbSide != null && carbSide.isNotEmpty) Padding(padding: const EdgeInsetsDirectional.only(top: 8), child: Text(context.tr('Carb side: $carbSide', 'طبق النشويات: $carbSide'))),
         const Divider(height: 32),
         Text(context.tr('Steps', 'الخطوات'), style: t.titleMedium),
         if (steps.isEmpty) Text(context.tr('No steps yet', 'مفيش خطوات لسه')),
@@ -279,16 +290,16 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.ac_unit),
           title: Text(freezer.freezable ? context.tr('Freezes well${freezer.acidAtThaw ? ' (add the acid at thaw)' : ''}', 'بيتجمد كويس${freezer.acidAtThaw ? ' (ضيف الحموضة وقت التسييح)' : ''}') : context.tr('Not for the freezer', 'مش للفريزر')),
-          subtitle: [if (freezer.labelNote != null) freezer.labelNote!, if (freezer.keepsDaysFridge != null) context.tr('Fridge: ${freezer.keepsDaysFridge} days', 'التلاجة: ${freezer.keepsDaysFridge} يوم')].isEmpty
+          subtitle: [if (fzNote != null) fzNote, if (freezer.keepsDaysFridge != null) context.tr('Fridge: ${freezer.keepsDaysFridge} days', 'التلاجة: ${freezer.keepsDaysFridge} يوم')].isEmpty
               ? null
-              : Text([if (freezer.labelNote != null) freezer.labelNote!, if (freezer.keepsDaysFridge != null) context.tr('Fridge: ${freezer.keepsDaysFridge} days', 'التلاجة: ${freezer.keepsDaysFridge} يوم')].join(' · ')),
+              : Text([if (fzNote != null) fzNote, if (freezer.keepsDaysFridge != null) context.tr('Fridge: ${freezer.keepsDaysFridge} days', 'التلاجة: ${freezer.keepsDaysFridge} يوم')].join(' · ')),
         ),
         ListTile(
           dense: true,
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.health_and_safety, color: AppColors.her),
           title: Text(safety.herTargetTempC != null ? context.tr('Her portion: ${safety.herTargetTempC} C', 'نصيبها: ${safety.herTargetTempC} °C') : context.tr('No target temperature saved for her', 'مفيش درجة حرارة محفوظة ليها')),
-          subtitle: safety.note == null ? null : Text(safety.note!),
+          subtitle: (ar ? safety.noteAr : safety.note) == null ? null : Text((ar ? safety.noteAr : safety.note)!),
         ),
         if (dish.kcalPerPortion != null)
           ListTile(

@@ -454,8 +454,8 @@ class _DishEditScreenState extends ConsumerState<DishEditScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_loaded) return Scaffold(appBar: AppBar(title: Text(context.tr('Edit dish', 'تعديل الطبق'))), body: Center(child: CircularProgressIndicator()));
-    if (!isNew && _orig == null) return Scaffold(appBar: AppBar(title: Text(context.tr('Edit dish', 'تعديل الطبق'))), body: Center(child: Text(context.tr('Dish not found', 'الطبق مش موجود'))));
+    if (!_loaded) return Scaffold(appBar: AppBar(leading: deepLinkBack(context, '/library'), title: Text(context.tr('Edit dish', 'تعديل الطبق'))), body: Center(child: CircularProgressIndicator()));
+    if (!isNew && _orig == null) return Scaffold(appBar: AppBar(leading: deepLinkBack(context, '/library'), title: Text(context.tr('Edit dish', 'تعديل الطبق'))), body: Center(child: Text(context.tr('Dish not found', 'الطبق مش موجود'))));
     final t = Theme.of(context).textTheme;
     final ingredients = ref.watch(ingredientsProvider).value ?? const <Ingredient>[];
     final comps = ref.watch(componentsProvider).value ?? const <Component>[];
@@ -463,6 +463,7 @@ class _DishEditScreenState extends ConsumerState<DishEditScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: deepLinkBack(context, '/library'),
         title: Text(isNew ? context.tr('New dish', 'طبق جديد') : context.tr('Edit dish', 'تعديل الطبق')),
         actions: [TextButton.icon(onPressed: _saveGuard.running ? null : _onSavePressed, icon: const Icon(Icons.check), label: Text(context.tr('Save', 'حفظ')))],
       ),

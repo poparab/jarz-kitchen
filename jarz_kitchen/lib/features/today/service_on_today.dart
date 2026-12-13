@@ -18,6 +18,8 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../cook/doneness.dart';
+import '../freezer/freezer_logic.dart' show frozenBagForDinner, stillFrozenNote;
+import '../freezer/freezer_repository.dart' show freezerBagsProvider;
 import '../cook/cook_repository.dart' show needQtyByComponent;
 import '../cook/from_fridge.dart';
 import '../cook/service_widgets.dart';
@@ -76,6 +78,7 @@ class DinnerServiceSection extends ConsumerWidget {
     final ticks = decodeTicks(ref.watch(settingProvider(key)).value);
     final finish = [for (final f in card.finish) f.of(ar)].where((s) => s.trim().isNotEmpty).toList();
     final stock = ref.watch(prepBatchesProvider).value ?? const <PrepBatch>[];
+    final frozenBag = frozenBagForDinner(ref.watch(freezerBagsProvider).value ?? const <FreezerBag>[], dish.id, day);
     // Same stock lookup as the checklist below: a make-step of an in-stock component reads "from the fridge".
     final needQty = needQtyByComponent(dish);
     final fire = fireWithStock(card, (id) => stockForPull(stock, id, day, needQty: needQty[id]) != null);
@@ -85,8 +88,21 @@ class DinnerServiceSection extends ConsumerWidget {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (her.isNotEmpty) HerPlateNote(lines: her, fontSize: 16, margin: const EdgeInsets.only(top: AppSpace.m)),
+      if (frozenBag != null)
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpace.m),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.ac_unit, size: 18),
+            const SizedBox(width: 6),
+            Expanded(child: Text(stillFrozenNote(arabic: ar), key: const Key('still-frozen-note'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+          ]),
+        ),
       if (card.pull.isNotEmpty) ...[
-        ServiceHeading(text: context.tr('From the fridge', 'من التلاجة'), icon: Icons.kitchen_outlined, compact: true),
+        // R6-U4: a bag that is still frozen is not "from the fridge"
+        ServiceHeading(
+            text: frozenBag != null ? context.tr('Pull list', 'قائمة السحب') : context.tr('From the fridge', 'من التلاجة'),
+            icon: Icons.kitchen_outlined,
+            compact: true),
         for (var i = 0; i < card.pull.length; i++)
           Builder(builder: (context) {
             final item = card.pull[i];

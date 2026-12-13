@@ -60,6 +60,8 @@ class IngredientLine implements JsonModel {
   final double? qty;
   final String? unit; // g | ml | pc | tbsp | tsp | to_taste
   final String? note;
+  /// Arabic version of [note] (R5-U9); null = none.
+  final String? noteAr;
   /// Optional group heading inside a dish, e.g. "Marinade", "Salad".
   final String? group;
   /// True for calorie-dense finishers (oil, nuts, cheese, tahini, butter, toum)
@@ -68,7 +70,7 @@ class IngredientLine implements JsonModel {
   /// Arabic name written on the line itself (the seed gives it to some lines); the ingredient's own
   /// Arabic name is looked up by [ingredientId] (see [nameIn]).
   final String? nameAr;
-  const IngredientLine({this.ingredientId, required this.name, this.nameAr, this.qty, this.unit, this.note, this.group, this.finisher = false});
+  const IngredientLine({this.ingredientId, required this.name, this.nameAr, this.qty, this.unit, this.note, this.noteAr, this.group, this.finisher = false});
 
   /// The name in the app language. In Arabic: the line's own Arabic name, else the ingredient's
   /// ([namesAr] by id), else the English name; never empty when [name] is not.
@@ -85,6 +87,7 @@ class IngredientLine implements JsonModel {
         qty: _d(j['qty']),
         unit: j['unit'] as String?,
         note: j['note'] as String?,
+        noteAr: j['noteAr'] as String?,
         group: j['group'] as String?,
         finisher: j['finisher'] as bool? ?? false,
       );
@@ -96,6 +99,7 @@ class IngredientLine implements JsonModel {
         if (qty != null) 'qty': qty,
         if (unit != null) 'unit': unit,
         if (note != null) 'note': note,
+        if (noteAr != null) 'noteAr': noteAr,
         if (group != null) 'group': group,
         if (finisher) 'finisher': true,
       };
@@ -230,6 +234,11 @@ class ServiceCard implements JsonModel {
   final String? herNote;
   final String? herNoteAr;
 
+  /// Arabic summary, split note and carb-side note of the dish (R5-U9): seed keys folded into the service JSON.
+  final String? summaryAr;
+  final String? splitNoteAr;
+  final String? carbSideAr;
+
   /// Breakfast extras: grab | set_and_forget | fresh.
   final String? mode;
 
@@ -251,6 +260,9 @@ class ServiceCard implements JsonModel {
     this.finish = const [],
     this.herNote,
     this.herNoteAr,
+    this.summaryAr,
+    this.splitNoteAr,
+    this.carbSideAr,
     this.mode,
     this.appliance,
     this.waitMin,
@@ -266,6 +278,9 @@ class ServiceCard implements JsonModel {
         finish: _list(j['finish'], BiText.fromJson),
         herNote: j['herNote'] as String?,
         herNoteAr: j['herNoteAr'] as String?,
+        summaryAr: j['summaryAr'] as String?,
+        splitNoteAr: j['splitNoteAr'] as String?,
+        carbSideAr: j['carbSideAr'] as String?,
         mode: j['mode'] as String?,
         appliance: j['appliance'] as String?,
         waitMin: _i(j['waitMin']),
@@ -289,6 +304,9 @@ class ServiceCard implements JsonModel {
         'finish': finish.map((e) => e.toJson()).toList(),
         if (herNote != null) 'herNote': herNote,
         if (herNoteAr != null) 'herNoteAr': herNoteAr,
+        if (summaryAr != null) 'summaryAr': summaryAr,
+        if (splitNoteAr != null) 'splitNoteAr': splitNoteAr,
+        if (carbSideAr != null) 'carbSideAr': carbSideAr,
         if (mode != null) 'mode': mode,
         if (appliance != null) 'appliance': appliance,
         if (waitMin != null) 'waitMin': waitMin,
@@ -477,6 +495,7 @@ class FreezerInfo implements JsonModel {
 class SafetyInfo implements JsonModel {
   final int? herTargetTempC;
   final String? note;
+  final String? noteAr;
 
   /// Whole beef / lamb cut: his plate comes off earlier than hers (null = decide from the dish).
   final bool? wholeCut;
@@ -484,10 +503,11 @@ class SafetyInfo implements JsonModel {
   /// His pull temperature (a single value or the min-max range), whole cuts only.
   final int? hisMinC;
   final int? hisMaxC;
-  const SafetyInfo({this.herTargetTempC, this.note, this.wholeCut, this.hisMinC, this.hisMaxC});
+  const SafetyInfo({this.herTargetTempC, this.note, this.noteAr, this.wholeCut, this.hisMinC, this.hisMaxC});
   factory SafetyInfo.fromJson(Map<String, dynamic> j) => SafetyInfo(
         herTargetTempC: _i(j['herTargetTempC']),
         note: j['note'] as String?,
+        noteAr: j['noteAr'] as String?,
         wholeCut: j['wholeCut'] as bool?,
         hisMinC: _i(j['hisMinC']),
         hisMaxC: _i(j['hisMaxC']),
@@ -498,6 +518,7 @@ class SafetyInfo implements JsonModel {
   Map<String, dynamic> toJson() => {
         if (herTargetTempC != null) 'herTargetTempC': herTargetTempC,
         if (note != null) 'note': note,
+        if (noteAr != null) 'noteAr': noteAr,
         if (wholeCut != null) 'wholeCut': wholeCut,
         if (hisMinC != null) 'hisMinC': hisMinC,
         if (hisMaxC != null) 'hisMaxC': hisMaxC,
