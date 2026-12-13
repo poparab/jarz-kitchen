@@ -24,11 +24,11 @@ jobs:
   test:
     name: Test (${{ matrix.part }})
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     strategy:
       fail-fast: true
       matrix:
-        part: [simulation, rest]
+        part: [sim-a, sim-b, sim-c, rest-0, rest-1, rest-2]
     defaults:
       run:
         working-directory: jarz_kitchen
@@ -45,35 +45,26 @@ jobs:
         run: flutter pub get
 
       - name: Analyze
-        if: matrix.part == 'rest'
+        if: matrix.part == 'rest-0'
         run: flutter analyze --no-fatal-infos
 
       - name: Test
         run: |
-          if [ "${{ matrix.part }}" = simulation ]; then
-            flutter test --timeout 45m test/audit
-          else
-            flutter test $(ls -d test/*/ | grep -v '^test/audit/$')
-          fi
+          part="${{ matrix.part }}"
+          case "$part" in
+            sim-*) flutter test --timeout 30m "test/audit/week_invariants_${part#sim-}_test.dart" ;;
+            rest-*) flutter test --total-shards 3 --shard-index "${part#rest-}" $(ls -d test/*/ | grep -v '^test/audit/$') ;;
+          esac
 
-  build:
-    needs: test
-    name: Build APK and distribute
+  web:
+    name: Build web
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: jarz_kitchen
-    env:
-      HAS_FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON != '' }}
-      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
 
       - uses: subosito/flutter-action@v2
         with:
@@ -84,6 +75,50 @@ jobs:
       - name: Pub get
         run: flutter pub get
 
+      - name: Build web app (served at /kitchen/)
+        run: >
+          flutter build web --release --base-href /kitchen/
+          --build-number ${{ github.run_number }}
+          --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }}
+          --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+
+      - name: Upload web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarz-kitchen-web
+          path: jarz_kitchen/build/web/
+          retention-days: 30
+          if-no-files-found: error
+
+  apk:
+    name: Build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: jarz_kitchen
+    env:
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            jarz_kitchen/android/*.gradle*
+            jarz_kitchen/android/gradle/wrapper/gradle-wrapper.properties
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.6'
+          channel: stable
+          cache: true
+
+      - name: Pub get
+        run: flutter pub get
 
       - name: Decode release signing key
         if: env.HAS_KEYSTORE == 'true'
@@ -120,20 +155,25 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      - name: Build web app (served at /kitchen/)
-        run: >
-          flutter build web --release --base-href /kitchen/
-          --build-number ${{ github.run_number }}
-          --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }}
-          --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+      - name: Remove credentials
+        if: always()
+        run: rm -f android/app/upload-keystore.jks android/key.properties
 
-      - name: Upload web artifact
-        uses: actions/upload-artifact@v4
+  distribute:
+    name: Distribute (after tests pass)
+    needs: [test, apk, web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: jarz_kitchen
+    env:
+      HAS_FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON != '' }}
+    steps:
+      - uses: actions/download-artifact@v4
         with:
-          name: jarz-kitchen-web
-          path: jarz_kitchen/build/web/
-          retention-days: 30
-          if-no-files-found: error
+          name: jarz-kitchen-apk
+          path: jarz_kitchen/build/app/outputs/flutter-apk
 
       - name: Distribute via Firebase App Distribution
         if: env.HAS_FIREBASE_SA == 'true'
@@ -167,3 +207,4 @@ jobs:
         if: always()
         run: |
           rm -f "$RUNNER_TEMP/firebase-sa.json" android/key.properties android/app/upload-keystore.jks
+
