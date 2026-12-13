@@ -12,6 +12,10 @@ on:
         description: 'Release notes for the tester email (optional)'
         required: false
         default: ''
+      walkthrough:
+        description: 'Run the walkthrough screenshot job (true/false)'
+        required: false
+        default: 'false'
 
 concurrency:
   group: android-build-${{ github.ref }}
@@ -52,9 +56,44 @@ jobs:
         run: |
           part="${{ matrix.part }}"
           case "$part" in
-            sim-*) flutter test --timeout 30m "test/audit/week_invariants_${part#sim-}_test.dart" ;;
-            rest-*) flutter test --total-shards 3 --shard-index "${part#rest-}" $(ls -d test/*/ | grep -v '^test/audit/$') ;;
+            sim-*) flutter test --exclude-tags screenshots --timeout 30m "test/audit/week_invariants_${part#sim-}_test.dart" ;;
+            rest-*) flutter test --exclude-tags screenshots --total-shards 3 --shard-index "${part#rest-}" $(ls -d test/*/ | grep -v '^test/audit/$') ;;
           esac
+
+  walkthrough:
+    name: Walkthrough screenshots
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.walkthrough == 'true') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[walkthrough]')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: jarz_kitchen
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.6'
+          channel: stable
+          cache: true
+
+      - name: Pub get
+        run: flutter pub get
+
+      - name: Install an Arabic font for the Arabic shots
+        run: sudo apt-get update && sudo apt-get install -y fonts-noto-core
+
+      - name: Screenshots
+        run: flutter test --no-pub --tags screenshots test/screenshots
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walkthrough-shots
+          path: jarz_kitchen/build/walkthrough/
+          retention-days: 14
+          if-no-files-found: error
 
   web:
     name: Build web

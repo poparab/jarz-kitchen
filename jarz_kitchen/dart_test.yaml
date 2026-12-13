@@ -1,0 +1,5 @@
+# The walkthrough screenshots are slow and only needed when the walkthrough page is refreshed.
+# Normal test runs pass `--exclude-tags screenshots`; the walkthrough CI job runs `--tags screenshots`.
+tags:
+  screenshots:
+    timeout: 30m
