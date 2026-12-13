@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        part: [sim-a, sim-b, sim-c, rest-0, rest-1, rest-2]
+        part: [analyze, sim-a, sim-b, sim-c, rest-0, rest-1, rest-2, rest-3]
     defaults:
       run:
         working-directory: jarz_kitchen
@@ -49,15 +49,16 @@ jobs:
         run: flutter pub get
 
       - name: Analyze
-        if: matrix.part == 'rest-0'
+        if: matrix.part == 'analyze'
         run: flutter analyze --no-fatal-infos
 
       - name: Test
+        if: matrix.part != 'analyze'
         run: |
           part="${{ matrix.part }}"
           case "$part" in
             sim-*) flutter test --exclude-tags screenshots --timeout 30m "test/audit/week_invariants_${part#sim-}_test.dart" ;;
-            rest-*) flutter test --exclude-tags screenshots --total-shards 3 --shard-index "${part#rest-}" $(ls -d test/*/ | grep -v '^test/audit/$') ;;
+            rest-*) flutter test --exclude-tags screenshots --total-shards 4 --shard-index "${part#rest-}" $(ls -d test/*/ | grep -v '^test/audit/$') ;;
           esac
 
   walkthrough:
