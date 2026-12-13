@@ -52,7 +52,7 @@ String? nextSessionKind(DateTime weekStart, int midweekIdx, DateTime today) {
 bool _inWeek(DateTime weekStart, DateTime today) {
   final w = dateOnly(weekStart);
   final t = dateOnly(today);
-  return !t.isBefore(w) && t.isBefore(DateTime(w.year, w.month, w.day + 7));
+  return !t.isBefore(w) && t.isBefore(addDays(w, 7));
 }
 
 /// The session that carries the work now: the first one not past; when every session of the week is past
@@ -124,7 +124,7 @@ class PrepRepository {
   /// Dishes planned in the prep week starting at [weekStart] (a Friday).
   Future<List<PlannedDish>> plannedForWeek(DateTime weekStart) async {
     final from = dateOnly(weekStart);
-    final to = from.add(const Duration(days: 7));
+    final to = addDays(from, 7);
     final entries = await (db.select(db.planEntries)
           ..where((e) =>
               e.deleted.equals(false) &
@@ -168,9 +168,9 @@ class PrepRepository {
   /// rebuilding a session gives the same list.
   Future<PrepList> computePrepList(DateTime weekStart, {bool ignoreOwnWeekBatches = true}) async {
     final from = dateOnly(weekStart);
-    final to = from.add(const Duration(days: 7));
+    final to = addDays(from, 7);
     final entries = await (db.select(db.planEntries)
-          ..where((e) => e.deleted.equals(false) & e.day.isBiggerOrEqualValue(from.subtract(const Duration(days: 1))) & e.day.isSmallerThanValue(to.add(const Duration(days: 1)))))
+          ..where((e) => e.deleted.equals(false) & e.day.isBiggerOrEqualValue(addDays(from, -1)) & e.day.isSmallerThanValue(addDays(to, 1))))
         .get();
     final dishes = {for (final d in await (db.select(db.dishes)..where((t) => t.deleted.equals(false))).get()) d.id: d};
     final comps = {
@@ -201,11 +201,12 @@ class PrepRepository {
 
   /// A fingerprint of what the plan means for prep: dish, day, slot, note and whether the entry is still
   /// to be cooked (planned and cooked count the same; skipped and eaten out differ). The saved session
-  /// stores it; "Plan changed, rebuild?" shows only when it differs.
+  /// stores it; "Plan changed, rebuild?" shows only when it differs. The window is the session's plan week
+  /// `[from, from+7)`, the same as the plan the session is built from (R3-B4).
   Future<String> planFingerprint(DateTime weekStart) async {
     final from = dateOnly(weekStart);
     final rows = await (db.select(db.planEntries)
-          ..where((e) => e.deleted.equals(false) & e.dishId.isNotNull() & e.day.isBiggerOrEqualValue(from.subtract(const Duration(days: 1))) & e.day.isSmallerThanValue(from.add(const Duration(days: 8)))))
+          ..where((e) => e.deleted.equals(false) & e.dishId.isNotNull() & e.day.isBiggerOrEqualValue(from) & e.day.isSmallerThanValue(addDays(from, 7))))
         .get();
     final lines = [
       for (final e in rows) '${dayStamp(e.day)}|${e.slot}|${e.dishId}|${e.status == 'skipped' || e.status == 'eaten_out' ? e.status : 'on'}|${e.note ?? ''}',
@@ -554,23 +555,33 @@ final dishNamesProvider = StreamProvider<Map<String, String>>((ref) {
   return db.select(db.dishes).watch().map((rows) => {for (final d in rows) d.id: d.name});
 });
 
+/// dishId -> Arabic name (the English name when a dish has none), for the Arabic per-dish view (R3-U9).
+final dishNamesArProvider = StreamProvider<Map<String, String>>((ref) {
+  final db = ref.watch(dbProvider);
+  return db.select(db.dishes).watch().map((rows) => {for (final d in rows) d.id: (d.nameAr ?? '').trim().isNotEmpty ? d.nameAr! : d.name});
+});
+
 /// True when a "boil ... eggs" job was ticked in a prep session that is on or before [day] and at most 5 days
 /// earlier (boiled eggs keep about 5 days). Today shows "peel boiled eggs" only then.
-final boiledEggsMadeProvider = FutureProvider.autoDispose.family<bool, DateTime>((ref, day) async {
+final boiledEggsMadeProvider = StreamProvider.autoDispose.family<bool, DateTime>((ref, day) {
   final db = ref.watch(dbProvider);
   final d = dateOnly(day);
-  final rows = await (db.select(db.prepSessions)
-        ..where((s) => s.deleted.equals(false) & s.day.isSmallerOrEqualValue(d) & s.day.isBiggerOrEqualValue(d.subtract(const Duration(days: 5)))))
-      .get();
-  final re = RegExp(r'boil.*eggs?|eggs?.*boil', caseSensitive: false);
-  for (final r in rows) {
+  // a stream on the sessions table: a tick in Prep re-runs it while Today is open (R3-B8)
+  return (db.select(db.prepSessions)..where((s) => s.deleted.equals(false) & s.day.isSmallerOrEqualValue(d) & s.day.isBiggerOrEqualValue(addDays(d, -5)))).watch().map(boiledEggsTicked);
+});
+
+final _boilEggsRe = RegExp(r'boil.*eggs?|eggs?.*boil', caseSensitive: false);
+
+/// True when one of [sessions] has a "boil ... eggs" job ticked.
+bool boiledEggsTicked(Iterable<PrepSession> sessions) {
+  for (final r in sessions) {
     final done = decodeDone(r.doneJson);
     for (final t in decodeList(r.timelineJson, ScheduledTask.fromJson)) {
-      if ((done[t.key] ?? false) && re.hasMatch(t.title)) return true;
+      if ((done[t.key] ?? false) && _boilEggsRe.hasMatch(t.title)) return true;
     }
   }
   return false;
-});
+}
 
 /// True while the week still has a planned dinner today or later (so the late catch-up session is worth showing).
 final upcomingDinnersProvider = StreamProvider.autoDispose.family<bool, DateTime>((ref, week) {
@@ -584,7 +595,7 @@ final upcomingDinnersProvider = StreamProvider.autoDispose.family<bool, DateTime
             e.dishId.isNotNull() &
             e.status.equals('planned') &
             e.day.isBiggerOrEqualValue(today) &
-            e.day.isSmallerThanValue(from.add(const Duration(days: 7)))))
+            e.day.isSmallerThanValue(addDays(from, 7))))
       .watch()
       .map((rows) => rows.isNotEmpty);
 });

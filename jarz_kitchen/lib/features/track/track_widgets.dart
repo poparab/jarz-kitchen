@@ -166,6 +166,23 @@ class _KeypadSheet extends StatefulWidget {
   State<_KeypadSheet> createState() => _KeypadSheetState();
 }
 
+const _digitKeys = [
+  LogicalKeyboardKey.digit0, LogicalKeyboardKey.digit1, LogicalKeyboardKey.digit2, LogicalKeyboardKey.digit3, LogicalKeyboardKey.digit4,
+  LogicalKeyboardKey.digit5, LogicalKeyboardKey.digit6, LogicalKeyboardKey.digit7, LogicalKeyboardKey.digit8, LogicalKeyboardKey.digit9,
+];
+const _numpadKeys = [
+  LogicalKeyboardKey.numpad0, LogicalKeyboardKey.numpad1, LogicalKeyboardKey.numpad2, LogicalKeyboardKey.numpad3, LogicalKeyboardKey.numpad4,
+  LogicalKeyboardKey.numpad5, LogicalKeyboardKey.numpad6, LogicalKeyboardKey.numpad7, LogicalKeyboardKey.numpad8, LogicalKeyboardKey.numpad9,
+];
+
+/// The digit a hardware key stands for, from the key itself (top row or numpad); null for any other key.
+String? _digitOf(LogicalKeyboardKey k) {
+  final i = _digitKeys.indexOf(k);
+  if (i >= 0) return '$i';
+  final j = _numpadKeys.indexOf(k);
+  return j >= 0 ? '$j' : null;
+}
+
 class _KeypadSheetState extends State<_KeypadSheet> {
   late final List<String> _text = [for (final f in widget.fields) f.initial == null ? '' : fmtNum(f.initial!, decimal: f.decimal)];
   int _focus = 0;
@@ -174,6 +191,15 @@ class _KeypadSheetState extends State<_KeypadSheet> {
   KeypadField get _f => widget.fields[_focus];
 
   late final FocusNode _focusNode = FocusNode(debugLabel: 'keypad');
+
+  @override
+  void initState() {
+    super.initState();
+    // autofocus alone is not enough on web when a button of the page still holds the focus
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focusNode.requestFocus();
+    });
+  }
 
   @override
   void dispose() {
@@ -192,6 +218,17 @@ class _KeypadSheetState extends State<_KeypadSheet> {
     }
     if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter) {
       if (_valid) _submit();
+      return KeyEventResult.handled;
+    }
+    // Some browsers and desktop shells report no character for a key down: read the key itself (R2-U13).
+    final noChar = ch == null || ch.isEmpty;
+    final digit = noChar ? _digitOf(key) : null;
+    if (digit != null) {
+      _key(digit);
+      return KeyEventResult.handled;
+    }
+    if (noChar && (key == LogicalKeyboardKey.period || key == LogicalKeyboardKey.numpadDecimal || key == LogicalKeyboardKey.comma) && _f.decimal) {
+      _key('.');
       return KeyEventResult.handled;
     }
     if (ch != null && ch.length == 1) {

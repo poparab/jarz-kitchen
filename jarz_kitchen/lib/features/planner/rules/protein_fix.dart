@@ -119,6 +119,24 @@ ProteinFix? planProteinFix({
   return null; // "No fix left": the screens say to add a snack by hand
 }
 
+/// [planProteinFix] that keeps away from the dishes in [avoid] (last week's dinners): the fix is planned without
+/// them first, and only when that finds nothing do they come back as candidates (R3-A3).
+ProteinFix? planProteinFixAvoiding({
+  required DateTime day,
+  required String personId,
+  required List<PlanEntry> weekEntries,
+  required List<Dish> dishes,
+  required List<Person> people,
+  required Set<String> avoid,
+  bool Function(Dish)? allowed,
+  bool sameTypeOnly = false,
+}) {
+  ProteinFix? plan(bool Function(Dish)? a) => planProteinFix(
+      day: day, personId: personId, weekEntries: weekEntries, dishes: dishes, people: people, allowed: a, sameTypeOnly: sameTypeOnly);
+  if (avoid.isEmpty) return plan(allowed);
+  return plan((d) => !avoid.contains(d.id) && (allowed?.call(d) ?? true)) ?? plan(allowed);
+}
+
 ProteinFix? _anySwap(DateTime d0, String personId, Person person, List<PlanEntry> dayEntries, List<PlanEntry> weekEntries,
     Map<String, Dish> byId, List<Dish> dishes, bool Function(Dish)? allowed, bool forHer, bool sameTypeOnly) {
   final same = _bestSwap(d0, personId, person, dayEntries, weekEntries, byId, dishes, allowed, forHer);

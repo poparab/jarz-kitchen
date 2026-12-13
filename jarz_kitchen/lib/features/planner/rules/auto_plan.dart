@@ -457,24 +457,34 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     // The day's protein class within the daily calorie cap, reaching both protein floors;
     // then within the cap only; when no dish of that class fits the cap, the lightest one of
     // the class (the protein rhythm and the weeknight time limit come before the cap).
-    Dish? chain() =>
+    Dish? classChain() =>
         best(day, n, strictDay: true, strictRecent: true, strictCap: true, strictProtein: true) ??
         best(day, n, strictDay: true, strictRecent: false, strictCap: true, strictProtein: true) ??
         best(day, n, strictDay: true, strictRecent: true, strictCap: true) ??
         best(day, n, strictDay: true, strictRecent: false, strictCap: true) ??
         (inp.caps != null ? best(day, n, strictDay: true, strictRecent: false, lightest: true) : null) ??
         best(day, n, strictDay: true, strictRecent: true) ??
-        best(day, n, strictDay: true, strictRecent: false) ??
+        best(day, n, strictDay: true, strictRecent: false);
+    Dish? anyChain() =>
         best(day, ProteinNeed.any, strictDay: true, strictRecent: true) ??
         best(day, ProteinNeed.any, strictDay: true, strictRecent: false) ??
         best(day, ProteinNeed.any, strictDay: false, strictRecent: false);
-    allowLastWeek = false;
-    Dish? pick = chain();
-    if (pick == null) {
-      allowLastWeek = true;
-      pick = chain();
-      allowLastWeek = false;
+    // Last week's dish comes back only when nothing else fits, but the day's protein class comes before a
+    // different class: the week's rhythm (3 chicken / 2 red / 2 seafood) outranks last week's dish (R3-A3).
+    Dish? pick;
+    for (final late in [false, true]) {
+      allowLastWeek = late;
+      pick = classChain();
+      if (pick != null) break;
     }
+    if (pick == null) {
+      for (final late in [false, true]) {
+        allowLastWeek = late;
+        pick = anyChain();
+        if (pick != null) break;
+      }
+    }
+    allowLastWeek = false;
     if (pick == null) continue;
     usedIds.add(pick.id);
     final pv = variantOf(pick);
@@ -810,7 +820,9 @@ Map<DateTime, String> _fixProtein(DraftContext ctx, DraftResult res, DateTime no
       for (var tap = 0; tap < draftFixTaps; tap++) {
         final entries = weekEntries();
         if (proteinShortfall(entries.where((e) => e.day == day), byId, person) == null) break;
-        final fix = planProteinFix(
+        // last week's dinner only comes back when nothing else fits (R3-A3)
+        final fix = planProteinFixAvoiding(
+          avoid: inp.lastWeekIds,
           day: day,
           personId: person.id,
           weekEntries: entries,

@@ -38,8 +38,8 @@ void main() {
     test('a dish that freezes, or has no stated fridge life, has no limit', () {
       expect(fridgeLifeOk(fridgeOnly('f', freezable: true), dayN(5), fri), isTrue);
       expect(fridgeLifeOk(fridgeOnly('n', keeps: null), dayN(5), fri), isTrue); // beef, no stated life
-      expect(fridgeLifeOk(fridgeOnly('fish', protein: 'fish', keeps: null), dayN(2), fri), isTrue); // fresh fish: Friday to Sunday
-      expect(fridgeLifeOk(fridgeOnly('fish', protein: 'fish', keeps: null), dayN(3), fri), isFalse);
+      expect(fridgeLifeOk(fridgeOnly('fish', protein: 'fish', keeps: null), dayN(1), fri), isTrue); // raw fish: 1 day, Friday and Saturday (R3-U2)
+      expect(fridgeLifeOk(fridgeOnly('fish', protein: 'fish', keeps: null), dayN(2), fri), isFalse);
       expect(fridgeOnlyDays(fridgeOnly('f', freezable: true)), isNull);
     });
     test('made only in the Saturday session: the life counts from Saturday', () {

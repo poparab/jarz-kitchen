@@ -3,6 +3,7 @@
 // Contract: app/CONTRACT_mise.md section 4.
 //
 // Day indexes count from the prep-week Friday: Fri 0, Sat 1, Sun 2, Mon 3, Tue 4, Wed 5, Thu 6.
+import '../../core/providers.dart' show addDays;
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -545,7 +546,12 @@ PrepList buildPrepList({
   /// `<componentId>@<session>` pairs the planner should skip when another session can cover the
   /// need (used by the window fitter to move a batch later).
   Set<String> avoid = const {},
+
+  /// componentId -> the latest session (0 Friday, 1 Saturday, 2 mid-week) a batch of it may be made in: a dish
+  /// task that coats with it runs in that session (R3-U1).
+  Map<String, int> maxSession = const {},
 }) {
+  const sessionOrder = {'friday': 0, 'saturday': 1, 'midweek': 2};
   final sessionIdx = <String, int>{'friday': 0, 'saturday': 1, 'midweek': midweekIndex < 2 ? defaultMidweekIndex : midweekIndex};
   final byComp = <String, List<MiseNeed>>{};
   for (final n in needs) {
@@ -620,6 +626,7 @@ PrepList buildPrepList({
       // whenever it still keeps until this need (a second batch only when it would not).
       for (final s in const ['friday', 'midweek', 'saturday']) {
         final si = sessionIdx[s]!;
+        if ((maxSession[cid] ?? 9) < sessionOrder[s]!) continue;
         if (accs.containsKey(s) && si <= d && d - si <= c.fridgeDays) {
           chosen = s;
           break;
@@ -630,6 +637,7 @@ PrepList buildPrepList({
         for (final s in const ['friday', 'midweek', 'saturday']) {
           final si = sessionIdx[s]!;
           if (respectAvoid && avoid.contains('$cid@$s')) continue;
+          if ((maxSession[cid] ?? 9) < sessionOrder[s]!) continue;
           if (si <= d && d - si <= c.fridgeDays) {
             chosen = s;
             break;
@@ -641,6 +649,10 @@ PrepList buildPrepList({
         accs.putIfAbsent(pick, () => _Acc(pick, false)).add(n, d, qty);
       } else if (c.freezable && d <= c.freezerShelfDays) {
         accs.putIfAbsent('friday~frozen', () => _Acc('friday', true)).add(n, d, qty);
+      } else if (maxSession.containsKey(cid) && const ['friday', 'midweek', 'saturday'].any((x) => sessionIdx[x]! <= d && d - sessionIdx[x]! <= c.fridgeDays)) {
+        // the early session cannot keep it until this dinner (the dinner is already past its own fridge life): a later session still makes it, never leave the dish without it
+        final later = const ['friday', 'midweek', 'saturday'].firstWhere((x) => sessionIdx[x]! <= d && d - sessionIdx[x]! <= c.fridgeDays);
+        accs.putIfAbsent(later, () => _Acc(later, false)).add(n, d, qty);
       } else {
         flags.add(PrepFlag(componentId: cid, name: c.name, nameAr: c.nameAr, dishName: n.dishName, day: n.day));
       }
@@ -991,14 +1003,14 @@ List<MiseNeed> needsFromPlan({
 }) {
   final out = <MiseNeed>[];
   final from = DateTime(weekStart.year, weekStart.month, weekStart.day);
-  final to = from.add(const Duration(days: 7));
+  final to = addDays(from, 7);
   for (final e in entries) {
     if (e.deleted || e.dishId == null) continue;
     if (const {'skipped', 'eaten_out', 'cooked'}.contains(e.status)) continue;
     final d = dishes[e.dishId];
     if (d == null || !isAssembly(d)) continue;
     final reheat = isReheatEntry(e);
-    final cookDay = reheat ? e.day.subtract(const Duration(days: 1)) : e.day;
+    final cookDay = reheat ? addDays(e.day, -1) : e.day;
     final cd = DateTime(cookDay.year, cookDay.month, cookDay.day);
     if (cd.isBefore(from) || !cd.isBefore(to)) continue;
     for (final ref in decodeList(d.componentsJson, DishComponentRef.fromJson)) {

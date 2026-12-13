@@ -269,6 +269,26 @@ void main() {
       await unmountAll(t);
       await db.close();
     });
+
+    testWidgets('R2-U13: digits, dot and numpad keys type without a character in the key event', (t) async {
+      final db = await track(t, start: 146);
+      Future<void> key(LogicalKeyboardKey k) async {
+        await t.sendKeyDownEvent(k); // no character, as a desktop or web keyboard may report
+        await t.sendKeyUpEvent(k);
+        await t.pump();
+      }
+
+      await key(LogicalKeyboardKey.digit1);
+      await key(LogicalKeyboardKey.numpad4);
+      await key(LogicalKeyboardKey.digit6);
+      await key(LogicalKeyboardKey.period);
+      await key(LogicalKeyboardKey.numpad5);
+      await key(LogicalKeyboardKey.enter);
+      await t.pumpAndSettle();
+      expect((await db.select(db.weighIns).get()).single.kg, 146.5);
+      await unmountAll(t);
+      await db.close();
+    });
   });
 
   group('Train (W3-06, W3-20)', () {
@@ -280,9 +300,9 @@ void main() {
       await prog('s', 'swim');
       await pumpScreen(t, db, const TrainScreen(), at: DateTime(2026, 12, 15, 10), size: const Size(400, 1800));
       expect(find.textContaining('Month 1'), findsNothing);
-      expect(find.text('Month 4: home workouts'), findsOneWidget);
+      expect(find.text('Training month 4: home workouts'), findsOneWidget);
       expect(find.text('Time to start swimming at the gym'), findsOneWidget);
-      expect(find.text('Week 14 · day 92'), findsOneWidget);
+      expect(find.text('Training week 14 · day 92'), findsOneWidget);
       await unmountAll(t);
       await db.close();
     });

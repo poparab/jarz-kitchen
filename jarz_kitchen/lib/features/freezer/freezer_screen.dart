@@ -247,6 +247,7 @@ class _BagCardState extends ConsumerState<_BagCard> {
     final onEdit = widget.onEdit;
     final active = bagIsActive(bag);
     final today = ref.watch(todayProvider);
+    final ar = context.isArabic ? ref.watch(bagArabicProvider(bag)).value : null;
     final exp = expiryOf(bag.useBy, today, location: bag.location);
     final inFreezer = bag.location == 'freezer' && bag.status == 'frozen';
     // A bag moved out of the freezer remembers the day it thawed (never refrozen, never an emergency buffer).
@@ -262,7 +263,7 @@ class _BagCardState extends ConsumerState<_BagCard> {
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.m),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(bag.label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          Text(ar?.title ?? bag.label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           if (bag.cookDay != null)
             Padding(
               padding: const EdgeInsets.only(top: 2),
@@ -301,11 +302,19 @@ class _BagCardState extends ConsumerState<_BagCard> {
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Icon(Icons.ac_unit, size: 18),
                 const SizedBox(width: 6),
-                Expanded(child: Text(context.tr('At thaw: ${bag.atThaw}', 'عند فك التجميد: ${bag.atThaw}'), style: const TextStyle(fontWeight: FontWeight.w600))),
+                Expanded(child: Text(context.tr('At thaw: ${bag.atThaw}', 'عند فك التجميد: ${ar?.note ?? bag.atThaw}'), style: const TextStyle(fontWeight: FontWeight.w600))),
               ]),
             ),
           const SizedBox(height: AppSpace.s),
           Wrap(spacing: AppSpace.s, runSpacing: AppSpace.xs, children: [
+            if (active && !inFreezer && !thawed && isRawSeafood(bag.protein))
+              FilledButton.icon(
+                key: const Key('freeze-it-today'),
+                style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => run(() => repo.freezeNow(bag.id)),
+                icon: const Icon(Icons.ac_unit),
+                label: Text(context.tr('Freeze it today', 'جمّده النهاردة')),
+              ),
             if (active && inFreezer)
               FilledButton.icon(
                 style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
@@ -395,8 +404,8 @@ class _EditDialogState extends State<_EditDialog> {
   Future<DateTime?> _pick(DateTime? cur) => showDatePicker(
         context: context,
         initialDate: cur ?? today(),
-        firstDate: today().subtract(const Duration(days: 30)),
-        lastDate: today().add(const Duration(days: 400)),
+        firstDate: addDays(today(), -30),
+        lastDate: addDays(today(), 400),
       );
 
   Future<void> _save() => _guard.run(_saveNow);
@@ -416,7 +425,7 @@ class _EditDialogState extends State<_EditDialog> {
           treatment: label,
           cookDay: _cook,
           packedOn: packed,
-          useBy: _loc == 'freezer' ? (_useBy ?? packed.add(const Duration(days: freezerShelfDays))) : useBy,
+          useBy: _loc == 'freezer' ? (_useBy ?? addDays(packed, freezerShelfDays)) : useBy,
           location: _loc,
           status: _loc == 'freezer' ? 'frozen' : 'thawing',
           atThaw: _thaw.text.trim().isEmpty ? null : _thaw.text.trim(),

@@ -161,6 +161,14 @@ void main() {
       expect(l0.batches.single.session, 'friday');
     });
 
+    test('R3-U1: maxSession keeps a marinade a Friday dish task coats with out of later sessions', () {
+      final c = comp('mar', keeps: 5, role: 'rub');
+      final free = buildPrepList(weekStart: fri, needs: [need('mar', 4, 50)], components: {'mar': c}, avoid: {'mar@friday'});
+      expect(free.batches.single.session, 'midweek', reason: 'fixture: without the constraint it is made at mid-week');
+      final bound = buildPrepList(weekStart: fri, needs: [need('mar', 4, 50)], components: {'mar': c}, avoid: {'mar@friday'}, maxSession: {'mar': 0});
+      expect(bound.batches.where((b) => !b.frozen && b.session != 'friday'), isEmpty);
+    });
+
     test('component sheet steps keep the component and drop protein handling', () {
       final steps = componentOnlySteps('marinade', const [BiText('Mix everything; coat the sliced beef; freeze flat.'), BiText('Add the lemon juice at thaw.')]);
       expect(steps.length, 2);

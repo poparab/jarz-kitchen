@@ -1,4 +1,5 @@
 // Reminder plans for prep sessions (pure) + the call into NotificationsService.
+import '../../core/providers.dart' show addDays;
 import '../../core/notifications/notifications.dart';
 import '../../core/widgets/tap_guard.dart';
 import 'session_builder.dart';
@@ -41,7 +42,7 @@ List<PlannedReminder> planMarinadeReminders(List<PlannedDish> planned, DateTime 
   for (final d in planned) {
     final tasks = d.tasks.where((t) => t.when == 'day_before').toList();
     if (tasks.isEmpty || !seen.add('${d.dishId}:${dayStamp(d.day)}')) continue;
-    final eve = DateTime(d.day.year, d.day.month, d.day.day).subtract(const Duration(days: 1));
+    final eve = addDays(DateTime(d.day.year, d.day.month, d.day.day), -1);
     final at = DateTime(eve.year, eve.month, eve.day, hour);
     if (!at.isAfter(now)) continue;
     if (marinadeFirstId + i > marinadeLastId) break;

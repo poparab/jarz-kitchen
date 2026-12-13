@@ -1,6 +1,7 @@
 // "Swipe to plan the week": step 1 dinners, step 2 breakfasts, step 3 review and confirm.
 // Cards: drag right = yes, left = not this week, down = never. The big buttons do the same,
 // so it also works with a mouse or a keyboard on the web build.
+import '../../../core/widgets/snack_on_navigation.dart' show showUndoSnackBar;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -231,8 +232,7 @@ class _Cards extends ConsumerWidget {
             case SwipeDir.never:
               ctl.never(card.id);
               final messenger = ScaffoldMessenger.of(context);
-              messenger.hideCurrentSnackBar();
-              messenger.showSnackBar(SnackBar(
+              showUndoSnackBar(messenger, SnackBar(
                 content: Text(context.tr('Never offer again: ${dishTitle(context, card)}', 'مش هنعرضه تاني أبدا: ${dishTitle(context, card)}')),
                 action: SnackBarAction(label: context.tr('Undo', 'تراجع'), onPressed: ctl.undo),
                 persist: false,
@@ -768,7 +768,8 @@ class _Review extends ConsumerWidget {
     final ctx = s.ctx!;
     final ing = ref.read(ingredientMapProvider);
     final comps = ref.read(componentMapProvider);
-    final fix = planProteinFix(
+    final fix = planProteinFixAvoiding(
+      avoid: ctx.input.lastWeekIds,
       day: i.day!,
       personId: i.personId!,
       weekEntries: entries,

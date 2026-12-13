@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value;
@@ -122,6 +123,46 @@ void main() {
     await settle(t);
     expect(find.text('Sear the chicken'), findsOneWidget);
     expect(find.text('Marinate it'), findsOneWidget);
+    await dispose(t);
+  });
+
+  testWidgets('R3-B3: editing a dish and saving keeps Arabic text, timer labels, make-link, task title and line Arabic names', (t) async {
+    t.view.physicalSize = const Size(800, 3000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final ing = [
+      {'ingredientId': 'i1', 'name': 'Chicken thigh', 'nameAr': 'فراخ ورك', 'qty': 750, 'unit': 'g', 'group': 'Main', 'finisher': true}
+    ];
+    final steps = [
+      {'text': 'Sear the chicken', 'textAr': 'حمّر الفراخ', 'minutes': 6, 'timerLabel': 'Sear', 'timerLabelAr': 'تحمير', 'tempC': 220, 'makes': 'cmp-x'}
+    ];
+    final prep = [
+      {'id': 't1', 'title': 'Marinate it', 'titleAr': 'متّل الفراخ', 'who': 'him', 'when': 'friday', 'kind': 'hands', 'minutes': 10}
+    ];
+    final comps = [
+      {'role': 'side', 'componentId': 'cmp-x'}
+    ];
+    await t.runAsync(() => (db.update(db.dishes)..where((d) => d.id.equals('d1'))).write(DishesCompanion(
+          ingredientsJson: Value(jsonEncode(ing)),
+          stepsJson: Value(jsonEncode(steps)),
+          prepTasksJson: Value(jsonEncode(prep)),
+          componentsJson: Value(jsonEncode(comps)),
+          serviceJson: const Value('{"finish":[]}'),
+        )));
+    final before = (await t.runAsync(() => (db.select(db.dishes)..where((d) => d.id.equals('d1'))).getSingle()))!;
+    await t.pumpWidget(app('/library/dish/d1'));
+    await settle(t);
+    unawaited(router.push('/library/edit/d1'));
+    await settle(t);
+    await t.tap(find.text('Save'));
+    await settle(t);
+    final after = (await t.runAsync(() => (db.select(db.dishes)..where((d) => d.id.equals('d1'))).getSingle()))!;
+    List<Map<String, dynamic>> l(String j) => [for (final m in jsonDecode(j) as List) Map<String, dynamic>.from(m as Map)];
+    expect(l(after.stepsJson), l(before.stepsJson));
+    expect(l(after.prepTasksJson), l(before.prepTasksJson));
+    expect(l(after.ingredientsJson).single['nameAr'], 'فراخ ورك');
+    expect(l(after.componentsJson), l(before.componentsJson));
+    expect(after.serviceJson, before.serviceJson);
     await dispose(t);
   });
 

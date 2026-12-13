@@ -58,7 +58,7 @@ PrepBatch? stockForPull(Iterable<PrepBatch> all, String componentId, DateTime da
 /// Expired jars are never "use first": they are listed by [expiredBatches] ("Expired, bin it").
 List<PrepBatch> useFirstBatches(Iterable<PrepBatch> all, DateTime now, {int days = useFirstDays}) {
   final today = dateOnly(now);
-  final limit = today.add(Duration(days: days));
+  final limit = addDays(today, days);
   return all
       .where((b) =>
           !b.deleted && b.status == 'active' && b.qtyLeft > _eps && !dateOnly(b.useBy).isBefore(today) && !dateOnly(b.useBy).isAfter(limit))
@@ -174,7 +174,7 @@ class PrepStockRepository {
     // The dinner's freezer/fridge bag is used up too (covers Today, Cook mode and the planner).
     final bags = e.slot == 'dinner' ? await FreezerRepository(db).markUsedForCookedIds(e.dishId!, e.day) : <String>[];
     var scale = 1.0;
-    final next = dateOnly(e.day).add(const Duration(days: 1));
+    final next = addDays(dateOnly(e.day), 1);
     final reheats = await (db.select(db.planEntries)
           ..where((t) =>
               t.deleted.equals(false) &

@@ -375,7 +375,7 @@ def boosters():
     new('cmp-citrus-steak-marinade', 'Citrus asada steak paste', 'معجون أسادا للستيك (الحمضيات بعدين)', 'marinade', 3,
         'garlic 18; smoked-paprika 7; red-pepper-flakes 6; dried-oregano 2; cinnamon 1; allspice 1.5; olive-oil 25; salt 8',
         [('Whisk the spices, garlic, oil and salt to a paste; it freezes flat on the steaks. Base keeps 3 days.', 'اخفق التوابل والثوم والزيت والملح معجون؛ بيتجمّد مسطّح على الستيك. القاعدة بتعيش 3 أيام.'),
-         ('On the cook day, 2-4 h before cooking, add 50 ml orange juice, 30 g lime juice and 15 g cider vinegar per 69 g of paste to the steaks; longer and the citrus turns the beef mushy.', 'يوم الطبخ، قبل الطبخ بساعتين لـ 4، ضيف 50 مل عصير برتقال و30 جم عصير ليمون أخضر و15 جم خل تفاح لكل 69 جم معجون على الستيك؛ أكتر من كده والحمض بيفرّم اللحمة.')],
+         ('On the cook day, 2-4 h before cooking, add 50 ml orange juice, 30 g lime juice and 15 g cider vinegar per 69 g of paste to the steaks; longer and the citrus turns the beef mushy.', 'يوم الطبخ، قبل الطبخ من ساعتين لـ 4 ساعات، ضيف 50 مل عصير برتقال و30 جم عصير ليمون أخضر و15 جم خل تفاح لكل 69 جم معجون على الستيك؛ أكتر من كده والحمض بيفرّم اللحمة.')],
         heat=2, frz=60, cont='bag', yld=69, notes='Steak only: the citrus goes on 2-4 h before cooking (cook-day afternoon), never at thaw.')
     new('cmp-gai-yang-marinade', 'Gai yang marinade', 'تتبيلة جاي يانج', 'marinade', 3,
         'garlic 25; ginger 15; cilantro 30; fish-sauce 25; soy-sauce-dark 10; black-pepper 3; coriander-ground 3; avocado-oil 20; erythritol 3',

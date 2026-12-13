@@ -1,4 +1,5 @@
 // The "Fix" button of a protein warning: what it says, and the feedback after a tap.
+import '../../core/widgets/snack_on_navigation.dart' show showUndoSnackBar;
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/fmt.dart';
@@ -54,13 +55,13 @@ Future<void> runFix(
   }
   await apply();
   final tail = left > 0 ? context.tr('. Still $left g short', '. لسه ناقص $left جم') : '';
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text('$done$tail'),
-      action: SnackBarAction(label: undoLabel, onPressed: () => undo()),
-      duration: const Duration(seconds: 6),
-    ));
+  showUndoSnackBar(
+      messenger,
+      SnackBar(
+        content: Text('$done$tail'),
+        action: SnackBarAction(label: undoLabel, onPressed: () => undo()),
+        duration: const Duration(seconds: 6),
+      ));
 }
 
 /// Shown instead of a Fix button when nothing is left to try.

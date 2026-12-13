@@ -6,13 +6,21 @@ import '../../core/db/database.dart';
 import '../../core/models/models.dart';
 import '../../core/notifications/notifications.dart';
 import '../../core/providers.dart';
+import '../planner/rules/auto_plan.dart' show planClock;
 import '../prep/at_thaw.dart';
+import '../prep/prep_constants.dart' show freezerShelfDays;
 import '../prep/prep_list.dart' show MiseComponent;
 import '../prep/prep_reminders.dart' show guardedReminderRun;
 import 'freezer_logic.dart';
 
 /// Settings key holding the day a bag was thawed.
 String thawedKey(String bagId) => 'freezer.thawed.$bagId';
+
+/// Note on a raw seafood bag whose dinner went: it keeps 1 day in the fridge, so it is frozen today.
+const freezeTodayNote = 'Freeze it today: raw seafood keeps 1 day in the fridge';
+
+/// Settings key holding the cook day a bag had when a plan edit turned it into a spare (R3-A1).
+String spareFromKey(String bagId) => 'freezer.spareFrom.$bagId';
 
 class FreezerRepository {
   final AppDatabase db;
@@ -83,10 +91,17 @@ class FreezerRepository {
   /// R2-M3: the bags follow the plan. A bag whose dinner was swapped, skipped, eaten out or cleared is
   /// re-linked to the same dish's new day when it moved, otherwise it becomes a spare bag that counts toward
   /// the emergency buffer. Returns how many bags changed.
-  Future<int> reconcileWithPlan() async {
+  Future<int> reconcileWithPlan({DateTime? today}) async {
     final entries = await (db.select(db.planEntries)..where((e) => e.slot.equals('dinner') & e.dishId.isNotNull())).get();
     final bags = await all();
-    final fixes = planBagFixes(bags, entries);
+    final spareFrom = <String, DateTime>{};
+    for (final b in bags) {
+      if (!b.emergencyBuffer) continue;
+      final v = await getSetting(db, spareFromKey(b.id));
+      final d = v == null ? null : DateTime.tryParse(v);
+      if (d != null) spareFrom[b.id] = dateOnly(d);
+    }
+    final fixes = planBagFixes(bags, entries, today: today ?? planClock(), spareFrom: spareFrom);
     if (fixes.isEmpty) return 0;
     final byId = {for (final b in bags) b.id: b};
     final comps = {
@@ -96,7 +111,23 @@ class FreezerRepository {
       final b = byId[f.bagId]!;
       final label = bagLabelText(protein: b.protein, treatment: b.treatment ?? b.label, split: b.split, cookDay: f.newCookDay, packedOn: b.packedOn);
       if (f.isSpare) {
-        await _upd(b.id, FreezerBagsCompanion(emergencyBuffer: const Value(true), cookDay: const Value(null), label: Value(label)));
+        // R3-U2: a raw seafood bag in the fridge keeps 1 day: its use-by follows that, and it is told to be frozen today
+        // (a bag thawed from the freezer has its own thaw use-by and is never refrozen)
+        final thawedFromFreezer = await getSetting(db, thawedKey(b.id)) != null;
+        final rawFridge = !thawedFromFreezer && isRawSeafood(b.protein) && (b.location == 'fridge' || b.status == 'thawing') && b.status != 'frozen';
+        final oneDay = addDays(dateOnly(b.packedOn), 1);
+        await _upd(
+            b.id,
+            FreezerBagsCompanion(
+              emergencyBuffer: const Value(true),
+              cookDay: const Value(null),
+              label: Value(label),
+              useBy: rawFridge && (b.useBy == null || b.useBy!.isAfter(oneDay)) ? Value(oneDay) : const Value.absent(),
+              atThaw: rawFridge ? const Value(freezeTodayNote) : const Value.absent(),
+            ));
+        // remember the day it belonged to, so the dinner coming back takes it again (R3-A1)
+        final from = f.spareFromDay ?? b.cookDay;
+        if (from != null) await setSetting(db, spareFromKey(b.id), dateOnly(from).toIso8601String());
         continue;
       }
       var atThaw = b.atThaw;
@@ -115,9 +146,33 @@ class FreezerRepository {
         );
         atThaw = atThawItemsNote(items) ?? atThawNote(FreezerInfo.parse(dish.freezerJson), cookDay: f.newCookDay);
       }
-      await _upd(b.id, FreezerBagsCompanion(cookDay: Value(dateOnly(f.newCookDay!)), label: Value(label), atThaw: Value(atThaw)));
+      await _upd(
+        b.id,
+        FreezerBagsCompanion(
+          cookDay: Value(dateOnly(f.newCookDay!)),
+          label: Value(label),
+          atThaw: Value(atThaw),
+          emergencyBuffer: f.fromSpare ? const Value(false) : const Value.absent(),
+        ),
+      );
+      if (f.fromSpare) await removeSetting(db, spareFromKey(b.id));
     }
     return fixes.length;
+  }
+
+  /// R3-U2: freeze a raw fridge bag today (never refrozen after a thaw): it goes to the freezer with the freezer's
+  /// use-by and loses its "fridge" note.
+  Future<void> freezeNow(String id, {DateTime? now}) async {
+    final day = dateOnly(now ?? DateTime.now());
+    final bag = await byId(id);
+    await _upd(
+        id,
+        FreezerBagsCompanion(
+          location: const Value('freezer'),
+          status: const Value('frozen'),
+          useBy: Value(addDays(day, freezerShelfDays)),
+          atThaw: bag?.atThaw == freezeTodayNote ? const Value(null) : const Value.absent(),
+        ));
   }
 
   Future<void> markUsed(String id) => _upd(id, const FreezerBagsCompanion(status: Value('used')));
@@ -197,7 +252,7 @@ Future<void> scheduleThawReminders(AppDatabase db, {DateTime? now}) async {
   await n.cancelRange(thawReminderFirstId, thawReminderLastId);
   await n.cancelRange(breakfastReminderFirstId, breakfastReminderLastId);
   final bags = await FreezerRepository(db).all();
-  for (final r in planThawReminders(bags, t)) {
+  for (final r in planThawReminders(bags, t, nightNotes: await thawNightNotes(db, bags))) {
     await n.scheduleAt(r.id, r.at, r.title, r.body, payload: 'freezer:${r.bagId}');
   }
   final first = DateTime(t.year, t.month, t.day + 1);
@@ -224,3 +279,71 @@ Future<void> scheduleThawReminders(AppDatabase db, {DateTime? now}) async {
     await n.scheduleAt(r.id, r.at, r.title, r.body, payload: 'breakfast');
   }
 }
+
+/// The at-thaw text of the night-before reminder, per bag: the bag's own note, minus the cook-day items (the
+/// citrus that goes on 2-4 h before cooking belongs to the cook day, R3-A5). Only bags whose dish has such
+/// an item get an entry.
+Future<Map<String, String>> thawNightNotes(AppDatabase db, Iterable<FreezerBag> bags) async {
+  final out = <String, String>{};
+  final todo = [for (final b in bags) if (!b.deleted && b.status == 'frozen' && b.dishId != null && b.cookDay != null) b];
+  if (todo.isEmpty) return out;
+  final comps = {
+    for (final c in await (db.select(db.components)..where((t) => t.deleted.equals(false))).get()) c.id: MiseComponent.fromRow(c),
+  };
+  final namesAr = await ingredientNamesAr(db);
+  final dishes = <String, Dish?>{};
+  for (final b in todo) {
+    final dish = dishes[b.dishId!] ??= await (db.select(db.dishes)..where((d) => d.id.equals(b.dishId!))).getSingleOrNull();
+    if (dish == null) continue;
+    final items = atThawItemsFor(
+      dishId: dish.id,
+      proteinType: dish.proteinType,
+      refs: decodeList(dish.componentsJson, DishComponentRef.fromJson),
+      tasks: decodeList(dish.prepTasksJson, PrepTask.fromJson),
+      freezer: FreezerInfo.parse(dish.freezerJson),
+      components: comps,
+      cookDay: b.cookDay!,
+      sessionDay: b.packedOn,
+      ingredientNamesAr: namesAr,
+    );
+    if (!items.any((i) => i.onCookDay)) continue;
+    out[b.id] = atThawItemsNote([for (final i in items) if (!i.onCookDay) i]) ?? '';
+  }
+  return out;
+}
+
+/// Arabic text of a bag card (R3-U7): the title from the dish's Arabic name and the protein, and the at-thaw note
+/// from the dish's at-thaw items in Arabic. A null field means there is no Arabic version (hand-made bag): the
+/// stored text is shown as it is.
+class BagArabic {
+  final String? title, note;
+  const BagArabic(this.title, this.note);
+}
+
+const _proteinAr = {
+  'chicken': 'فراخ',
+  'beef': 'لحمة بقري',
+  'lamb': 'ضاني',
+  'fish': 'سمك',
+  'shrimp': 'جمبري',
+  'seafood': 'مأكولات بحرية',
+  'eggs': 'بيض',
+};
+
+String? proteinArabic(String? protein) => _proteinAr[(protein ?? '').toLowerCase()];
+
+final bagArabicProvider = FutureProvider.autoDispose.family<BagArabic, FreezerBag>((ref, bag) async {
+  final db = ref.watch(dbProvider);
+  if (bag.dishId == null) return const BagArabic(null, null);
+  final dish = await (db.select(db.dishes)..where((d) => d.id.equals(bag.dishId!))).getSingleOrNull();
+  if (dish == null) return const BagArabic(null, null);
+  final name = (dish.nameAr ?? '').trim();
+  final prot = proteinArabic(bag.protein ?? dish.proteinType);
+  final title = name.isEmpty ? null : [if (prot != null) prot, name].join(' · ');
+  String? note;
+  if (bag.cookDay != null && (bag.atThaw ?? '').isNotEmpty) {
+    final items = await atThawItemsForDish(db, dish, bag.cookDay!);
+    note = atThawItemsNote(items, arabic: true);
+  }
+  return BagArabic(title, note);
+});

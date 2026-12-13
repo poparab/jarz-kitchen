@@ -1777,8 +1777,8 @@
     "timerLabel": "Chimichurri"
    },
    {
-    "text": "Sear in a smoking pan or on the grill, ~3 min per side for medium-rare (his); hers goes back 1–2 min.",
-    "textAr": "اسوّيها في طاسة مدخنة أو على الشواية حوالي 3 دقايق لكل ناحية.",
+    "text": "Sear in a smoking pan or on the grill, ~3 min per side for medium-rare (his, 6 min); hers goes back 1–2 min more (8 min on the timer).",
+    "textAr": "اسوّيها في طاسة مدخنة أو على الشواية حوالي 3 دقايق لكل ناحية (6 دقايق لبتاعك)؛ وبتاعتها ترجع دقيقة لدقيقتين زيادة (8 دقايق على التايمر).",
     "minutes": 8,
     "timerLabel": "Sear",
     "tempC": 63
@@ -1976,8 +1976,8 @@
     "timerLabel": "Chimichurri"
    },
    {
-    "text": "Sear in a smoking pan or on the grill, ~3 min per side for medium-rare (his); hers goes back 1–2 min.",
-    "textAr": "اسوّيها في طاسة مدخنة أو على الشواية حوالي 3 دقايق لكل ناحية.",
+    "text": "Sear in a smoking pan or on the grill, ~3 min per side for medium-rare (his, 6 min); hers goes back 1–2 min more (8 min on the timer).",
+    "textAr": "اسوّيها في طاسة مدخنة أو على الشواية حوالي 3 دقايق لكل ناحية (6 دقايق لبتاعك)؛ وبتاعتها ترجع دقيقة لدقيقتين زيادة (8 دقايق على التايمر).",
     "minutes": 8,
     "timerLabel": "Sear",
     "tempC": 63
@@ -2360,8 +2360,8 @@
     "textAr": "اخلطي صلصة الأجي في الخلاط وتبلي، وقطّعي سلطة الطماطم والبصل بالليمون."
    },
    {
-    "text": "Sear in a smoking pan or on the grill, ~3 min per side for medium-rare (his); hers goes back 1–2 min.",
-    "textAr": "اسوّيها في طاسة مدخنة أو على الشواية حوالي 3 دقايق لكل ناحية.",
+    "text": "Sear in a smoking pan or on the grill, ~3 min per side for medium-rare (his, 6 min); hers goes back 1–2 min more (8 min on the timer).",
+    "textAr": "اسوّيها في طاسة مدخنة أو على الشواية حوالي 3 دقايق لكل ناحية (6 دقايق لبتاعك)؛ وبتاعتها ترجع دقيقة لدقيقتين زيادة (8 دقايق على التايمر).",
     "minutes": 8,
     "timerLabel": "Sear",
     "tempC": 63

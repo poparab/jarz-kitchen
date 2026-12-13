@@ -84,7 +84,8 @@ void main() {
       expect(acidLeadWindow('Move the bag to the fridge and add 25 g lemon juice'), isNull);
       expect(acidLeadWindow('marinate overnight'), isNull);
       expect(acidLeadText(acidLeadWindow('add 2 to 4 h before cooking')!), '2–4 h before cooking');
-      expect(acidLeadText(acidLeadWindow('add 2 to 4 h before cooking')!, ar: true), contains('ساعة'));
+      expect(acidLeadText(acidLeadWindow('add 2 to 4 h before cooking')!, ar: true), 'قبل الطبخ من ساعتين لـ 4 ساعات'); // R3-A4
+      expect(acidLeadText(acidLeadWindow('add 30 min before cooking')!, ar: true), 'قبل الطبخ بـ 30 دقيقة');
     });
 
     final marinade = MiseComponent(
@@ -118,7 +119,7 @@ void main() {
       expect(held.onCookDay, isTrue);
       expect(held.textEn, contains('2–4 h before cooking'));
       expect(held.textEn, contains('30 g Lime juice'));
-      expect(held.textAr, contains('ساعة'));
+      expect(held.textAr, contains('ساعتين'));
       expect(held.textAr, contains('ليمون أخضر'));
       expect(RegExp(r'[A-Za-z]{3,}').hasMatch(held.textAr), isFalse, reason: held.textAr);
       expect(i.where((x) => x.componentId.isEmpty).every((x) => x.onCookDay), isTrue);

@@ -1,7 +1,10 @@
 // Pure helpers for the Today screen (unit-tested in test/today/).
 import 'dart:convert';
 
-import '../../core/models/models.dart' show BiText;
+import '../../core/db/database.dart' show Dish, FreezerBag;
+import '../../core/models/models.dart' show BiText, FreezerInfo, IngredientLine, decodeList;
+import '../../core/providers.dart' show prepWeekStart;
+import '../freezer/freezer_logic.dart' show bagIsActive;
 import '../train/train_models.dart' show ProgramClock, TrainPhase, TrainSchedule;
 import '../../core/providers.dart' show addDays;
 
@@ -186,4 +189,25 @@ TrainTodayPlan trainTodayPlan(TrainSchedule schedule, ProgramClock clock, DateTi
   if (stale) return TrainTodayPlan(TrainTodayKind.setSwimDays, null, clock.week, clock.month);
   final mode = schedule.modeFor(now.weekday);
   return TrainTodayPlan(mode == null ? TrainTodayKind.rest : TrainTodayKind.session, mode, clock.week, clock.month);
+}
+
+
+/// R3-U3: a freezable dinner planned after the Friday prep (a swap) has no bag, so the card must not tell them to
+/// move a steak from the freezer. Returns "Not prepped: buy fresh, 750 g Beef ..." in that case, else null. "After the
+/// Friday prep" = the week already has bags for other dinners; [day] is not in the past.
+String? notPreppedNote(Dish dish, Iterable<FreezerBag> bags, DateTime day, DateTime today, {bool arabic = false}) {
+  if (dish.mealType != 'dinner' || !FreezerInfo.parse(dish.freezerJson).freezable) return null;
+  final d = DateTime(day.year, day.month, day.day);
+  if (d.isBefore(DateTime(today.year, today.month, today.day))) return null;
+  final week = prepWeekStart(d);
+  bool inWeek(FreezerBag b) => b.cookDay != null && prepWeekStart(b.cookDay!) == week;
+  final live = [for (final b in bags) if (!b.deleted && bagIsActive(b)) b];
+  if (!live.any(inWeek)) return null; // the week is not prepped yet: nothing to say
+  if (live.any((b) => b.dishId == dish.id && b.cookDay != null && DateTime(b.cookDay!.year, b.cookDay!.month, b.cookDay!.day) == d)) return null;
+  final lines = decodeList(dish.ingredientsJson, IngredientLine.fromJson);
+  final protein = lines.where((l) => l.unit == 'g' && (l.qty ?? 0) >= 300).firstOrNull;
+  final qty = protein?.qty;
+  final name = protein == null ? null : (arabic ? protein.nameIn(true) : protein.name);
+  final what = qty == null ? '' : ', ${qty.round()} ${arabic ? 'جم' : 'g'}${name == null ? '' : ' $name'}';
+  return arabic ? 'مش متجهّز: اشتريه طازة$what' : 'Not prepped: buy fresh$what';
 }

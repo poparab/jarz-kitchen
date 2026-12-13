@@ -88,10 +88,16 @@ void main() {
       expect(kind(DateTime(2026, 12, 22)), SprintCardKind.ending);
       expect(kind(DateTime(2026, 12, 23)), SprintCardKind.startNext);
     });
-    test('hidden once the next sprint exists; no current sprint offers the next one', () {
+    test('R3-B7: the review card stays 7 days after the end even when Sprint 02 has started; then it is gone', () {
       final s02 = nextSprintDefaults(s01, [s01]);
-      expect(kind(DateTime(2026, 12, 16), [s01, s02]), SprintCardKind.none);
+      expect(kind(DateTime(2026, 12, 16), [s01, s02]), SprintCardKind.ending);
+      expect(sprintTodayCard(DateTime(2026, 12, 22), [s01, s02]).sprint!.id, 's01');
+      expect(kind(DateTime(2026, 12, 23), [s01, s02]), SprintCardKind.none); // 8 days after, Sprint 02 running
       expect(kind(DateTime(2027, 4, 1), [s01, s02]), SprintCardKind.startNext);
+    });
+    test('R3-B7: a dismissed review card is gone', () {
+      final s02 = nextSprintDefaults(s01, [s01]);
+      expect(sprintTodayCard(DateTime(2026, 12, 16), [s01, s02], dismissed: {'s01'}).kind, SprintCardKind.none);
     });
 
     testWidgets('widget: ending card, start card, nothing', (t) async {
@@ -113,6 +119,13 @@ void main() {
       expect(find.text('Start your next sprint'), findsOneWidget);
       await show(DateTime(2026, 10, 5));
       expect(find.byType(Card), findsNothing);
+      // R3-B7: closing the card hides it
+      await show(DateTime(2026, 12, 16));
+      expect(find.textContaining('Sprint 01 ended'), findsOneWidget);
+      await t.tap(find.byIcon(Icons.close));
+      await t.pump(const Duration(milliseconds: 200));
+      await t.pump(const Duration(milliseconds: 200));
+      expect(find.textContaining('Sprint 01 ended'), findsNothing);
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(milliseconds: 100));
       await db.close();

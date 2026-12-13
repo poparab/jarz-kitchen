@@ -40,7 +40,6 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
     final ar = context.isArabic;
     ref.watch(todayProvider); // a new day starts a new tick set
     final pulled = decodeTicks(ref.watch(settingProvider(_ticksKey)).value);
-    final shown = <String>[]; // ingredient names already listed under Finish
     return ListView(padding: const EdgeInsets.all(AppSpace.m), children: [
       Wrap(spacing: 8, runSpacing: 4, children: [
         if (card.activeMin != null) Chip(avatar: const Icon(Icons.timer_outlined, size: 18), label: Text(context.tr('${card.activeMin} min active', '${card.activeMin} د شغل فعلي'))),
@@ -62,16 +61,7 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
       ],
       if (card.finish.isNotEmpty || widget.cd.finishes.isNotEmpty) ...[
         _head(context, context.tr('Finish', 'اللمسة الأخيرة'), Icons.auto_awesome),
-        for (final f in card.finish) ServiceBullet(f.of(ar)),
-        // The dish's finish list already copies its components' finish steps (seed generator), so only
-        // show a component's step or ingredient when the dish's own finish lines don't cover it.
-        for (final cf in widget.cd.finishes) ...[
-          for (final l in cf.lines)
-            if (_firstTime(shown, l.name, card.finish))
-              ServiceBullet('${_t(context, cf.name, cf.nameAr)}: ${l.nameIn(ar, widget.namesAr)} ${formatQty(l.qty, l.unit, arabic: ar)}'.trim()),
-          for (final s in cf.steps)
-            if (!stepMentioned([...card.finish.map((f) => f.text), ...shown], s.text)) ServiceBullet(s.of(ar)),
-        ],
+        for (final b in finishBullets(widget.cd, arabic: ar, namesAr: widget.namesAr)) ServiceBullet(b),
       ],
       if ((card.herNote ?? '').isNotEmpty) HerPlateNote(lines: [_t(context, card.herNote!, card.herNoteAr)]),
       const SizedBox(height: AppSpace.xl),
@@ -90,16 +80,32 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
     );
   }
 
-  /// True the first time an ingredient [name] would be listed: not covered by the dish's own finish
-  /// lines and not already listed by an earlier component. Records it in [shown].
-  static bool _firstTime(List<String> shown, String name, List<BiText> finish) {
-    if (ingredientMentioned([...finish.map((f) => f.text), ...shown], name)) return false;
-    shown.add(name);
-    return true;
-  }
-
   Widget _fireTile(BuildContext context, FireStep f) {
     final label = timerLabelText(context, label: f.timerLabel, labelAr: f.timerLabelAr, text: f.text, textAr: f.textAr);
     return FireStepTile(step: f, timerLabel: f.minutes == null ? null : label);
   }
+}
+
+/// The bullets of Cook's Finish list, in order: the dish's own finish lines, then, per component, its
+/// ingredient lines and finish steps that the dish's lines do not already cover. The dish's finish list
+/// copies its components' finish steps with the real amounts (and the component's id): a component whose
+/// id is already shown there adds no generic step of its own (R3-A2).
+List<String> finishBullets(CookDish cd, {required bool arabic, Map<String, String> namesAr = const {}}) {
+  final card = cd.card;
+  final shown = <String>[]; // ingredient names already listed
+  final covered = {for (final f in card.finish) if (f.componentId != null) f.componentId!};
+  String t(String en, String? ar) => arabic && (ar ?? '').isNotEmpty ? ar! : en;
+  final out = <String>[for (final f in card.finish) f.of(arabic)];
+  for (final cf in cd.finishes) {
+    for (final l in cf.lines) {
+      if (ingredientMentioned([...card.finish.map((f) => f.text), ...shown], l.name)) continue;
+      shown.add(l.name);
+      out.add('${t(cf.name, cf.nameAr)}: ${l.nameIn(arabic, namesAr)} ${formatQty(l.qty, l.unit, arabic: arabic)}'.trim());
+    }
+    if (covered.contains(cf.componentId)) continue;
+    for (final s in cf.steps) {
+      if (!stepMentioned([...card.finish.map((f) => f.text), ...shown], s.text)) out.add(s.of(arabic));
+    }
+  }
+  return out;
 }

@@ -166,6 +166,14 @@ class RuleFixtures(unittest.TestCase):
         d = dish(service={'fire': [{'text': 'Sear 2 min per side in two batches', 'minutes': 2}]})
         self.assertTrue(run(V.rule_timers, dishes=[d]))
 
+    def test_step_timer_text(self):
+        bad = dish(steps=[{'text': 'Sear 3 min per side for medium-rare.', 'minutes': 12}])
+        self.assertTrue(run(V.rule_step_timer_text, dishes=[bad]))
+        ok = dish(steps=[{'text': 'Sear 3 min per side (his, 6 min); hers 1-2 min more (8 min on the timer).', 'minutes': 8}])
+        self.assertFalse(run(V.rule_step_timer_text, dishes=[ok]))
+        rest = dish(steps=[{'text': 'Salt the steaks, sear 3 min per side. Rest 5 min.', 'minutes': 11}])
+        self.assertFalse(run(V.rule_step_timer_text, dishes=[rest]))
+
     def test_variant_tags(self):
         self.assertTrue(run(V.rule_variant_tags, dishes=[dish(tags=['variant:Beef Pho'])]))
         self.assertTrue(run(V.rule_variant_tags, dishes=[dish(tags=['variant:beef-pho'])]))  # one dish only

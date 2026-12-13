@@ -59,6 +59,15 @@ String prepSummaryText(BuildContext context, PrepSummary s, {required String nou
   return context.tr('${s.taskCount} $nounEn, $min', '${s.taskCount} $nounAr، $min');
 }
 
+/// Whether Today shows the mid-week prep card (R3-B1). On the mid-week day itself: when the session has jobs.
+/// Later in the week (every session past): only as "catch-up", and only when a session left work undone
+/// and a planned dinner is still ahead; a normal week (Friday and Tuesday done) shows nothing.
+bool showMidweekPrepCard({required bool onMidweekDay, required bool lateWindow, required PrepSummary? sum, required bool dinnersAhead}) {
+  if (sum == null || sum.isEmpty || sum.past) return false;
+  if (onMidweekDay) return true;
+  return lateWindow && dinnersAhead && sum.doneCount < sum.taskCount;
+}
+
 class MidweekPrepCard extends ConsumerWidget {
   const MidweekPrepCard({super.key});
 
@@ -69,9 +78,12 @@ class MidweekPrepCard extends ConsumerWidget {
     final idx = ref.watch(midweekIndexProvider);
     // Only on the mid-week sauce day itself.
     final catchUp = isCatchUpSession(week, 'midweek', idx, today);
-    if (sessionDayOf(week, 'midweek', idx) != today && !catchUp) return const SizedBox.shrink();
+    final onDay = sessionDayOf(week, 'midweek', idx) == today;
+    if (!onDay && !catchUp) return const SizedBox.shrink();
     final sum = ref.watch(prepSummaryProvider((fridayOfWeek: week, kind: 'midweek'))).value;
-    if (sum == null || sum.isEmpty || sum.past) return const SizedBox.shrink();
+    final ahead = ref.watch(upcomingDinnersProvider(week)).value ?? false;
+    if (!showMidweekPrepCard(onMidweekDay: onDay, lateWindow: catchUp, sum: sum, dinnersAhead: ahead)) return const SizedBox.shrink();
+    if (sum == null) return const SizedBox.shrink();
     final over = sum.handsMin > midweekHandsCapMin;
     return SectionCard(
       title: catchUp ? context.tr('Prep catch-up today', 'تحضير تعويضي النهارده') : context.tr('Mid-week prep tonight', 'تحضير منتصف الأسبوع الليلة'),

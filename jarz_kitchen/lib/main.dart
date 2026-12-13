@@ -54,6 +54,7 @@ Future<void> main() async {
     }
   }
 
+  reflectPushedRoutesInUrl();
   clearSnackbarsOnNavigation(appRouter, appMessengerKey);
   runApp(ProviderScope(
     overrides: [dbProvider.overrideWithValue(db)],

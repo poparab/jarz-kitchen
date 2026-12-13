@@ -4,12 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/data/settings_repo.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/providers.dart' show dbProvider;
 import '../coach/sprint.dart';
 import '../coach/sprint_repository.dart';
 import '../coach/sprint_screen.dart' show sprintName;
 import '../../core/clock.dart';
 import '../track/track_widgets.dart' show fmtDate;
+
+/// Local setting: the user closed the "see your review" card of this sprint (R3-B7). Not shared.
+String sprintReviewDismissedKey(String sprintId) => 'app.sprintReviewDismissed.$sprintId';
 
 class SprintTodayCard extends ConsumerWidget {
   const SprintTodayCard({super.key, this.now});
@@ -21,7 +26,11 @@ class SprintTodayCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sprints = ref.watch(sprintListProvider);
     final DateTime at = now ?? ref.watch(clockProvider);
-    final card = sprintTodayCard(at, sprints);
+    final dismissed = <String>{
+      for (final sp in sprints)
+        if ((ref.watch(settingProvider(sprintReviewDismissedKey(sp.id))).value ?? '') == '1') sp.id
+    };
+    final card = sprintTodayCard(at, sprints, dismissed: dismissed);
     switch (card.kind) {
       case SprintCardKind.none:
         return const SizedBox.shrink();
@@ -42,7 +51,11 @@ class SprintTodayCard extends ConsumerWidget {
             leading: const Icon(Icons.flag_outlined),
             title: Text(title),
             subtitle: dayNo == null ? null : Text(context.tr('Day $dayNo of ${sprintDays(s)}', 'يوم $dayNo من ${sprintDays(s)}')),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: IconButton(
+              tooltip: context.tr('Dismiss', 'إخفاء'),
+              icon: const Icon(Icons.close),
+              onPressed: () => setSetting(ref.read(dbProvider), sprintReviewDismissedKey(s.id), '1'),
+            ),
             onTap: () => context.push('/coach/sprint/${s.id}'),
           ),
         );

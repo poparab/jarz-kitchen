@@ -104,7 +104,7 @@ class _ReviewBody extends ConsumerWidget {
           },
         ),
       ),
-      if (r.status != SprintStatus.next && !hasNext) ...[
+      if (r.status == SprintStatus.ended && !hasNext) ...[
         const SizedBox(height: AppSpace.s),
         SizedBox(
           height: 56,

@@ -47,6 +47,10 @@ import '../features/track/track_screen.dart';
 import '../features/train/train_screen.dart';
 import '../features/train/workout_session_screen.dart';
 
+/// Makes the browser address follow pushed pages too (the swipe planner at `/plan/week`, the library, ...), so
+/// back, refresh and a copied link land on the same screen (R2-U11). Call once before the router is used.
+void reflectPushedRoutesInUrl() => GoRouter.optionURLReflectsImperativeAPIs = true;
+
 final appRouter = GoRouter(
   initialLocation: '/',
   // Unknown paths (old links, typos) go home instead of showing a raw error page.

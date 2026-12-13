@@ -69,6 +69,11 @@ def apply(dishes, comps, per_portion):
     _freezer(_dish(by, 'dish-scout-teba-shio'), freezable=True, keepsDaysFridge=2,
              labelNote='Dry-brined wings · 1.4 kg · him 2/3, her 1/3 · Saturday or Sunday dinner: uncovered in the fridge; any other day: frozen flat')
 
+    # R3-U2: raw fish, shrimp and calamari keep 1 day in the fridge (trying to conceive); the soup's raw tubs freeze flat
+    # for any dinner after Saturday and thaw the night before. The cooked soup base keeps 3 days on its own.
+    _freezer(_dish(by, 'dish-b1'), freezable=True, keepsDaysFridge=1,
+             labelNote='Raw seafood tubs (fish, shrimp, calamari) · him 2/3, her 1/3 · Friday or Saturday dinner: fridge, 1 day; any later day: frozen flat, thawed the night before')
+
     # sea bream fillets: the lemon goes on the cooked fish, never into the bag (R2-S2)
     d = _dish(by, 'dish-lib-main-149')
     _freezer(d, acidAtThaw=False, labelNote="Za'atar-oil freezes in; squeeze the lemon over the cooked fish at the table.")

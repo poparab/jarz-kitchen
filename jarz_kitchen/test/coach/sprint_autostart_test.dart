@@ -30,8 +30,10 @@ void main() {
     expect(s.goalHerKg, 71.0);
     final all = await loadSprints(db);
     expect(all.map((x) => x.id), ['s01', 's02']);
-    // the card logic now sees a running sprint: no "ended" review card, no "start next"
-    expect(sprintTodayCard(DateTime(2026, 12, 22), all).kind, SprintCardKind.none);
+    // R3-B7: the Sprint 01 review card stays for 7 days after its end although Sprint 02 runs; then nothing
+    expect(sprintTodayCard(DateTime(2026, 12, 16), all).kind, SprintCardKind.ending);
+    expect(sprintTodayCard(DateTime(2026, 12, 22), all).sprint!.id, 's01');
+    expect(sprintTodayCard(DateTime(2026, 12, 23), all).kind, SprintCardKind.none);
     // a second call (second phone, resume) adds nothing
     expect(await autoStartNextSprint(db, DateTime(2026, 12, 22)), isNull);
     expect((await loadSprints(db)).length, 2);

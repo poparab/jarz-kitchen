@@ -128,6 +128,29 @@ List<FitNote> overrunHints(String kind, ScheduleResult r, PrepList list, List<Pl
   return jobs.take(math.min(take, jobs.length)).toList();
 }
 
+/// Dish tasks that coat or season the protein with a marinade or rub made as a component.
+const _consumerTaskIds = {'marinate', 'mar', 'coat', 'rub', 'rubfish'};
+
+/// component id -> index (in [sessionKinds]) of the earliest session whose dish task uses it (R3-U1). A batch of
+/// that component has to be made in this session or an earlier one: "coat the chops in the kababgy marinade" on
+/// Friday cannot wait for a marinade made on Saturday.
+Map<String, int> consumerSessionIndex(List<PlannedDish> planned, Map<String, MiseComponent> components) {
+  final out = <String, int>{};
+  for (final p in planned) {
+    for (final t in p.tasks) {
+      if (!_consumerTaskIds.contains(t.id)) continue;
+      final idx = sessionKinds.indexOf(t.when);
+      if (idx < 0) continue;
+      for (final c in p.componentIds) {
+        final role = components[c]?.role;
+        if (role != 'marinade' && role != 'rub') continue;
+        if (!out.containsKey(c) || idx < out[c]!) out[c] = idx;
+      }
+    }
+  }
+  return out;
+}
+
 /// Re-plans [needs] so that Friday, Saturday and mid-week fit their windows when the batches can be
 /// spread out. Returns the final list (with [PrepList.moved] and [PrepList.hints]) and the
 /// schedule of each session.
@@ -141,8 +164,10 @@ List<FitNote> overrunHints(String kind, ScheduleResult r, PrepList list, List<Pl
   int burners = 4,
   int maxMoves = 12,
 }) {
+  final consumers = consumerSessionIndex(planned, components);
   PrepList plan(Set<String> avoid) => buildPrepList(
         weekStart: weekStart,
+        maxSession: consumers,
         needs: needs,
         components: components,
         stock: stock,
@@ -178,6 +203,9 @@ List<FitNote> overrunHints(String kind, ScheduleResult r, PrepList list, List<Pl
         // Nothing changed for this component: the planner had no other session that fits it.
         final stays = l.batches.any((x) => x.componentId == b.componentId && x.session == k && !x.frozen && !x.atThaw);
         if (stays) continue;
+        // R3-U1: a marinade a dish task coats with is never made after that task
+        final lateTo = consumers[b.componentId];
+        if (lateTo != null && l.batches.any((x) => x.componentId == b.componentId && !x.frozen && !x.atThaw && sessionKinds.indexOf(x.session) > lateTo)) continue;
         final e = _evaluate(l, weekStart, midweekIndex, planned, burners);
         if (e.overrun < (bestEval?.overrun ?? eval.overrun)) {
           bestEval = e;

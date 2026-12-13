@@ -44,7 +44,7 @@ PULL_GROUP = {'Grill alongside': ('Grill alongside', 'للشوي جنب البر
               'Roast veg': ('Roast veg', 'خضار الفرن'), 'Wraps': ('Wraps and veg', 'للّفّ والخضار'), 'Wraps + veg': ('Wraps and veg', 'للّفّ والخضار'),
               'Kachumber + veg': ('Veg', 'خضار'), 'Side': ('Side', 'جنب الطبق'), 'Topping': ('Topping', 'للتزيين'), 'Finish': ('Finish', 'للتقديم'),
               'Bowl base (per dinner)': ('Bowl base', 'قاعدة البول'),
-              'Citrus, added 2-4 h before cooking (not frozen)': ('Citrus for the steaks (add 2-4 h before cooking)', 'الحمضيات للستيك (تتضاف قبل الطبخ بساعتين لـ 4)'),
+              'Citrus, added 2-4 h before cooking (not frozen)': ('Citrus for the steaks (add 2-4 h before cooking)', 'الحمضيات للستيك (تتضاف قبل الطبخ من ساعتين لـ 4 ساعات)'),
               'At the table': ('Lemon for the table', 'ليمون للسفرة'), 'Bowl toppings': ('Bowl toppings', 'فوق الأطباق'), 'His carb night (optional)': ('His carb night (optional)', 'ليلة الكارب بتاعه (اختياري)')}
 GROUP_AR = {'Salad (cut at service)': 'سلطة (تتقطع وقت التقديم)', 'Tray bed': 'فرشة الصينية', 'Paste': 'معجون الزبادي'}
 GROUP_EN = {'Salad (cut at service)': 'Salad (cut at service)', 'Tray bed': 'Tray bed', 'Paste': 'Yogurt paste'}
@@ -433,11 +433,11 @@ S('pollo-asado', prot=('Chicken thighs, boneless skinless, 750 g, in citrus asad
   her=('Thigh to 74 °C, same for both.', 'الفخدة لحد 74 درجة للاتنين.'),
   finish=[('Slice and serve with pico de gallo, avocado, yogurt and romaine.', 'قطّع وقدّم مع بيكو دي جايو وأفوكادو وزبادي وخس.')], active=15)
 
-S('carne-asada', prot=('Beef tenderloin steaks, 750 g, frozen in the spice paste (citrus 2-4 h before cooking)', 'ستيك تندرلوين 750 جم متجمّد في معجون التوابل (الحمضيات قبل الطبخ بساعتين لـ 4)'),
+S('carne-asada', prot=('Beef tenderloin steaks, 750 g, frozen in the spice paste (citrus 2-4 h before cooking)', 'ستيك تندرلوين 750 جم متجمّد في معجون التوابل (الحمضيات قبل الطبخ من ساعتين لـ 4 ساعات)'),
   drop=['Marinade', 'Pico de gallo'], add=[('Citrus, added 2-4 h before cooking (not frozen)', 'orange-juice 50; lime-juice 30; apple-cider-vinegar 15'), ('Finish', 'cilantro 15 chopped')], keep=('setout', 'cook'),
-  refs=[('marinade', 'cmp-citrus-steak-marinade', 69, 'Frozen flat on the steaks; the citrus goes on 2-4 h before cooking', 'متجمّد مسطّح على الستيك؛ الحمضيات بتتحط قبل الطبخ بساعتين لـ 4'), ('salad', 'cmp-pico-de-gallo', 35, None, None)],
+  refs=[('marinade', 'cmp-citrus-steak-marinade', 69, 'Frozen flat on the steaks; the citrus goes on 2-4 h before cooking', 'متجمّد مسطّح على الستيك؛ الحمضيات بتتحط قبل الطبخ من ساعتين لـ 4 ساعات'), ('salad', 'cmp-pico-de-gallo', 35, None, None)],
   tasks=[T('thaw', 'Move the steaks from the freezer to the fridge', 'انقل الستيك من الفريزر للتلاجة', 'either', 'day_before', 'hands', 2),
-         T('marinate', 'Add the citrus (50 ml orange juice, 30 g lime juice, 15 g cider vinegar) to the steaks 2-4 h before cooking (cook-day afternoon)', 'ضيف الحمضيات (50 مل عصير برتقال و30 جم عصير ليمون أخضر و15 جم خل تفاح) على الستيك قبل الطبخ بساعتين لـ 4 (بعد ضهر يوم الطبخ)', 'her', 'cook_day', 'hands', 5)],
+         T('marinate', 'Add the citrus (50 ml orange juice, 30 g lime juice, 15 g cider vinegar) to the steaks 2-4 h before cooking (cook-day afternoon)', 'ضيف الحمضيات (50 مل عصير برتقال و30 جم عصير ليمون أخضر و15 جم خل تفاح) على الستيك قبل الطبخ من ساعتين لـ 4 ساعات (بعد ضهر يوم الطبخ)', 'her', 'cook_day', 'hands', 5)],
   fire=[f(0, 'Heavy pan or grill on max 5 min', 'مقلاة تقيلة أو الشواية على أعلى درجة 5 دقايق', 5, 'Heat the pan'),
         f(5, 'Sear the steaks 3-4 min per side for his; hers to 63 °C; rest 4 min', 'حمّر الستيك من 3 لـ 4 دقايق على كل وش لبتاعك؛ وبتاعت هي لحد 63 درجة؛ سيّب 4 دقايق', 9, 'Sear the steaks', 63)],
   her=('Her steak to 63 °C, then rest 3-4 min.', 'ستيك هي لحد 63 درجة وبعدين يرتاح من 3 لـ 4 دقايق.'),

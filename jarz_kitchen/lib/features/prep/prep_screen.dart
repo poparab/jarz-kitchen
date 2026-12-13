@@ -1,3 +1,4 @@
+import '../../core/widgets/snack_on_navigation.dart' show showUndoSnackBar;
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show FontFeature;
@@ -70,7 +71,7 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
     // Every session past but dinners still ahead this week: the late catch-up session (R2-M5).
     if (kind == null && (ref.read(upcomingDinnersProvider(week)).value ?? false)) kind = effectiveNextKind(week, mi, today);
     if (kind == null) {
-      if (explicit == null) week = week.add(const Duration(days: 7));
+      if (explicit == null) week = addDays(week, 7);
       kind = 'friday';
     }
     return (week: week, kind: kind);
@@ -102,7 +103,7 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
   DateTime get _day => sessionDayOf(_weekStart, _kind, ref.read(midweekIndexProvider));
 
   void _shiftWeek(int days) => setState(() {
-        _weekPick = _weekStart.add(Duration(days: days));
+        _weekPick = addDays(_weekStart, days);
         _kindPick = null;
       });
 
@@ -143,13 +144,13 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
     final kept = fresh == null ? 0 : decodeDone(fresh.doneJson).values.where((v) => v).length;
     final cleared = ticks - kept;
     if (cleared <= 0 || !mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        duration: const Duration(seconds: 10),
-        content: Text(context.tr('Rebuilt: $cleared tick${cleared == 1 ? '' : 's'} of jobs that are gone cleared, $kept kept', 'اتعمل من جديد: اتمسح $cleared علامة لشغل اتشال وفضل $kept')),
-        action: SnackBarAction(label: context.tr('Undo', 'تراجع'), onPressed: () => repo.restoreDoneJson(s.id, old)),
-      ));
+    showUndoSnackBar(
+        ScaffoldMessenger.of(context),
+        SnackBar(
+          duration: const Duration(seconds: 10),
+          content: Text(context.tr('Rebuilt: $cleared tick${cleared == 1 ? '' : 's'} of jobs that are gone cleared, $kept kept', 'اتعمل من جديد: اتمسح $cleared علامة لشغل اتشال وفضل $kept')),
+          action: SnackBarAction(label: context.tr('Undo', 'تراجع'), onPressed: () => repo.restoreDoneJson(s.id, old)),
+        ));
   }
 
   Future<void> _pickStart(PrepSession? s) async {
@@ -183,7 +184,7 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
     });
     ref.watch(upcomingDinnersProvider(_weekStart));
     final async = ref.watch(prepSessionProvider((day: _day, kind: _kind)));
-    final names = ref.watch(dishNamesProvider).value ?? const <String, String>{};
+    final names = (context.isArabic ? ref.watch(dishNamesArProvider) : ref.watch(dishNamesProvider)).value ?? const <String, String>{};
     return Scaffold(
       appBar: AppBar(
         title: Text(context.tr('Prep session', 'جلسة التحضير')),
@@ -288,7 +289,7 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
             showSelectedIcon: false,
             segments: [
               ButtonSegment(value: 'friday', label: Text('${context.tr('Fri', 'الجمعة')} ${fmtDate(context, 'd MMM', week)}')),
-              ButtonSegment(value: 'saturday', label: Text('${context.tr('Sat', 'السبت')} ${fmtDate(context, 'd MMM', week.add(const Duration(days: 1)))}')),
+              ButtonSegment(value: 'saturday', label: Text('${context.tr('Sat', 'السبت')} ${fmtDate(context, 'd MMM', addDays(week, 1))}')),
               ButtonSegment(value: 'midweek', label: Text('${context.tr('Mid', 'منتصف')} ${fmtDate(context, 'EEE d', mid)}')),
             ],
             selected: {_kind},
@@ -466,6 +467,9 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
 
 const _prepTimerPrefix = 'Prep: ';
 
+/// The tasks "Next up" can list, and so the tasks "N of M done" counts: passive rows (rest, set, brine) are left out.
+List<ScheduledTask> progressTasks(List<ScheduledTask> tasks) => [for (final t in tasks) if (t.kind != 'passive') t];
+
 /// Label of a prep timer; also how a task finds its own running timer.
 String prepTimerLabel(String title) => '$_prepTimerPrefix$title';
 
@@ -553,14 +557,14 @@ class _Summary extends StatelessWidget {
       return kind == 'midweek'
           ? context.tr('Over the $cap min hands-on cap by $by. Biggest jobs: $jobs. Make one on Friday or drop it from the house set.',
               'أكتر من حد $cap دقيقة شغل بـ $by. أكبر الشغل: $jobs. اعمل واحد الجمعة أو شيله من صوصات الأسبوع.')
-          : context.tr('Over the window by $by even after moving what could move. Biggest jobs: $jobs. Make one at mid-week, drop it, or move a marinade to Thursday night.',
-              'أكتر من الوقت المتاح بـ $by حتى بعد نقل اللي ينفع. أكبر الشغل: $jobs. اعمل واحد منتصف الأسبوع أو شيله أو انقل تتبيلة لليلة الخميس.');
+          : context.tr('Over the window by $by even after moving what could move. Biggest jobs: $jobs. Make one at mid-week or drop it.',
+              'أكتر من الوقت المتاح بـ $by حتى بعد نقل اللي ينفع. أكبر الشغل: $jobs. اعمل واحد منتصف الأسبوع أو شيله.');
     }
     return kind == 'midweek'
         ? context.tr('Over the $cap min hands-on cap by $by. Move a sauce to Friday or drop one from the house set.',
             'أكتر من حد $cap دقيقة شغل بـ $by. انقل صوص للجمعة أو شيل واحد من صوصات الأسبوع.')
-        : context.tr('Over the window by $by. Move a marinade to Thursday night or drop a sauce.',
-            'أكتر من الوقت المتاح بـ $by. انقل تتبيلة لليلة الخميس أو احذف صوص.');
+        : context.tr('Over the window by $by. Make a sauce at mid-week or drop it.',
+            'أكتر من الوقت المتاح بـ $by. اعمل صوص منتصف الأسبوع أو احذفه.');
   }
 
   String _movedText(BuildContext context) {
@@ -611,7 +615,9 @@ class _Summary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final doneCount = tasks.where((t) => done[t.key] ?? false).length;
+    // The progress counts the rows "Next up" lists (R3-U6): "Rest / set" rows are in the timeline, not in the count.
+    final counted = progressTasks(tasks);
+    final doneCount = counted.where((t) => done[t.key] ?? false).length;
     final warn = over > 0;
     final theme = Theme.of(context);
     return Card(
@@ -654,9 +660,9 @@ class _Summary extends StatelessWidget {
               child: Text(line, style: theme.textTheme.bodyMedium),
             ),
           const SizedBox(height: AppSpace.s),
-          LinearProgressIndicator(value: tasks.isEmpty ? 0 : doneCount / tasks.length, minHeight: 8),
+          LinearProgressIndicator(value: counted.isEmpty ? 0 : doneCount / counted.length, minHeight: 8),
           const SizedBox(height: AppSpace.xs),
-          Text(context.tr('$doneCount of ${tasks.length} tasks done', 'تم $doneCount من ${tasks.length} مهمة')),
+          Text(context.tr('$doneCount of ${counted.length} tasks done', 'تم $doneCount من ${counted.length} مهمة')),
         ]),
       ),
     );
@@ -1026,7 +1032,7 @@ class _NextUp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget section(String label, String who) {
-      final mine = tasks.where((t) => t.who == who && t.kind != 'passive' && !(done[t.key] ?? false)).toList()
+      final mine = progressTasks(tasks).where((t) => t.who == who && !(done[t.key] ?? false)).toList()
         ..sort((a, b) => a.startMin.compareTo(b.startMin));
       return Card(
         child: Padding(

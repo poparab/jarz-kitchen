@@ -1,3 +1,4 @@
+import '../../core/widgets/snack_on_navigation.dart' show showUndoSnackBar;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -70,7 +71,7 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
         );
         if (ok != true || !mounted) return;
         await repo.deleteDish(dish.id);
-        messenger.showSnackBar(SnackBar(content: Text(doneText), action: SnackBarAction(label: undoLabel, onPressed: () => repo.undeleteDish(dish.id))));
+        showUndoSnackBar(messenger, SnackBar(content: Text(doneText), action: SnackBarAction(label: undoLabel, onPressed: () => repo.undeleteDish(dish.id))));
         if (mounted) context.pop();
       });
 

@@ -5,9 +5,9 @@ import '../../../core/db/database.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 
-/// Fridge life assumed for fresh seafood that does not freeze and states none (the household rule is 1 day
-/// for raw fish; 2 here so the week can still hold its two seafood dinners: Friday to Sunday).
-const fridgeSeafoodDays = 2;
+/// Fridge life of raw fish and seafood that does not freeze: 1 day (bought Friday, cooked Friday or Saturday;
+/// household rule, trying to conceive). Anything for a later day freezes flat and thaws the night before (R3-U2).
+const fridgeSeafoodDays = 1;
 
 /// 1 when the dish is made in the Saturday session only (it has prep tasks and none on Friday), else 0:
 /// the protein is bought and packed on Friday.

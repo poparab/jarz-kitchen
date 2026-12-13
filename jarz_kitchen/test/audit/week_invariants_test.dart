@@ -44,6 +44,8 @@ import 'package:jarz_kitchen/features/prep/prep_repository.dart';
 import 'package:jarz_kitchen/features/prep/prep_summary.dart';
 import 'package:jarz_kitchen/features/prep/prep_stock.dart';
 import 'package:jarz_kitchen/features/prep/session_builder.dart';
+import 'package:jarz_kitchen/features/planner/rules/fridge_life.dart' show fridgeLifeOk;
+import 'package:jarz_kitchen/features/prep/session_fit.dart' show consumerSessionIndex;
 import 'package:jarz_kitchen/features/shop/shop_aisles.dart';
 import 'package:jarz_kitchen/features/planner/plan_repository.dart';
 import 'package:jarz_kitchen/features/prep/dish_status_service.dart';
@@ -55,6 +57,8 @@ import 'package:jarz_kitchen/features/shop/shopping_generator.dart';
 // ---------------------------------------------------------------------------------------------
 const rules = <String, (String, String)>{
   // components
+  'component_used_before_made': ('P2', 'A dish task coats with a marinade or rub that a later session makes (R3-U1)'),
+  'raw_seafood_fridge_over_1_day': ('P1', 'Raw seafood is packed in the fridge for a dinner more than 1 day after it was packed (R3-U2)'),
   'comp_need_uncovered': ('P1', 'A component a dinner needs is neither prepped nor flagged'),
   'comp_second_batch_no_reason': ('P2', 'A second batch of a component has no visible reason'),
   'comp_second_batch_unneeded': ('P2', 'A second batch is made although the first one keeps long enough'),
@@ -464,6 +468,16 @@ void _checkComponents(String w, PrepList list, List<PlanEntry> dinners) {
 
 // ---- sessions ----------------------------------------------------------------------------------
 Future<void> _checkSessions(String w, WeekCase wc, List<PlannedDish> planned, PrepList list, Map<String, BuiltSession> built, int mi) async {
+  // R3-U1: no dish task coats with a component that a later session makes
+  // a dinner already past its own fridge life is a plan the household rules warn about; the rule judges the rest
+  final inLife = [for (final p in planned) if (dishes[p.dishId] == null || fridgeLifeOk(dishes[p.dishId]!, p.day, friday)) p];
+  consumerSessionIndex(inLife, comps).forEach((cid, idx) {
+    for (final b in list.batches.where((b) => b.componentId == cid && !b.frozen && !b.atThaw)) {
+      if (sessionKinds.indexOf(b.session) > idx) {
+        fail('component_used_before_made', w, '${b.name} is made in ${b.session} but a ${sessionKinds[idx]} dish task coats with it');
+      }
+    }
+  });
   for (final k in sessionKinds) {
     final day = sessionDayOf(friday, k, mi);
     final tasks = [...buildSessionTasks(kind: k, sessionDay: day, planned: planned), ...miseSessionTasks(list, k)];
@@ -620,6 +634,10 @@ Future<void> _checkPackAndBags(String w, WeekCase wc, PrepRepository repo, Built
     if (label == null || bag == null) {
       fail('bag_fields_wrong', w, '${entry.key}: ticking created no bag');
       continue;
+    }
+    // R3-U2: raw fish / shrimp / seafood sits in the fridge 1 day at most: a later dinner is frozen flat
+    if (isRawSeafood(d.proteinType) && bag.location == 'fridge' && daysBetweenDates(bag.packedOn, cook) > 1) {
+      fail('raw_seafood_fridge_over_1_day', w, '${dishLabel(d.id)} packed ${_dayFmt.format(bag.packedOn)} for ${_dayFmt.format(cook)} sits in the fridge (use by ${bag.useBy == null ? '-' : _dayFmt.format(bag.useBy!)})');
     }
     final miss = <String>[];
     final protein = proteinLabel(d.proteinType);

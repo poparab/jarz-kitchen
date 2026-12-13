@@ -105,8 +105,8 @@ typedef PrepSummaryKey = ({DateTime fridayOfWeek, String kind});
 final prepPlanTickProvider = StreamProvider.autoDispose.family<int, DateTime>((ref, friday) {
   final db = ref.watch(dbProvider);
   final from = dateOnly(friday);
-  final to = from.add(const Duration(days: 8));
-  return (db.select(db.planEntries)..where((e) => e.day.isBiggerOrEqualValue(from.subtract(const Duration(days: 1))) & e.day.isSmallerThanValue(to)))
+  final to = addDays(from, 7); // the plan week [from, from+7), same window as the fingerprint (R3-B4)
+  return (db.select(db.planEntries)..where((e) => e.day.isBiggerOrEqualValue(from) & e.day.isSmallerThanValue(to)))
       .watch()
       .map((rows) => Object.hashAll([for (final r in rows) Object.hash(r.id, r.dishId, r.status, r.day, r.deleted, r.slot, r.note)]));
 });

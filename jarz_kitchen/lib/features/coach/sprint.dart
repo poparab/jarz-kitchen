@@ -90,6 +90,17 @@ int? sprintDayNumber(Sprint s, DateTime today) {
   return DateTime.utc(t.year, t.month, t.day).difference(DateTime.utc(s.start.year, s.start.month, s.start.day)).inDays + 1;
 }
 
+/// Where [today] is inside the running sprint: its name, 1-based week and day, and the days in the sprint. Null
+/// when no sprint runs on [today]. Today's header counts from the sprint, not from the training start (R3-U8).
+({Sprint sprint, int week, int day, int days})? sprintProgress(List<Sprint> sprints, DateTime today) {
+  final t = _d(today);
+  for (final s in sprints) {
+    final n = sprintDayNumber(s, t);
+    if (n != null) return (sprint: s, week: (n - 1) ~/ 7 + 1, day: n, days: sprintDays(s));
+  }
+  return null;
+}
+
 /// The sprint that is running on [today]; between sprints the last one that started; before all of
 /// them the first. Null for an empty list.
 Sprint? activeSprint(List<Sprint> sprints, DateTime today) {
@@ -111,15 +122,17 @@ SprintStatus sprintStatus(Sprint s, DateTime today) {
   return SprintStatus.current;
 }
 
-/// The sprint a Today "see your review" card is about, or null.
-Sprint? sprintForReviewCard(DateTime now, List<Sprint> sprints) {
+/// The sprint a Today "see your review" card is about, or null: from 3 days before its end until 7 days
+/// after it, unless the user dismissed it (its id is in [dismissed]). The card stays even when the next sprint
+/// has already started (Sprint 02 starts by itself on the day after Sprint 01 ends, R3-B7).
+Sprint? sprintForReviewCard(DateTime now, List<Sprint> sprints, {Set<String> dismissed = const {}}) {
   final t = _d(now);
   for (final s in sprints) {
+    if (dismissed.contains(s.id)) continue;
     final from = addDays(s.end, -3);
     final to = addDays(s.end, 7);
     if (t.isBefore(from) || t.isAfter(to)) continue;
-    final nextStarted = sprints.any((o) => o.id != s.id && o.start.isAfter(s.end));
-    if (!nextStarted) return s;
+    return s;
   }
   return null;
 }
@@ -132,8 +145,8 @@ bool needsNextSprint(DateTime now, List<Sprint> sprints) {
 
 enum SprintCardKind { none, ending, startNext }
 
-({SprintCardKind kind, Sprint? sprint}) sprintTodayCard(DateTime now, List<Sprint> sprints) {
-  final s = sprintForReviewCard(now, sprints);
+({SprintCardKind kind, Sprint? sprint}) sprintTodayCard(DateTime now, List<Sprint> sprints, {Set<String> dismissed = const {}}) {
+  final s = sprintForReviewCard(now, sprints, dismissed: dismissed);
   if (s != null) return (kind: SprintCardKind.ending, sprint: s);
   if (needsNextSprint(now, sprints)) return (kind: SprintCardKind.startNext, sprint: sprints.isEmpty ? null : sprints.last);
   return (kind: SprintCardKind.none, sprint: null);

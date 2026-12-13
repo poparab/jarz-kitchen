@@ -1,4 +1,5 @@
 // Today: the home screen. One glance = what to cook, what to move, what to log.
+import '../../core/widgets/snack_on_navigation.dart' show showUndoSnackBar;
 import '../freezer/freezer_logic.dart' show tomorrowProteinNote;
 import '../freezer/freezer_repository.dart' show freezerBagsProvider;
 import 'package:flutter/material.dart';
@@ -16,7 +17,9 @@ import '../../core/widgets/tap_guard.dart';
 import '../../core/widgets/person_chip.dart';
 import '../../core/sync/backend.dart';
 import '../auth/sign_in_panel.dart';
-import '../coach/sprint_repository.dart' show sprintAutoStartProvider;
+import '../coach/sprint.dart' show sprintProgress;
+import '../coach/sprint_repository.dart' show sprintAutoStartProvider, sprintListProvider;
+import '../coach/sprint_screen.dart' show sprintName;
 import '../track/health_sync.dart';
 import '../train/train_models.dart';
 import '../train/train_i18n.dart' show modeLabelTr;
@@ -177,9 +180,15 @@ class _DinnerEntryCard extends ConsumerWidget {
     final dish = e.dishId == null ? null : dishes[e.dishId];
     final title = dish != null ? dishTitle(context, dish) : (e.freeText ?? context.tr('Dinner', 'العشاء'));
     final cardTitle = first ? context.tr('Tonight\'s dinner', 'عشاء النهارده') : context.tr('Also tonight', 'كمان النهارده');
+    final bags = ref.watch(freezerBagsProvider).value ?? const <FreezerBag>[];
+    final notPrepped = dish == null ? null : notPreppedNote(dish, bags, e.day, dateOnly(now), arabic: context.isArabic);
     final tasks = dish == null
         ? const <PrepTask>[]
-        : decodeList(dish.prepTasksJson, PrepTask.fromJson).where((t) => t.when == 'cook_day' || t.when == 'at_thaw').toList();
+        : [
+            for (final t in decodeList(dish.prepTasksJson, PrepTask.fromJson))
+              // no bag: the "move it from the freezer" thaw step does not apply (R3-U3)
+              if ((t.when == 'cook_day' || t.when == 'at_thaw') && !(notPrepped != null && t.when == 'at_thaw' && RegExp('freezer', caseSensitive: false).hasMatch(t.title))) t
+          ];
     final guard = _statusGuard;
     final menu = PopupMenuButton<String>(
       tooltip: context.tr('Mark', 'علّم'),
@@ -203,6 +212,24 @@ class _DinnerEntryCard extends ConsumerWidget {
           const SizedBox(width: AppSpace.s),
           Expanded(child: Text('${context.tr('Cooked', 'اتطبخ')}: $title', style: theme.textTheme.titleMedium)),
           if (dish != null) TextButton(onPressed: () => context.push('/cook/${dish.id}'), child: Text(context.tr('Open recipe', 'افتح الوصفة'))),
+        ]),
+      );
+    }
+    // Skipped / ate out (R3-U5): one quiet row with Undo, no Cook button, pull list or steps.
+    if (e.status == 'skipped' || e.status == 'eaten_out') {
+      return SectionCard(
+        title: cardTitle,
+        icon: Icons.dinner_dining,
+        trailing: menu,
+        child: Row(children: [
+          const Icon(Icons.remove_circle_outline),
+          const SizedBox(width: AppSpace.s),
+          Expanded(child: Text('${e.status == 'skipped' ? context.tr('Skipped', 'اتخطّى') : context.tr('Ate out', 'أكلنا برّه')}: $title', style: theme.textTheme.titleMedium)),
+          TextButton(
+            key: const Key('dinner-undo-status'),
+            onPressed: () => guard.run(() => setPlanStatus(ref.read(dbProvider), e.id, 'planned')),
+            child: Text(context.tr('Undo', 'تراجع')),
+          ),
         ]),
       );
     }
@@ -260,6 +287,15 @@ class _DinnerEntryCard extends ConsumerWidget {
             ),
           ),
         ],
+        if (notPrepped != null)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.s),
+            child: Row(children: [
+              const Icon(Icons.shopping_basket_outlined, size: 18, color: AppColors.chili),
+              const SizedBox(width: 6),
+              Expanded(child: Text(notPrepped, key: const Key('not-prepped-note'), style: const TextStyle(fontWeight: FontWeight.w700))),
+            ]),
+          ),
         const SizedBox(height: AppSpace.s),
         who(her, eitherTasks.isEmpty ? context.tr('chop the salad veg and set out the protein', 'تقطّع خضار السلطة وتطلّع البروتين') : fmtList(context, eitherTasks)),
         who(him, context.tr('cook it', 'يطبخه')),
@@ -486,8 +522,7 @@ class _WeighInCard extends ConsumerWidget {
       if (r == null || !context.mounted) return;
       final before = todays.isEmpty ? null : todays.first;
       await saveWeighIn(db, person, r.kg, waistCm: r.waist);
-      messenger.hideCurrentSnackBar();
-      messenger.showSnackBar(SnackBar(
+      showUndoSnackBar(messenger, SnackBar(
         content: Text(context.tr('Weigh-in saved: ${fmtNum(r.kg)} kg', 'تم حفظ الوزن: ${fmtNum(r.kg)} كجم')),
         // An action SnackBar persists until dismissed by default (web especially): give it a normal life.
         persist: false,
@@ -663,7 +698,10 @@ class _TrainCard extends ConsumerWidget {
     final ack = ref.watch(phaseAckProvider).value;
     final plan = trainTodayPlan(schedule, programClock(start, now), now, phaseAck: ack);
     final icon = switch (plan.mode) { 'swim' => Icons.pool, 'gym' => Icons.fitness_center, _ => plan.kind == TrainTodayKind.rest ? Icons.self_improvement : Icons.home_work_outlined };
-    final wk = context.tr('Week ${plan.week} · month ${plan.month}', 'الأسبوع ${plan.week} · الشهر ${plan.month}');
+    final sp = sprintProgress(ref.watch(sprintListProvider), now);
+    final wk = sp != null
+        ? context.tr('${sprintName(context, sp.sprint)} · week ${sp.week} · day ${sp.day} of ${sp.days}', '${sprintName(context, sp.sprint)} · الأسبوع ${sp.week} · يوم ${sp.day} من ${sp.days}')
+        : context.tr('Training week ${plan.week} · month ${plan.month}', 'أسبوع التمرين ${plan.week} · الشهر ${plan.month}');
     final (String title, String? sub, String button) = switch (plan.kind) {
       TrainTodayKind.session => (modeLabelTr(context, plan.mode!), wk, context.tr('Open', 'افتح')),
       TrainTodayKind.rest => (context.tr('Rest day. A walk still counts.', 'يوم راحة. والمشي بيحتسب برضه.'), wk, context.tr('Train', 'التمرين')),

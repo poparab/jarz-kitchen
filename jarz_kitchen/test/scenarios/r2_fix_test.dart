@@ -3,6 +3,8 @@
 @Timeout(Duration(minutes: 10))
 library;
 
+import 'package:jarz_kitchen/features/today/mise_cards.dart' show showMidweekPrepCard;
+import 'package:jarz_kitchen/features/prep/prep_summary.dart' show PrepSummary;
 import 'package:drift/drift.dart' hide isNull, isNotNull, Component;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -203,7 +205,14 @@ void main() {
         final mi = await repo.midweekIndex();
         expect(nextSessionKind(thisFri, mi, wed), isNull);
         expect(effectiveNextKind(thisFri, mi, wed), 'midweek');
+        // every session is past and Wednesday is still inside the week: the late window where the catch-up runs. The
+        // window alone is not a reason for a Today card (R3-B1: it was shown on every Wednesday and Thursday); the
+        // card needs undone work and a dinner still ahead.
         expect(isCatchUpSession(thisFri, 'midweek', mi, wed), isTrue);
+        final undone = PrepSummary(taskCount: 4, doneCount: 0, built: false);
+        expect(showMidweekPrepCard(onMidweekDay: false, lateWindow: true, sum: undone, dinnersAhead: true), isTrue, reason: 'first use on a Wednesday has work to catch up');
+        expect(showMidweekPrepCard(onMidweekDay: false, lateWindow: true, sum: PrepSummary(taskCount: 4, doneCount: 4, built: true), dinnersAhead: true), isFalse, reason: 'a normal week: all done');
+        expect(showMidweekPrepCard(onMidweekDay: false, lateWindow: true, sum: undone, dinnersAhead: false), isFalse, reason: 'no dinner is left to prepare for');
         expect(isLiveSession(thisFri, 'friday', mi, wed), isFalse);
         expect(isLiveSession(thisFri, 'midweek', mi, wed), isTrue);
         final list = await repo.computePrepList(thisFri);

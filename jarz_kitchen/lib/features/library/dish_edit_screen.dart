@@ -23,7 +23,10 @@ class _IngRow {
   final group = TextEditingController();
   String? unit = 'g';
   bool finisher = false;
-  _IngRow([IngredientLine? l]) {
+
+  /// The line this row was made from: fields the editor does not show (Arabic name) are kept (R3-B3).
+  final IngredientLine? src;
+  _IngRow([IngredientLine? l]) : src = l {
     if (l != null) {
       ingredientId = l.ingredientId;
       name.text = l.name;
@@ -40,6 +43,7 @@ class _IngRow {
     return IngredientLine(
       ingredientId: ingredientId,
       name: n,
+      nameAr: src?.nameAr,
       qty: double.tryParse(qty.text.trim()),
       unit: unit,
       note: note.text.trim().isEmpty ? null : note.text.trim(),
@@ -60,7 +64,10 @@ class _StepRow {
   final text = TextEditingController();
   final minutes = TextEditingController();
   final temp = TextEditingController();
-  _StepRow([CookStep? s]) {
+
+  /// The step this row was made from: Arabic text, timer labels and the make-link are kept (R3-B3).
+  final CookStep? src;
+  _StepRow([CookStep? s]) : src = s {
     if (s != null) {
       text.text = s.text;
       minutes.text = s.minutes?.toString() ?? '';
@@ -69,7 +76,15 @@ class _StepRow {
   }
   CookStep? toStep() => text.text.trim().isEmpty
       ? null
-      : CookStep(text: text.text.trim(), minutes: int.tryParse(minutes.text.trim()), tempC: int.tryParse(temp.text.trim()));
+      : CookStep(
+          text: text.text.trim(),
+          textAr: src?.textAr,
+          minutes: int.tryParse(minutes.text.trim()),
+          timerLabel: src?.timerLabel,
+          timerLabelAr: src?.timerLabelAr,
+          tempC: int.tryParse(temp.text.trim()),
+          makesComponentId: src?.makesComponentId,
+        );
   void dispose() {
     text.dispose();
     minutes.dispose();
@@ -84,7 +99,8 @@ class _PrepRow {
   String who = 'either', when = 'friday', kind = 'hands';
   List<String> dependsOn = const [];
   int? maxWaitMin;
-  _PrepRow(this.id, [PrepTask? t]) {
+  final PrepTask? src; // keeps titleAr (R3-B3)
+  _PrepRow(this.id, [PrepTask? t]) : src = t {
     if (t != null) {
       title.text = t.title;
       minutes.text = '${t.minutes}';
@@ -97,7 +113,7 @@ class _PrepRow {
   }
   PrepTask? toTask() => title.text.trim().isEmpty
       ? null
-      : PrepTask(id: id, title: title.text.trim(), who: who, when: when, kind: kind, minutes: int.tryParse(minutes.text) ?? 10, dependsOn: dependsOn, maxWaitMin: maxWaitMin);
+      : PrepTask(id: id, title: title.text.trim(), titleAr: src?.titleAr, who: who, when: when, kind: kind, minutes: int.tryParse(minutes.text) ?? 10, dependsOn: dependsOn, maxWaitMin: maxWaitMin);
   void dispose() {
     title.dispose();
     minutes.dispose();

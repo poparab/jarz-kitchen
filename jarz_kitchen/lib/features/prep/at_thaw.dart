@@ -201,11 +201,31 @@ double _leadHours(({double min, double max, bool upTo, bool minutes}) w) => w.mi
 
 String _numText(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 
-/// "2–4 h before cooking" / "30 min before cooking" / "up to 4 h before cooking".
+/// "2–4 h before cooking" / "30 min before cooking" / "up to 4 h before cooking". In Arabic a range reads
+/// "قبل الطبخ من ساعتين لـ 4 ساعات" (R3-A4).
 String acidLeadText(({double min, double max, bool upTo, bool minutes}) w, {bool ar = false}) {
-  final unit = w.minutes ? (ar ? 'دقيقة' : 'min') : (ar ? 'ساعة' : 'h');
-  final amount = w.upTo ? (ar ? 'لحد ${_numText(w.max)}' : 'up to ${_numText(w.max)}') : (w.min == w.max ? _numText(w.max) : '${_numText(w.min)}–${_numText(w.max)}');
-  return ar ? 'قبل الطبخ بـ $amount $unit' : '$amount $unit before cooking';
+  if (!ar) {
+    final unit = w.minutes ? 'min' : 'h';
+    final amount = w.upTo ? 'up to ${_numText(w.max)}' : (w.min == w.max ? _numText(w.max) : '${_numText(w.min)}–${_numText(w.max)}');
+    return '$amount $unit before cooking';
+  }
+  // Arabic counted nouns: 1 ساعة, 2 ساعتين, 3-10 ساعات, 11+ ساعة; minutes: 2 دقيقتين, 3-10 دقايق, 11+ دقيقة
+  String counted(double v) {
+    final n = _numText(v);
+    final whole = v == v.roundToDouble();
+    final i = v.round();
+    final (one, two, few, many) = w.minutes ? ('دقيقة', 'دقيقتين', 'دقايق', 'دقيقة') : ('ساعة', 'ساعتين', 'ساعات', 'ساعة');
+    if (!whole) return '$n ${w.minutes ? 'دقيقة' : 'ساعة'}';
+    if (i == 1) return one;
+    if (i == 2) return two;
+    return '$n ${i >= 3 && i <= 10 ? few : many}';
+  }
+
+  if (w.upTo) return 'قبل الطبخ لحد ${counted(w.max)}';
+  if (w.min == w.max) return 'قبل الطبخ بـ ${counted(w.max)}';
+  // a range: the first bound without its noun when it is a plain count ("من ساعتين لـ 4 ساعات")
+  final lo = w.min.round() == 2 || w.min.round() == 1 ? counted(w.min) : _numText(w.min);
+  return 'قبل الطبخ من $lo لـ ${counted(w.max)}';
 }
 
 /// The acid window of a dish: the first at-thaw / cook-day task or label note that states one; null when

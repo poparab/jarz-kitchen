@@ -21,11 +21,15 @@ List<String> decodeStrings(String? json) {
 class BiText implements JsonModel {
   final String text;
   final String? textAr;
-  const BiText(this.text, [this.textAr]);
-  factory BiText.fromJson(Map<String, dynamic> j) => BiText(j['text'] as String? ?? '', j['textAr'] as String?);
+
+  /// A finish line that states a component's step with the real amount ("dress with the 40 g of dressing")
+  /// carries the component's id, so Cook does not add the component's own generic finish step as well (R3-A2).
+  final String? componentId;
+  const BiText(this.text, [this.textAr, this.componentId]);
+  factory BiText.fromJson(Map<String, dynamic> j) => BiText(j['text'] as String? ?? '', j['textAr'] as String?, j['componentId'] as String?);
   String of(bool arabic) => arabic && (textAr ?? '').isNotEmpty ? textAr! : text;
   @override
-  Map<String, dynamic> toJson() => {'text': text, if (textAr != null) 'textAr': textAr};
+  Map<String, dynamic> toJson() => {if (componentId != null) 'componentId': componentId, 'text': text, if (textAr != null) 'textAr': textAr};
 }
 
 /// Decodes a steps column whose items are strings or `{text, textAr}` objects.

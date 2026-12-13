@@ -34,7 +34,7 @@ Dish dishFx(
       ingredientsJson: encodeList(lines),
       stepsJson: '[]',
       prepTasksJson: '[]',
-      freezerJson: '{}',
+      freezerJson: const {'fish', 'shrimp', 'seafood'}.contains(protein) ? '{"freezable":true}' : '{}', // raw seafood freezes flat (R3-U2)
       safetyJson: '{}',
       tagsJson: jsonEncode(tags),
       serviceJson: service,

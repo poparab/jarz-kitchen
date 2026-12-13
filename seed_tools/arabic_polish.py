@@ -104,7 +104,7 @@ NOTE_AR = {
     'Reheat to a simmer': 'سخّنها لحد ما تفور على نار هادية',
     'For extra heat': 'لو عايز شطة زيادة',
     'Raw patties, frozen': 'أقراص نيّة متجمّدة',
-    'Frozen flat on the steaks; the citrus goes on 2-4 h before cooking': 'متجمّد مسطّح على الستيك؛ الحمضيات بتتحط قبل الطبخ بساعتين لـ 4 ساعات',
+    'Frozen flat on the steaks; the citrus goes on 2-4 h before cooking': 'متجمّد مسطّح على الستيك؛ الحمضيات بتتحط قبل الطبخ من ساعتين لـ 4 ساعات',
     'Red-pepper style: add the extra flakes': 'بالفلفل الأحمر: ضيف الشطة الزيادة',
     'Cut-fresh salad': 'سلطة مقطّعة طازة',
     'Cold or 1 min microwave': 'باردة أو دقيقة في الميكروويف',

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/db/database.dart';
 import '../../core/models/models.dart';
+import '../../core/providers.dart' show addDays, daysBetweenDates;
 import '../prep/prep_constants.dart';
 
 const freezerMonths = 3;
@@ -24,7 +25,11 @@ DateTime _d(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Raw marinated protein in the fridge: chicken 2 days, fish/shrimp/seafood 1 day,
 /// red meat 3 days. A dish's own `keepsDaysFridge` wins.
+/// Raw fish, shrimp and seafood: 1 day in the fridge, whatever a dish note says (trying-to-conceive food safety, R3-U2).
+bool isRawSeafood(String? proteinType) => const {'fish', 'shrimp', 'seafood'}.contains((proteinType ?? '').toLowerCase());
+
 int fridgeShelfDays(String? proteinType, {int? keepsDaysFridge}) {
+  if (isRawSeafood(proteinType)) return 1;
   if (keepsDaysFridge != null && keepsDaysFridge > 0) return keepsDaysFridge;
   switch ((proteinType ?? '').toLowerCase()) {
     case 'chicken':
@@ -60,18 +65,18 @@ StoragePlan planStorage({
   final packed = _d(packedOn);
   final shelf = fridgeShelfDays(proteinType, keepsDaysFridge: keepsDaysFridge);
   if (cookDay != null) {
-    final days = _d(cookDay).difference(packed).inDays;
+    final days = daysBetweenDates(packed, cookDay);
     if (days <= fridgeDinnerDays && shelf >= days) {
-      return StoragePlan('fridge', 'thawing', packed.add(Duration(days: shelf)));
+      return StoragePlan('fridge', 'thawing', addDays(packed, shelf));
     }
   }
-  return StoragePlan('freezer', 'frozen', packed.add(const Duration(days: freezerShelfDays)));
+  return StoragePlan('freezer', 'frozen', addDays(packed, freezerShelfDays));
 }
 
 /// Colour class of a use-by date. Fridge items turn "soon" [fridgeSoonDays] ahead, frozen ones [freezerSoonDays].
 Expiry expiryOf(DateTime? useBy, DateTime now, {String location = 'freezer'}) {
   if (useBy == null) return Expiry.ok;
-  final days = _d(useBy).difference(_d(now)).inDays;
+  final days = daysBetweenDates(now, useBy);
   if (days < 0) return Expiry.expired;
   if (days == 0) return Expiry.today;
   return days <= (location == 'fridge' ? fridgeSoonDays : freezerSoonDays) ? Expiry.soon : Expiry.ok;
@@ -188,7 +193,7 @@ DateTime thawedUseBy(FreezerBag bag, DateTime today, {bool cooked = false}) {
   final isCooked = cooked || RegExp(r'\bcooked\b').hasMatch(bag.label.toLowerCase());
   final raw = RegExp(r'fish|shrimp|prawn|seafood|calamari|squid').hasMatch(p);
   final days = isCooked ? 3 : (raw ? 1 : 2);
-  final t = _d(today).add(Duration(days: days));
+  final t = addDays(_d(today), days);
   final old = bag.useBy == null ? null : _d(bag.useBy!);
   return old != null && old.isBefore(t) ? old : t;
 }
@@ -203,7 +208,11 @@ BagSection sectionOf(FreezerBag b) {
   return b.location == 'fridge' || b.status == 'thawing' ? BagSection.fridge : BagSection.freezer;
 }
 
-int bufferCount(Iterable<FreezerBag> bags) => bags.where((b) => !b.deleted && bagIsActive(b) && b.emergencyBuffer).length;
+/// Emergency dinners in stock. A raw seafood bag that sits in the fridge is not one: it keeps a day and is
+/// either frozen today or cooked, never "usable until Monday" (R3-U2).
+int bufferCount(Iterable<FreezerBag> bags) => bags
+    .where((b) => !b.deleted && bagIsActive(b) && b.emergencyBuffer && !(isRawSeafood(b.protein) && (b.location == 'fridge' || b.status == 'thawing')))
+    .length;
 
 /// QR payload for a bag.
 String qrPayload(String bagId) => 'jarz:bag:$bagId';
@@ -224,14 +233,18 @@ class ThawReminder {
 
 /// 21:00 on the evening before the cook day, for each frozen bag cooked within the next
 /// [reminderNightsAhead] nights (tomorrow .. 7 days ahead). Evenings already past are skipped.
-List<ThawReminder> planThawReminders(Iterable<FreezerBag> bags, DateTime now, {int hour = 21}) {
+///
+/// [nightNotes] (bag id to text) replaces a bag's stored at-thaw note in the reminder body: the night-before
+/// reminder carries only what is done at the thaw move, never a cook-day step such as the citrus that goes on
+/// 2-4 h before cooking (R3-A5). An empty text means no note.
+List<ThawReminder> planThawReminders(Iterable<FreezerBag> bags, DateTime now, {int hour = 21, Map<String, String> nightNotes = const {}}) {
   final today = _d(now);
   final due = <(DateTime, FreezerBag)>[];
   for (final b in bags) {
     if (b.deleted || b.status != 'frozen' || b.location != 'freezer' || b.cookDay == null) continue;
     final cook = _d(b.cookDay!);
     final at = DateTime(cook.year, cook.month, cook.day - 1, hour);
-    final ahead = DateTime.utc(cook.year, cook.month, cook.day).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
+    final ahead = daysBetweenDates(today, cook);
     if (ahead < 1 || ahead > reminderNightsAhead || !at.isAfter(now)) continue;
     due.add((at, b));
   }
@@ -242,7 +255,8 @@ List<ThawReminder> planThawReminders(Iterable<FreezerBag> bags, DateTime now, {i
   final out = <ThawReminder>[];
   for (var i = 0; i < due.length && thawReminderFirstId + i <= thawReminderLastId; i++) {
     final (at, b) = due[i];
-    final note = (b.atThaw == null || b.atThaw!.isEmpty) ? '' : ' ${b.atThaw}';
+    final text = nightNotes.containsKey(b.id) ? nightNotes[b.id] : b.atThaw;
+    final note = (text == null || text.isEmpty) ? '' : ' $text';
     out.add(ThawReminder(
       thawReminderFirstId + i,
       at,
@@ -308,7 +322,7 @@ List<String> bagsUsedByCooking(Iterable<FreezerBag> bags, String dishId, DateTim
   final exact = live.where((b) => !b.emergencyBuffer && b.cookDay != null && _d(b.cookDay!) == d).toList();
   if (exact.isNotEmpty) return [for (final b in exact) b.id];
   final near = live
-      .where((b) => !b.emergencyBuffer && b.status == 'thawing' && b.cookDay != null && _d(b.cookDay!).difference(d).inDays.abs() <= 1)
+      .where((b) => !b.emergencyBuffer && b.status == 'thawing' && b.cookDay != null && daysBetweenDates(d, b.cookDay!).abs() <= 1)
       .toList()
     ..sort((a, b) => a.packedOn.compareTo(b.packedOn));
   if (near.isNotEmpty) return [near.first.id];
@@ -326,7 +340,7 @@ String? bagToRestoreOnUncook(Iterable<FreezerBag> bags, String dishId, DateTime 
   final exact = pick((b) => _d(b.cookDay!) == d);
   if (exact.isNotEmpty) return exact.first.id;
   if (!allowNear) return null;
-  final near = pick((b) => _d(b.cookDay!).difference(d).inDays.abs() <= 1);
+  final near = pick((b) => daysBetweenDates(d, b.cookDay!).abs() <= 1);
   return near.isEmpty ? null : near.first.id;
 }
 
@@ -337,19 +351,43 @@ class BagFix {
   /// The dinner moved: the bag follows it to this day. Null = no dinner left, the bag becomes a spare
   /// (emergency buffer).
   final DateTime? newCookDay;
-  const BagFix(this.bagId, this.newCookDay);
+
+  /// True when [bagId] is a spare (made by an earlier plan edit) that goes back to a dinner (R3-A1).
+  final bool fromSpare;
+
+  /// The cook day the bag had when it became a spare (kept so the dinner coming back takes its own bag).
+  final DateTime? spareFromDay;
+  const BagFix(this.bagId, this.newCookDay, {this.fromSpare = false, this.spareFromDay});
   bool get isSpare => newCookDay == null;
 
   @override
-  String toString() => 'BagFix($bagId, ${newCookDay ?? 'spare'})';
+  String toString() => 'BagFix($bagId, ${newCookDay ?? 'spare'}${fromSpare ? ', from spare' : ''})';
+}
+
+/// Can [b] still be used for a dinner on [day]? Never a day in the past; a fridge (or thawing) bag only up to
+/// its use-by; a frozen bag any day from today on (R3-B5).
+bool bagServesDay(FreezerBag b, DateTime day, DateTime? today) {
+  final d = _d(day);
+  if (today != null && d.isBefore(_d(today))) return false;
+  final fridge = b.location == 'fridge' || b.status == 'thawing';
+  if (fridge && b.useBy != null && d.isAfter(_d(b.useBy!))) return false;
+  return true;
 }
 
 /// The bags that no longer match a planned dinner. A bag with a dish and a cook day is backed when a
 /// planned or cooked dinner of that dish sits on that day. An unbacked bag is only touched when the plan
 /// shows its dinner went: another dinner on that day, or the dish's own dinner there was skipped, eaten
 /// out or cleared (so a hand-made bag for a day nobody planned stays). It follows the same dish to its
-/// new day when there is a planned dinner of it without a bag; otherwise it becomes a spare.
-List<BagFix> planBagFixes(Iterable<FreezerBag> bags, Iterable<PlanEntry> entries) {
+/// new day when there is a planned dinner of it without a bag (from [today] on, inside the bag's safe life);
+/// otherwise it becomes a spare. A spare made this way ([spareFrom]: bag id to the cook day it had) goes
+/// back to a dinner of the same dish when that dinner returns, the one it came from first (R3-A1). Spares
+/// that were made on purpose (the emergency buffer) have no [spareFrom] entry and are never touched.
+List<BagFix> planBagFixes(
+  Iterable<FreezerBag> bags,
+  Iterable<PlanEntry> entries, {
+  DateTime? today,
+  Map<String, DateTime> spareFrom = const {},
+}) {
   String k(String dish, DateTime day) => '$dish|${_d(day)}';
   final dinners = [for (final e in entries) if (e.slot == 'dinner' && e.dishId != null) e];
   final backing = {for (final e in dinners) if (!e.deleted && (e.status == 'planned' || e.status == 'cooked')) k(e.dishId!, e.day)};
@@ -373,15 +411,40 @@ List<BagFix> planBagFixes(Iterable<FreezerBag> bags, Iterable<PlanEntry> entries
     if (backing.contains(key)) continue;
     final evidence = gone.contains(key) || liveDays.contains(_d(b.cookDay!));
     if (!evidence) continue;
-    final days = open[b.dishId] ?? const <DateTime>[];
+    final from = _d(b.cookDay!);
+    final days = [for (final x in open[b.dishId] ?? const <DateTime>[]) if (bagServesDay(b, x, today)) x];
     if (days.isEmpty) {
-      out.add(BagFix(b.id, null));
+      out.add(BagFix(b.id, null, spareFromDay: from));
       continue;
     }
-    final from = _d(b.cookDay!);
-    final best = ([...days]..sort((x, y) => x.difference(from).inDays.abs().compareTo(y.difference(from).inDays.abs()))).first;
-    open[b.dishId!] = [for (final x in days) if (x != best) x];
-    out.add(BagFix(b.id, best));
+    final best = (days..sort((x, y) => daysBetweenDates(from, x).abs().compareTo(daysBetweenDates(from, y).abs()))).first;
+    open[b.dishId!] = [for (final x in open[b.dishId]!) if (x != best) x];
+    out.add(BagFix(b.id, best, spareFromDay: from));
+  }
+  // R3-A1: spares from earlier plan edits go back to a dinner of their dish that has no bag.
+  final spares = [
+    for (final b in bags)
+      if (!b.deleted && bagIsActive(b) && b.emergencyBuffer && b.dishId != null && spareFrom.containsKey(b.id)) b
+  ]..sort((a, b) => a.packedOn.compareTo(b.packedOn));
+  final spent = {for (final f in out) f.bagId};
+  void link(FreezerBag b, DateTime day) {
+    open[b.dishId!] = [for (final x in open[b.dishId]!) if (x != day) x];
+    spent.add(b.id);
+    out.add(BagFix(b.id, day, fromSpare: true));
+  }
+
+  for (final dish in open.keys.toList()) {
+    final mine = [for (final b in spares) if (b.dishId == dish && !spent.contains(b.id)) b];
+    // 1) the dinner the bag originally belonged to
+    for (final day in [...open[dish]!]..sort()) {
+      final own = mine.where((b) => !spent.contains(b.id) && _d(spareFrom[b.id]!) == day && bagServesDay(b, day, today));
+      if (own.isNotEmpty) link(own.first, day);
+    }
+    // 2) any other spare of the same dish for a dinner still without a bag
+    for (final day in [...open[dish]!]..sort()) {
+      final any = mine.where((b) => !spent.contains(b.id) && bagServesDay(b, day, today));
+      if (any.isNotEmpty) link(any.first, day);
+    }
   }
   return out;
 }

@@ -238,16 +238,16 @@ class _PhaseHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final mode = activeMode ?? (clock.phase == TrainPhase.home ? 'home' : 'swim');
     final label = switch (mode) {
-      'swim' => context.tr('Month ${clock.month}: swimming at the gym', 'الشهر ${clock.month}: سباحة في الجيم'),
-      'gym' => context.tr('Month ${clock.month}: gym workouts', 'الشهر ${clock.month}: تمارين الجيم'),
-      _ => context.tr('Month ${clock.month}: home workouts', 'الشهر ${clock.month}: تمارين البيت'),
+      'swim' => context.tr('Training month ${clock.month}: swimming at the gym', 'شهر التمرين ${clock.month}: سباحة في الجيم'),
+      'gym' => context.tr('Training month ${clock.month}: gym workouts', 'شهر التمرين ${clock.month}: تمارين الجيم'),
+      _ => context.tr('Training month ${clock.month}: home workouts', 'شهر التمرين ${clock.month}: تمارين البيت'),
     };
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s),
       child: Wrap(spacing: AppSpace.s, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
         Chip(
           avatar: const Icon(Icons.event_note, size: 18),
-          label: Text(context.tr('Week ${clock.week} · day ${clock.day}', 'أسبوع ${clock.week} · يوم ${clock.day}')),
+          label: Text(context.tr('Training week ${clock.week} · day ${clock.day}', 'أسبوع التمرين ${clock.week} · يوم ${clock.day}')),
         ),
         Chip(
           avatar: Icon(switch (mode) { 'swim' => Icons.pool, 'gym' => Icons.fitness_center, _ => Icons.home_outlined }, size: 18),

@@ -54,7 +54,7 @@ class PrepFridgeScreen extends ConsumerWidget {
           Widget card(PrepBatch b) {
             final c = names[b.componentId];
             final title = context.isArabic && (c?.nameAr ?? '').isNotEmpty ? c!.nameAr! : b.name;
-            final days = dateOnly(b.useBy).difference(dateOnly(now)).inDays;
+            final days = daysBetweenDates(now, b.useBy);
             final color = days < 0 ? AppColors.chili : (days <= useFirstDays ? AppColors.saffron : AppColors.herb);
             final date = fmtDate(context, 'EEE d MMM', b.useBy);
             return Card(

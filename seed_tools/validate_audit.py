@@ -430,6 +430,43 @@ def rule_timers(ctx, err):
                 err('dish %s: fire timer %s min but the text says %s min per side' % (d['id'], s['minutes'], m.group(1)))
 
 
+# ---------------------------------------------------------------- step_timer_text (R3)
+_PS = re.compile(r'(\d+)(?:\s*[-\u2013]\s*(\d+))?\s*min(?:ute)?s?\s+(?:per|a|each|on each)\s+side')
+_TOTAL = re.compile(r'(\d+)(?:\s*[-\u2013]\s*(\d+))?\s*min(?:ute)?s?\s+(?:in total|in all|total)')
+
+
+def step_timer_ok(text, minutes):
+    """True when a step's timer agrees with the "N min per side" in its text: the timer is the per-side time
+    twice, plus the other minute figures of the step (rest, heat the pan, hers more), or the text states the timer
+    figure itself ("8 min in all"), or the step is cooked in batches."""
+    ps = [(int(a), int(b or a)) for a, b in _PS.findall(text)]
+    if not ps or minutes is None:
+        return True
+    if 'batch' in text.lower():
+        return True
+    for a, b in _TOTAL.findall(text):
+        lo, hi = int(a), int(b or a)
+        if lo <= minutes <= hi:
+            return True
+    if re.search(r'(?<![\d.])%d\s*min' % minutes, text):
+        return True
+    rest = _PS.sub(' ', text)
+    rest = _TOTAL.sub(' ', rest)
+    others = 0
+    for a, b in re.findall(r'(\d+)(?:\s*[-\u2013]\s*(\d+))?\s*min(?:ute)?s?\b', rest):
+        others += int(b or a)
+    lo = 2 * min(p[0] for p in ps)
+    hi = 2 * max(p[1] for p in ps) + others
+    return lo - 1 <= minutes <= hi + 1
+
+
+def rule_step_timer_text(ctx, err):
+    for d in ctx['dishes']:
+        for st in d.get('steps') or []:
+            if not step_timer_ok(st.get('text') or '', st.get('minutes')):
+                err('dish %s: step timer %s min does not match its text: %s' % (d['id'], st.get('minutes'), (st.get('text') or '')[:90]))
+
+
 # ---------------------------------------------------------------- variant_tags
 def rule_variant_tags(ctx, err):
     groups = {}
@@ -636,7 +673,7 @@ def rule_freeze_months(ctx, err):
 
 RULES = [rule_acid_freezer, rule_protein_qty, rule_keep_days, rule_substitutions, rule_protein_type, rule_her_temp, rule_shelf_life,
          rule_finish_hardcoded, rule_step_at_thaw, rule_one_window, rule_step_vs_ingredient, rule_fish_names, rule_temp_c, rule_cooked_in_bowl,
-         rule_whole_cut, rule_breakfast_light, rule_arabic_text, rule_step_order, rule_passive_min, rule_session_components, rule_timers,
+         rule_whole_cut, rule_breakfast_light, rule_arabic_text, rule_step_order, rule_passive_min, rule_session_components, rule_timers, rule_step_timer_text,
          rule_variant_tags, rule_total_min, rule_depends_on,
          rule_acid_split, rule_marinate_window, rule_marinate_session, rule_garlic_oil, rule_fish_acid, rule_short_window, rule_thaw_arabic, rule_freeze_months]
 

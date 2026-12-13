@@ -1,5 +1,6 @@
 // Turns the week's planned dishes into the task list of one prep session
 // (Friday or Saturday), adding the standard batch tasks. Pure Dart.
+import '../../core/providers.dart' show addDays, daysBetweenDates;
 import '../../core/models/models.dart';
 import 'dart:developer' as developer;
 
@@ -132,7 +133,7 @@ bool dinnerStaysInFridge(PlannedDish dish, DateTime sessionDay) =>
 ({String en, String ar})? fridgeOnlyWarning(PlannedDish dish, DateTime sessionDay) {
   final keeps = dish.freezer.keepsDaysFridge;
   if (dish.freezer.freezable || keeps == null || keeps <= 0) return null;
-  final days = _d(dish.day).difference(_d(sessionDay)).inDays;
+  final days = daysBetweenDates(sessionDay, dish.day);
   if (days <= keeps) return null;
   return (
     en: ' (not for the freezer and keeps $keeps days in the fridge, but dinner is $days days out: move it to Fri-Sun or freeze it flat and expect a softer texture)',
@@ -186,7 +187,7 @@ const _labnehId = 'cmp-labneh';
 /// them, strain labneh when any planned dish uses it, Sunday's office breakfast box when Sunday's
 /// breakfast is an office dish. A week without those items has an empty Saturday session.
 List<SessionTask> saturdayRoutineTasks(List<PlannedDish> planned, DateTime sessionDay) {
-  final sunday = _d(sessionDay).add(const Duration(days: 1));
+  final sunday = addDays(_d(sessionDay), 1);
   final out = <SessionTask>[];
   if (planned.any((p) => p.componentIds.contains(_chickpeaId))) {
     out.add(const SessionTask(
