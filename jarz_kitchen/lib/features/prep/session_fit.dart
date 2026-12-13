@@ -116,7 +116,7 @@ class _Cand {
 /// Puts the session [kind] (the one that carries top-ups and past sessions' work) through the same cap as the
 /// planner: while it overruns, the best-fitting component batch or catch-up task leaves it. A batch goes to the
 /// earliest later session that is not past, can still keep it until its first use and has room; otherwise it is
-/// named in [CarryFit.tooMuch]. Dish tasks of the session itself stay (they are the session).
+/// named in [CarryFit.tooMuch]. Dish tasks of the session itself stay (they are the session); so do the coat / bag / trim tasks a dinner needs and the marinade jars they use (R5-B3).
 CarryFit fitCarry({
   required String kind,
   required DateTime weekStart,
@@ -142,6 +142,20 @@ CarryFit fitCarry({
         hints: l.hints,
       );
 
+  // R5-B3: a dish task that works the protein with a marinade or rub (coat, bag, trim, marinate) is what a dinner
+  // before the next session depends on: it is never dropped or moved, and neither is the marinade / rub jar it uses.
+  // The overflow is relieved by the other jars (they can keep to another session) and then by "too much".
+  final pinnedTasks = {for (final t in extra) if (t.dishId != 'component' && t.dishId != 'session' && taskUsesProteinJar(t.task)) t.key};
+  final pinnedJars = <String>{};
+  for (final p in planned) {
+    final pinnedHere = extra.any((t) => pinnedTasks.contains(t.key) && t.dishId == p.dishId);
+    if (!pinnedHere) continue;
+    for (final c in p.componentIds) {
+      final role = components[c]?.role;
+      if (role == 'marinade' || role == 'rub') pinnedJars.add(c);
+    }
+  }
+
   var cur = list;
   var ex = extra;
   final tooMuch = <FitNote>[];
@@ -154,6 +168,7 @@ CarryFit fitCarry({
     final base = hands(kind, cur, ex);
     final cands = <_Cand>[];
     for (final id in {for (final b in cur.forSession(kind)) b.componentId}) {
+      if (pinnedJars.contains(id)) continue;
       final b = cur.forSession(kind).firstWhere((x) => x.componentId == id);
       final t = without(cur, id);
       final tr = over(kind, t, ex);
@@ -162,6 +177,7 @@ CarryFit fitCarry({
       cands.add(_Cand(b.name, b.nameAr, raw ? 1 : 0, id, null, cut, tr, cut > 0 ? cut : b.totalMin));
     }
     for (final t in ex) {
+      if (pinnedTasks.contains(t.key)) continue;
       final e2 = [for (final x in ex) if (x.key != t.key) x];
       final tr = over(kind, cur, e2);
       final cut = base - hands(kind, cur, e2);
@@ -169,11 +185,13 @@ CarryFit fitCarry({
     }
     cands.removeWhere((c) => c.over >= o);
     if (cands.isEmpty) break;
-    // the least important work that clears the overrun on its own (smallest first); else the one that helps most
-    final clearing = cands.where((c) => c.over == 0).toList()..sort((a, b) => a.cls != b.cls ? a.cls.compareTo(b.cls) : a.gain.compareTo(b.gain));
-    final pick = clearing.isNotEmpty
-        ? clearing.first
-        : (cands.toList()..sort((a, b) => a.cls != b.cls ? a.cls.compareTo(b.cls) : b.gain.compareTo(a.gain))).first;
+    // The least important class of work goes first (R5-B3: jars before dish tasks, even when only the big job clears
+    // the overrun alone). Within that class: the smallest one that clears the overrun on its own, else the one that
+    // helps most.
+    final lowest = cands.map((c) => c.cls).reduce(math.min);
+    final inClass = cands.where((c) => c.cls == lowest).toList();
+    final clearing = inClass.where((c) => c.over == 0).toList()..sort((a, b) => a.gain.compareTo(b.gain));
+    final pick = clearing.isNotEmpty ? clearing.first : (inClass..sort((a, b) => b.gain.compareTo(a.gain))).first;
     if (pick.componentId != null) {
       final group = cur.forSession(kind).where((b) => b.componentId == pick.componentId).toList();
       String? target;

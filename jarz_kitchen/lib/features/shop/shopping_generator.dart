@@ -228,6 +228,9 @@ List<PlanEntry> weekEntries(List<PlanEntry> all, DateTime weekStart) {
       .toList();
 }
 
+/// Ingredient flag for things that are always at home (tap water): never on the shopping list (R5-B6).
+const alwaysThereFlag = 'always_there';
+
 GeneratedList generateNeeds(ShoppingInputs inp) {
   final notes = <String>[];
   final byId = {for (final i in inp.ingredients) i.id: i};
@@ -329,6 +332,8 @@ GeneratedList generateNeeds(ShoppingInputs inp) {
 
   final needs = <Need>[];
   for (final a in totals.values) {
+    // R5-B6: tap water (and anything else flagged always_there) is never bought, so it is never a shopping row
+    if (a.ing != null && decodeStrings(a.ing!.flagsJson).contains(alwaysThereFlag)) continue;
     final shop = shopKeys.contains(a.ing?.defaultShop) ? a.ing!.defaultShop : 'grocery';
     double? qty = a.hasQty ? a.qty : null;
     if (qty != null) {

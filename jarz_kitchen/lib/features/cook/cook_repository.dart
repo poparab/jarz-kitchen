@@ -2,7 +2,7 @@ import '../../core/service_card_of.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../prep/at_thaw.dart' show atThawItemsForDish, atThawItemsNote;
+import '../prep/at_thaw.dart' show atThawItemsForDish, atThawItemsNote, ingredientNamesAr;
 import '../prep/prep_list.dart' show MiseComponent;
 import 'service_widgets.dart' show PullNeed, pullNeedFor;
 import '../../core/db/database.dart';
@@ -104,7 +104,7 @@ class CookRepository {
     final comps = await (db.select(db.components)..where((t) => t.deleted.equals(false))).get();
     final byId = {for (final c in comps) c.id: c};
     final cookDay = dateOnly(day ?? DateTime.now());
-    final card = serviceCardOf(dish, cookDay: cookDay);
+    final card = serviceCardOf(dish, cookDay: cookDay, namesAr: await ingredientNamesAr(db));
     final finishes = <ComponentFinish>[];
     final batches = <String, PrepBatch>{};
     if (!card.isEmpty) {

@@ -331,7 +331,7 @@ void main() {
         st('a:chop2', 'hands', 30, 60, who: 'her'),
         st('b:roast', 'oven', 30, 120, dishId: 'b'),
       ], start: DateTime(2026, 12, 11, 17));
-      expect(s.taskCount, 3); // the shop walk is not a task
+      expect(s.taskCount, 5); // R5-B1: the shop walk is real work, counted like any job (Next up lists it too)
       expect(s.handsMin, 30 + 30 + 5); // the oven task needs him only for its attention window
       expect(s.makespanMin, 120);
       expect(s.doneBy, DateTime(2026, 12, 11, 19));

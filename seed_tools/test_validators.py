@@ -198,6 +198,15 @@ class RuleFixtures(unittest.TestCase):
         d['freezer']['labelNoteAr'] = 'أصابع أضنة \u00b7 6 \u00d7 125 جم'
         self.assertFalse(run(V.rule_label_note_ar, dishes=[d]))
 
+    def test_label_note_ar_required_for_every_active_freezable_dish(self):
+        # R5-B5: not only the templated notes
+        d = dish(status='active', freezer={'freezable': True, 'labelNote': 'Pulled beef \u00b7 315 + 160 g \u00b7 reheat steaming hot'})
+        self.assertTrue(run(V.rule_label_note_ar, dishes=[d]))
+        d['freezer']['labelNoteAr'] = 'لحمة مسحّبة'
+        self.assertFalse(run(V.rule_label_note_ar, dishes=[d]))
+        dormant = dish(status='want_to_try', freezer={'freezable': True, 'labelNote': 'Poached chicken | 750 g | reheat steaming'})
+        self.assertFalse(run(V.rule_label_note_ar, dishes=[dormant]))
+
     def test_arabic_spelling(self):
         self.assertTrue(run(V.rule_arabic_dish_spelling, dishes=[dish(nameAr='جوجه \u06a9باب')]))
         self.assertFalse(run(V.rule_arabic_dish_spelling, dishes=[dish(nameAr='جوجه كباب')]))

@@ -330,7 +330,8 @@ void main() {
       await w.entry(day(5), 'dinner', 'dish-b1');
       bool hasTop(LiveSession l) => l.result.tasks.any((t) => t.key.contains(topUpSuffix));
       final withExtra = await repo.liveSession(fri, 'midweek', now: day(2));
-      expect(hasTop(withExtra), isTrue, reason: 'top-up should be offered after adding two dinners that use the vinaigrette');
+      // R5-B3: with the coat / bag tasks of both dinners pinned, the top-up may not fit Tuesday: then it is named in "too much"
+      expect(hasTop(withExtra) || withExtra.tooMuch.any((m) => m.name.contains('Lemon vinaigrette')), isTrue, reason: 'top-up should be offered or named after adding two dinners that use the vinaigrette');
       final entries = await (w.db.select(w.db.planEntries)..where((t) => t.deleted.equals(false) & (t.dishId.equals('dish-a4') | t.dishId.equals('dish-b1')))).get();
       for (final e in entries) {
         await PlanRepository(w.db).setSlot(e.day, 'dinner', null);

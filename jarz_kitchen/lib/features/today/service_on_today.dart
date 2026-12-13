@@ -10,7 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/data/settings_repo.dart' show getSetting, setSetting;
 import '../../core/serial_queue.dart';
 import '../../core/widgets/tap_guard.dart';
-import '../library/library_repository.dart' show componentsProvider;
+import '../library/library_repository.dart' show componentsProvider, ingredientNamesArProvider;
 import '../prep/prep_list.dart' show MiseComponent;
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
@@ -69,7 +69,7 @@ class DinnerServiceSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final card = serviceCardOf(dish, cookDay: day);
+    final card = serviceCardOf(dish, cookDay: day, namesAr: ref.watch(ingredientNamesArProvider));
     final ar = context.isArabic;
     final her = herPlateLines(context, dish, card);
     final key = pullTicksKey(day, dish.id);

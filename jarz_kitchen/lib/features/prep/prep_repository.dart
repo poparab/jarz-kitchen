@@ -229,14 +229,18 @@ class PrepRepository {
   /// A fingerprint of what the plan means for prep: dish, day, slot, note and whether the entry is still
   /// to be cooked (planned and cooked count the same; skipped and eaten out differ). The saved session
   /// stores it; "Plan changed, rebuild?" shows only when it differs. The window is the session's plan week
-  /// `[from, from+7)`, the same as the plan the session is built from (R3-B4).
+  /// `[from, from+7)`, the same as the plan the session is built from (R3-B4), plus the reheat entry on the next Friday (R4-B10).
   Future<String> planFingerprint(DateTime weekStart) async {
     final from = dateOnly(weekStart);
     final rows = await (db.select(db.planEntries)
-          ..where((e) => e.deleted.equals(false) & e.dishId.isNotNull() & e.day.isBiggerOrEqualValue(from) & e.day.isSmallerThanValue(addDays(from, 7))))
+          ..where((e) => e.deleted.equals(false) & e.dishId.isNotNull() & e.day.isBiggerOrEqualValue(from) & e.day.isSmallerThanValue(addDays(from, 8))))
         .get();
+    // R4-B10: a reheat entry on the NEXT Friday adds 1/3 to this week's dish (cooked the day before), so it is part of
+    // this week's fingerprint; any other entry of that day belongs to the next week.
+    final lastDay = addDays(from, 7);
     final lines = [
-      for (final e in rows) '${dayStamp(e.day)}|${e.slot}|${e.dishId}|${e.status == 'skipped' || e.status == 'eaten_out' ? e.status : 'on'}|${e.note ?? ''}',
+      for (final e in rows)
+        if (e.day.isBefore(lastDay) || isReheatEntry(e)) '${dayStamp(e.day)}|${e.slot}|${e.dishId}|${e.status == 'skipped' || e.status == 'eaten_out' ? e.status : 'on'}|${e.note ?? ''}',
     ]..sort();
     var h = 0x811c9dc5;
     for (final c in lines.join('\n').codeUnits) {

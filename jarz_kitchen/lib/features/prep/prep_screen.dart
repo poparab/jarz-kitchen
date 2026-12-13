@@ -1052,8 +1052,7 @@ class _NextUp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget section(String label, String who) {
-      final mine = tasks.where((t) => t.kind != 'passive').where((t) => t.who == who && !(done[t.key] ?? false)).toList()
-        ..sort((a, b) => a.startMin.compareTo(b.startMin));
+      final mine = nextUpTasks(tasks, done, who);
       return Card(
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.s),

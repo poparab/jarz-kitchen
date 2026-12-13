@@ -731,7 +731,10 @@ def rule_label_note_ar(ctx, err):
     for d in ctx['dishes']:
         fz = d.get('freezer') or {}
         note = fz.get('labelNote')
-        if not note or not label_notes_ar.TEMPLATED.search(note):
+        # R5-B5: every freezable dish that is in use (status active) needs the Arabic note, templated or not;
+        # the dormant library (want_to_try) is checked once it is promoted.
+        needs = bool(label_notes_ar.TEMPLATED.search(note or '')) or (d.get('status') == 'active' and fz.get('freezable'))
+        if not note or not needs:
             continue
         ar = fz.get('labelNoteAr') or ''
         if not _has_ar(ar):

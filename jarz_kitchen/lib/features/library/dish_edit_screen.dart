@@ -47,6 +47,16 @@ const _taskKeys = ['id', 'title', 'titleAr', 'who', 'when', 'kind', 'minutes', '
 const _safetyKeys = ['herTargetTempC', 'note'];
 const _freezerKeys = ['freezable', 'acidAtThaw', 'labelNote', 'keepsDaysFridge'];
 
+/// The saved freezer JSON: the original with the editor's fields on top. The Arabic note (`labelNoteAr`) stays only
+/// while the English note is unchanged, so an edited note never shows the old Arabic text (R5-B5, the R4-B3 rule).
+Map<String, dynamic> freezerOverlay(Map<String, dynamic>? orig, Map<String, dynamic> edited) {
+  final out = overlayJson(orig, edited, _freezerKeys);
+  final before = (orig?['labelNote'] as String?)?.trim() ?? '';
+  final after = (edited['labelNote'] as String?)?.trim() ?? '';
+  if (before != after) out.remove('labelNoteAr');
+  return out;
+}
+
 class _IngRow {
   String? ingredientId;
   final name = TextEditingController();
@@ -316,8 +326,8 @@ class _DishEditScreenState extends ConsumerState<DishEditScreen> {
       ingredientsJson: Value(jsonEncode(lines)),
       stepsJson: Value(jsonEncode(steps)),
       prepTasksJson: Value(jsonEncode(prep)),
-      freezerJson: Value(jsonEncode(overlayJson(_origMap(_orig?.freezerJson),
-          FreezerInfo(freezable: freezable, acidAtThaw: acidAtThaw, labelNote: nn(freezerNote), keepsDaysFridge: int.tryParse(fridgeDays.text.trim())).toJson(), _freezerKeys))),
+      freezerJson: Value(jsonEncode(freezerOverlay(_origMap(_orig?.freezerJson),
+          FreezerInfo(freezable: freezable, acidAtThaw: acidAtThaw, labelNote: nn(freezerNote), keepsDaysFridge: int.tryParse(fridgeDays.text.trim())).toJson()))),
       safetyJson: Value(jsonEncode(overlayJson(_origMap(_orig?.safetyJson),
           SafetyInfo(herTargetTempC: int.tryParse(herTemp.text.trim()), note: nn(safetyNote)).toJson(), _safetyKeys))),
       splitNote: Value(nn(splitNote)),

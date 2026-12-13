@@ -73,10 +73,15 @@ class PrepSummary {
 
 bool _isShopWalk(ScheduledTask t) => t.key.startsWith('session:shop');
 
-/// THE count of a session's tasks (R4-B6): the jobs a person can do and tick. Passive rows (rest, set, brine: never
-/// listed in Next up) and the Friday shop walk are not counted. The Prep header, Next up, [PrepSummary], Today's
-/// cards and the catch-up rule all read this one definition.
-List<ScheduledTask> countedTasks(List<ScheduledTask> tasks) => [for (final t in tasks) if (t.kind != 'passive' && !_isShopWalk(t)) t];
+/// THE count of a session's tasks (R4-B6, R5-B1): the jobs a person can do and tick. Passive rows (rest, set, brine:
+/// never listed in Next up) are not counted; the Friday shop walk IS (it is real work). The Prep header, Next up,
+/// [PrepSummary], Today's cards and the catch-up rule all read this one definition, so "N of N done" and
+/// "Nothing left" always agree.
+List<ScheduledTask> countedTasks(List<ScheduledTask> tasks) => [for (final t in tasks) if (t.kind != 'passive') t];
+
+/// What "Next up" lists for [who]: counted tasks not yet ticked, in time order (R5-B1).
+List<ScheduledTask> nextUpTasks(List<ScheduledTask> tasks, Map<String, bool> done, String who) =>
+    countedTasks(tasks).where((t) => t.who == who && !(done[t.key] ?? false)).toList()..sort((a, b) => a.startMin.compareTo(b.startMin));
 
 /// The summary of scheduled [tasks] starting at [start].
 PrepSummary summarizeSession(List<ScheduledTask> tasks, {DateTime? start}) {

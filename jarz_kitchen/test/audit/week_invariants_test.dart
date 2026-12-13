@@ -44,8 +44,9 @@ import 'package:jarz_kitchen/features/prep/prep_repository.dart';
 import 'package:jarz_kitchen/features/prep/prep_summary.dart';
 import 'package:jarz_kitchen/features/prep/prep_stock.dart';
 import 'package:jarz_kitchen/features/prep/session_builder.dart';
+import 'package:jarz_kitchen/features/prep/scheduler.dart' show SessionTask;
 import 'package:jarz_kitchen/features/planner/rules/fridge_life.dart' show fridgeLifeOk;
-import 'package:jarz_kitchen/features/prep/session_fit.dart' show consumerSessionIndex, midweekCapFor;
+import 'package:jarz_kitchen/features/prep/session_fit.dart' show consumerSessionIndex, midweekCapFor, taskUsesProteinJar;
 import 'package:jarz_kitchen/features/shop/shop_aisles.dart';
 import 'package:jarz_kitchen/features/planner/plan_repository.dart';
 import 'package:jarz_kitchen/features/prep/dish_status_service.dart';
@@ -56,6 +57,9 @@ import 'package:jarz_kitchen/features/shop/shopping_generator.dart';
 // Rules: id -> (severity, title). Order = report order.
 // ---------------------------------------------------------------------------------------------
 const rules = <String, (String, String)>{
+  'prep_header_vs_next_up': ('P2', '"N of N done" and "Nothing left" disagree: Next up must list exactly the counted tasks that are not ticked (R5-B1)'),
+  'dinner_lost_protein_prep': ('P2', 'A dinner lost the coat / bag / trim task it needs before the next session (the fitter dropped or moved it, R5-B3)'),
+  'jar_without_consumer_task': ('P2', 'A marinade or rub jar is made although every task that uses it was removed (R5-B3)'),
   'midweek_over_cap_after_edit': ('P2', 'After a plan edit the session that carries the work runs over its cap with sauce or catch-up work still in it (R3-U4)'),
   // components
   'component_used_before_made': ('P2', 'A dish task coats with a marinade or rub that a later session makes (R3-U1)'),
@@ -103,6 +107,7 @@ const rules = <String, (String, String)>{
   'bag_acid_note_missing': ('P2', 'A frozen bag of an acid-at-thaw dish carries no at-thaw note'),
   'buffer_bag_clobbered': ('P1', 'Packing a dinner touched the emergency-buffer bag'),
   // shopping
+  'shop_always_there_row': ('P3', 'Tap water (an always_there ingredient) is a row on the shopping list (R5-B6)'),
   'shop_missing_ingredient': ('P1', 'A dinner ingredient (marinade and components included) is not on the shopping list'),
   'shop_bad_qty': ('P1', 'A shopping row has a zero or negative quantity'),
   'shop_duplicate_row': ('P2', 'The same ingredient and unit appears in two shopping rows'),
@@ -537,6 +542,7 @@ Future<void> _checkSessions(String w, WeekCase wc, List<PlannedDish> planned, Pr
     if (_hasCycle(graph)) fail('task_dep_cycle', w, k);
 
     final r = built[k]!.result;
+    _checkNextUp(w, 'saved $k', r.tasks);
     for (final u in r.unscheduled) {
       fail('schedule_unplaced', w, '$k: $u');
     }
@@ -806,6 +812,10 @@ Future<void> _checkShopping(String w, PrepList list, List<PlanEntry> dinners) as
   final items = await (db.select(db.shoppingItems)..where((t) => t.deleted.equals(false))).get();
   final ids = {for (final i in items) if (i.ingredientId != null) i.ingredientId!};
   final names = {for (final i in items) normName(i.name)};
+  for (final i in items) {
+    final ing1 = i.ingredientId == null ? null : ings[i.ingredientId];
+    if (ing1 != null && decodeStrings(ing1.flagsJson).contains(alwaysThereFlag)) fail('shop_always_there_row', w, '${i.name} is on the list');
+  }
   final byName = <String, Ingredient>{};
   for (final i in ings.values) {
     byName.putIfAbsent(normName(i.nameEn), () => i);
@@ -831,6 +841,9 @@ Future<void> _checkShopping(String w, PrepList list, List<PlanEntry> dinners) as
     final missing = <String>{};
     for (final l in lines) {
       if (l.name.trim().isEmpty || normUnit(l.unit).$1 == 'to_taste') continue;
+      // R5-B6: tap water (flag always_there) is never bought
+      final ing0 = (l.ingredientId == null ? null : ings[l.ingredientId]) ?? byName[normName(l.name)];
+      if (ing0 != null && decodeStrings(ing0.flagsJson).contains(alwaysThereFlag)) continue;
       if (!covered(l)) missing.add(l.name);
     }
     if (missing.isNotEmpty) {
@@ -1101,6 +1114,59 @@ void main() {
 }
 
 
+/// R5-B1: the Prep header count and Next up read the same tasks. With nothing ticked Next up lists every counted task;
+/// with every counted task ticked it lists none ("N of N done" and "Nothing left" agree).
+void _checkNextUp(String w, String where, List<ScheduledTask> tasks) {
+  final counted = countedTasks(tasks);
+  final none = nextUpTasks(tasks, const {}, 'him').length + nextUpTasks(tasks, const {}, 'her').length;
+  if (none != counted.length) fail('prep_header_vs_next_up', w, '$where: header counts ${counted.length} tasks, Next up lists $none');
+  final ticked = {for (final t in counted) t.key: true};
+  final left = [...nextUpTasks(tasks, ticked, 'him'), ...nextUpTasks(tasks, ticked, 'her')];
+  if (left.isNotEmpty) fail('prep_header_vs_next_up', w, '$where: all ${counted.length} counted tasks ticked but Next up still lists ${left.map((t) => t.title).join(', ')}');
+  if (summarizeSession(tasks).taskCount != counted.length) fail('prep_header_vs_next_up', w, '$where: summary count differs from countedTasks');
+}
+
+/// R5-B3: the coat / bag / trim tasks the plan makes for the dinners still to cook (this session's and the past
+/// sessions') are all still there after the fitter: in this session, or ticked in an earlier one.
+List<SessionTask> _proteinPrepTasks(LiveSession live, String kind, int mi, DateTime sessionDay) {
+  final out = <SessionTask>[];
+  for (final k in sessionKinds) {
+    if (sessionKinds.indexOf(k) > sessionKinds.indexOf(kind)) continue;
+    for (final t in buildSessionTasks(kind: k, sessionDay: sessionDayOf(friday, k, mi), planned: live.planned)) {
+      if (t.dishId == 'component' || t.dishId == 'session' || !taskUsesProteinJar(t.task)) continue;
+      final p = live.planned.where((x) => x.dishId == t.dishId && x.isDinner).firstOrNull;
+      if (p == null || DateTime(p.day.year, p.day.month, p.day.day).isBefore(sessionDay)) continue;
+      out.add(t);
+    }
+  }
+  return out;
+}
+
+void _checkFitKeepsProteinPrep(String w, LiveSession live, String kind, int mi, DateTime sessionDay, Set<String> alreadyDone) {
+  final inSession = {for (final t in live.result.tasks) t.key};
+  bool present(SessionTask t) => inSession.contains(t.key) || alreadyDone.contains(t.key);
+  final expected = _proteinPrepTasks(live, kind, mi, sessionDay);
+  for (final t in expected) {
+    if (!present(t)) fail('dinner_lost_protein_prep', w, '${t.dishId}: "${t.task.title}" is neither in the session nor done; too much: ${live.tooMuch.map((m) => m.name).join(', ')}');
+  }
+  // no marinade / rub jar whose every consumer task was removed
+  for (final b in live.list.forSession(kind)) {
+    if (b.atThaw || b.frozen || (b.role != 'marinade' && b.role != 'rub')) continue;
+    final users = {for (final p in live.planned) if (p.componentIds.contains(b.componentId)) p.dishId};
+    final mine = [for (final t in expected) if (users.contains(t.dishId)) t];
+    if (mine.isNotEmpty && !mine.any(present)) fail('jar_without_consumer_task', w, '"${b.name}" is made in ${b.session} but every task that uses it was removed');
+  }
+}
+
+/// Keys of the sauce tasks of [live] that are marinade / rub jars of a coating task that is in the session: the fitter
+/// may not drop them (R5-B3), so they do not count as "sauce work that could have gone".
+Set<String> _pinnedJarTaskKeys(LiveSession live, String kind, int mi, DateTime sessionDay) {
+  final inSession = {for (final t in live.result.tasks) t.key};
+  final consumers = [for (final t in _proteinPrepTasks(live, kind, mi, sessionDay)) if (inSession.contains(t.key)) t.dishId];
+  final ids = {for (final p in live.planned) if (consumers.contains(p.dishId)) ...p.componentIds};
+  return {for (final b in live.list.forSession(kind)) if (ids.contains(b.componentId) && (b.role == 'marinade' || b.role == 'rub')) b.taskKey};
+}
+
 // ---- Arabic prep text --------------------------------------------------------------------------
 final _latinWord = RegExp(r'[A-Za-z]{3,}');
 final _rawId = RegExp(r'\b(?:cmp|dish|ing)-[a-z0-9-]+');
@@ -1261,6 +1327,7 @@ Future<void> _checkLivePaths(String w, WeekCase wc) async {
     fail('midweek_start_batch_in_past_session', w, 'no session carries the work on Wednesday (mid-week day $mdIdx)');
   } else {
     final live = await repo.liveSession(friday, eff, now: late);
+    _checkNextUp(w, 'live $eff on Wednesday', live.result.tasks);
     final lost = [
       for (final b in live.list.batches)
         if (!b.atThaw && sessionDayOf(friday, b.session, mi).isBefore(late) && !(b.session == eff && isCatchUpSession(friday, eff, mi, late))) b.name
@@ -1285,9 +1352,12 @@ Future<void> _checkLivePaths(String w, WeekCase wc) async {
     final effC = effectiveNextKind(friday, mi, nowC);
     if (effC != null && effC != 'friday') {
       final live = await repoC.liveSession(friday, effC, now: nowC);
+      _checkNextUp(w, 'live $effC after the edit', live.result.tasks);
+      _checkFitKeepsProteinPrep(w, live, effC, mi, nowC, {for (final t in friC.result.tasks) t.key});
       final cap = midweekCapFor(live.planned, sessionDayOf(friday, 'midweek', mi));
       final over = overrunOf(effC, live.result, capMin: cap);
-      if (over > 0 && live.result.tasks.any((t) => t.key.startsWith('component:') && t.key != 'component:cmp-labels')) {
+      final pinnedJars = _pinnedJarTaskKeys(live, effC, mi, nowC);
+      if (over > 0 && live.result.tasks.any((t) => t.key.startsWith('component:') && t.key != 'component:cmp-labels' && !pinnedJars.contains(t.key))) {
         fail('midweek_over_cap_after_edit', w, '$effC runs $over min over its cap ($cap) after a swap and an added dinner, with ${live.result.tasks.where((t) => t.key.startsWith('component:')).length} sauce tasks in it');
       }
       // the banner is read from the final list: every "moved away" note names a batch that is not in the list

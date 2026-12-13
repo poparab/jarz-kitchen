@@ -36,6 +36,7 @@ TAILS = [
     (r'^him 2/3, her 1/3$', 'هو ثلثين، هي ثلث'),
     (r'^him 4, her 2$', 'هو 4، هي 2'),
     (r'^him 2, her 1$', 'هو 2، هي 1'),
+    (r'^Friday or Saturday dinner: fridge, 1 day; any later day: frozen flat, thawed the night before$', 'عشا الجمعة أو السبت: في التلاجة، يوم واحد؛ أي يوم بعده: متجمد مسطّح ويتفك ليلة قبلها'),
     (r'^500 g him / 250 g her$', '500 جم له / 250 جم لها'),
     (r'^reheat steaming hot$', 'يتسخّن لحد ما يطلع بخار'),
     (r'^raw$', 'نيّ'), (r'^raw in bread$', 'نيّ في العيش'),
@@ -74,6 +75,9 @@ def _piece(p):
     m = re.match(r'^(\d+(?:\.\d+)?) kg bone-in$', p)
     if m:
         return m.group(1) + ' كجم بالعضم'
+    m = re.match(r'^(\d+) \+ (\d+) g$', p)
+    if m:
+        return '%s + %s جم' % (m.group(1), m.group(2))
     m = _COUNT.match(p)
     if m:
         return '%s × %s جم' % (m.group(1), m.group(2))
@@ -102,7 +106,8 @@ def apply(dishes):
     for d in dishes:
         fz = d.get('freezer') or {}
         note = fz.get('labelNote')
-        if not note or not TEMPLATED.search(note):
+        # R5-B5: every ACTIVE freezable dish has one (the validator requires it), templated or not
+        if not note or not (TEMPLATED.search(note) or (d.get('status') == 'active' and fz.get('freezable'))):
             fz.pop('labelNoteAr', None)
             continue
         ar = translate(note)

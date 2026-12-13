@@ -298,7 +298,8 @@ void main() {
       }
       final before = (await w.db.select(w.db.prepBatches).get()).where((b) => b.componentId == 'cmp-lemon-vinaigrette' && !b.deleted).fold<double>(0, (a, b) => a + b.qty);
       await w.entry(day(3), 'dinner', 'dish-a4');
-      await w.entry(day(5), 'dinner', 'dish-b1');
+      // R5-B3: one added dinner, so the top-up fits Tuesday next to the coat / bag tasks the fitter now never drops
+      // (with two added dinners it is named in "too much for Tuesday" instead, see the next test)
       final need = (await repo.computePrepList(fri)).batches.where((b) => b.componentId == 'cmp-lemon-vinaigrette' && !b.isTopUp).fold<double>(0, (a, b) => a + b.needQty);
       expect(need, greaterThan(before + 5));
       final live = await repo.liveSession(fri, 'midweek', now: day(2));

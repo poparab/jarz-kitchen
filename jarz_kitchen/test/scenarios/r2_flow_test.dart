@@ -207,7 +207,8 @@ void main() {
       var offered = false;
       for (final k in sessionKinds) {
         final live = await repo.liveSession(fri, k, now: day(2));
-        offered = offered || live.result.tasks.any((t) => t.key.contains('cmp-lemon-vinaigrette')) && k != 'friday';
+        // R5-B3: offered as a task, or named in the "too much for Tuesday" line (the dish's coat / bag tasks are pinned)
+        offered = offered || (live.result.tasks.any((t) => t.key.contains('cmp-lemon-vinaigrette')) && k != 'friday') || live.tooMuch.any((m) => m.name.contains('Lemon vinaigrette'));
       }
       expect(made + 0.5 >= planned || offered, isTrue, reason: 'lemon vinaigrette: ${made.round()} g made and ticked, ${planned.round()} g now needed; no later task or flag offers the extra ${(planned - made).round()} g');
     });

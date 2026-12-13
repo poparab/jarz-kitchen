@@ -222,7 +222,7 @@ I('pomegranate-juice', 'Pomegranate juice (unsweetened)', 'عصير رمان', '
 I('bones-broth', 'Bones for broth (chicken or beef)', 'عضم للمرق', 'other', B, 'g', None, None, None, None, None, ['bones'])
 I('shellfish-stock', 'Shellfish stock (homemade)', 'مرق جمبري وسمك', 'other', G, 'ml', 8, 1.5, 0.3, 0.1, 0, ['shellfish stock', 'fish stock', 'seafood stock'])
 I('chicken-stock', 'Chicken stock', 'مرق دجاج', 'other', G, 'ml', 5, 0.8, 0.3, 0.1, 0, ['chicken stock', 'stock', 'broth', 'bone broth'])
-I('water', 'Water', 'ماء', 'drinks', G, 'ml', 0, 0, 0, 0, 0, ['ice water', 'hot water', 'water'])
+I('water', 'Water', 'ماء', 'drinks', G, 'ml', 0, 0, 0, 0, 0, ['ice water', 'hot water', 'water'], flags=['always_there'])
 I('sparkling-water', 'Sparkling water', 'مياه غازية', 'drinks', G, 'ml', 0, 0, 0, 0, 0, ['sparkling water'], pantry=['Sparkling water'])
 I('skewers', 'Skewers (metal or bamboo)', 'أسياخ', 'other', G, 'pc', None, None, None, None, None, ['skewers'], pantry=['Skewers (metal or bamboo)'], role='CORE', notes='Equipment, not food.')
 # ---------------- excluded items (approved=False) so the app can flag them ----------------
