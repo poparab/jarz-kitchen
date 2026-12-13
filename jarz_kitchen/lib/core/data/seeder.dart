@@ -1,4 +1,5 @@
 // Loads assets/seed/*.json into the database (first run and after app updates).
+import 'dish_edit_marks.dart';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -112,17 +113,25 @@ Future<void> _refreshChanged(
           final id = m['id'];
           if (id is! String || id.isEmpty) continue;
           try {
-            final upd = _dish(m).copyWith(
-              status: const Value.absent(),
-              tweakNotes: const Value.absent(),
-              photoUrl: const Value.absent(),
-              source: const Value.absent(),
-              sourceUrl: const Value.absent(),
-            );
-            await (db.update(db.dishes)
-                  // breakfast_v2 dishes were first seeded with source 'manual': match them by id
-                  ..where((t) => t.id.equals(id) & (t.source.isIn(const ['sprint01', 'scout']) | t.id.like('dish-bf-%'))))
-                .write(upd);
+            final cur = await (db.select(db.dishes)..where((t) => t.id.equals(id))).getSingleOrNull();
+            if (cur == null) continue;
+            // breakfast_v2 dishes were first seeded with source 'manual': match them by id
+            final seeded = cur.source == 'sprint01' || cur.source == 'scout' || id.startsWith('dish-bf-');
+            if (seeded && !dishUserEdited(cur.serviceJson)) {
+              final upd = _dish(m).copyWith(
+                status: const Value.absent(),
+                tweakNotes: const Value.absent(),
+                photoUrl: const Value.absent(),
+                source: const Value.absent(),
+                sourceUrl: const Value.absent(),
+              );
+              await (db.update(db.dishes)..where((t) => t.id.equals(id))).write(upd);
+            } else {
+              // R7-B5 / R7-B6: a dish the household edited, and the library dishes, keep their content; only new Arabic
+              // text whose English text is still the seed's own is added.
+              final add = _additiveArabic(cur, m);
+              if (add != null) await (db.update(db.dishes)..where((t) => t.id.equals(id))).write(add);
+            }
           } catch (e) {
             _failedFiles.add('dishes.json');
             debugPrint('Seed: could not refresh dish $id ($e)');
@@ -134,6 +143,53 @@ Future<void> _refreshChanged(
       await db.into(db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: entry.value));
     }
   }
+}
+
+String _tr(Object? v) => (v as String? ?? '').trim();
+
+Map<String, dynamic> _asMap(String? json) {
+  if (json == null || json.trim().isEmpty) return <String, dynamic>{};
+  try {
+    final d = jsonDecode(json);
+    return d is Map ? Map<String, dynamic>.from(d) : <String, dynamic>{};
+  } catch (_) {
+    return <String, dynamic>{};
+  }
+}
+
+/// The Arabic keys of a seed dish that an existing dish can take without losing anything of its own (R7-B5): a key is added
+/// only when the dish has none yet AND its English counterpart is still the seed's text (an edited English text would
+/// not match its new Arabic). Null when nothing is to be added.
+DishesCompanion? _additiveArabic(Dish cur, Map<String, dynamic> seed) {
+  var changed = false;
+  final svc = _asMap(cur.serviceJson);
+  final seedSvc = seed['service'] is Map ? Map<String, dynamic>.from(seed['service'] as Map) : <String, dynamic>{};
+  void svcKey(String arKey, String? curEn, String enKey) {
+    final ar = _tr(seed[arKey]).isNotEmpty ? _tr(seed[arKey]) : _tr(seedSvc[arKey]);
+    if (ar.isEmpty || _tr(svc[arKey]).isNotEmpty) return;
+    if (_tr(curEn) != _tr(seed[enKey])) return;
+    svc[arKey] = ar;
+    changed = true;
+  }
+
+  svcKey('summaryAr', cur.summary, 'summary');
+  svcKey('splitNoteAr', cur.splitNote, 'splitNote');
+  svcKey('carbSideAr', cur.carbSide, 'carbSide');
+  final fz = _asMap(cur.freezerJson);
+  final seedFz = seed['freezer'] is Map ? Map<String, dynamic>.from(seed['freezer'] as Map) : <String, dynamic>{};
+  var fzChanged = false;
+  if (_tr(seedFz['labelNoteAr']).isNotEmpty && _tr(fz['labelNoteAr']).isEmpty && _tr(fz['labelNote']) == _tr(seedFz['labelNote'])) {
+    fz['labelNoteAr'] = seedFz['labelNoteAr'];
+    fzChanged = true;
+  }
+  final nameAr = _tr(seed['nameAr']);
+  final addName = nameAr.isNotEmpty && _tr(cur.nameAr).isEmpty && _tr(cur.name) == _tr(seed['name']);
+  if (!changed && !fzChanged && !addName) return null;
+  return DishesCompanion(
+    serviceJson: changed ? Value(jsonEncode(svc)) : const Value.absent(),
+    freezerJson: fzChanged ? Value(jsonEncode(fz)) : const Value.absent(),
+    nameAr: addName ? Value(nameAr) : const Value.absent(),
+  );
 }
 
 const _files = [

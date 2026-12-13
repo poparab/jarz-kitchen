@@ -17,7 +17,7 @@ Future<String?> getSetting(AppDatabase db, String key) async {
 /// Which settings are household-wide (synced) and which stay on this device.
 ///
 /// SHARED (change what the planner, shopping list or prep session produce for the household):
-///   `plan.house.*` house sauces per week · `plan.confirmed.*` week-confirmed stamp · `plan.spareFrom.*` the day a spare bag belonged to · `prep.mise.*` prep session component snapshot ·
+///   `plan.house.*` house sauces per week · `plan.confirmed.*` week-confirmed stamp · `plan.spareFrom.*` the day a spare bag belonged to · `shop.gen.*` what the shop list generator last wrote per row (hand edits, R7-B3) · `prep.mise.*` prep session component snapshot ·
 ///   `prep.midweekDay` · `kitchen.appliances` · `breakfast.*` (novelty budget) · `her.eggs` ·
 ///   `train.schedule` (swim days drive carb days) · `sprint.*` (the 90-day sprint list `sprint.list`) ·
 ///   `cook.pullTicks.*` (the set-out ticks on Today / Cook: Reem sets out the protein, he sees it).
@@ -29,6 +29,7 @@ bool isSharedSettingKey(String key) =>
     key.startsWith('plan.house.') ||
     key.startsWith('plan.confirmed.') ||
     key.startsWith('plan.spareFrom.') ||
+    key.startsWith('shop.gen.') ||
     key.startsWith('prep.mise.') ||
     key == 'prep.midweekDay' ||
     key == 'kitchen.appliances' ||

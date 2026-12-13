@@ -277,6 +277,16 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
               Expanded(
                 child: LayoutBuilder(builder: (context, c) {
                   final colW = ((c.maxWidth - 16) / 7).clamp(150.0, 400.0);
+                  // R7-U4: seven columns of at least 150 px do not fit a narrow desktop window (800 px cut the week at Thursday):
+                  // the days wrap into rows of four instead, so all seven are visible without sideways scrolling.
+                  if (colW * 7 + 16 > c.maxWidth) {
+                    final w4 = ((c.maxWidth - 16) / 4).floorToDouble();
+                    return SingleChildScrollView(
+                      key: const Key('plan-week-wrap'),
+                      padding: const EdgeInsets.all(8),
+                      child: Wrap(crossAxisAlignment: WrapCrossAlignment.start, children: [for (final d in days) SizedBox(width: w4, child: card(d, compact: true))]),
+                    );
+                  }
                   return Scrollbar(
                     controller: _hScroll,
                     thumbVisibility: colW * 7 + 16 > c.maxWidth,
@@ -675,7 +685,8 @@ class _SlotTile extends StatelessWidget {
     } else if (v.startsWith('status:')) {
       await repo.setStatus(e.id, v.substring(7));
     } else if (v.startsWith('swap:')) {
-      await repo.swapDays(day, DateTime.parse(v.substring(5)), slot);
+      final ok = await repo.swapDays(day, DateTime.parse(v.substring(5)), slot);
+      if (!ok) messenger.showSnackBar(SnackBar(content: Text(context.tr('A cooked dinner stays on its day: it cannot be moved or swapped.', 'العشاء اللي اتطبخ بيفضل في يومه: ما ينفعش يتنقل أو يتبدّل.'))));
     }
   }
 
@@ -722,7 +733,12 @@ class _SlotTile extends StatelessWidget {
 
     return DragTarget<_Drag>(
       onWillAcceptWithDetails: (d) => d.data.slot == slot && d.data.day != day,
-      onAcceptWithDetails: (d) => repo.swapDays(d.data.day, day, slot),
+      onAcceptWithDetails: (d) async {
+        final msg = ScaffoldMessenger.maybeOf(context);
+        final text = context.tr('A cooked dinner stays on its day: it cannot be moved or swapped.', 'العشاء اللي اتطبخ بيفضل في يومه: ما ينفعش يتنقل أو يتبدّل.');
+        final ok = await repo.swapDays(d.data.day, day, slot);
+        if (!ok) msg?.showSnackBar(SnackBar(content: Text(text)));
+      },
       builder: (context, cand, _) {
         final hover = cand.isNotEmpty;
         final body = DecoratedBox(

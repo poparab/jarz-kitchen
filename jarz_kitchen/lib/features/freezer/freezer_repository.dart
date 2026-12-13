@@ -79,9 +79,17 @@ class FreezerRepository {
 
   /// Takes a bag out of the freezer to thaw: it goes to the fridge with a short thaw use-by (never refrozen)
   /// The thaw day is kept under [thawedKey] for the card.
-  Future<void> moveToFridge(String id, {DateTime? now}) async {
+  ///
+  /// R7-B2: when the thawed use-by would fall before the bag's dinner, nothing is moved and the [ThawWarning] is
+  /// returned (the bag stays frozen) unless [anyway] is true, which sets the use-by honestly: the chip and the dinner
+  /// card then show the conflict. Null = moved.
+  Future<ThawWarning?> moveToFridge(String id, {DateTime? now, bool anyway = false}) async {
     final bag = await byId(id);
     final day = dateOnly(now ?? DateTime.now());
+    if (bag != null && !anyway) {
+      final warn = thawWarning(bag, day);
+      if (warn != null) return warn;
+    }
     await _upd(
       id,
       FreezerBagsCompanion(
@@ -91,6 +99,7 @@ class FreezerRepository {
       ),
     );
     await setSetting(db, thawedKey(id), day.toIso8601String());
+    return null;
   }
 
   /// R2-M3: the bags follow the plan. A bag whose dinner was swapped, skipped, eaten out or cleared is
@@ -230,25 +239,30 @@ class FreezerRepository {
     await _clearSpareFrom(id);
   }
 
-  Future<void> edit(
+  /// Saves a manual edit. R7-B2: a fridge bag whose use-by is before its cook day is rejected (nothing written,
+  /// false returned).
+  Future<bool> edit(
     String id, {
     required String label,
     String? atThaw,
     DateTime? cookDay,
     DateTime? useBy,
     required String location,
-  }) =>
-      _upd(
-        id,
-        FreezerBagsCompanion(
-          label: Value(label),
-          atThaw: Value(atThaw == null || atThaw.isEmpty ? null : atThaw),
-          cookDay: Value(cookDay),
-          useBy: Value(useBy),
-          location: Value(location),
-          status: Value(location == 'freezer' ? 'frozen' : 'thawing'),
-        ),
-      );
+  }) async {
+    if (bagEditError(location: location, cookDay: cookDay, useBy: useBy) != null) return false;
+    await _upd(
+      id,
+      FreezerBagsCompanion(
+        label: Value(label),
+        atThaw: Value(atThaw == null || atThaw.isEmpty ? null : atThaw),
+        cookDay: Value(cookDay),
+        useBy: Value(useBy),
+        location: Value(location),
+        status: Value(location == 'freezer' ? 'frozen' : 'thawing'),
+      ),
+    );
+    return true;
+  }
 }
 
 /// Call after any plan change (swap, new dish, skipped, moved day): re-links or frees the bags whose dinner

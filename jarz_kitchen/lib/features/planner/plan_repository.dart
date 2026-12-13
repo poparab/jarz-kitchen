@@ -113,10 +113,12 @@ class PlanRepository {
         .write(PlanEntriesCompanion(carbDay: Value(v), updatedAt: Value(DateTime.now())));
   }
 
-  /// Swap the whole slot content between two days (same slot).
-  Future<void> swapDays(DateTime a, DateTime b, String slot) async {
+  /// Swap the whole slot content between two days (same slot). R7-B9: nothing moves, and false is returned, when either
+  /// day's slot is already cooked (a cooked dinner and its rating stay on their date).
+  Future<bool> swapDays(DateTime a, DateTime b, String slot) async {
     final ea = await _slot(a, slot);
     final eb = await _slot(b, slot);
+    if ([...ea, ...eb].any((e) => e.status == 'cooked')) return false;
     final now = Value(DateTime.now());
     for (final e in ea) {
       await (db.update(db.planEntries)..where((t) => t.id.equals(e.id)))
@@ -127,6 +129,7 @@ class PlanRepository {
           .write(PlanEntriesCompanion(day: Value(dateOnly(a)), updatedAt: now));
     }
     if (slot == 'dinner') await syncBagsWithPlan(db);
+    return true;
   }
 
   /// Clear every non-locked entry of the week.

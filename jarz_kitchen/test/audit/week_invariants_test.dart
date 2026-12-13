@@ -59,6 +59,7 @@ import 'package:jarz_kitchen/features/shop/shopping_generator.dart';
 const rules = <String, (String, String)>{
   'prep_header_vs_next_up': ('P2', '"N of N done" and "Nothing left" disagree: Next up must list exactly the counted tasks that are not ticked (R5-B1)'),
   'dinner_lost_protein_prep': ('P2', 'A dinner lost the coat / bag / trim task it needs before the next session (the fitter dropped or moved it, R5-B3)'),
+  'dinner_component_missing': ('P2', 'A component a dinner pulls is made in no session before that dinner, is not in stock and not flagged (R7-U1)'),
   'jar_without_consumer_task': ('P2', 'A marinade or rub jar is made although every task that uses it was removed (R5-B3)'),
   'midweek_over_cap_after_edit': ('P2', 'After a plan edit the session that carries the work runs over its cap with sauce or catch-up work still in it (R3-U4)'),
   // components
@@ -107,6 +108,7 @@ const rules = <String, (String, String)>{
   'bag_fields_wrong': ('P2', 'A bag row has the wrong cook day, packed date or storage place'),
   'bag_acid_note_missing': ('P2', 'A frozen bag of an acid-at-thaw dish carries no at-thaw note'),
   'buffer_bag_clobbered': ('P1', 'Packing a dinner touched the emergency-buffer bag'),
+  'bag_useby_before_dinner_unwarned': ('P2', 'A fridge bag expires before its dinner and nothing warned: an early thaw moved it silently, or the chip / dinner card predicate misses it (R7-B2)'),
   // shopping
   'shop_always_there_row': ('P3', 'Tap water (an always_there ingredient) is a row on the shopping list (R5-B6)'),
   'shop_missing_ingredient': ('P1', 'A dinner ingredient (marinade and components included) is not on the shopping list'),
@@ -1159,13 +1161,42 @@ void _checkFitKeepsProteinPrep(String w, LiveSession live, String kind, int mi, 
   }
 }
 
+/// R7-U1 (mirror of jar_without_consumer_task): every component a dinner still to cook pulls is made in some session that
+/// is not after that dinner, or is in stock, or is flagged.
+Future<void> _checkDinnerComponents(String w, LiveSession live, DateTime sessionDay, Set<String> alreadyDone) async {
+  final jars = await (db.select(db.prepBatches)..where((t) => t.deleted.equals(false) & t.status.equals('active'))).get();
+  for (final p in live.planned) {
+    if (!p.isDinner || DateTime(p.day.year, p.day.month, p.day.day).isBefore(sessionDay)) continue;
+    final di = dayIndex(friday, p.day);
+    for (final c in p.componentIds) {
+      if (comps[c] == null) continue;
+      final made = live.list.batches.any((b) => b.componentId == c && !b.atThaw && b.firstNeedDay <= di && b.lastNeedDay >= di);
+      final atThaw = live.list.batches.any((b) => b.componentId == c && b.atThaw);
+      final flagged = live.list.flags.any((f) => f.componentId == c);
+      final inStock = jars.any((j) => j.componentId == c && j.qtyLeft > 0);
+      final done = alreadyDone.any((k) => k.contains(c));
+      if (!made && !atThaw && !flagged && !inStock && !done) {
+        fail('dinner_component_missing', w, '${p.name}: needs $c, no session makes it, none in stock; too much: ${live.tooMuch.map((m) => m.name).join(', ')}');
+      }
+    }
+  }
+}
+
 /// Keys of the sauce tasks of [live] that are marinade / rub jars of a coating task that is in the session: the fitter
 /// may not drop them (R5-B3), so they do not count as "sauce work that could have gone".
 Set<String> _pinnedJarTaskKeys(LiveSession live, String kind, int mi, DateTime sessionDay) {
   final inSession = {for (final t in live.result.tasks) t.key};
   final consumers = [for (final t in _proteinPrepTasks(live, kind, mi, sessionDay)) if (inSession.contains(t.key)) t.dishId];
   final ids = {for (final p in live.planned) if (consumers.contains(p.dishId)) ...p.componentIds};
-  return {for (final b in live.list.forSession(kind)) if (ids.contains(b.componentId) && (b.role == 'marinade' || b.role == 'rub')) b.taskKey};
+  final at = sessionKinds.indexOf(kind);
+  final nextDay = at + 1 < sessionKinds.length ? dayIndex(friday, sessionDayOf(friday, sessionKinds[at + 1], mi)) : 1 << 20;
+  final dinnerComps = {for (final p in live.planned) if (p.isDinner) ...p.componentIds};
+  return {
+    for (final b in live.list.forSession(kind))
+      if ((ids.contains(b.componentId) && (b.role == 'marinade' || b.role == 'rub')) ||
+          (!b.atThaw && dinnerComps.contains(b.componentId) && b.firstNeedDay < nextDay && !live.list.batches.any((x) => x.componentId == b.componentId && x.session != kind && !x.atThaw)))
+        b.taskKey
+  };
 }
 
 // ---- Arabic prep text --------------------------------------------------------------------------
@@ -1308,6 +1339,34 @@ Future<void> _checkLivePaths(String w, WeekCase wc) async {
       final bag = bags.firstWhere((x) => x.id == r.bagId);
       if (!backed.contains('${bag.dishId}|${dateOnly(bag.cookDay!)}')) fail('plan_edit_orphan_bag', w, 'thaw reminder at ${r.at} for ${bag.label}: that dinner is not planned');
     }
+    // R7-B2, live path: after all the plan edits no fridge bag expires before its dinner; an early thaw is refused with a
+    // warning (the bag stays frozen), and "move anyway" leaves a bag that the red chip / dinner card predicate catches.
+    for (final x in await FreezerRepository(db).all()) {
+      if (bagIsActive(x) && !x.emergencyBuffer && bagUseByBeforeDinner(x)) {
+        fail('bag_useby_before_dinner_unwarned', w, '${x.label}: ${x.location} use-by ${x.useBy} is before its dinner ${x.cookDay} after the plan edits');
+      }
+    }
+    final ahead = [
+      for (final x in await FreezerRepository(db).all())
+        if (bagIsActive(x) && !x.emergencyBuffer && x.location == 'freezer' && x.status == 'frozen' && x.cookDay != null && daysBetweenDates(friday, x.cookDay!) >= 3) x
+    ]..sort((p, q) => q.cookDay!.compareTo(p.cookDay!));
+    if (ahead.isNotEmpty) {
+      final frepo = FreezerRepository(db);
+      final target = ahead.first;
+      final warn = await frepo.moveToFridge(target.id, now: friday);
+      final moved = (await frepo.byId(target.id))!;
+      if (thawWarning(target, friday) == null) {
+        // the shelf life reaches the dinner: it simply moves
+      } else if (warn == null || moved.location != 'freezer') {
+        fail('bag_useby_before_dinner_unwarned', w, '${target.label}: thawed ${daysBetweenDates(friday, target.cookDay!)} days early without a warning (use-by ${moved.useBy})');
+      } else {
+        await frepo.moveToFridge(target.id, now: friday, anyway: true);
+        final forced = (await frepo.byId(target.id))!;
+        if (!bagUseByBeforeDinner(forced)) fail('bag_useby_before_dinner_unwarned', w, '${target.label}: forced early thaw (use-by ${forced.useBy}, dinner ${forced.cookDay}) is not caught by the chip / card predicate');
+      }
+      // put the bag back for the checks below
+      await (db.update(db.freezerBags)..where((t) => t.id.equals(target.id))).write(FreezerBagsCompanion(location: const Value('freezer'), status: const Value('frozen'), useBy: Value(target.useBy)));
+    }
     // buffer: cook a spare bag's dish on the skipped dinner's night
     final spare = bags.where((x) => x.emergencyBuffer && bagIsActive(x) && x.dishId != null).firstOrNull;
     if (spare != null) {
@@ -1357,11 +1416,12 @@ Future<void> _checkLivePaths(String w, WeekCase wc) async {
       final live = await repoC.liveSession(friday, effC, now: nowC);
       _checkNextUp(w, 'live $effC after the edit', live.result.tasks);
       _checkFitKeepsProteinPrep(w, live, effC, mi, nowC, {for (final t in friC.result.tasks) t.key});
+      await _checkDinnerComponents(w, live, nowC, {for (final t in friC.result.tasks) t.key});
       final cap = midweekCapFor(live.planned, sessionDayOf(friday, 'midweek', mi));
       final over = overrunOf(effC, live.result, capMin: cap);
       final pinnedJars = _pinnedJarTaskKeys(live, effC, mi, nowC);
-      if (over > 0 && live.result.tasks.any((t) => t.key.startsWith('component:') && t.key != 'component:cmp-labels' && !pinnedJars.contains(t.key))) {
-        fail('midweek_over_cap_after_edit', w, '$effC runs $over min over its cap ($cap) after a swap and an added dinner, with ${live.result.tasks.where((t) => t.key.startsWith('component:')).length} sauce tasks in it');
+      if (over > 0 && live.result.tasks.any((t) => t.key.startsWith('component:') && t.key != 'component:cmp-labels' && !pinnedJars.contains(t.key.replaceAll('~rest', '')))) {
+        fail('midweek_over_cap_after_edit', w, '$effC runs $over min over its cap ($cap) after a swap and an added dinner, with ${live.result.tasks.where((t) => t.key.startsWith('component:')).length} sauce tasks in it, unpinned: ${[for (final t in live.result.tasks) if (t.key.startsWith('component:') && t.key != 'component:cmp-labels' && !pinnedJars.contains(t.key.replaceAll('~rest', ''))) '${t.title} [${t.key}]'].take(4).join('; ')}');
       }
       // the banner is read from the final list: every "moved away" note names a batch that is not in the list
       final snapNames = live.list.forSession(effC).map((b) => b.name).toSet();

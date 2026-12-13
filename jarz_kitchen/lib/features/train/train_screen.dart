@@ -247,7 +247,7 @@ class _PhaseHeader extends StatelessWidget {
       child: Wrap(spacing: AppSpace.s, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
         Chip(
           avatar: const Icon(Icons.event_note, size: 18),
-          label: Text(context.tr('Training week ${clock.week} · day ${clock.day}', 'أسبوع التمرين ${clock.week} · يوم ${clock.day}')),
+          label: Text(context.tr('Program week ${clock.week} · day ${clock.day}', 'أسبوع البرنامج ${clock.week} · يوم ${clock.day}')),
         ),
         Chip(
           avatar: Icon(switch (mode) { 'swim' => Icons.pool, 'gym' => Icons.fitness_center, _ => Icons.home_outlined }, size: 18),

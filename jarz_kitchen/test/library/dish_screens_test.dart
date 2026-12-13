@@ -166,7 +166,8 @@ void main() {
     expect(l(after.prepTasksJson), l(before.prepTasksJson));
     expect(l(after.ingredientsJson).single['nameAr'], 'فراخ ورك');
     expect(l(after.componentsJson), l(before.componentsJson));
-    expect(after.serviceJson, before.serviceJson);
+    // R7-B5: a saved dish carries the edited marker, nothing else of the service card changes
+    expect(jsonDecode(after.serviceJson!), {...(jsonDecode(before.serviceJson!) as Map), 'userEdited': true});
     await dispose(t);
   });
 

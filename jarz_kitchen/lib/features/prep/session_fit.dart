@@ -156,6 +156,20 @@ CarryFit fitCarry({
     }
   }
 
+  // R7-U1: the same for ANY component (soup base, sauce, jar) that a dinner before the next session pulls and that only
+  // this session makes: the fitter may move it to an earlier session, never drop it.
+  {
+    final at = sessionKinds.indexOf(kind);
+    final nextDay = at + 1 < sessionKinds.length ? dayIndex(weekStart, dayOf(sessionKinds[at + 1])) : 1 << 20;
+    final dinnerComps = {for (final p in planned) if (p.isDinner) ...p.componentIds};
+    for (final b in list.forSession(kind)) {
+      if (b.atThaw || !dinnerComps.contains(b.componentId)) continue;
+      if (b.firstNeedDay >= nextDay) continue;
+      final elsewhere = list.batches.any((x) => x.componentId == b.componentId && x.session != kind && !x.atThaw);
+      if (!elsewhere) pinnedJars.add(b.componentId);
+    }
+  }
+
   var cur = list;
   var ex = extra;
   final tooMuch = <FitNote>[];
@@ -174,16 +188,17 @@ CarryFit fitCarry({
       final tr = over(kind, t, ex);
       final cut = base - hands(kind, t, ex);
       final raw = components[id] != null && isRawComponent(components[id]!);
-      cands.add(_Cand(b.name, b.nameAr, raw ? 1 : 0, id, null, cut, tr, cut > 0 ? cut : b.totalMin));
+      cands.add(_Cand(b.name, b.nameAr, raw ? 1 : 0, id, null, cut, tr, sessionRowMinutes(cur.forSession(kind), id)));
     }
     for (final t in ex) {
       if (pinnedTasks.contains(t.key)) continue;
       final e2 = [for (final x in ex) if (x.key != t.key) x];
       final tr = over(kind, cur, e2);
       final cut = base - hands(kind, cur, e2);
-      cands.add(_Cand(t.task.title, t.task.titleAr, 2, null, t.key, cut, tr, cut > 0 ? cut : t.task.minutes));
+      cands.add(_Cand(t.task.title, t.task.titleAr, 2, null, t.key, cut, tr, t.task.minutes));
     }
-    cands.removeWhere((c) => c.over >= o);
+    // R7-U1: with pinned dinner work the overrun may not clear at all; the droppable work that still cuts hands goes anyway
+    cands.removeWhere((c) => c.over > o || (c.over == o && c.gain <= 0));
     if (cands.isEmpty) break;
     // The least important class of work goes first (R5-B3: jars before dish tasks, even when only the big job clears
     // the overrun alone). Within that class: the smallest one that clears the overrun on its own, else the one that
@@ -297,7 +312,9 @@ _Eval _evaluate(PrepList list, DateTime weekStart, int midweekIndex, List<Planne
 List<FitNote> overrunHints(String kind, ScheduleResult r, PrepList list, List<PlannedDish> planned, {int take = 3}) {
   final names = {for (final p in planned) p.dishId: p.name};
   final jobs = <FitNote>[
-    for (final b in list.forSession(kind)) FitNote(name: b.name, nameAr: b.nameAr, from: kind, minutes: b.totalMin),
+    for (final b in list.forSession(kind))
+      if (mergeSplitFreeze(b, list.forSession(kind)).batch != null)
+        FitNote(name: b.name, nameAr: b.nameAr, from: kind, minutes: mergeSplitFreeze(b, list.forSession(kind)).batch!.rowMinutes),
     for (final t in r.tasks)
       if (t.dishId != 'component' && t.dishId != 'session' && t.kind != 'passive')
         FitNote(name: '${names[t.dishId] ?? t.dishId}: ${t.title}', nameAr: t.titleAr == null ? null : '${names[t.dishId] ?? t.dishId}: ${t.titleAr}', from: kind, minutes: t.endMin - t.startMin),
@@ -416,7 +433,7 @@ Map<String, int> consumerSessionIndex(List<PlannedDish> planned, Map<String, Mis
         .where((x) => x.componentId == first.componentId && !x.frozen && sessionKinds.indexOf(x.session) != sessionKinds.indexOf(first.session))
         .toList();
     if (now.isEmpty) continue;
-    moved.add(FitNote(name: first.name, nameAr: first.nameAr, from: first.session, to: now.first.session, minutes: first.totalMin));
+    moved.add(FitNote(name: first.name, nameAr: first.nameAr, from: first.session, to: now.first.session, minutes: first.rowMinutes));
   }
 
   final hints = <String, List<FitNote>>{};

@@ -579,7 +579,16 @@ class _DishCardFace extends StatelessWidget {
     final theme = Theme.of(context);
     final him = dish.kcalPerPortion == null ? null : himPlate(dish);
     final minutes = dish.activeMin;
-    return Card(
+    // R7-U4: the card has an accessible name: the dish, its protein and its time
+    final semLabel = [
+      dishTitle(context, dish),
+      if (dish.proteinType != null) tlabel(context, dish.proteinType!),
+      if (minutes != null) context.tr('$minutes min active', '$minutes دقيقة شغل فعلي'),
+    ].join(', ');
+    return Semantics(
+      container: true,
+      label: semLabel,
+      child: Card(
       clipBehavior: Clip.antiAlias,
       margin: EdgeInsets.zero,
       child: LayoutBuilder(builder: (context, c) {
@@ -622,7 +631,7 @@ class _DishCardFace extends StatelessWidget {
                   if (him != null) ...[
                     const SizedBox(height: 8),
                     Text(
-                      context.tr('His dinner share: ${fmtInt(context, him.kcal)} kcal · ${fmtInt(context, him.proteinG)} g protein', 'نصيبه من العشا: ${fmtInt(context, him.kcal)} سعرة · ${fmtInt(context, him.proteinG)} جم بروتين'),
+                      context.tr('${dish.mealType == 'dinner' ? 'His dinner share' : 'His share'}: ${fmtInt(context, him.kcal)} kcal · ${fmtInt(context, him.proteinG)} g protein', '${dish.mealType == 'dinner' ? 'نصيبه من العشا' : 'نصيبه'}: ${fmtInt(context, him.kcal)} سعرة · ${fmtInt(context, him.proteinG)} جم بروتين'),
                       style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.him, fontWeight: FontWeight.w600),
                     ),
                   ],
@@ -632,7 +641,7 @@ class _DishCardFace extends StatelessWidget {
           ),
         ]);
       }),
-    );
+    ));
   }
 }
 

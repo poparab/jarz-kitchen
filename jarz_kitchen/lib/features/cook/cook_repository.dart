@@ -149,7 +149,9 @@ class CookRepository {
         i: pullNeedFor(item: card.pull[i], dish: dish, components: mise, cookDay: cookDay, plannedOnCookDay: planned.isNotEmpty),
     };
     final thawItems = await atThawItemsForDish(db, dish, cookDay, components: mise);
-    return CookDish(dish, mergeIngredientLines(raw), stepLines: [...raw, ...finishStepLines], card: card, finishes: finishes, batches: batches, needQty: needQtyByComponent(dish),
+    return CookDish(dish, mergeIngredientLines(raw), stepLines: [...raw, ...finishStepLines], card: card, finishes: finishes, batches: batches,
+        // R7-U4: a dinner that was already cooked took its share of the jars: "only 4 g left, need 25 g" is not a shortage
+        needQty: planned.any((e) => e.status == 'cooked') ? const {} : needQtyByComponent(dish),
         atThaw: atThawItemsNote(thawItems), atThawAr: atThawItemsNote(thawItems, arabic: true), needs: needs);
   }
 

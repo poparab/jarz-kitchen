@@ -310,7 +310,7 @@ void main() {
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
       await FreezerRepository(db).insertNew(NewBag(
-          label: 'Chicken joojeh', protein: 'Chicken', cookDay: today.add(const Duration(days: 3)), packedOn: today, useBy: today.add(const Duration(days: 90)), location: 'freezer', status: 'frozen'));
+          label: 'Chicken joojeh', protein: 'Chicken', cookDay: today.add(const Duration(days: 2)), packedOn: today, useBy: today.add(const Duration(days: 90)), location: 'freezer', status: 'frozen'));
       await pumpApp(t, db, const FreezerScreen());
       await t.tap(find.text('Move to fridge'));
       await t.pump(const Duration(milliseconds: 600));

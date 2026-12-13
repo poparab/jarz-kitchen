@@ -72,7 +72,10 @@ void main() {
         final now = day(3);
         final live = await repo.liveSession(fri, 'midweek', now: now);
         final cap = midweekCapFor(live.planned, day(4));
-        final hands = summarizeSession(live.result.tasks).handsMin;
+        // R7-U1: the components a dinner pulls are pinned (never dropped); only the work that could have gone is held to the cap
+        final dinnerComps = {for (final p in live.planned) if (p.isDinner) ...p.componentIds};
+        final pinnedMin = [for (final id in dinnerComps) sessionRowMinutes(live.list.forSession('midweek'), id)].fold<int>(0, (a, b) => a + b);
+        final hands = summarizeSession(live.result.tasks).handsMin - pinnedMin;
         expect(hands, lessThanOrEqualTo(cap), reason: 'seed $seed: Tuesday is $hands min hands-on, cap $cap (top-ups and catch-up bypassed the fitter)');
         // overflow is named with its minutes and is not in the list
         final titles = live.result.tasks.map((t) => t.title).join(' | ');
@@ -89,7 +92,7 @@ void main() {
           if (m.to == 'midweek') expect(inList.contains(m.name), isTrue, reason: '"${m.name}" is said to move to Tuesday but is not in its list');
         }
         expect(snap.tooMuch.map((m) => m.name), live.tooMuch.map((m) => m.name));
-        final savedHands = summarizeSession(saved.result.tasks).handsMin;
+        final savedHands = summarizeSession(saved.result.tasks).handsMin - pinnedMin;
         expect(savedHands, lessThanOrEqualTo(cap), reason: 'saved Tuesday $savedHands min, cap $cap');
       });
     }
@@ -152,7 +155,7 @@ void main() {
         [need('Chicken thigh', 750), need('Lamb', 2250)],
       );
       expect(again.toInsert, isEmpty);
-      expect(again.toUpdate['c']!.qty, 750);
+      expect(again.toUpdate.containsKey('c'), isFalse, reason: 'R7-B3: the marked row already holds 750, so it is not rewritten');
     });
 
     test('regenerate: a churrasco swapped in after the shopping puts its beef in the butcher list, marked, and nothing is listed twice', () async {

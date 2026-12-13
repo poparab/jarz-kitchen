@@ -1,3 +1,4 @@
+import '../../core/data/dish_edit_marks.dart';
 import '../../core/nav.dart';
 import '../../core/l10n/person_names.dart' show personLabelById;
 import 'dart:convert';
@@ -340,6 +341,16 @@ class _DishEditScreenState extends ConsumerState<DishEditScreen> {
       photoUrl: Value(_orig?.photoUrl),
       tagsJson: Value(jsonEncode(tagList)),
       tweakNotes: Value(nn(tweakNotes)),
+      // R7-B5/B10: an edited dish is marked (a seed refresh keeps it) and loses the Arabic of any English text that changed
+      serviceJson: _orig == null
+          ? const Value.absent()
+          : Value(serviceJsonAfterEdit(_orig!.serviceJson,
+              origSummary: _orig!.summary,
+              newSummary: nn(summary),
+              origSplitNote: _orig!.splitNote,
+              newSplitNote: nn(splitNote),
+              origCarbSide: _orig!.carbSide,
+              newCarbSide: nn(carbSide))),
       updatedAt: Value(DateTime.now()),
     );
   }

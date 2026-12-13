@@ -23,7 +23,7 @@ String dishTitle(BuildContext context, Dish d) => context.isArabic && (d.nameAr 
 
 /// Rounded card with an icon + title row; the whole card is tappable when [onTap] is set.
 class SectionCard extends StatelessWidget {
-  const SectionCard({super.key, required this.title, required this.icon, required this.child, this.onTap, this.trailing, this.accent});
+  const SectionCard({super.key, required this.title, required this.icon, required this.child, this.onTap, this.trailing, this.accent, this.tint, this.semanticLabel});
   final String title;
   final IconData icon;
   final Widget child;
@@ -31,12 +31,18 @@ class SectionCard extends StatelessWidget {
   final Widget? trailing;
   final Color? accent;
 
+  /// Card background override (a warning state, R7-B2).
+  final Color? tint;
+
+  /// Accessible name of the card group (R7-U4), e.g. the dish on a dinner card.
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Card(
+    final card = Card(
       margin: EdgeInsets.zero,
-      color: cs.surfaceContainerLow,
+      color: tint == null ? cs.surfaceContainerLow : Color.alphaBlend(tint!, cs.surfaceContainerLow),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -58,6 +64,7 @@ class SectionCard extends StatelessWidget {
         ),
       ),
     );
+    return semanticLabel == null ? card : Semantics(container: true, label: semanticLabel, child: card);
   }
 }
 

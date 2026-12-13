@@ -17,6 +17,7 @@ import '../track/track_repository.dart' show dishesByIdProvider;
 import 'freezer_logic.dart';
 import 'freezer_repository.dart';
 import 'label_widgets.dart';
+import 'thaw_move.dart';
 
 class FreezerScreen extends ConsumerWidget {
   const FreezerScreen({super.key});
@@ -39,7 +40,7 @@ class FreezerScreen extends ConsumerWidget {
             IconButton(
               tooltip: context.tr('Scan a label', 'مسح ملصق'),
               icon: const Icon(Icons.qr_code_scanner),
-              onPressed: () => _scan(context, repo, after),
+              onPressed: () => _scan(context, repo, after, ref.read(todayProvider)),
             ),
           IconButton(
             tooltip: context.tr('Share labels', 'مشاركة الملصقات'),
@@ -64,7 +65,7 @@ class FreezerScreen extends ConsumerWidget {
           for (final b in bags) {
             sections[sectionOf(b)]!.add(b);
           }
-          final buffer = bufferCount(bags);
+          final buffer = bufferCount(bags, today: ref.watch(todayProvider));
           Widget bagList(List<FreezerBag> l) => Column(children: [
                 for (final b in l) _BagCard(bag: b, repo: repo, after: after, onEdit: () => _edit(context, repo, b, after)),
               ]);
@@ -136,7 +137,7 @@ class FreezerScreen extends ConsumerWidget {
         child: Text('$t ($n)', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
       );
 
-  Future<void> _scan(BuildContext context, FreezerRepository repo, Future<void> Function() after) async {
+  Future<void> _scan(BuildContext context, FreezerRepository repo, Future<void> Function() after, DateTime today) async {
     final id = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => const ScanBagPage()));
     if (id == null || !context.mounted) return;
     final bag = await repo.byId(id);
@@ -161,7 +162,8 @@ class FreezerScreen extends ConsumerWidget {
                   child: FilledButton(
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
                     onPressed: () => guard.run(() async {
-                      await repo.moveToFridge(bag.id);
+                      final moved = await moveBagToFridge(ctx, repo, bag, today);
+                      if (!moved) return;
                       await after();
                       popOnce(ctx);
                     }),
@@ -215,10 +217,10 @@ Color _expiryColor(Expiry e) {
 
 String expiryChipText(BuildContext context, Expiry e, DateTime useBy, {DateTime? forDinner, DateTime? today}) {
   final d = fmtDate(context, 'EEE d MMM', useBy);
-  // R6-U4: a bag that is for a later dinner says what it is for, not "Use today" (Today says "Cook it tomorrow")
-  if (e == Expiry.today && forDinner != null && today != null && dateOnly(forDinner).isAfter(dateOnly(today))) {
-    final f = fmtDate(context, 'EEE', forDinner);
-    return context.tr('For $f dinner', 'لعشاء $f');
+  // R7-B2: a use-by before the dinner is a conflict, never "For Wed dinner": both dates, and what to do
+  if (forDinner != null && dateOnly(useBy).isBefore(dateOnly(forDinner))) {
+    final by = fmtDate(context, 'EEE', useBy), f = fmtDate(context, 'EEE', forDinner);
+    return context.tr('Use by $by · dinner $f: cook earlier or discard', 'يُستخدم قبل $by · العشاء $f: اطبخه بدري أو ارميه');
   }
   switch (e) {
     case Expiry.ok:
@@ -260,7 +262,8 @@ class _BagCardState extends ConsumerState<_BagCard> {
     final dishMap = context.isArabic ? (ref.watch(dishesByIdProvider).value ?? const <String, Dish>{}) : const <String, Dish>{};
     final dish = dishId == null ? null : dishMap[dishId];
     final arTitle = ar?.title ?? bagTitleArabic(bag, dish);
-    final exp = expiryOf(bag.useBy, today, location: bag.location);
+    final conflict = bagUseByBeforeDinner(bag);
+    final exp = conflict ? Expiry.expired : expiryOf(bag.useBy, today, location: bag.location);
     final inFreezer = bag.location == 'freezer' && bag.status == 'frozen';
     // A bag moved out of the freezer remembers the day it thawed (never refrozen, never an emergency buffer).
     final thawedRaw = ref.watch(settingProvider(thawedKey(bag.id))).value;
@@ -302,7 +305,7 @@ class _BagCardState extends ConsumerState<_BagCard> {
               Chip(
                 backgroundColor: _expiryColor(exp).withValues(alpha: 0.18),
                 side: BorderSide(color: _expiryColor(exp)),
-                label: Text(expiryChipText(context, exp, bag.useBy!, forDinner: bag.cookDay, today: today), style: TextStyle(color: _expiryColor(exp), fontWeight: FontWeight.w700)),
+                label: Text(expiryChipText(context, exp, bag.useBy!, forDinner: conflict ? bag.cookDay : null, today: today), style: TextStyle(color: _expiryColor(exp), fontWeight: FontWeight.w700)),
               ),
             if (bag.emergencyBuffer && active)
               Chip(avatar: const Icon(Icons.shield, size: 18), label: Text(context.tr('Emergency buffer', 'احتياطي طوارئ'))),
@@ -314,17 +317,25 @@ class _BagCardState extends ConsumerState<_BagCard> {
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Icon(Icons.ac_unit, size: 18),
                 const SizedBox(width: 6),
-                Expanded(child: Text(context.tr('At thaw: ${bag.atThaw}', 'عند فك التجميد: ${ar?.note ?? bag.atThaw}'), style: const TextStyle(fontWeight: FontWeight.w600))),
+                Expanded(child: Text(context.tr('At thaw: ${atThawBody(bag.atThaw!)}', 'عند فك التجميد: ${atThawBody(ar?.note ?? bag.atThaw!)}'), style: const TextStyle(fontWeight: FontWeight.w600))),
               ]),
             ),
           const SizedBox(height: AppSpace.s),
           Wrap(spacing: AppSpace.s, runSpacing: AppSpace.xs, children: [
-            if (active && !inFreezer && !thawed && rawSeafoodAction(bag, today) == RawSeafoodAction.discard)
+            if (bagExpiredOutsideFreezer(bag, today)) ...[
               Padding(
                 key: const Key('past-use-by-discard'),
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(context.tr('Past its use-by: discard', 'عدّى تاريخ الاستخدام: ارميه'), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.chili)),
               ),
+              FilledButton.icon(
+                key: const Key('discard-expired'),
+                style: FilledButton.styleFrom(minimumSize: const Size(48, 48), backgroundColor: AppColors.chili),
+                onPressed: () => run(() => repo.discard(bag.id)),
+                icon: const Icon(Icons.delete_outline),
+                label: Text(context.tr('Discard', 'رمي')),
+              ),
+            ],
             if (active && !inFreezer && !thawed && rawSeafoodAction(bag, today) == RawSeafoodAction.freeze)
               FilledButton.icon(
                 key: const Key('freeze-it-today'),
@@ -336,7 +347,7 @@ class _BagCardState extends ConsumerState<_BagCard> {
             if (active && inFreezer)
               FilledButton.icon(
                 style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: () => run(() => repo.moveToFridge(bag.id)),
+                onPressed: () => run(() => moveBagToFridge(context, repo, bag, today)),
                 icon: const Icon(Icons.kitchen),
                 label: Text(context.tr('Move to fridge', 'انقل للثلاجة')),
               ),
@@ -410,6 +421,7 @@ class _EditDialogState extends State<_EditDialog> {
   late String _loc = widget.bag?.location ?? 'freezer';
   bool _buffer = false;
   bool _labelMissing = false;
+  String? _dateError;
   final _guard = OnceGuard();
 
   @override
@@ -432,6 +444,11 @@ class _EditDialogState extends State<_EditDialog> {
     final label = _label.text.trim();
     if (label.isEmpty) {
       setState(() => _labelMissing = true);
+      return;
+    }
+    final err = bagEditError(location: _loc, cookDay: _cook, useBy: _useBy, arabic: context.isArabic);
+    if (err != null) {
+      setState(() => _dateError = err);
       return;
     }
     if (widget.bag == null) {
@@ -483,7 +500,7 @@ class _EditDialogState extends State<_EditDialog> {
               ButtonSegment(value: 'fridge', label: Text(context.tr('Fridge', 'الثلاجة')))
             ],
             selected: {_loc},
-            onSelectionChanged: (v) => setState(() => _loc = v.first),
+            onSelectionChanged: (v) => setState(() { _loc = v.first; _dateError = null; }),
           ),
           const SizedBox(height: AppSpace.s),
           Row(children: [
@@ -491,7 +508,7 @@ class _EditDialogState extends State<_EditDialog> {
               child: OutlinedButton(
                 onPressed: () async {
                   final d = await _pick(_cook);
-                  if (d != null) setState(() => _cook = d);
+                  if (d != null) setState(() { _cook = d; _dateError = null; });
                 },
                 child: Text(_cook == null ? context.tr('Cook day', 'يوم الطهي') : context.tr('Cook ${fmt(_cook!)}', 'الطهي ${fmt(_cook!)}')),
               ),
@@ -501,12 +518,17 @@ class _EditDialogState extends State<_EditDialog> {
               child: OutlinedButton(
                 onPressed: () async {
                   final d = await _pick(_useBy);
-                  if (d != null) setState(() => _useBy = d);
+                  if (d != null) setState(() { _useBy = d; _dateError = null; });
                 },
                 child: Text(_useBy == null ? context.tr('Use by', 'يُستخدم قبل') : context.tr('By ${fmt(_useBy!)}', 'قبل ${fmt(_useBy!)}')),
               ),
             ),
           ]),
+          if (_dateError != null)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.s),
+              child: Text(_dateError!, key: const Key('bag-edit-error'), style: const TextStyle(color: AppColors.chili, fontWeight: FontWeight.w700)),
+            ),
           if (widget.bag == null)
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,

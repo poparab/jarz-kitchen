@@ -60,7 +60,7 @@ class BagLabelCard extends StatelessWidget {
             if (bag.atThaw != null && bag.atThaw!.isNotEmpty)
               Padding(
                 padding: const EdgeInsetsDirectional.only(top: 4),
-                child: Text(context.tr('AT THAW: ${bag.atThaw}', 'عند فك التجميد: ${bag.atThaw}'),
+                child: Text(context.tr('AT THAW: ${atThawBody(bag.atThaw!)}', 'عند فك التجميد: ${atThawBody(bag.atThaw!)}'),
                     style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w700, fontSize: 12)),
               ),
           ]),

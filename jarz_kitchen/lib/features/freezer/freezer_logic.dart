@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../core/db/database.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart' show addDays, daysBetweenDates;
+import '../planner/rules/auto_plan.dart' show planClock;
 import '../prep/prep_constants.dart';
 
 const freezerMonths = 3;
@@ -226,11 +227,90 @@ BagSection sectionOf(FreezerBag b) {
   return b.location == 'fridge' || b.status == 'thawing' ? BagSection.fridge : BagSection.freezer;
 }
 
+/// A bag outside the freezer whose use-by day has passed: nobody eats it any more (R7-B1). Any protein, spare or not.
+bool bagExpiredOutsideFreezer(FreezerBag b, DateTime today) {
+  if (b.deleted || !bagIsActive(b) || b.useBy == null) return false;
+  if (b.location == 'freezer') return false;
+  return _d(b.useBy!).isBefore(_d(today));
+}
+
 /// Emergency dinners in stock. A raw seafood bag that sits in the fridge is not one: it keeps a day and is
-/// either frozen today or cooked, never "usable until Monday" (R3-U2).
-int bufferCount(Iterable<FreezerBag> bags) => bags
-    .where((b) => !b.deleted && bagIsActive(b) && b.emergencyBuffer && !(isRawSeafood(b.protein) && (b.location == 'fridge' || b.status == 'thawing')))
-    .length;
+/// either frozen today or cooked, never "usable until Monday" (R3-U2). A spare outside the freezer that is past its
+/// use-by is not one either: it is to be discarded (R7-B1). [today] defaults to the app's day.
+int bufferCount(Iterable<FreezerBag> bags, {DateTime? today}) {
+  final t = today ?? planClock();
+  return bags
+      .where((b) =>
+          !b.deleted &&
+          bagIsActive(b) &&
+          b.emergencyBuffer &&
+          !(isRawSeafood(b.protein) && (b.location == 'fridge' || b.status == 'thawing')) &&
+          !bagExpiredOutsideFreezer(b, t))
+      .length;
+}
+
+/// A stored at-thaw note without its own "At thaw:" lead-in, so a card that adds the heading does not say it twice (R7-U4).
+String atThawBody(String note) => note.replaceFirst(RegExp(r'^\s*(at thaw|عند فك التجميد|عند الفك|وقت الفك)\s*:\s*', caseSensitive: false), '');
+
+/// R7-U2: the bags Today asks to deal with. A bag outside the freezer that is past its use-by, or a spare (no dinner of its
+/// own, e.g. its dinner was skipped or eaten out) with no planned dinner of its dish inside its remaining life: it is
+/// never refrozen once thawed, so the choice is cook it, or discard it. [plannedDinners] are the planned dinners (dish id
+/// and day) from today on.
+List<FreezerBag> bagsToDeal(Iterable<FreezerBag> bags, DateTime today, Iterable<(String?, DateTime)> plannedDinners) {
+  final t = _d(today);
+  final out = <FreezerBag>[];
+  for (final b in bags) {
+    if (b.deleted || !bagIsActive(b) || b.location == 'freezer' || b.useBy == null) continue;
+    if (bagExpiredOutsideFreezer(b, t)) {
+      out.add(b);
+      continue;
+    }
+    if (b.cookDay != null || !b.emergencyBuffer || !isRawSeafood(b.protein)) continue;
+    final by = _d(b.useBy!);
+    final cookable = plannedDinners.any((d) => d.$1 == b.dishId && !_d(d.$2).isBefore(t) && !_d(d.$2).isAfter(by));
+    if (!cookable) out.add(b);
+  }
+  return out;
+}
+
+/// R7-B2: a bag in the fridge (or thawing) whose use-by day is before the dinner it is for. Frozen bags are not
+/// judged here (their use-by is the freezer's). A spare has no dinner.
+bool bagUseByBeforeDinner(FreezerBag b) {
+  if (b.deleted || !bagIsActive(b) || b.cookDay == null || b.useBy == null) return false;
+  if (b.location == 'freezer' && b.status == 'frozen') return false;
+  return _d(b.useBy!).isBefore(_d(b.cookDay!));
+}
+
+/// Message for the manual bag edit, null when the values are fine (R7-B2): a fridge bag must keep until its cook day.
+String? bagEditError({required String location, required DateTime? cookDay, required DateTime? useBy, bool arabic = false}) {
+  if (location != 'fridge' || cookDay == null || useBy == null) return null;
+  if (!_d(useBy).isBefore(_d(cookDay))) return null;
+  return arabic
+      ? 'الكيس في التلاجة وتاريخ استخدامه قبل يوم الطهي. غيّر التاريخين أو الكيس يروح الفريزر.'
+      : 'A fridge bag cannot expire before its cook day. Change one of the dates, or keep it in the freezer.';
+}
+
+/// What a thaw move on [today] would do to a bag whose dinner is later than the thawed use-by (R7-B2).
+class ThawWarning {
+  /// The use-by the bag would get if moved now.
+  final DateTime useBy;
+  final DateTime cookDay;
+
+  /// The evening to move it instead (the night before the dinner); null when that cannot help.
+  final DateTime? moveOn;
+  const ThawWarning(this.useBy, this.cookDay, this.moveOn);
+}
+
+ThawWarning? thawWarning(FreezerBag bag, DateTime today) {
+  if (bag.cookDay == null) return null;
+  final cook = _d(bag.cookDay!);
+  final useBy = thawedUseBy(bag, today);
+  if (!useBy.isBefore(cook)) return null;
+  final night = addDays(cook, -1);
+  // moving on the night before gets the full thaw days, unless the bag's own use-by is already earlier
+  final later = thawedUseBy(bag, night);
+  return ThawWarning(useBy, cook, !later.isBefore(cook) ? night : null);
+}
 
 /// QR payload for a bag.
 String qrPayload(String bagId) => 'jarz:bag:$bagId';
@@ -319,7 +399,7 @@ String labelsAsText(Iterable<FreezerBag> bags, {bool arabic = false}) {
   final b = StringBuffer();
   for (final bag in bags) {
     b.writeln(bag.label);
-    if (bag.atThaw != null && bag.atThaw!.isNotEmpty) b.writeln('  ${arabic ? 'عند فك التجميد' : 'At thaw'}: ${bag.atThaw}');
+    if (bag.atThaw != null && bag.atThaw!.isNotEmpty) b.writeln('  ${arabic ? 'عند فك التجميد' : 'At thaw'}: ${atThawBody(bag.atThaw!)}');
     if (bag.useBy != null) b.writeln(arabic
         ? '  يُستخدم قبل ${fmtDay(bag.useBy!)} (${bag.location == 'fridge' ? 'الثلاجة' : 'الفريزر'})'
         : '  Use by ${fmtDay(bag.useBy!)} (${bag.location})');
@@ -483,6 +563,12 @@ String? tomorrowProteinNote(DateTime tomorrow, Iterable<FreezerBag> bags, Set<St
   }
   if (d.weekday == DateTime.friday) {
     return arabic ? 'بكرة يوم الشراء: البروتين بيتشترى ويتجهّز طازة.' : 'Tomorrow is shopping day: the protein is bought and prepped fresh.';
+  }
+  // R7-B7: tomorrow is Saturday, so today is Friday: Saturday's protein is the Friday purchase, packed in tonight's prep
+  if (d.weekday == DateTime.saturday) {
+    return arabic
+        ? 'بروتين السبت: بيتشترى النهاردة ويتغلّف في تحضير الليلة.'
+        : 'Saturday\'s protein: bought and packed in tonight\'s prep.';
   }
   return null;
 }

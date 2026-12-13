@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/clock.dart';
+import 'dart:convert';
+
 import '../../core/data/settings_repo.dart' show getSetting, setSetting;
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
@@ -50,7 +52,7 @@ final shopPlanTickProvider = StreamProvider.autoDispose.family<int, DateTime>((r
   final to = addDays(from, 9); // the week plus the next Friday's reheat entry
   return (db.select(db.planEntries)..where((e) => e.day.isBiggerOrEqualValue(from) & e.day.isSmallerThanValue(to)))
       .watch()
-      .map((rows) => Object.hashAllUnordered([for (final r in rows) Object.hash(r.id, r.dishId, r.status, r.day, r.deleted, r.slot, r.note)]));
+      .map((rows) => Object.hashAllUnordered([for (final r in rows) Object.hash(r.id, r.dishId, shopStatusOf(r.status), r.day, r.deleted, r.slot, r.note)]));
 });
 
 final pantryStocksProvider =
@@ -90,13 +92,27 @@ class ShopRepository {
   Future<List<ShoppingItem>> _existing(DateTime week) =>
       (db.select(db.shoppingItems)..where((t) => t.deleted.equals(false) & t.weekStart.equals(dateOnly(week)))).get();
 
+  /// R7-B3: the quantity, unit and shop the generator last wrote for each generated row of the week (row id to
+  /// [shopRowSig]); a row that holds something else was edited by hand. One shared setting per week, so both phones agree.
+  static String _genKey(DateTime week) => 'shop.gen.${dateOnly(week).toIso8601String()}';
+
+  Future<Map<String, String>> _generatedSigs(DateTime week) async {
+    final raw = await getSetting(db, _genKey(week));
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      return {for (final e in (jsonDecode(raw) as Map).entries) e.key as String: e.value as String};
+    } catch (_) {
+      return {};
+    }
+  }
+
   static String _planKey(DateTime week) => 'shop.planStamp.${dateOnly(week).toIso8601String()}';
 
   /// A stamp of the plan rows that decide the week's list (dish, day, slot, status): what the list was last made from.
   Future<String> planStamp(DateTime week) async {
     final from = dateOnly(week);
     final rows = await (db.select(db.planEntries)..where((e) => e.day.isBiggerOrEqualValue(from) & e.day.isSmallerThanValue(addDays(from, 9)))).get();
-    final lines = [for (final r in rows) '${r.id}|${r.day.toIso8601String()}|${r.slot}|${r.dishId}|${r.status}|${r.deleted}|${r.note ?? ''}']..sort();
+    final lines = [for (final r in rows) '${r.id}|${r.day.toIso8601String()}|${r.slot}|${r.dishId}|${shopStatusOf(r.status)}|${r.deleted}|${r.note ?? ''}']..sort();
     var h = 0x811c9dc5;
     for (final c in lines.join('\n').codeUnits) {
       h = ((h ^ c) * 0x01000193) & 0xffffffff;
@@ -114,6 +130,8 @@ class ShopRepository {
   /// Rebuild the generated part of the week's list from the plan; manual items and ticks stay.
   Future<RegenResult> regenerate(DateTime week, {bool includeBuffer = false}) async {
     final weekStart = dateOnly(week);
+    // the stamp of the plan this list is made from, taken before reading it (an edit made during the run stays "unseen")
+    final stampBefore = await planStamp(weekStart);
     final entries = await (db.select(db.planEntries)..where((t) => t.deleted.equals(false))).get();
     final dishes = await (db.select(db.dishes)..where((t) => t.deleted.equals(false))).get();
     final comps = await (db.select(db.components)..where((t) => t.deleted.equals(false))).get();
@@ -132,12 +150,16 @@ class ShopRepository {
       includeBuffer: includeBuffer,
     ));
     final existing = await _existing(weekStart);
-    final plan = planMerge(existing, gen.needs);
+    final sigs = await _generatedSigs(weekStart);
+    final plan = planMerge(existing, gen.needs, generated: sigs);
     final now = DateTime.now();
+    final newSigs = <String, String>{};
     await db.transaction(() async {
       for (final n in plan.toInsert) {
+        final id = newId();
+        newSigs[id] = shopRowSig(n.qty, n.unit.isEmpty ? null : n.unit, n.shop);
         await db.into(db.shoppingItems).insert(ShoppingItemsCompanion.insert(
-              id: newId(),
+              id: id,
               weekStart: weekStart,
               name: n.name,
               shop: n.shop,
@@ -149,6 +171,7 @@ class ShopRepository {
             ));
       }
       for (final e in plan.toUpdate.entries) {
+        newSigs[e.key] = shopRowSig(e.value.qty, e.value.unit.isEmpty ? null : e.value.unit, e.value.shop);
         await (db.update(db.shoppingItems)..where((t) => t.id.equals(e.key))).write(ShoppingItemsCompanion(
           qty: Value(e.value.qty),
           unit: Value(e.value.unit.isEmpty ? null : e.value.unit),
@@ -162,7 +185,12 @@ class ShopRepository {
             .write(ShoppingItemsCompanion(deleted: const Value(true), updatedAt: Value(now)));
       }
     });
-    await setSetting(db, _planKey(weekStart), await planStamp(weekStart));
+    if (newSigs.isNotEmpty || plan.toDelete.isNotEmpty) {
+      final live = {for (final i in existing) i.id} ..removeAll(plan.toDelete);
+      final merged = {for (final e in sigs.entries) if (live.contains(e.key)) e.key: e.value, ...newSigs};
+      await setSetting(db, _genKey(weekStart), jsonEncode(merged));
+    }
+    await setSetting(db, _planKey(weekStart), stampBefore);
     return RegenResult(plan.toInsert.length, plan.toUpdate.length, plan.toDelete.length, gen.notes);
   }
 

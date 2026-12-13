@@ -302,7 +302,7 @@ void main() {
       expect(find.textContaining('Month 1'), findsNothing);
       expect(find.text('Training month 4: home workouts'), findsOneWidget);
       expect(find.text('Time to start swimming at the gym'), findsOneWidget);
-      expect(find.text('Training week 14 · day 92'), findsOneWidget);
+      expect(find.text('Program week 14 · day 92'), findsOneWidget);
       await unmountAll(t);
       await db.close();
     });

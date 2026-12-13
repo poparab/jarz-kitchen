@@ -98,6 +98,8 @@ EXACT = {
     'Marinade without lime; add lime at thaw.': 'التتبيلة من غير ليمون أخضر؛ ضيف الليمون الأخضر وقت الفك.',
     'Marinade freezes in.': 'التتبيلة بتتجمد مع اللحمة.',
     'Cook fresh on prep night; no bag.': 'يتطبخ طازة ليلة التجهيز؛ من غير كيس.',
+    'Chili paste jar · mix Friday, toss with calamari on cook day': 'برطمان معجون الشطة · اخلطه الجمعة وقلّب به الكاليماري يوم الطبخ',
+    'Paste jar · coat the shrimp on cook day, 30 min': 'برطمان المعجون · غطّي به الجمبري يوم الطبخ، 30 دقيقة',
 }
 
 

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
+import '../freezer/freezer_logic.dart' show ThawWarning;
 import '../freezer/freezer_repository.dart';
 import '../prep/dish_status_service.dart';
 
@@ -33,9 +34,21 @@ final frozenBagsForDayProvider = StreamProvider.family<List<FreezerBag>, DateTim
 
 /// Bag goes to the fridge. The one move-to-fridge path (the Freezer screen's too): the bag gets its thawed
 /// use-by (raw fish +1 day, raw protein +2, cooked +3) and the thaw day, so "Thawed today" shows.
-Future<void> markBagMoved(AppDatabase db, String bagId, {DateTime? now}) => FreezerRepository(db).moveToFridge(bagId, now: now);
+Future<ThawWarning?> markBagMoved(AppDatabase db, String bagId, {DateTime? now, bool anyway = false}) =>
+    FreezerRepository(db).moveToFridge(bagId, now: now, anyway: anyway);
 
 /// planned | cooked | skipped | eaten_out. One implementation for every screen (prep/dish_status_service.dart):
 /// marking cooked uses up the prepped components and the bag in one transaction, and moving away from
 /// cooked gives back exactly what it took.
 Future<void> setPlanStatus(AppDatabase db, String entryId, String status) => DishStatusService(db).setStatus(entryId, status);
+
+/// Planned dinners from [from] for the next 8 days (dish id and day): what a spare bag could still be cooked for (R7-U2).
+final upcomingDinnersProvider = StreamProvider.autoDispose.family<List<(String?, DateTime)>, DateTime>((ref, from) {
+  final db = ref.watch(dbProvider);
+  final start = DateTime(from.year, from.month, from.day);
+  final end = DateTime(from.year, from.month, from.day + 8);
+  return (db.select(db.planEntries)
+        ..where((e) => e.deleted.equals(false) & e.slot.equals('dinner') & e.status.equals('planned') & e.day.isBiggerOrEqualValue(start) & e.day.isSmallerThanValue(end)))
+      .watch()
+      .map((rows) => [for (final r in rows) (r.dishId, r.day)]);
+});

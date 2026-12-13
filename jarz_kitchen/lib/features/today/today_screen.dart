@@ -1,8 +1,9 @@
 // Today: the home screen. One glance = what to cook, what to move, what to log.
 import '../../core/l10n/person_names.dart' show personLabelById;
 import '../../core/widgets/snack_on_navigation.dart' show showUndoSnackBar;
-import '../freezer/freezer_logic.dart' show tomorrowProteinNote;
-import '../freezer/freezer_repository.dart' show freezerBagsProvider;
+import '../freezer/freezer_logic.dart' show atThawBody, bagExpiredOutsideFreezer, bagUseByBeforeDinner, bagsToDeal, rawSeafoodAction, RawSeafoodAction, tomorrowProteinNote;
+import '../freezer/freezer_repository.dart' show bagArabicProvider, freezerBagsProvider, freezerRepoProvider;
+import '../freezer/thaw_move.dart' show moveBagToFridge;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -73,6 +74,7 @@ class TodayScreen extends ConsumerWidget {
       const _DinnerCard(),
       _RateCard(person: person),
       const _MoveBagCard(),
+      const _DiscardBagCard(),
       const NightBeforeCard(),
       const SoakTonightCard(),
       const AtThawCard(),
@@ -260,11 +262,35 @@ class _DinnerEntryCard extends ConsumerWidget {
               label: Text(context.tr('Cook', 'اطبخ'), style: const TextStyle(fontSize: 18)),
             ),
           );
+    // R7-B2: the bag of this dinner expires before the dinner (a thaw moved early "anyway", or a hand edit): red card
+    final conflictBag = dish == null
+        ? null
+        : bags.where((b) => b.dishId == dish.id && b.cookDay != null && dateOnly(b.cookDay!) == dateOnly(e.day) && bagUseByBeforeDinner(b)).firstOrNull;
     return SectionCard(
       title: cardTitle,
       icon: Icons.dinner_dining,
       trailing: menu,
+      semanticLabel: '$cardTitle: $title',
+      accent: conflictBag == null ? null : AppColors.chili,
+      tint: conflictBag == null ? null : AppColors.chili.withValues(alpha: 0.14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (conflictBag != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.s),
+            child: Row(children: [
+              const Icon(Icons.warning_amber_rounded, size: 18, color: AppColors.chili),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  context.tr(
+                      'Its bag is only good until ${fmtDate(context, 'EEE', conflictBag.useBy!)}, dinner is ${fmtDate(context, 'EEE', e.day)}: cook it earlier or discard it.',
+                      'الكيس صالح لحد ${fmtDate(context, 'EEE', conflictBag.useBy!)} بس، والعشاء ${fmtDate(context, 'EEE', e.day)}: اطبخه بدري أو ارميه.'),
+                  key: const Key('dinner-bag-conflict'),
+                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.chili),
+                ),
+              ),
+            ]),
+          ),
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           if (dish != null) Padding(padding: const EdgeInsetsDirectional.only(end: AppSpace.m), child: DishPhoto(dishId: dish.id, proteinType: dish.proteinType, size: 64)),
           Expanded(child: Text(title, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800))),
@@ -366,6 +392,7 @@ class _RateCard extends ConsumerWidget {
       final verdict = done == null ? '' : verdictLabelOf(context, ratedBy(done, person)?.verdict ?? '');
       final doneTonight = done != null && dateOnly(done.day) == today;
       final waiting = done != null && ratedBy(done, partner) == null;
+      final partnerVerdict = done == null || waiting ? null : verdictLabelOf(context, ratedBy(done, partner)?.verdict ?? '');
       final dishName = doneDish == null ? context.tr('dinner', 'العشاء') : dishTitle(context, doneDish);
       return SectionCard(
         title: doneTonight ? context.tr('Rate tonight\'s dinner', 'قيّم عشاء النهارده') : context.tr('Rate last night', 'قيّم عشاء إمبارح'),
@@ -374,7 +401,11 @@ class _RateCard extends ConsumerWidget {
             ? context.tr('No dinner was planned last night.', 'مكانش فيه عشاء متخطط إمبارح.')
             : waiting
                 ? context.tr('Rated: $dishName ($verdict). Waiting for ${personLabelOf(context, partner)}.', 'تم التقييم: $dishName ($verdict). مستنيين ${personLabelOf(context, partner)}.')
-                : context.tr('Rated: $dishName ($verdict). Thank you.', 'تم التقييم: $dishName ($verdict). شكرًا.')),
+                : (partnerVerdict != null && partnerVerdict != verdict)
+                    // R7-U4: both ratings when they differ
+                    ? context.tr('Rated: $dishName (${personLabelOf(context, person)}: $verdict, ${personLabelOf(context, partner)}: $partnerVerdict). Thank you.',
+                        'تم التقييم: $dishName (${personLabelOf(context, person)}: $verdict، ${personLabelOf(context, partner)}: $partnerVerdict). شكرًا.')
+                    : context.tr('Rated: $dishName ($verdict). Thank you.', 'تم التقييم: $dishName ($verdict). شكرًا.')),
       );
     }
     final entry = candidates[targetIdx];
@@ -453,6 +484,62 @@ class _RateCard extends ConsumerWidget {
 
 // ------------------------------------------------------------------ bag
 
+/// R7-U2: a thawed raw bag (or fridge spare) that is past its use-by, or that no dinner inside its life can use (its
+/// dinner was skipped or eaten out): Today names it and offers Discard (and Freeze for a raw seafood spare still in date),
+/// on the day it happens, not only on Fridge & freezer.
+class _DiscardBagCard extends ConsumerWidget {
+  const _DiscardBagCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final today = ref.watch(todayProvider);
+    final bags = ref.watch(freezerBagsProvider).value ?? const <FreezerBag>[];
+    final dinners = ref.watch(upcomingDinnersProvider(today)).value ?? const <(String?, DateTime)>[];
+    final todo = bagsToDeal(bags, today, dinners);
+    if (todo.isEmpty) return const SizedBox.shrink();
+    final repo = ref.read(freezerRepoProvider);
+    return SectionCard(
+      key: const Key('discard-bag-card'),
+      title: context.tr('Bag to deal with today', 'كيس لازم نتصرف فيه النهاردة'),
+      icon: Icons.delete_outline,
+      accent: AppColors.chili,
+      tint: AppColors.chili.withValues(alpha: 0.10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final b in todo)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.s),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(b.label, style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                bagExpiredOutsideFreezer(b, today)
+                    ? context.tr('Past its use-by (${fmtDate(context, 'EEE d MMM', b.useBy!)}): discard it.', 'عدّى تاريخ الاستخدام (${fmtDate(context, 'EEE d MMM', b.useBy!)}): ارميه.')
+                    : context.tr('No dinner can use it before ${fmtDate(context, 'EEE d MMM', b.useBy!)}: discard it, or freeze it today if it is raw seafood.',
+                        'مفيش عشا يستخدمه قبل ${fmtDate(context, 'EEE d MMM', b.useBy!)}: ارميه، أو جمّده النهاردة لو مأكولات بحرية نيّة.'),
+              ),
+              const SizedBox(height: AppSpace.s),
+              Wrap(spacing: AppSpace.s, children: [
+                FilledButton.icon(
+                  key: Key('discard-bag-${b.id}'),
+                  style: FilledButton.styleFrom(minimumSize: const Size(48, 48), backgroundColor: AppColors.chili),
+                  onPressed: () => repo.discard(b.id),
+                  icon: const Icon(Icons.delete_outline),
+                  label: Text(context.tr('Discard', 'رمي')),
+                ),
+                if (rawSeafoodAction(b, today) == RawSeafoodAction.freeze)
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+                    onPressed: () => repo.freezeNow(b.id, now: today),
+                    icon: const Icon(Icons.ac_unit),
+                    label: Text(context.tr('Freeze it today', 'جمّده النهاردة')),
+                  ),
+              ]),
+            ]),
+          ),
+      ]),
+    );
+  }
+}
+
 class _MoveBagCard extends ConsumerWidget {
   const _MoveBagCard();
 
@@ -466,10 +553,16 @@ class _MoveBagCard extends ConsumerWidget {
       if (dinners.isEmpty) return const SizedBox.shrink();
       // Fridge-marinated or Friday-bought protein is not "nothing in the freezer" (R2-U3/U4).
       final note = tomorrowProteinNote(tomorrow, ref.watch(freezerBagsProvider).value ?? const <FreezerBag>[], {for (final e in dinners) e.dishId!}, arabic: context.isArabic);
+      // R7-U4: a dinner whose base / sauce is made in a prep session has nothing to thaw and nothing to buy fresh
+      final dishMap = ref.watch(dishesByIdProvider).value ?? const <String, Dish>{};
+      final madeInPrep = dinners.any((e) => decodeList(dishMap[e.dishId]?.componentsJson ?? '[]', DishComponentRef.fromJson).isNotEmpty);
       return SectionCard(
         title: context.tr('Tomorrow\'s bag', 'كيس بُكرة'),
         icon: Icons.ac_unit,
-        child: Text(note ?? context.tr('No frozen bag for tomorrow: buy fresh.', 'مفيش كيس مجمّد لبُكرة: اشتري طازة.')),
+        child: Text(note ??
+            (madeInPrep
+                ? context.tr('Nothing to thaw: its base is made in a prep session (see Prep).', 'مفيش حاجة تتفك: الأساس بيتعمل في جلسة تحضير (شوف التحضير).')
+                : context.tr('No frozen bag for tomorrow: buy fresh.', 'مفيش كيس مجمّد لبُكرة: اشتري طازة.'))),
       );
     }
     return SectionCard(
@@ -478,23 +571,26 @@ class _MoveBagCard extends ConsumerWidget {
       accent: AppColors.him,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (final b in bags)
-          Padding(
+          Builder(builder: (context) {
+            final ar = context.isArabic ? ref.watch(bagArabicProvider(b)).value : null;
+            return Padding(
             padding: const EdgeInsets.only(bottom: AppSpace.s),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(b.label, style: Theme.of(context).textTheme.titleMedium),
-              if ((b.atThaw ?? '').isNotEmpty) Text(context.tr('At thaw: ${b.atThaw}', 'عند الفك: ${b.atThaw}'), style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+              Text(ar?.title ?? b.label, style: Theme.of(context).textTheme.titleMedium),
+              if ((b.atThaw ?? '').isNotEmpty) Text(context.tr('At thaw: ${atThawBody(b.atThaw!)}', 'عند الفك: ${atThawBody(ar?.note ?? b.atThaw!)}'), style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(height: AppSpace.s),
               SizedBox(
                 width: double.infinity,
                 height: 56,
                 child: FilledButton.icon(
-                  onPressed: () => markBagMoved(ref.read(dbProvider), b.id, now: ref.read(clockProvider)),
+                  onPressed: () => moveBagToFridge(context, ref.read(freezerRepoProvider), b, ref.read(clockProvider)),
                   icon: const Icon(Icons.check),
                   label: Text(context.tr('Moved', 'اتنقل'), style: const TextStyle(fontSize: 17)),
                 ),
               ),
             ]),
-          ),
+          );
+          }),
       ]),
     );
   }

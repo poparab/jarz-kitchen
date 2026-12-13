@@ -230,6 +230,11 @@ class PlannedBatch {
 
   int get totalMin => activeMin + passiveMin;
 
+  /// R7-U3: the minutes the batch's row shows in a session (the scheduled task's own length). The one source for the row,
+  /// the "Biggest jobs" line and the "drop one" advice: a hands job is its hands-on minutes; a burner, oven or passive job
+  /// is its whole time.
+  int get rowMinutes => (resource == 'burner' || resource == 'oven' || resource == 'passive') ? math.max(1, totalMin) : activeMin;
+
   /// The same batch with a few fields changed (re-sessioned catch-up work, merged split-freeze task).
   PlannedBatch copyWith({String? session, double? qty, double? needQty, double? scale, List<IngredientLine>? lines, List<IngredientLine>? atThawLines, int? activeMin, int? passiveMin, bool? atThaw}) => PlannedBatch(
         key: key,
@@ -843,6 +848,16 @@ String _qtyTextAr(double q, String unit) {
   );
 }
 
+/// R7-U3: the minutes the rows of a session show for component [componentId] (a fridge part and its freezer part are one row).
+int sessionRowMinutes(List<PlannedBatch> inSession, String componentId) {
+  var n = 0;
+  for (final b0 in inSession) {
+    if (b0.componentId != componentId) continue;
+    n += mergeSplitFreeze(b0, inSession).batch?.rowMinutes ?? 0;
+  }
+  return n;
+}
+
 /// The session's component tasks for the scheduler (plus one labelling task at the end).
 List<SessionTask> miseSessionTasks(PrepList list, String session) {
   final out = <SessionTask>[];
@@ -861,21 +876,21 @@ List<SessionTask> miseSessionTasks(PrepList list, String session) {
       case 'oven':
         out.add(SessionTask(
           'component',
-          PrepTask(id: b.taskId, title: title, titleAr: titleAr, who: 'him', kind: b.resource, minutes: math.max(1, b.totalMin)),
+          PrepTask(id: b.taskId, title: title, titleAr: titleAr, who: 'him', kind: b.resource, minutes: b.rowMinutes),
           rank: rank,
         ));
         terminals.add(b.taskId);
       case 'passive':
         out.add(SessionTask(
           'component',
-          PrepTask(id: b.taskId, title: title, titleAr: titleAr, who: b.who == 'him' ? 'him' : 'her', kind: 'passive', minutes: math.max(1, b.totalMin)),
+          PrepTask(id: b.taskId, title: title, titleAr: titleAr, who: b.who == 'him' ? 'him' : 'her', kind: 'passive', minutes: b.rowMinutes),
           rank: rank,
         ));
         // A long wait (brine, pickle) continues after the session: labelling does not wait for it.
       default:
         out.add(SessionTask(
           'component',
-          PrepTask(id: b.taskId, title: title, titleAr: titleAr, who: b.who, kind: 'hands', minutes: b.activeMin),
+          PrepTask(id: b.taskId, title: title, titleAr: titleAr, who: b.who, kind: 'hands', minutes: b.rowMinutes),
           rank: rank,
         ));
         if (b.passiveMin > 0) {

@@ -391,12 +391,25 @@ class MergePlan {
   const MergePlan(this.toInsert, this.toUpdate, this.toDelete);
 }
 
+/// "qty|unit|shop" of a shopping row: what the generator wrote, and what the row holds now (R7-B3).
+String shopRowSig(double? qty, String? unit, String shop) => '${qty == null ? '' : qty.toStringAsFixed(3)}|${unit ?? ''}|$shop';
+
+/// What a plan entry's status means for the list: only skipped / eaten-out dinners change it. Cooking a dinner does not
+/// (R7-B3), so it never triggers a refresh.
+String shopStatusOf(String status) => skippedStatuses.contains(status) ? 'off' : 'on';
+
+bool _sameQty(double? a, double? b) => a == null || b == null ? a == b : (a - b).abs() < 0.0005;
+
 /// Manual items are never touched; ticked generated items are kept even if no longer needed.
 ///
 /// R3-U3: once any generated row is ticked (the shopping started), what the plan needs beyond it is a separate
 /// row marked [addedAfterShoppingNote]: a new ingredient is inserted marked, and when an already bought row's
 /// need grew, only the difference becomes a marked row (the bought row keeps what was bought, nothing is bought twice).
-MergePlan planMerge(List<ShoppingItem> existing, List<Need> needs) {
+///
+/// R7-B3: a row is updated only when its quantity, unit, shop or "added after" mark really differs from the need,
+/// and never when the household changed it by hand: [generated] maps a row id to the [shopRowSig] the generator last
+/// wrote; a row that no longer matches it was edited and is left alone.
+MergePlan planMerge(List<ShoppingItem> existing, List<Need> needs, {Map<String, String> generated = const {}}) {
   final rows = [for (final i in existing) if (!i.deleted && !i.manual) i];
   final started = rows.any((i) => i.checked);
   final base = <String, ShoppingItem>{};
@@ -409,9 +422,21 @@ MergePlan planMerge(List<ShoppingItem> existing, List<Need> needs) {
       base.putIfAbsent(k, () => i);
     }
   }
+  bool edited(ShoppingItem r) {
+    final g = generated[r.id];
+    return g != null && g != shopRowSig(r.qty, r.unit, r.shop);
+  }
+
+  bool differs(ShoppingItem r, Need n) =>
+      !_sameQty(r.qty, n.qty) || (r.unit ?? '') != n.unit || r.shop != n.shop || isAddedAfterShopping(r) != n.after;
+
   final insert = <Need>[];
   final update = <String, Need>{};
   final matched = <String>{};
+  void put(ShoppingItem r, Need n) {
+    if (!edited(r) && differs(r, n)) update[r.id] = n;
+  }
+
   for (final n in needs) {
     final b = base[n.key];
     final d = delta[n.key];
@@ -421,21 +446,21 @@ MergePlan planMerge(List<ShoppingItem> existing, List<Need> needs) {
     }
     if (b == null) {
       // only the marked row is left (the base row was removed): it carries the whole need
-      update[d!.id] = n.copyWith(after: true);
+      put(d!, n.copyWith(after: true));
       matched.add(d.id);
       continue;
     }
     matched.add(b.id);
     final bought = b.checked && n.qty != null && b.qty != null && n.qty! > b.qty! + (n.unit == 'g' || n.unit == 'ml' ? 5 : 0.5);
     if (!bought) {
-      update[b.id] = n;
+      put(b, n);
       if (d != null) matched.remove(d.id); // folded back into the base row, dropped below
       continue;
     }
     // bought already: the base row keeps what was bought; the rest is a marked row
     final rest = n.qty! - b.qty!;
     if (d != null) {
-      update[d.id] = n.copyWith(qty: rest, after: true);
+      put(d, n.copyWith(qty: rest, after: true));
       matched.add(d.id);
     } else {
       insert.add(n.copyWith(qty: rest, after: true));

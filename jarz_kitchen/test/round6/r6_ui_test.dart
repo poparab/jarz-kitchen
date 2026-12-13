@@ -112,7 +112,7 @@ void main() {
       await unmountAll(t);
     });
 
-    testWidgets('a bag for tomorrow\'s dinner says "For Mon dinner", not "Use today"; "Use today" stays for a bag cooked tonight', (t) async {
+    testWidgets('a fridge bag that expires before tomorrow\'s dinner says so with both dates (R7-B2), not "For Mon dinner"; "Use today" stays for a bag cooked tonight', (t) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
       Future<void> insert(String id, DateTime cook) => db.into(db.freezerBags).insert(FreezerBagsCompanion.insert(
@@ -129,12 +129,13 @@ void main() {
       });
       await pumpScreen(t, db, const FreezerScreen(), at: DateTime(2026, 12, 20, 12), size: const Size(420, 2000));
       await settleAll(t);
-      expect(find.text('For Mon dinner'), findsOneWidget);
+      expect(find.text('Use by Sun · dinner Mon: cook earlier or discard'), findsOneWidget);
+      expect(find.textContaining('For Mon dinner'), findsNothing);
       expect(find.text('Use today'), findsOneWidget);
       await unmountAll(t);
       await pumpScreen(t, db, const FreezerScreen(), at: DateTime(2026, 12, 20, 12), arabic: true, size: const Size(420, 2000));
       await settleAll(t);
-      expect(find.textContaining('لعشاء'), findsOneWidget);
+      expect(find.textContaining('اطبخه بدري أو ارميه'), findsOneWidget);
       await unmountAll(t);
     });
   });

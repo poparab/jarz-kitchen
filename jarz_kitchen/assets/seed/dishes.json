@@ -3987,7 +3987,7 @@
     "who": "him",
     "when": "saturday",
     "kind": "burner",
-    "minutes": 40
+    "minutes": 85
    },
    {
     "id": "pack",
@@ -33246,7 +33246,8 @@
   "freezer": {
    "freezable": false,
    "acidAtThaw": false,
-   "labelNote": "Chili paste jar · mix Friday, toss with calamari on cook day"
+   "labelNote": "Chili paste jar · mix Friday, toss with calamari on cook day",
+   "labelNoteAr": "برطمان معجون الشطة · اخلطه الجمعة وقلّب به الكاليماري يوم الطبخ"
   },
   "safety": {
    "note": "Calamari fully opaque for her; low mercury. Rice wine replaced by rice vinegar, no alcohol; scallion left out.",
@@ -34186,7 +34187,8 @@
   "freezer": {
    "freezable": false,
    "acidAtThaw": false,
-   "labelNote": "Paste jar · coat the shrimp on cook day, 30 min"
+   "labelNote": "Paste jar · coat the shrimp on cook day, 30 min",
+   "labelNoteAr": "برطمان المعجون · غطّي به الجمبري يوم الطبخ، 30 دقيقة"
   },
   "safety": {
    "note": "Shrimp fully opaque for her. Kasuri methi left out (not in pantry)."
