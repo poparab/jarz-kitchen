@@ -5812,7 +5812,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Chicken shish tawook | marinade without lemon | 500 g him / 250 g her | add 40 g lemon juice at thaw",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "شيش طاووق | التتبيلة من غير ليمون | 500 جم له / 250 جم لها | ضيف 40 جم عصير ليمون وقت الفك"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -5835,7 +5836,8 @@
    "kebab",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-002",
@@ -6117,7 +6119,8 @@
    "oven",
    "kebab"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-003",
@@ -6385,7 +6388,8 @@
    "protein-45g",
    "kebab"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-004",
@@ -6603,7 +6607,8 @@
    "protein-45g",
    "kebab"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-005",
@@ -6833,7 +6838,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Musakhan chicken | rubbed, no onions | 1.4 kg bone-in | onions in fridge",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "مسخن فراخ | مدعوكة، من غير بصل | 1.4 كجم بالعضم | البصل في التلاجة"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -6854,7 +6860,8 @@
    "protein-45g",
    "oven"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "1.4 كجم بالعضم: قطعتين لها، 4 له"
  },
  {
   "id": "dish-lib-main-006",
@@ -7111,7 +7118,8 @@
    "freezable": false,
    "acidAtThaw": false,
    "labelNote": "Chickpea fatteh | sauce keeps 4 days in fridge | eat within 3 days",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "فتة حمص | الصوص بيعيش 4 أيام في التلاجة | تتاكل في 3 أيام"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -7131,7 +7139,8 @@
    "anti-inflam-excellent",
    "protein-25g"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "الحمص 150 جم له مرتين / 150 جم لها؛ صدور الفراخ 500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-007",
@@ -7345,7 +7354,8 @@
    "freezable": false,
    "acidAtThaw": false,
    "labelNote": "Eggplant fatteh | components keep 3 days apart",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "فتة باذنجان | المكونات بتعيش 3 أيام لوحدها"
   },
   "safety": {
    "herTargetTempC": null,
@@ -7366,7 +7376,8 @@
    "protein-22g",
    "oven"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "البيض 2 لها / 4 له؛ الحمص 100 جم لها / 200 جم له"
  },
  {
   "id": "dish-lib-main-008",
@@ -7608,7 +7619,8 @@
    "freezable": false,
    "acidAtThaw": false,
    "labelNote": "Spiced lamb mince · cooked on the day; leftovers keep 4 days, reheat steaming hot",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "مفروم ضاني متبّل · بيتطبخ يوم الأكل؛ الباقي بيعيش 4 أيام ويتسخّن لحد ما يطلع بخار"
   },
   "safety": {
    "herTargetTempC": 71,
@@ -7628,7 +7640,8 @@
    "anti-inflam-moderate",
    "protein-40g"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-011",
@@ -7887,7 +7900,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Poached chicken in broth | 750 g | reheat steaming",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "فراخ مسلوقة في مرقتها | 750 جم | تتسخّن لحد ما يطلع بخار"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -7907,7 +7921,8 @@
    "anti-inflam-good",
    "protein-42g"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-012",
@@ -8141,7 +8156,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Za'atar chicken | rub without lemon | 1.4 kg bone-in | add 40 g lemon at thaw",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "فراخ بالزعتر | الدعكة من غير ليمون | 1.4 كجم بالعضم | ضيف 40 جم ليمون وقت الفك"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -8163,7 +8179,8 @@
    "oven",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "1.4 كجم بالعضم: قطعتين لها، 4 له"
  },
  {
   "id": "dish-lib-main-021",
@@ -8413,7 +8430,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Kofta balls in tomato sauce | no eggs | reheat steaming, add fresh eggs",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "كور كفتة في صوص الطماطم | من غير بيض | تتسخّن لحد ما يطلع بخار، وضيف بيض طازة"
   },
   "safety": {
    "herTargetTempC": 71,
@@ -8434,7 +8452,8 @@
    "protein-40g",
    "kebab"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "الكور 500 جم له / 250 جم لها؛ البيض 4 له / 2 لها"
  },
  {
   "id": "dish-lib-main-022",
@@ -8644,7 +8663,8 @@
    "freezable": false,
    "acidAtThaw": false,
    "labelNote": "Fresh fish | cook within 24 hours | do not freeze",
-   "keepsDaysFridge": 1
+   "keepsDaysFridge": 1,
+   "labelNoteAr": "سمك طازة | يتطبخ في 24 ساعة | ما يتجمدش"
   },
   "safety": {
    "herTargetTempC": 63,
@@ -8665,7 +8685,8 @@
    "protein-38g",
    "oven"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-024",
@@ -8917,7 +8938,8 @@
    "oven",
    "kebab"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-025",
@@ -9126,7 +9148,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Lamb kebab | onion-cumin marinade | 500 g him / 250 g her",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "كباب ضاني | تتبيلة البصل والكمون | 500 جم له / 250 جم لها"
   },
   "safety": {
    "herTargetTempC": 63,
@@ -9150,7 +9173,8 @@
    "protein-50g",
    "kebab"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "1.5 كجم بالعضم (حوالي 750 جم لحمة): 500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-027",
@@ -9342,7 +9366,8 @@
    "freezable": false,
    "acidAtThaw": false,
    "labelNote": "Cooked fish | eat within 24 hours | do not freeze",
-   "keepsDaysFridge": 1
+   "keepsDaysFridge": 1,
+   "labelNoteAr": "سمك مطبوخ | يتاكل في 24 ساعة | ما يتجمدش"
   },
   "safety": {
    "herTargetTempC": 63,
@@ -9364,7 +9389,8 @@
    "oven",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "السمكة 850 جم للواحدة، حوالي ثلثين له / تلت لها. حصتها: تتاكل سخنة يوم الطبخ، أو تتسخّن لحد ما يطلع بخار."
  },
  {
   "id": "dish-lib-main-029",
@@ -9627,7 +9653,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Souvlaki chicken | marinade without lemon | 500 g him / 250 g her | add 45 g lemon at thaw",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "فراخ سوفلاكي | التتبيلة من غير ليمون | 500 جم له / 250 جم لها | ضيف 45 جم ليمون وقت الفك"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -9649,7 +9676,8 @@
    "oven",
    "kebab"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-031",
@@ -9878,7 +9906,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Greek chicken | marinade without lemon | 500 g him / 250 g her | add 40 g lemon at thaw",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "فراخ يوناني | التتبيلة من غير ليمون | 500 جم له / 250 جم لها | ضيف 40 جم ليمون وقت الفك"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -9898,7 +9927,8 @@
    "anti-inflam-good",
    "protein-40g"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-033",
@@ -10161,7 +10191,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Keftedes raw balls | lamb + beef | freeze flat on tray first",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "كور كفتديس نيّة | ضاني وبقري | اتجمّد مسطّح على صينية الأول"
   },
   "safety": {
    "herTargetTempC": 71,
@@ -10183,7 +10214,8 @@
    "oven",
    "kebab"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-034",
@@ -10451,7 +10483,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Gyro chicken strips | marinade without lemon | 500 g him / 250 g her | add 40 g lemon at thaw",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "شرايح فراخ جيرو | التتبيلة من غير ليمون | 500 جم له / 250 جم لها | ضيف 40 جم ليمون وقت الفك"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -10472,7 +10505,8 @@
    "protein-45g",
    "oven"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-035",
@@ -10692,7 +10726,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Soup base freezes without eggs; add the egg-lemon liaison fresh",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "أساس الشوربة بيتجمد من غير بيض؛ ضيف خليط البيض والليمون طازة"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -10714,7 +10749,8 @@
    "passive",
    "variant:avgolemono"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "فراخ: 500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-038",
@@ -10936,7 +10972,8 @@
    "kebab",
    "variant:adana-kebab"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-040",
@@ -11213,7 +11250,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Iskender chicken | marinade without lemon | 500 g him / 250 g her | add 30 g lemon at thaw",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "فراخ إسكندر | التتبيلة من غير ليمون | 500 جم له / 250 جم لها | ضيف 30 جم ليمون وقت الفك"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -11234,7 +11272,8 @@
    "protein-48g",
    "oven"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-041",
@@ -11473,7 +11512,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Stuffed peppers uncooked | in sauce | freeze flat in dish | 6 peppers",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "فلفل محشي نيّ | في الصوص | اتجمّد مسطّح في الطاجن | 6 فلفلات"
   },
   "safety": {
    "herTargetTempC": 71,
@@ -11495,7 +11535,8 @@
    "oven",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "الفلفل 2 لها / 4 له"
  },
  {
   "id": "dish-lib-main-043",
@@ -11739,7 +11780,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Roast lamb shoulder | pulled meat freezes in juices | portion in bags",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "كتف ضاني محمّر | اللحمة المسحّبة بتتجمد في عصارتها | قسّمها في أكياس"
   },
   "safety": {
    "herTargetTempC": 63,
@@ -11762,7 +11804,8 @@
    "passive",
    "friday_only"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "كتف 1.5 كجم بالعضم: حوالي 500 جم لحمة له / 250 جم لها بعد العضم"
  },
  {
   "id": "dish-lib-main-044",
@@ -12036,7 +12079,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Braised lamb in sauce | separate from purée | reheat steaming",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "ضاني متسبّك في الصوص | بعيد عن البيوريه | يتسخّن لحد ما يطلع بخار"
   },
   "safety": {
    "herTargetTempC": 63,
@@ -12058,7 +12102,8 @@
    "oven",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "1.5 كجم بالعضم (حوالي 750 جم لحمة): 500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-046",
@@ -12305,7 +12350,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Chicken tagine | cooked in sauce | reheat steaming | eat within 3 days",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "طاجن فراخ | مطبوخ في الصوص | يتسخّن لحد ما يطلع بخار | يتاكل في 3 أيام"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -12326,7 +12372,8 @@
    "protein-45g",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "1.4 كجم بالعضم: قطعتين لها، 4 له"
  },
  {
   "id": "dish-lib-main-048",
@@ -12622,7 +12669,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Kefta balls in sauce | no eggs | reheat steaming, add fresh eggs",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "كور كفتة في الصوص | من غير بيض | تتسخّن لحد ما يطلع بخار، وضيف بيض طازة"
   },
   "safety": {
    "herTargetTempC": 71,
@@ -12643,7 +12691,8 @@
    "protein-40g",
    "kebab"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "الكور 500 جم له / 250 جم لها؛ البيض 4 له / 2 لها"
  },
  {
   "id": "dish-lib-main-049",
@@ -12876,7 +12925,8 @@
    "freezable": false,
    "acidAtThaw": false,
    "labelNote": "Fresh fish | marinate same day | do not freeze",
-   "keepsDaysFridge": 1
+   "keepsDaysFridge": 1,
+   "labelNoteAr": "سمك طازة | يتتبّل نفس اليوم | ما يتجمدش"
   },
   "safety": {
    "herTargetTempC": 63,
@@ -12896,7 +12946,8 @@
    "anti-inflam-excellent",
    "protein-40g"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-051",
@@ -13117,7 +13168,8 @@
    "freezable": false,
    "acidAtThaw": false,
    "labelNote": "Shrimp in chermoula | marinate 20 min only | do not freeze marinated",
-   "keepsDaysFridge": 1
+   "keepsDaysFridge": 1,
+   "labelNoteAr": "جمبري بالشرمولة | يتتبّل 20 دقيقة بس | ما يتجمدش متتبّل"
   },
   "safety": {
    "herTargetTempC": null,
@@ -13137,7 +13189,8 @@
    "anti-inflam-excellent",
    "protein-38g"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-052",
@@ -13371,7 +13424,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Roast lamb shoulder | pulled in juices | bags",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "كتف ضاني محمّر | مسحّب في عصارته | في أكياس"
   },
   "safety": {
    "herTargetTempC": 63,
@@ -13394,7 +13448,8 @@
    "passive",
    "friday_only"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "كتف 1.5 كجم بالعضم: حوالي 500 جم لحمة له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-053",
@@ -13611,7 +13666,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Chicken in onion sauce | no eggs | reheat steaming, add fresh eggs | eat within 3 days",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "فراخ في صوص البصل | من غير بيض | تتسخّن لحد ما يطلع بخار، وضيف بيض طازة | تتاكل في 3 أيام"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -13632,7 +13688,8 @@
    "protein-45g",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-057",
@@ -13891,7 +13948,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Braised veal shank | in sauce | reheat steaming",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "موزة بتلو متسبّكة | في الصوص | تتسخّن لحد ما يطلع بخار"
   },
   "safety": {
    "herTargetTempC": 63,
@@ -13913,7 +13971,8 @@
    "oven",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "1.5 كجم بالعضم: حوالي 500 جم لحمة له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-058",
@@ -14092,7 +14151,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Beef tenderloin | unseasoned | steaks 3 cm",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "تندرلوين بقري | من غير تتبيل | ستيك 3 سم"
   },
   "safety": {
    "herTargetTempC": 63,
@@ -14115,7 +14175,8 @@
    "anti-inflam-moderate",
    "protein-45g"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-061",
@@ -14318,7 +14379,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Cacciatore | chicken in sauce | reheat steaming | eat within 3 days",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "كاتشاتوري | فراخ في الصوص | تتسخّن لحد ما يطلع بخار | تتاكل في 3 أيام"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -14339,7 +14401,8 @@
    "protein-42g",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "1.4 كجم بالعضم: قطعتين لها، 4 له"
  },
  {
   "id": "dish-lib-main-062",
@@ -14500,7 +14563,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Beef steaks | unseasoned | 3 cm thick",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "ستيك لحمة | من غير تتبيل | سمك 3 سم"
   },
   "safety": {
    "herTargetTempC": 63,
@@ -14523,7 +14587,8 @@
    "anti-inflam-moderate",
    "protein-45g"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-063",
@@ -14743,7 +14808,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Broth only | no seafood | add fresh seafood at cook",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "مرقة بس | من غير مأكولات بحرية | ضيف المأكولات البحرية طازة وقت الطبخ"
   },
   "safety": {
    "herTargetTempC": 63,
@@ -14763,7 +14829,8 @@
    "anti-inflam-excellent",
    "protein-40g"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "مأكولات بحرية مشكّلة: 500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-064",
@@ -14993,7 +15060,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Eggplant parmigiana | assembled unbaked | 1 dish | bake from thawed",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "باذنجان بارميجانا | متجمّعة من غير خبز | طاجن واحد | تتخبز بعد الفك"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -15015,7 +15083,8 @@
    "oven",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "صدور الفراخ 200 جم له / 100 جم لها"
  },
  {
   "id": "dish-lib-main-069",
@@ -15233,7 +15302,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Lamb racks | dijon-herb crust | 2 racks | thaw in fridge 24 h",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "راكات ضاني | قشرة ديجون وأعشاب | راكين | تتفك في التلاجة 24 ساعة"
   },
   "safety": {
    "herTargetTempC": 63,
@@ -15257,7 +15327,8 @@
    "protein-50g",
    "oven"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "الراكات 1.5 كجم بالعضم: 2 لـ 3 ريش لها / 4 لـ 5 له"
  },
  {
   "id": "dish-lib-main-070",
@@ -15494,7 +15565,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Ratatouille only | no fish | freeze flat",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "راتاتوي بس | من غير سمك | اتجمّد مسطّح"
   },
   "safety": {
    "herTargetTempC": 63,
@@ -15515,7 +15587,8 @@
    "protein-35g",
    "oven"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-072",
@@ -15715,7 +15788,8 @@
    "freezable": false,
    "acidAtThaw": false,
    "labelNote": "Cauliflower mash freezes; shrimp cooked fresh",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "بوريه القرنبيط بيتجمد؛ الجمبري بيتطبخ طازة"
   },
   "safety": {
    "herTargetTempC": null,
@@ -15735,7 +15809,8 @@
    "anti-inflam-excellent",
    "protein-35g"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-073",
@@ -15915,7 +15990,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Duck breasts | unseasoned | occasional treat",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "صدور بط | من غير تتبيل | مكافأة من وقت للتاني"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -15935,7 +16011,8 @@
    "anti-inflam-moderate",
    "protein-45g"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-075",
@@ -16091,7 +16168,8 @@
    "freezable": false,
    "acidAtThaw": false,
    "labelNote": "Fresh fish | cook the day it is bought | do not freeze",
-   "keepsDaysFridge": 1
+   "keepsDaysFridge": 1,
+   "labelNoteAr": "سمك طازة | يتطبخ يوم الشراء | ما يتجمدش"
   },
   "safety": {
    "herTargetTempC": 63,
@@ -16111,7 +16189,8 @@
    "anti-inflam-excellent",
    "protein-35g"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-079",
@@ -16317,7 +16396,8 @@
   "freezer": {
    "freezable": false,
    "acidAtThaw": false,
-   "labelNote": "Cook fresh; shrimp added last."
+   "labelNote": "Cook fresh; shrimp added last.",
+   "labelNoteAr": "يتطبخ طازة؛ والجمبري بيتضاف في الآخر."
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates; shrimp cooked until fully opaque; no alcohol.",
@@ -16336,7 +16416,8 @@
    "seafood",
    "spanish"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها (فراخ وجمبري مع بعض)"
  },
  {
   "id": "dish-lib-main-080",
@@ -16523,7 +16604,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Chicken marinade freezes in; soup fresh, keeps 2 days.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "تتبيلة الفراخ بتتجمد معاها؛ الشوربة طازة، بتعيش يومين."
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates; soup is raw vegetables, washed well.",
@@ -16543,7 +16625,8 @@
    "spanish",
    "chicken"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "فراخ: 500 جم له / 250 جم لها؛ الشوربة اتنين لواحد"
  },
  {
   "id": "dish-lib-main-084",
@@ -16789,7 +16872,8 @@
    "beef",
    "variant:fajita-bowl"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-085",
@@ -17035,7 +17119,8 @@
    "chicken",
    "variant:fajita-bowl"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-087",
@@ -17246,7 +17331,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Marinade freezes; add the cider vinegar when the bag thaws; keep the pineapple fresh.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "التتبيلة بتتجمد؛ ضيف خل التفاح وقت الفك؛ والأناناس يفضل طازة."
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates.",
@@ -17266,7 +17352,8 @@
    "chicken",
    "tacos"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-088",
@@ -17474,7 +17561,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Cooked tinga freezes flat; reheat steaming hot.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "التينجا المطبوخة بتتجمد مسطّحة؛ تتسخّن لحد ما يطلع بخار."
   },
   "safety": {
    "note": "Cooked chicken reheated until steaming hot; eat within 3 days.",
@@ -17494,7 +17582,8 @@
    "tacos",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-090",
@@ -17699,7 +17788,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Freezes well flat; reheat steaming hot.",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "بيتجمد كويس مسطّح؛ يتسخّن لحد ما يطلع بخار."
   },
   "safety": {
    "note": "Mince to 71 °C; reheat leftovers until steaming hot.",
@@ -17720,7 +17810,8 @@
    "freezes",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "مفروم: 500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-091",
@@ -17905,7 +17996,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Sauce freezes; shrimp freeze raw separately.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "الصوص بيتجمد؛ والجمبري بيتجمد نيّ لوحده."
   },
   "safety": {
    "note": "Shrimp fully opaque for both plates."
@@ -17924,7 +18016,8 @@
    "shrimp",
    "burner"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-093",
@@ -18130,7 +18223,8 @@
    "sauce",
    "variant:chimichurri-steak"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-094",
@@ -18350,7 +18444,8 @@
    "chefs-night",
    "variant:chimichurri-steak"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-096",
@@ -18538,7 +18633,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Freezes flat; reheat steaming hot.",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "بيتجمد مسطّح؛ يتسخّن لحد ما يطلع بخار."
   },
   "safety": {
    "note": "Beef braised well past 63 °C; reheat until steaming hot.",
@@ -18559,7 +18655,8 @@
    "freezes",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "لحمة بقري: 500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-099",
@@ -18772,7 +18869,8 @@
    "colombian",
    "sauce"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-100",
@@ -18966,7 +19064,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Beef bag with salt/cumin; pebre fresh, 3 days.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "كيس اللحمة بملح وكمون؛ البيبري طازة، 3 أيام."
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer). Cut hers off first and finish them 1–2 min longer.",
@@ -18989,7 +19088,8 @@
    "chilean",
    "sauce"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-108",
@@ -19174,7 +19274,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Marinade freezes; add the rice vinegar when the bag thaws.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "التتبيلة بتتجمد؛ ضيف خل الأرز وقت الفك."
   },
   "safety": {
    "note": "Chicken to 74 °C.",
@@ -19194,7 +19295,8 @@
    "japanese",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-114",
@@ -19384,7 +19486,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Broth freezes; slice the beef on the day (hers is cooked in the pot).",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "المرقة بتتجمد؛ قطّع اللحمة يوم الطبخ (بتاعتها بتستوي في الحلة)."
   },
   "safety": {
    "note": "His thin slices cook in his bowl under boiling broth. Hers are simmered in the pot until no pink is left (63 °C) before they go in her bowl. Reheat the broth to a rolling boil.",
@@ -19405,7 +19508,8 @@
    "burner",
    "variant:beef-pho"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-115",
@@ -19595,7 +19699,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Broth and beef freeze; fresh herbs on the day.",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "المرقة واللحمة بيتجمدوا؛ الأعشاب طازة يوم الطبخ."
   },
   "safety": {
    "note": "Beef braised well past 63 °C; reheat to a rolling boil.",
@@ -19615,7 +19720,8 @@
    "beef",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-117",
@@ -19787,7 +19893,8 @@
   "freezer": {
    "freezable": false,
    "acidAtThaw": false,
-   "labelNote": "Poach and chill; rolls fresh."
+   "labelNote": "Poach and chill; rolls fresh.",
+   "labelNoteAr": "اسلق وبرّد؛ واللفايف طازة."
   },
   "safety": {
    "note": "Shrimp fully opaque. Her shrimp is poached fresh and eaten within 2 hours, or reheated until steaming hot; his can be chilled (eat poached shrimp within 2 days)."
@@ -19806,7 +19913,8 @@
    "vietnamese",
    "shrimp"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها. الجمبري بتاعها سخن (مسلوق طازة أو متسخّن لحد ما يطلع بخار) في اللفايف."
  },
  {
   "id": "dish-lib-main-123",
@@ -20000,7 +20108,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Steak with salt only; dressing fresh.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "الستيك بملح بس؛ والصوص طازة."
   },
   "safety": {
    "note": "Whole beef cuts: her slices to 63 °C then 3 min rest (his can be rarer).",
@@ -20023,7 +20132,8 @@
    "thai",
    "salad"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-124",
@@ -20209,7 +20319,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Marinade freezes; add the lime juice when the bag thaws; coconut milk added fresh.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "التتبيلة بتتجمد؛ ضيف عصير الليمون الأخضر وقت الفك؛ وحليب جوز الهند بيتضاف طازة."
   },
   "safety": {
    "note": "Chicken to 74 °C.",
@@ -20229,7 +20340,8 @@
    "thai",
    "burner"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-130",
@@ -20418,7 +20530,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Rub marinade freezes; glaze in a small jar.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "تتبيلة الدعكة بتتجمد؛ والجلازة في برطمان صغير."
   },
   "safety": {
    "note": "Bone-in chicken to 74 °C at the bone; juices clear.",
@@ -20438,7 +20551,8 @@
    "chinese",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "1.4 كجم بالعضم: حوالي 900 جم له / حوالي 500 جم لها"
  },
  {
   "id": "dish-lib-main-133",
@@ -20632,7 +20746,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Freezes in sauce; reheat steaming hot.",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "بيتجمد في الصوص؛ يتسخّن لحد ما يطلع بخار."
   },
   "safety": {
    "note": "Braised well past 63 °C; reheat until steaming hot.",
@@ -20653,7 +20768,8 @@
    "freezes",
    "oven"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "ضلوع 1.5 كجم بالعضم: حوالي 1 كجم له / حوالي 500 جم لها"
  },
  {
   "id": "dish-lib-main-135",
@@ -20839,7 +20955,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Dry-seasoned wings freeze flat; sauce fresh.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "الأجنحة بالتتبيلة الناشفة بتتجمد مسطّحة؛ والصوص طازة."
   },
   "safety": {
    "note": "Wings to 74 °C inside, juices clear.",
@@ -20859,7 +20976,8 @@
    "american",
    "oven"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "أجنحة 1.4 كجم: حوالي 900 جم له / حوالي 500 جم لها"
  },
  {
   "id": "dish-lib-main-139",
@@ -21056,7 +21174,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Freeze the bird raw with the herb-oil rub and the zest (no juice); add the lemon juice at thaw; roast on the cook day.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "جمّد الفرخة نيّة بدعكة زيت الأعشاب والقشر (من غير عصير)؛ ضيف عصير الليمون وقت الفك؛ وحمّرها يوم الطبخ."
   },
   "safety": {
    "note": "Whole bird: 74 °C at thickest thigh; juices clear.",
@@ -21075,7 +21194,8 @@
    "chicken",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "فرخة كاملة 1.5 كجم: حوالي 900 جم له / حوالي 600 جم لها"
  },
  {
   "id": "dish-lib-main-140",
@@ -21243,7 +21363,8 @@
   "freezer": {
    "freezable": false,
    "acidAtThaw": false,
-   "labelNote": "Cook fresh on prep night; no freezer bag."
+   "labelNote": "Cook fresh on prep night; no freezer bag.",
+   "labelNoteAr": "يتطبخ طازة ليلة التجهيز؛ من غير كيس فريزر."
   },
   "safety": {
    "note": "Fish to 63 °C at the thickest point, opaque. Low-mercury fish only (sea bass / sea bream).",
@@ -21264,7 +21385,8 @@
    "friday",
    "mediterranean"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "سمك كامل حوالي 1.7 كجم: حوالي 1.1 كجم له / حوالي 600 جم لها (الصافي حوالي 750 جم)"
  },
  {
   "id": "dish-lib-main-143",
@@ -21434,7 +21556,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Fill and freeze unbaked; bake from thawed.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "احشي واتجمّد من غير خبز؛ اخبز بعد الفك."
   },
   "safety": {
    "note": "Mince to 71 °C; pasteurized mozzarella only.",
@@ -21453,7 +21576,8 @@
    "beef",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "مفروم: 500 جم له / 250 جم لها (750 جم في الحشو)"
  },
  {
   "id": "dish-lib-main-146",
@@ -21661,7 +21785,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Oil, spice and yogurt-free marinade freezes in.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "تتبيلة الزيت والتوابل من غير زبادي بتتجمد معاها."
   },
   "safety": {
    "note": "Lamb cuts to ≥63 °C + 3 min rest for her portion.",
@@ -21685,7 +21810,8 @@
    "bowl",
    "kebab"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "ضاني 1.5 كجم بالعضم: حوالي 950 جم له / حوالي 550 جم لها"
  },
  {
   "id": "dish-lib-main-148",
@@ -21819,7 +21945,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Shrimp freeze raw in oil and garlic; lemon added fresh.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "الجمبري بيتجمد نيّ في زيت وتوم؛ والليمون بيتضاف طازة."
   },
   "safety": {
    "note": "Shrimp fully opaque for both plates."
@@ -21838,7 +21965,8 @@
    "burner",
    "quick"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-149",
@@ -22008,7 +22136,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Za'atar-oil freezes in; squeeze the lemon over the cooked fish at the table.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "زيت الزعتر بيتجمد معاه؛ اعصر الليمون على السمك المطبوخ على السفرة."
   },
   "safety": {
    "note": "Fish to 63 °C, opaque and flaking, for both plates.",
@@ -22028,7 +22157,8 @@
    "mediterranean",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "فيليه: 500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-151",
@@ -22200,7 +22330,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Sauce freezes; shrimp added fresh.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "الصوص بيتجمد؛ والجمبري بيتضاف طازة."
   },
   "safety": {
    "note": "Shrimp fully opaque; pasteurized feta only."
@@ -22219,7 +22350,8 @@
    "shrimp",
    "greek"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-152",
@@ -22430,7 +22562,8 @@
    "quick",
    "pan"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-153",
@@ -22629,7 +22762,8 @@
    "freezable": true,
    "acidAtThaw": true,
    "labelNote": "Marinade freezes; add the lemon juice when the bag thaws.",
-   "keepsDaysFridge": 2
+   "keepsDaysFridge": 2,
+   "labelNoteAr": "التتبيلة بتتجمد؛ ضيف عصير الليمون وقت الفك."
   },
   "safety": {
    "note": "Chicken to 74 °C for both plates.",
@@ -22648,7 +22782,8 @@
    "quick",
    "pan"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-154",
@@ -22875,7 +23010,8 @@
    "oven",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-155",
@@ -23090,7 +23226,8 @@
    "oven",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-156",
@@ -23301,7 +23438,8 @@
    "chicken",
    "grill"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-157",
@@ -23510,7 +23648,8 @@
    "quick",
    "pan"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-158",
@@ -23729,7 +23868,8 @@
    "oven",
    "passive"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "1.4 كجم بالعضم: حوالي 900 جم له / حوالي 500 جم لها"
  },
  {
   "id": "dish-lib-main-159",
@@ -23959,7 +24099,8 @@
    "chefs-night",
    "butter"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-160",
@@ -24155,7 +24296,8 @@
    "chefs-night",
    "simple"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-161",
@@ -24374,7 +24516,8 @@
    "quick",
    "weeknight"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-162",
@@ -24614,7 +24757,8 @@
    "grill",
    "sauce"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "500 جم له / 250 جم لها"
  },
  {
   "id": "dish-lib-main-164",
@@ -24802,7 +24946,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Oil, herb marinade freezes in; lemon at serving.",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "تتبيلة الزيت والأعشاب بتتجمد معاها؛ والليمون وقت التقديم."
   },
   "safety": {
    "note": "Lamb to ≥63 °C at the thickest part for her, then rest 3 min.",
@@ -24824,7 +24969,8 @@
    "grill",
    "chefs-night"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "ريش 1.5 كجم بالعضم: حوالي 950 جم له / حوالي 550 جم لها"
  },
  {
   "id": "dish-lib-light-001",
@@ -24972,7 +25118,8 @@
    "office",
    "batch"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: كله مع البيض. هي: التلت، بيضة."
  },
  {
   "id": "dish-lib-light-002",
@@ -25121,7 +25268,8 @@
    "office",
    "batch"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: ثلثين اللحمة و2 بيضة. هي: التلت، بيضة."
  },
  {
   "id": "dish-lib-light-003",
@@ -25275,7 +25423,8 @@
    "office",
    "batch"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: ثلثين اللحمة، 2 بيضة. هي: التلت، بيضة."
  },
  {
   "id": "dish-lib-light-004",
@@ -25418,7 +25567,8 @@
    "office",
    "batch"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: ثلثين. هي: التلت، بيضة."
  },
  {
   "id": "dish-lib-light-008",
@@ -25537,7 +25687,8 @@
    "snack",
    "egg"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 2 بيضة وثلثين الباقي. هي: بيضة والتلت."
  },
  {
   "id": "dish-lib-light-010",
@@ -25631,7 +25782,8 @@
    "snack",
    "dairy"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: ثلثين. هي: التلت."
  },
  {
   "id": "dish-lib-light-011",
@@ -25715,7 +25867,8 @@
    "snack",
    "dairy"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: ثلثين. هي: التلت."
  },
  {
   "id": "dish-lib-light-012",
@@ -25843,7 +25996,8 @@
    "snack",
    "legume"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: ثلثين. هي: التلت."
  },
  {
   "id": "dish-lib-light-013",
@@ -25960,7 +26114,8 @@
    "snack",
    "legume"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: ثلثين الكل + 2 بيضة. هي: التلت، بيضة."
  },
  {
   "id": "dish-lib-light-016",
@@ -26067,7 +26222,8 @@
    "egg",
    "quick"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 2 بيضة. هي: بيضة، والصفار مستوي."
  },
  {
   "id": "dish-lib-light-018",
@@ -26170,7 +26326,8 @@
    "egg",
    "quick"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: أومليت 3 بيضات. هي: بيضة لـ 2، مستوية."
  },
  {
   "id": "dish-lib-light-020",
@@ -26292,7 +26449,8 @@
    "egg",
    "spicy"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "التقديم من المقلاة: هو ثلثين. هي: التلت، مستوي كويس."
  },
  {
   "id": "dish-lib-light-021",
@@ -26388,7 +26546,8 @@
    "egg",
    "oven"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 3 سحايب (الصفار طري). هي: سحابة واحدة لحد ما الصفار يستوي."
  },
  {
   "id": "dish-lib-light-024",
@@ -26496,7 +26655,8 @@
    "dairy",
    "office"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 200 جم زبادي وثلثين الإضافات. هي: 100 جم والتلت."
  },
  {
   "id": "dish-lib-light-027",
@@ -26592,7 +26752,8 @@
    "snack",
    "dairy"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: ثلثين. هي: التلت."
  },
  {
   "id": "dish-lib-light-028",
@@ -26677,7 +26838,8 @@
    "snack",
    "dairy"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 200 جم. هي: 100 جم."
  },
  {
   "id": "dish-lib-light-030",
@@ -26797,7 +26959,8 @@
    "egg",
    "salad"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: ثلثين و2 بيضة. هي: التلت، بيضة."
  },
  {
   "id": "dish-lib-light-033",
@@ -26947,7 +27110,8 @@
    "salad",
    "batch"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: ثلثين مع فراخ زيادة. هي: التلت."
  },
  {
   "id": "dish-lib-light-035",
@@ -27090,7 +27254,8 @@
    "batch",
    "spicy"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: ثلثين، 2 بيضة. هي: التلت، بيضة؛ خفّف الهريسة لها لو لزم."
  },
  {
   "id": "dish-lib-soup-148",
@@ -27238,7 +27403,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Lentil soup base (no halloumi), 3 portions, date",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "أساس شوربة العدس (من غير حلومي)، 3 حصص، والتاريخ"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -27258,7 +27424,8 @@
    "vegetarian",
    "batch"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "التقديم من الحلة: هو طبقين كبار، هي طبق. ضيف بيضة مسلوقة أو اتنين لطبقه لو البروتين ناقص."
  },
  {
   "id": "dish-lib-soup-149",
@@ -27394,7 +27561,8 @@
    "freezable": false,
    "acidAtThaw": false,
    "labelNote": "Broth and shredded chicken only, add egg-lemon fresh",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "مرقة وفراخ مشرّحة بس، ضيف خليط البيض والليمون طازة"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -27415,7 +27583,8 @@
    "quick",
    "variant:avgolemono"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "التقديم من الحلة: هو طبقين كبار، هي طبق."
  },
  {
   "id": "dish-lib-soup-151",
@@ -27570,7 +27739,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Minestrone base (no zucchini), 3 portions, date",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "أساس المينستروني (من غير كوسة)، 3 حصص، والتاريخ"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -27590,7 +27760,8 @@
    "vegetable",
    "batch"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "التقديم من الحلة: هو طبقين كبار، هي طبق."
  },
  {
   "id": "dish-lib-soup-152",
@@ -27768,7 +27939,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Harira base, 3 portions, date",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "أساس الحريرة، 3 حصص، والتاريخ"
   },
   "safety": {
    "herTargetTempC": 71,
@@ -27789,7 +27961,8 @@
    "batch",
    "spicy"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "التقديم من الحلة: هو طبقين كبار، هي طبق."
  },
  {
   "id": "dish-lib-soup-153",
@@ -27967,7 +28140,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Beef broth only, 1.5 L, date; slice the beef on the day",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "مرقة لحمة بس، 1.5 لتر، والتاريخ؛ قطّع اللحمة يوم الطبخ"
   },
   "safety": {
    "herTargetTempC": 63,
@@ -27989,7 +28163,8 @@
    "batch",
    "variant:beef-pho"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "التقديم من الحلة: هو طبقين كبار، هي طبق. بتاعها بيستوي في الحلة الأول."
  },
  {
   "id": "dish-lib-soup-154",
@@ -28146,7 +28321,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Chicken veg soup, 3 portions, date",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "شوربة فراخ وخضار، 3 حصص، والتاريخ"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -28166,7 +28342,8 @@
    "chicken",
    "batch"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "التقديم من الحلة: هو طبقين كبار، هي طبق."
  },
  {
   "id": "dish-lib-soup-155",
@@ -28300,7 +28477,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Beef broth and meatballs, add egg fresh",
-   "keepsDaysFridge": 3
+   "keepsDaysFridge": 3,
+   "labelNoteAr": "مرقة لحمة وكور لحمة، ضيف البيض طازة"
   },
   "safety": {
    "herTargetTempC": 71,
@@ -28320,7 +28498,8 @@
    "red-meat",
    "batch"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "التقديم من الحلة: هو طبقين كبار، هي طبق."
  },
  {
   "id": "dish-lib-snack-001",
@@ -28389,7 +28568,8 @@
    "snack",
    "nuts"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: حصته. هي: نصها. الكميات للسفرة كلها."
  },
  {
   "id": "dish-lib-snack-002",
@@ -28458,7 +28638,8 @@
    "snack",
    "nuts"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: حصته. هي: نصها. الكميات للسفرة كلها."
  },
  {
   "id": "dish-lib-snack-003",
@@ -28541,7 +28722,8 @@
    "snack",
    "nuts"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: حصته. هي: نصها. الكميات للسفرة كلها."
  },
  {
   "id": "dish-lib-snack-004",
@@ -28610,7 +28792,8 @@
    "snack",
    "nuts"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: حصته. هي: نصها. الكميات للسفرة كلها."
  },
  {
   "id": "dish-lib-snack-008",
@@ -28666,7 +28849,8 @@
    "snack",
    "sweet"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: مربعين. هي: مربع، وتسيبه لو الكافيين قرّب من 200 مجم."
  },
  {
   "id": "dish-lib-snack-010",
@@ -28750,7 +28934,8 @@
    "dairy",
    "office"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: كوب 150 جم، هي: نصه."
  },
  {
   "id": "dish-lib-snack-011",
@@ -28820,7 +29005,8 @@
    "snack",
    "dairy"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 100 جم، هي: نصها."
  },
  {
   "id": "dish-lib-snack-013",
@@ -28904,7 +29090,8 @@
    "dairy",
    "office"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 50 جم جبنة، 6 زيتونات. هي: النص."
  },
  {
   "id": "dish-lib-snack-014",
@@ -28975,7 +29162,8 @@
    "snack",
    "dairy"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 100 جم، هي: نصها."
  },
  {
   "id": "dish-lib-snack-015",
@@ -29048,7 +29236,8 @@
    "snack",
    "dairy"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 150 جم، 4 أنصاف. هي: النص."
  },
  {
   "id": "dish-lib-snack-017",
@@ -29120,7 +29309,8 @@
    "snack",
    "legume"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 150 جم خيار و3 معالق حمص بطحينة. هي: النص."
  },
  {
   "id": "dish-lib-snack-018",
@@ -29212,7 +29402,8 @@
    "snack",
    "vegetable"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 120 جم كرفس وملعقة صوص. هي: النص."
  },
  {
   "id": "dish-lib-snack-020",
@@ -29291,7 +29482,8 @@
    "snack",
    "dairy"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: ثلثين، هي: التلت."
  },
  {
   "id": "dish-lib-snack-021",
@@ -29392,7 +29584,8 @@
    "snack",
    "dairy"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: ثلثين، هي: التلت."
  },
  {
   "id": "dish-lib-snack-023",
@@ -29476,7 +29669,8 @@
    "chicken",
    "batch"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: شريحتين. هي: شريحة."
  },
  {
   "id": "dish-lib-snack-031",
@@ -29548,7 +29742,8 @@
    "snack",
    "sweet"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 75 جم فراولة، هي: النص."
  },
  {
   "id": "dish-lib-snack-036",
@@ -29616,7 +29811,8 @@
    "snack",
    "drink"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "المشروب له بس؛ هي بتسيبه (حد الكافيين)."
  },
  {
   "id": "dish-lib-snack-037",
@@ -29702,7 +29898,8 @@
    "snack",
    "drink"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 250 مل. هي: 125 مل."
  },
  {
   "id": "dish-lib-snack-041",
@@ -29811,7 +30008,8 @@
    "snack",
    "nuts"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 200 جم خيار. هي: النص."
  },
  {
   "id": "dish-lib-snack-042",
@@ -29905,7 +30103,8 @@
    "snack",
    "egg"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 2 بيضة. هي: بيضة."
  },
  {
   "id": "dish-lib-snack-043",
@@ -29991,7 +30190,8 @@
    "dairy",
    "quick"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 80 جم. هي: 40 جم."
  },
  {
   "id": "dish-lib-snack-044",
@@ -30081,7 +30281,8 @@
    "snack",
    "dairy"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 150 جم زبادي. هي: النص."
  },
  {
   "id": "dish-lib-snack-045",
@@ -30193,7 +30394,8 @@
    "freezable": true,
    "acidAtThaw": false,
    "labelNote": "Egg muffins x 6, date",
-   "keepsDaysFridge": 4
+   "keepsDaysFridge": 4,
+   "labelNoteAr": "مافن بيض × 6، والتاريخ"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -30214,7 +30416,8 @@
    "batch",
    "office"
   ],
-  "tweakNotes": null
+  "tweakNotes": null,
+  "splitNoteAr": "هو: 2 مافن. هي: واحد."
  },
  {
   "id": "dish-scout-kofta-el-hati",
@@ -30496,7 +30699,8 @@
    ],
    "herNote": "Her kofta to 71 °C at the centre.",
    "herNoteAr": "الكفتة توصل 71 درجة في النص."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-singari-sea-bass",
@@ -30792,7 +30996,8 @@
    ],
    "herNote": "Her fish to 63 °C and opaque; bones removed.",
    "herNoteAr": "السمك يوصل 63 درجة ويبقى معتم؛ من غير شوك."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-lebanese-lemon-garlic-chicken",
@@ -31058,7 +31263,8 @@
    ],
    "herNote": "Chicken to 74 °C, same for both.",
    "herNoteAr": "الفراخ على 74 درجة للاتنين."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-tavuk-sis",
@@ -31310,7 +31516,8 @@
    ],
    "herNote": "Chicken to 74 °C, same for both.",
    "herNoteAr": "الفراخ على 74 درجة للاتنين."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-adana-kebab",
@@ -31599,7 +31806,8 @@
    ],
    "herNote": "Her kebab to 71 °C at the centre (mince).",
    "herNoteAr": "الكباب يوصل 71 درجة في النص (مفروم)."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-joojeh-kabab",
@@ -31876,7 +32084,8 @@
    ],
    "herNote": "Chicken to 74 °C, same for both; rest 3 min.",
    "herNoteAr": "الفراخ على 74 درجة للاتنين؛ سيّبها ترتاح 3 دقايق."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-kabab-koobideh",
@@ -32139,7 +32348,8 @@
    ],
    "herNote": "Her kebab to 71 °C at the centre.",
    "herNoteAr": "الكباب يوصل 71 درجة في النص."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-chimichurri-steak",
@@ -32416,7 +32626,8 @@
    ],
    "herNote": "Her steak to 63 °C, then rest 3 min.",
    "herNoteAr": "الستيك يوصل 63 درجة وبعدها يرتاح 3 دقايق."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-pollo-a-la-brasa",
@@ -32651,7 +32862,8 @@
    ],
    "herNote": "Thigh to 74 °C, same for both.",
    "herNoteAr": "الفخذة على 74 درجة للاتنين."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-anticuchos-de-lomo",
@@ -32888,7 +33100,8 @@
    ],
    "herNote": "Her skewers to 63 °C, then rest 3 min.",
    "herNoteAr": "الأسياخ توصل 63 درجة وبعدها ترتاح 3 دقايق."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-frango-piri-piri",
@@ -33124,7 +33337,8 @@
    ],
    "herNote": "Thigh to 74 °C, same for both.",
    "herNoteAr": "الفخذة على 74 درجة للاتنين."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-ojingeo-gui",
@@ -33323,7 +33537,8 @@
    ],
    "herNote": "Her calamari fully opaque and firm (63 °C).",
    "herNoteAr": "الكاليماري يبقى معتم ومتماسك تماماً (63 درجة)."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-bulgogi",
@@ -33562,7 +33777,8 @@
    ],
    "herNote": "Her beef to 63 °C, then rest 3 min.",
    "herNoteAr": "اللحمة توصل 63 درجة وبعدها ترتاح 3 دقايق."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-teba-shio",
@@ -33807,7 +34023,8 @@
    ],
    "herNote": "Wings to 74 °C at the thickest joint, same for both.",
    "herNoteAr": "الأجنحة على 74 درجة عند أسمك مفصل للاتنين."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين الأجنحة وسلطة دبل. هي: التلت."
  },
  {
   "id": "dish-scout-momo-yakitori",
@@ -34032,7 +34249,8 @@
    ],
    "herNote": "Chicken to 74 °C, same for both.",
    "herNoteAr": "الفراخ على 74 درجة للاتنين."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-tandoori-prawns",
@@ -34299,7 +34517,8 @@
    ],
    "herNote": "Her shrimp fully opaque; rest 1 min.",
    "herNoteAr": "الجمبري يبقى معتم تماماً؛ سيّبه دقيقة يرتاح."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-tandoori-chicken",
@@ -34530,7 +34749,8 @@
    ],
    "herNote": "Thigh to 74 °C, same for both; rest 3 min.",
    "herNoteAr": "الفخذة على 74 درجة للاتنين؛ سيّبها ترتاح 3 دقايق."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-pollo-asado",
@@ -34748,7 +34968,8 @@
    ],
    "herNote": "Thigh to 74 °C, same for both.",
    "herNoteAr": "الفخذة على 74 درجة للاتنين."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-carne-asada",
@@ -34999,7 +35220,8 @@
    ],
    "herNote": "Her steak to 63 °C, then rest 3-4 min.",
    "herNoteAr": "الستيك يوصل 63 درجة وبعدها يرتاح من 3 لـ 4 دقايق."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-katmis-mtsvadi",
@@ -35263,7 +35485,8 @@
    ],
    "herNote": "Chicken to 74 °C, same for both.",
    "herNoteAr": "الفراخ على 74 درجة للاتنين."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-chermoula-lamb-chops",
@@ -35519,7 +35742,8 @@
    ],
    "herNote": "Her chops to 63 °C, then rest 3 min.",
    "herNoteAr": "الريش توصل 63 درجة وبعدها ترتاح 3 دقايق."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين الريش وسلطة دبل. هي: التلت."
  },
  {
   "id": "dish-scout-ras-el-hanout-lamb",
@@ -35796,7 +36020,8 @@
    ],
    "herNote": "Her chops to 63 °C, then rest 3 min.",
    "herNoteAr": "الريش توصل 63 درجة وبعدها ترتاح 3 دقايق."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين الريش وسلطة دبل. هي: التلت."
  },
  {
   "id": "dish-scout-crying-tiger-beef",
@@ -36020,7 +36245,8 @@
    ],
    "herNote": "Her steak to 63 °C, then rest 3 min.",
    "herNoteAr": "الستيك يوصل 63 درجة وبعدها يرتاح 3 دقايق."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-gai-yang",
@@ -36247,7 +36473,8 @@
    ],
    "herNote": "Thigh to 74 °C, same for both; rest 3 min.",
    "herNoteAr": "الفخذة على 74 درجة للاتنين؛ سيّبها ترتاح 3 دقايق."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-scout-churrasco-na-brasa",
@@ -36532,7 +36759,8 @@
    ],
    "herNote": "Her steak to 63 °C, then rest 3 min.",
    "herNoteAr": "الستيك يوصل 63 درجة وبعدها يرتاح 3 دقايق."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-chicken-burrito-bowl",
@@ -36656,7 +36884,8 @@
   "freezer": {
    "freezable": false,
    "acidAtThaw": false,
-   "labelNote": "Filling is the Friday batch (fridge 3 days, freezer 90)."
+   "labelNote": "Filling is the Friday batch (fridge 3 days, freezer 90).",
+   "labelNoteAr": "الحشو من دفعة الجمعة (التلاجة 3 أيام، الفريزر 90)."
   },
   "safety": {
    "note": "Chicken filling to 74 °C (cooked on Friday, reheated steaming hot for both). Pasteurized cheese only.",
@@ -36791,7 +37020,8 @@
    ],
    "herNote": "Filling steaming hot all through (74 °C), same for both.",
    "herNoteAr": "الحشوة سخنة جداً في النص (74 درجة) للاتنين."
-  }
+  },
+  "splitNoteAr": "هو: ثلثين الحشو وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
  {
   "id": "dish-bf-beef-burrito",
@@ -37054,7 +37284,8 @@
   "kcalPerPortion": 559,
   "proteinPerPortion": 31.4,
   "carbsPerPortion": 52.1,
-  "fiberPerPortion": 6.4
+  "fiberPerPortion": 6.4,
+  "splitNoteAr": "طبق واحد مشترك: هي حصة واحدة؛ هو حصة + 2 بيضة مسلوقة وسلطة دبل."
  },
  {
   "id": "dish-bf-chicken-burrito",
@@ -37317,7 +37548,8 @@
   "kcalPerPortion": 563,
   "proteinPerPortion": 34.2,
   "carbsPerPortion": 51.4,
-  "fiberPerPortion": 6.3
+  "fiberPerPortion": 6.3,
+  "splitNoteAr": "طبق واحد مشترك: هي حصة واحدة؛ هو حصة + 2 بيضة مسلوقة وسلطة دبل."
  },
  {
   "id": "dish-bf-halloumi-sogo",
@@ -37552,7 +37784,8 @@
   "kcalPerPortion": 547,
   "proteinPerPortion": 31.5,
   "carbsPerPortion": 17.3,
-  "fiberPerPortion": 4.2
+  "fiberPerPortion": 4.2,
+  "splitNoteAr": "طبق واحد مشترك: هي حصة واحدة؛ هو حصة + 2 بيضة مسلوقة وسلطة دبل."
  },
  {
   "id": "dish-bf-shakshuka-cup",
@@ -37832,7 +38065,8 @@
   "kcalPerPortion": 421,
   "proteinPerPortion": 27.1,
   "carbsPerPortion": 23.5,
-  "fiberPerPortion": 7.3
+  "fiberPerPortion": 7.3,
+  "splitNoteAr": "طبق واحد مشترك: هي حصة واحدة؛ هو حصة + 2 بيضة مسلوقة وسلطة دبل."
  },
  {
   "id": "dish-bf-taameya",
@@ -38093,7 +38327,8 @@
   "kcalPerPortion": 514,
   "proteinPerPortion": 26.6,
   "carbsPerPortion": 54.2,
-  "fiberPerPortion": 21.1
+  "fiberPerPortion": 21.1,
+  "splitNoteAr": "طبق واحد مشترك: هي حصة واحدة؛ هو حصة + 2 بيضة مسلوقة وسلطة دبل."
  },
  {
   "id": "dish-bf-ful-gebna",
@@ -38301,7 +38536,8 @@
   "kcalPerPortion": 508,
   "proteinPerPortion": 27.2,
   "carbsPerPortion": 54.7,
-  "fiberPerPortion": 21.6
+  "fiberPerPortion": 21.6,
+  "splitNoteAr": "طبق واحد مشترك: هي حصة واحدة؛ هو حصة + 2 بيضة مسلوقة وسلطة دبل."
  },
  {
   "id": "dish-bf-hawawshi",
@@ -38548,7 +38784,8 @@
   "kcalPerPortion": 481,
   "proteinPerPortion": 28.4,
   "carbsPerPortion": 60.8,
-  "fiberPerPortion": 6.6
+  "fiberPerPortion": 6.6,
+  "splitNoteAr": "طبق واحد مشترك: هي حصة واحدة؛ هو حصة + 2 بيضة مسلوقة وسلطة دبل."
  },
  {
   "id": "dish-bf-hummus-shawarma",
@@ -38764,7 +39001,8 @@
   "kcalPerPortion": 508,
   "proteinPerPortion": 33.0,
   "carbsPerPortion": 39.2,
-  "fiberPerPortion": 11.8
+  "fiberPerPortion": 11.8,
+  "splitNoteAr": "طبق واحد مشترك: هي حصة واحدة؛ هو حصة + 2 بيضة مسلوقة وسلطة دبل."
  },
  {
   "id": "dish-bf-gebna-toastie",
@@ -38989,7 +39227,8 @@
   "kcalPerPortion": 545,
   "proteinPerPortion": 25.0,
   "carbsPerPortion": 54.2,
-  "fiberPerPortion": 4.3
+  "fiberPerPortion": 4.3,
+  "splitNoteAr": "طبق واحد مشترك: هي حصة واحدة؛ هو حصة + 2 بيضة مسلوقة وسلطة دبل."
  },
  {
   "id": "dish-bf-yogurt-bowl",
@@ -39148,7 +39387,8 @@
   "kcalPerPortion": 458,
   "proteinPerPortion": 23.7,
   "carbsPerPortion": 24.6,
-  "fiberPerPortion": 2.7
+  "fiberPerPortion": 2.7,
+  "splitNoteAr": "له بس: طبق + 2 بيضة مسلوقة."
  },
  {
   "id": "dish-sn7",

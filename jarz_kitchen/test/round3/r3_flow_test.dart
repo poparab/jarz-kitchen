@@ -353,6 +353,9 @@ void main() {
         await tickAll(repo, built[k]!);
       }
       await w.entry(day(3), 'dinner', 'dish-a4');
+      // R8-U2: Saturday's dinner is over by Sunday: it was cooked and took its share of the jars (a dinner nobody marked would
+      // leave the jar untouched and need no top-up)
+      await PlanRepository(w.db).setStatus((await dinnerOn(day(1))).id, 'cooked');
       final live = await repo.liveSession(fri, 'midweek', now: day(2));
       final tops = live.result.tasks.where((t) => t.key.contains(topUpSuffix)).toList();
       expect(tops, isNotEmpty);

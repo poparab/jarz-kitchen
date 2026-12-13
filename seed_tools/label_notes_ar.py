@@ -103,6 +103,11 @@ EXACT = {
 }
 
 
+# R8-U6: the library dishes' own notes
+from library_bag_ar import LABEL as _LIB_LABEL
+EXACT.update(_LIB_LABEL)
+
+
 def translate(note):
     if note in EXACT:
         return EXACT[note]

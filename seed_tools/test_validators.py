@@ -207,6 +207,16 @@ class RuleFixtures(unittest.TestCase):
         dormant = dish(status='want_to_try', freezer={'freezable': True, 'labelNote': 'Poached chicken | 750 g | reheat steaming'})
         self.assertFalse(run(V.rule_label_note_ar, dishes=[dormant]))
 
+    def test_library_bag_text_ar(self):
+        # R8-U6: a library dish's split note has an Arabic version too
+        d = dish(status='want_to_try', splitNote='500 g him / 250 g her')
+        self.assertEqual(len(run(V.rule_library_bag_ar, dishes=[d])), 1)
+        d['splitNoteAr'] = 'him 500'
+        self.assertEqual(len(run(V.rule_library_bag_ar, dishes=[d])), 1)
+        d['splitNoteAr'] = '500 جم له / 250 جم لها'
+        self.assertFalse(run(V.rule_library_bag_ar, dishes=[d]))
+        self.assertFalse(run(V.rule_library_bag_ar, dishes=[dish(status='active', splitNote='500 g him')]))
+
     def test_dish_text_ar_required_for_every_active_dish(self):
         # R5-U9: summary and split note have an Arabic version without English words
         d = dish(status='active', summary='Grill dinner. Buy: chicken 750 g.', splitNote='Him: two-thirds. Her: one-third.')

@@ -132,13 +132,18 @@ Future<void> tickAll(DateTime fri, String kind, String when) async {
 
 Future<List<String>> jobsNotInOneSession(DateTime friday, {Set<String> skipKinds = const {}}) async {
   final repo = prepRepo();
-  final list = await repo.computePrepList(friday);
   final mi = await repo.midweekIndex();
+  // R8-U2/U3: what the plan still needs is read from today on (the dinners that are over need no jar), and a session whose
+  // own evening is over counts as past
+  final list = await repo.computePrepList(friday, today: prepToday(simNow, friday, mi));
   final byKey = <String, List<String>>{};
+  // work a live session had no room for is named on its "too much for ..." line, not lost (R3-U4)
+  final named = <String>{};
   for (final k in sessionKinds) {
     if (skipKinds.contains(k)) continue;
     final row = await repo.sessionFor(sessionDayOf(friday, k, mi), k);
     if (row == null) continue;
+    if (k != 'friday') named.addAll(MiseSnapshot.decode(await getSetting(w.db, miseSettingKey(row.id))).tooMuch.map((n) => n.name));
     for (final t in decodeList(row.timelineJson, ScheduledTask.fromJson)) {
       if (batchKeyOfTask(t.key) != null) (byKey[t.key] ??= []).add(k);
     }
@@ -150,6 +155,7 @@ Future<List<String>> jobsNotInOneSession(DateTime friday, {Set<String> skipKinds
     if (where.length == 1) continue;
     if (b.frozen && where.isEmpty && list.batches.any((o) => !o.frozen && o.componentId == b.componentId && o.session == b.session)) continue;
     if (skipKinds.isNotEmpty && where.isEmpty) continue;
+    if (where.isEmpty && named.any((n) => b.name.contains(n) || n.contains(b.name))) continue;
     bad.add('${b.name} (${b.session}) is in ${where.isEmpty ? 'no session' : where.join(' and ')}');
   }
   for (final e in byKey.entries) {

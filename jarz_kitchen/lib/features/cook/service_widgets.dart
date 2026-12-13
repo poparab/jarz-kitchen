@@ -95,7 +95,7 @@ String timerLabelText(BuildContext c, {String? label, String? labelAr, required 
 /// Second line of a pull item: the prepped batch it comes from (made, use-by, left), or what is
 /// expected when none is in stock. Null for lines that are not a component, and for dishes not planned
 /// today. Only [PullNeed.fromPrep] can be `missing` (red). Shared by Today and Cook mode.
-({String text, bool missing})? pullStockLine(BuildContext c, PullItem item, PrepBatch? batch, {PullNeed need = PullNeed.fromPrep, double? needQty}) {
+({String text, bool missing})? pullStockLine(BuildContext c, PullItem item, PrepBatch? batch, {PullNeed need = PullNeed.fromPrep, double? needQty, double? totalLeft}) {
   if (item.componentId == null) return null;
   if (batch == null) {
     return switch (need) {
@@ -109,8 +109,10 @@ String timerLabelText(BuildContext c, {String? label, String? labelAr, required 
   // Latin digits and Arabic unit words in both languages (fmtDate / fmtQty), never a mix of digit systems.
   final made = fmtDate(c, 'EEE d MMM', batch.madeOn);
   final by = fmtDate(c, 'EEE d MMM', batch.useBy);
-  final left = fmtQty(c, batch.qtyLeft.round(), batch.unit);
-  if (needQty != null && needQty > 0 && batch.qtyLeft + 1e-6 < needQty) {
+  // R8-U6: every jar of the component counts, not only the one named
+  final have = totalLeft != null && totalLeft > batch.qtyLeft ? totalLeft : batch.qtyLeft;
+  final left = fmtQty(c, have.round(), batch.unit);
+  if (needQty != null && needQty > 0 && have + 1e-6 < needQty) {
     final want = fmtQty(c, needQty.round(), batch.unit);
     return (
       text: c.tr('Made $made, use by $by: only $left left, need $want', 'اتعملت $made، تُستخدم قبل $by: فاضل $left بس والمطلوب $want'),

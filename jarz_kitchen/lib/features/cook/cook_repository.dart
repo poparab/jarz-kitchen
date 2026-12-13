@@ -14,6 +14,7 @@ import 'cook_dedupe.dart';
 import '../../core/models/models.dart';
 import '../freezer/freezer_repository.dart';
 import '../prep/prep_stock.dart';
+import '../prep/dish_status_service.dart';
 import '../track/track_repository.dart' show ratingId;
 import 'dish_status.dart';
 import 'from_fridge.dart';
@@ -60,7 +61,10 @@ class CookDish {
 
   /// componentId -> grams (or ml, pc) of it this dinner takes, so "in stock" can say "only N left, need M".
   final Map<String, double> needQty;
-  const CookDish(this.dish, this.lines, {List<IngredientLine>? stepLines, this.card = const ServiceCard(), this.finishes = const [], this.batches = const {}, this.atThaw, this.atThawAr, this.needs = const {}, this.needQty = const {}}) : stepLines = stepLines ?? lines;
+
+  /// componentId -> everything left of it across all its good jars (R8-U6).
+  final Map<String, double> totalLeft;
+  const CookDish(this.dish, this.lines, {this.totalLeft = const {}, List<IngredientLine>? stepLines, this.card = const ServiceCard(), this.finishes = const [], this.batches = const {}, this.atThaw, this.atThawAr, this.needs = const {}, this.needQty = const {}}) : stepLines = stepLines ?? lines;
 
   PullNeed needOf(int pullIndex) => needs[pullIndex] ?? PullNeed.fromPrep;
 
@@ -108,6 +112,7 @@ class CookRepository {
     final finishes = <ComponentFinish>[];
     final finishStepLines = <IngredientLine>[];
     final batches = <String, PrepBatch>{};
+    final totalLeft = <String, double>{};
     if (!card.isEmpty) {
       final all = stock ??
           await (db.select(db.prepBatches)
@@ -122,7 +127,10 @@ class CookRepository {
       final need = needQtyByComponent(dish);
       for (final id in ids) {
         final b = stockForPull(all, id, cookDay, needQty: need[id]);
-        if (b != null) batches[id] = b;
+        if (b != null) {
+          batches[id] = b;
+          totalLeft[id] = stockLeftFor(all, id, cookDay);
+        }
       }
       for (final ref in decodeList(dish.componentsJson, DishComponentRef.fromJson)) {
         final c = byId[ref.componentId];
@@ -149,15 +157,24 @@ class CookRepository {
         i: pullNeedFor(item: card.pull[i], dish: dish, components: mise, cookDay: cookDay, plannedOnCookDay: planned.isNotEmpty),
     };
     final thawItems = await atThawItemsForDish(db, dish, cookDay, components: mise);
-    return CookDish(dish, mergeIngredientLines(raw), stepLines: [...raw, ...finishStepLines], card: card, finishes: finishes, batches: batches,
+    return CookDish(dish, mergeIngredientLines(raw), totalLeft: totalLeft, stepLines: [...raw, ...finishStepLines], card: card, finishes: finishes, batches: batches,
         // R7-U4: a dinner that was already cooked took its share of the jars: "only 4 g left, need 25 g" is not a shortage
         needQty: planned.any((e) => e.status == 'cooked') ? const {} : needQtyByComponent(dish),
         atThaw: atThawItemsNote(thawItems), atThawAr: atThawItemsNote(thawItems, arabic: true), needs: needs);
   }
 
+  /// R8-U1: today's dinner of this dish was marked skipped or eaten out (and none is planned): finishing it asks first.
+  Future<bool> hasAwayDinner(String dishId, {DateTime? now}) async {
+    final day = dateOnly(now ?? DateTime.now());
+    final rows = await (db.select(db.planEntries)
+          ..where((t) => t.dishId.equals(dishId) & t.slot.equals('dinner') & t.day.equals(day) & t.deleted.equals(false)))
+        .get();
+    return rows.isNotEmpty && rows.every((e) => e.status == 'skipped' || e.status == 'eaten_out');
+  }
+
   /// Writes one Rating per person, appends tweak notes to the dish, marks today's plan entry cooked.
   /// Returns true when today's planned dinner (this dish) was marked cooked.
-  Future<bool> submitRatings(String dishId, Map<String, PersonVerdict> verdicts, {DateTime? now}) async {
+  Future<bool> submitRatings(String dishId, Map<String, PersonVerdict> verdicts, {DateTime? now, bool markSkipped = false}) async {
     final stamp = now ?? DateTime.now();
     final day = dateOnly(stamp);
     var marked = false;
@@ -192,19 +209,15 @@ class CookRepository {
                 t.slot.equals('dinner') &
                 t.day.equals(day) &
                 t.deleted.equals(false) &
-                t.status.isNotIn(const ['cooked', 'skipped', 'eaten_out'])))
+                t.status.isNotIn(markSkipped ? const ['cooked'] : const ['cooked', 'skipped', 'eaten_out'])))
           .get();
-      final n = await (db.update(db.planEntries)
-            ..where((t) =>
-                t.dishId.equals(dishId) &
-                t.slot.equals('dinner') &
-                t.day.equals(day) &
-                t.deleted.equals(false) &
-                t.status.isNotIn(const ['cooked', 'skipped', 'eaten_out'])))
-          .write(PlanEntriesCompanion(status: const Value('cooked'), updatedAt: Value(stamp)));
-      marked = n > 0;
-      // The prepped components of this dinner are used up (FIFO by use-by).
-      await PrepStockRepository(db).consumeForCookedEntries(todo, now: stamp); // also uses up the bag
+      // R8-U1: the one "mark cooked" path (DishStatusService): status, jars, bag and the undo record, same as Today and Plan.
+      // A dinner skipped or eaten out is left alone unless [markSkipped] (the screen asked first).
+      final svc = DishStatusService(db);
+      for (final e in todo) {
+        await svc.setStatus(e.id, 'cooked', now: stamp);
+        marked = true;
+      }
       if (todo.isEmpty) await FreezerRepository(db).markUsedForCooked(dishId, day);
       await syncDishStatus(db, dishId);
     });

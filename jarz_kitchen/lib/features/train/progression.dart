@@ -56,6 +56,10 @@ class Suggestion {
 /// Deload every 5th week (weeks are 1-based).
 bool isDeloadWeek(int week) => week >= 5 && week % 5 == 0;
 
+/// R8-U6: the "Week N is a deload" chip needs a deload week AND something logged: a programme that was never trained has
+/// nothing to ease off.
+bool showDeloadChip(int week, int loggedSessions) => isDeloadWeek(week) && loggedSessions > 0;
+
 /// Round [kg] to the nearest multiple of [step] (never below 0).
 double roundToStep(double kg, double step) {
   if (step <= 0) return kg;

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
@@ -13,6 +14,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/tap_guard.dart';
 import 'freezer_logic.dart';
+import 'freezer_repository.dart' show BagArabic, bagArabicProvider, proteinArabic;
 
 
 /// Printable label: text lines + QR code of the bag id.
@@ -27,13 +29,16 @@ class BagLabelCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     String d(DateTime x, {bool short = false}) => fmtDate(context, short ? 'd MMM' : 'EEE d MMM', x);
+    // R8-U6: in the Arabic app the label is Arabic too (name, protein, split, thaw note) when the dish has the text.
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
-      child: _card(context, d),
+      child: context.isArabic
+          ? Consumer(builder: (c, ref, _) => _card(c, d, ar: ref.watch(bagArabicProvider(bag)).value))
+          : _card(context, d),
     );
   }
 
-  Widget _card(BuildContext context, String Function(DateTime, {bool short}) d) {
+  Widget _card(BuildContext context, String Function(DateTime, {bool short}) d, {BagArabic? ar}) {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -45,11 +50,11 @@ class BagLabelCard extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(
-              bag.treatment ?? bag.label,
+              ar?.dishName ?? bag.treatment ?? bag.label,
               style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800, fontSize: 15),
             ),
-            if (bag.protein != null) Text(bag.protein!, style: const TextStyle(color: Colors.black87)),
-            if (bag.split != null) Text(bag.split!, style: const TextStyle(color: Colors.black87, fontSize: 12)),
+            if (bag.protein != null) Text((ar != null ? proteinArabic(bag.protein) : null) ?? bag.protein!, style: const TextStyle(color: Colors.black87)),
+            if (bag.split != null) Text(ar?.split ?? bag.split!, style: const TextStyle(color: Colors.black87, fontSize: 12)),
             const SizedBox(height: 4),
             if (bag.cookDay != null)
               Text(context.tr('COOK ${d(bag.cookDay!).toUpperCase()}', 'الطهي ${d(bag.cookDay!)}'),
@@ -60,7 +65,7 @@ class BagLabelCard extends StatelessWidget {
             if (bag.atThaw != null && bag.atThaw!.isNotEmpty)
               Padding(
                 padding: const EdgeInsetsDirectional.only(top: 4),
-                child: Text(context.tr('AT THAW: ${atThawBody(bag.atThaw!)}', 'عند فك التجميد: ${atThawBody(bag.atThaw!)}'),
+                child: Text(context.tr('AT THAW: ${atThawBody(bag.atThaw!)}', 'عند فك التجميد: ${atThawBody(ar?.note ?? bag.atThaw!)}'),
                     style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w700, fontSize: 12)),
               ),
           ]),

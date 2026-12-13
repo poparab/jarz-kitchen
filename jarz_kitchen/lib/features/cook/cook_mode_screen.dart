@@ -478,9 +478,27 @@ class _FinishPageState extends ConsumerState<_FinishPage> {
         if (!mounted) return;
         if (!await confirmDropDialog(context, dishTitle(context, widget.dish))) return;
       }
-      final cooked = await ref.read(cookRepositoryProvider).submitRatings(widget.dish.id, {
+      final repo = ref.read(cookRepositoryProvider);
+      var ate = false;
+      if (await repo.hasAwayDinner(widget.dish.id)) {
+        if (!mounted) return;
+        // R8-U1: the dinner was marked skipped or eaten out: finishing marks it cooked, so ask first.
+        ate = await showDialog<bool>(
+              context: context,
+              builder: (c) => AlertDialog(
+                title: Text(c.tr('Mark it as cooked?', 'نعلّمه اتطبخ؟')),
+                content: Text(c.tr('Tonight\'s dinner was marked as not cooked. Finishing marks it as cooked.', 'عشاء النهارده كان متعلّم إنه مااتطبخش. الإنهاء هيعلّمه اتطبخ.')),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.tr('Keep rating only', 'تقييم بس'))),
+                  FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(c.tr('Yes, cooked', 'أيوه، اتطبخ'))),
+                ],
+              ),
+            ) ??
+            false;
+      }
+      final cooked = await repo.submitRatings(widget.dish.id, {
         for (final e in _verdict.entries) e.key: PersonVerdict(e.value, _notes[e.key]!.text),
-      });
+      }, markSkipped: ate);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(cooked ? context.tr('Saved. Dinner marked as cooked.', 'تم الحفظ. العشاء اتحسب مطبوخ.') : context.tr('Rating saved.', 'تم حفظ التقييم.'))));

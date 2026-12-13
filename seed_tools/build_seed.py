@@ -803,6 +803,10 @@ def main():
     for d in dishes:
         if d['id'] in ('dish-lib-main-063', 'dish-lib-main-070'):
             d['proteinType'] = 'mixed'
+    # R8-U6: the three Adana kebabs are one variant group (the picker lists one, the planner never puts two in a week)
+    for d in dishes:
+        if d['id'] in ('dish-a6', 'dish-scout-adana-kebab') and 'variant:adana-kebab' not in d['tags']:
+            d['tags'] = d['tags'] + ['variant:adana-kebab']
     clean_label_notes(dishes)
     label_notes_ar.apply(dishes)
     dish_text_ar.apply(dishes)

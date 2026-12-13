@@ -7,6 +7,7 @@ import '../../core/providers.dart';
 import '../freezer/freezer_logic.dart' show ThawWarning;
 import '../freezer/freezer_repository.dart';
 import '../prep/dish_status_service.dart';
+import '../track/track_repository.dart' show saveRating;
 
 DateTime _nextDay(DateTime d) => DateTime(d.year, d.month, d.day + 1);
 
@@ -52,3 +53,14 @@ final upcomingDinnersProvider = StreamProvider.autoDispose.family<List<(String?,
       .watch()
       .map((rows) => [for (final r in rows) (r.dishId, r.day)]);
 });
+
+/// R8-U1: what rating tonight's / last night's dinner from Today does. A planned dinner that gets rated was eaten, so it is
+/// marked cooked by the same path as Cook > Finish and Plan > Cooked. A skipped or eaten-out one needs [confirmedAte]
+/// (the screen asks "you marked this as not cooked, did you eat it?"); without it nothing is written and false is returned.
+Future<bool> rateDinnerEntry(AppDatabase db, PlanEntry entry, String person, String verdict, {bool confirmedAte = false, String? note}) async {
+  final away = entry.status == 'skipped' || entry.status == 'eaten_out';
+  if (away && !confirmedAte) return false;
+  await saveRating(db, entry.dishId!, person, verdict, day: entry.day, note: note);
+  if (entry.status != 'cooked') await DishStatusService(db).setStatus(entry.id, 'cooked');
+  return true;
+}

@@ -22,6 +22,10 @@ class PrepSummary {
 
   /// Minutes from the session start to its last hands or appliance task (two people working in parallel).
   final int makespanMin;
+
+  /// R8-U6: minutes until the last PERSON is free (a task running by itself, a braise in the pressure cooker, is not counted
+  /// to its end). Saturday's "short prep" window is judged by this.
+  final int peopleSpanMin;
   final DateTime? startAt;
   final DateTime? doneBy;
 
@@ -43,6 +47,7 @@ class PrepSummary {
     this.taskCount = 0,
     this.handsMin = 0,
     this.makespanMin = 0,
+    int? peopleSpanMin,
     this.startAt,
     this.doneBy,
     this.built = false,
@@ -50,7 +55,7 @@ class PrepSummary {
     this.catchUp = false,
     this.doneCount = 0,
     this.planChanged = false,
-  });
+  }) : peopleSpanMin = peopleSpanMin ?? makespanMin;
 
   bool get isEmpty => taskCount == 0;
 
@@ -61,6 +66,7 @@ class PrepSummary {
         taskCount: taskCount,
         handsMin: handsMin,
         makespanMin: makespanMin,
+        peopleSpanMin: peopleSpanMin,
         startAt: startAt,
         doneBy: doneBy,
         built: built ?? this.built,
@@ -92,6 +98,10 @@ PrepSummary summarizeSession(List<ScheduledTask> tasks, {DateTime? start}) {
     taskCount: real.length,
     handsMin: hands,
     makespanMin: span,
+    peopleSpanMin: tasks.where((t) => !continuesAfterSession(t) && t.kind != 'passive' && !_isShopWalk(t)).fold<int>(0, (m, t) {
+      final e = t.startMin + attentionOf(t);
+      return e > m ? e : m;
+    }),
     startAt: start,
     doneBy: start?.add(Duration(minutes: span)),
     built: true,
@@ -105,7 +115,9 @@ int overrunOf(String kind, ScheduleResult r, {int? capMin}) => overrunMinOf(kind
 /// Minutes a session runs over its window (Friday, Saturday: clock; mid-week: hands-on cap).
 int overrunMinOf(String kind, PrepSummary s, {int? capMin}) {
   final window = kind == 'midweek' && capMin != null ? capMin : sessionWindowMin(kind);
-  final used = kind == 'midweek' ? s.handsMin : s.makespanMin;
+  // Friday: the clock window. Mid-week: hands-on minutes. Saturday (R8-U6): until the last person is free, so a braise
+  // that cooks by itself does not count as prep time.
+  final used = kind == 'midweek' ? s.handsMin : (kind == 'saturday' ? s.peopleSpanMin : s.makespanMin);
   return used > window ? used - window : 0;
 }
 

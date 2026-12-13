@@ -228,7 +228,8 @@ void main() {
       await pumpScreen(t, db, const TodayScreen(), at: DateTime(2026, 12, 16, 12), size: const Size(420, 1800));
       await settleAll(t);
       expect(find.byKey(const Key('dinner-bag-conflict')), findsOneWidget);
-      expect(find.textContaining('only good until Mon, dinner is Wed'), findsOneWidget);
+      // R8-U5: the dinner card says it with the one shared bag-status line
+      expect(find.textContaining('Use by Mon · dinner Wed: cook earlier or discard'), findsOneWidget);
       await unmountAll(t);
     });
   });

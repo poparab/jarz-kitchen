@@ -5,11 +5,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/db/database.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/media/media.dart';
+import '../../core/models/models.dart' show decodeStrings;
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/tap_guard.dart';
 import '../library/library_repository.dart';
 import '../library/library_widgets.dart';
 import 'rules/household_rules.dart';
+
+/// R8-U6: one row per dish name and per variant group ("Beef pho" listed as a dinner and as a soup, three Adana kebabs):
+/// [ordered] is best first, so the first of each group stays.
+List<Dish> dedupeForPicker(List<Dish> ordered) {
+  final seen = <String>{};
+  final out = <Dish>[];
+  for (final d in ordered) {
+    final keys = ['name:${d.name.toLowerCase().trim()}', for (final t in decodeStrings(d.tagsJson)) if (t.startsWith('variant:')) t];
+    if (keys.any(seen.contains)) continue;
+    seen.addAll(keys);
+    out.add(d);
+  }
+  return out;
+}
 
 Set<String> mealTypesForSlot(String slot) => switch (slot) {
       'breakfast' => {'breakfast'},
@@ -63,12 +78,14 @@ class _PickerState extends ConsumerState<_Picker> {
     final comps = ref.watch(componentMapProvider);
     final types = mealTypesForSlot(widget.slot);
     final s = q.trim().toLowerCase();
-    final shown = dishes.where((d) {
+    final ranked = dishes.where((d) {
       if (!types.contains(d.mealType) || d.status == 'drop') return false;
       if (protein != null && d.proteinType != protein) return false;
       return s.isEmpty || '${d.name} ${d.nameAr ?? ''} ${d.tradition ?? ''}'.toLowerCase().contains(s);
     }).toList()
       ..sort((a, b) => (ratings[b.id] ?? 0).compareTo(ratings[a.id] ?? 0) != 0 ? (ratings[b.id] ?? 0).compareTo(ratings[a.id] ?? 0) : a.name.compareTo(b.name));
+
+    final shown = dedupeForPicker(ranked);
 
     // R4-U6: the entry being replaced is left out by calendar day, and so is any other row of that slot on the
     // same day, so the dish already in the slot is not counted next to its own replacement ("planned 2 times")

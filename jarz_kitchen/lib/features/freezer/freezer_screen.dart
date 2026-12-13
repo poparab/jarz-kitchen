@@ -219,8 +219,7 @@ String expiryChipText(BuildContext context, Expiry e, DateTime useBy, {DateTime?
   final d = fmtDate(context, 'EEE d MMM', useBy);
   // R7-B2: a use-by before the dinner is a conflict, never "For Wed dinner": both dates, and what to do
   if (forDinner != null && dateOnly(useBy).isBefore(dateOnly(forDinner))) {
-    final by = fmtDate(context, 'EEE', useBy), f = fmtDate(context, 'EEE', forDinner);
-    return context.tr('Use by $by · dinner $f: cook earlier or discard', 'يُستخدم قبل $by · العشاء $f: اطبخه بدري أو ارميه');
+    return bagConflictText(useBy, forDinner, arabic: context.isArabic);
   }
   switch (e) {
     case Expiry.ok:

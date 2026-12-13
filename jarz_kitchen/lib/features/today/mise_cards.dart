@@ -12,12 +12,13 @@ import '../../core/theme/app_theme.dart';
 import '../planner/rules/breakfast_rules.dart';
 import '../../core/clock.dart';
 import '../../core/l10n/fmt.dart';
+import '../library/library_repository.dart' show componentsProvider;
 import '../prep/at_thaw.dart' show AtThawItem, atThawItemsProvider;
 import '../freezer/freezer_logic.dart' show hasBagFor;
 import '../freezer/freezer_repository.dart' show freezerBagsProvider;
 import '../prep/prep_constants.dart';
 import '../prep/prep_list.dart' show FitNote;
-import '../prep/prep_repository.dart';
+import '../prep/prep_repository.dart' hide upcomingDinnersProvider;
 import '../prep/prep_summary.dart';
 import '../prep/prep_stock.dart';
 import '../track/track_repository.dart';
@@ -32,7 +33,20 @@ class UseFirstCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final all = ref.watch(prepBatchesProvider).value ?? const <PrepBatch>[];
-    final due = useFirstBatches(all, ref.watch(clockProvider));
+    final now = ref.watch(clockProvider);
+    // R8-U6: a marinade or rub jar that no planned dinner uses any more (its dish left the plan) is not "use first".
+    final upcoming = ref.watch(upcomingDinnersProvider(dateOnly(now))).value;
+    final dishMap = ref.watch(dishesByIdProvider).value ?? const <String, Dish>{};
+    final comps = ref.watch(componentsProvider).value ?? const <Component>[];
+    final wanted = <String>{
+      for (final e in upcoming ?? const <(String?, DateTime)>[])
+        for (final r in decodeList(dishMap[e.$1]?.componentsJson ?? '[]', DishComponentRef.fromJson)) r.componentId,
+    };
+    final roleOf = {for (final c in comps) c.id: c.role};
+    final due = [
+      for (final b in useFirstBatches(all, now))
+        if (upcoming == null || wanted.contains(b.componentId) || !const {'marinade', 'rub'}.contains(roleOf[b.componentId])) b
+    ];
     final cn = ref.watch(componentNamesProvider);
     String nm(PrepBatch b) => jarName(b, cn.en, cn.ar, context.isArabic);
     if (due.isEmpty) return const SizedBox.shrink();

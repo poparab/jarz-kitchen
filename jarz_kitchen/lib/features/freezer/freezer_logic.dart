@@ -281,6 +281,19 @@ bool bagUseByBeforeDinner(FreezerBag b) {
   return _d(b.useBy!).isBefore(_d(b.cookDay!));
 }
 
+/// R8-U5: THE red line for a bag that expires before its dinner. The Fridge chip, the dinner card and "Tomorrow's bag"
+/// all say it with this one function ("Use by Mon · dinner Tue: cook earlier or discard"), so none of them can say
+/// "cook it tomorrow" while another says "discard".
+String bagConflictText(DateTime useBy, DateTime dinner, {bool arabic = false}) {
+  String day(DateTime d) => DateFormat('EEE', arabic ? 'ar' : 'en_US').format(d);
+  final by = day(useBy), f = day(dinner);
+  return arabic ? 'يُستخدم قبل $by · العشاء $f: اطبخه بدري أو ارميه' : 'Use by $by · dinner $f: cook earlier or discard';
+}
+
+/// The conflict line of [b], or null when its use-by is fine for its dinner (see [bagUseByBeforeDinner]).
+String? bagConflictLine(FreezerBag b, {bool arabic = false}) =>
+    bagUseByBeforeDinner(b) ? bagConflictText(b.useBy!, b.cookDay!, arabic: arabic) : null;
+
 /// Message for the manual bag edit, null when the values are fine (R7-B2): a fridge bag must keep until its cook day.
 String? bagEditError({required String location, required DateTime? cookDay, required DateTime? useBy, bool arabic = false}) {
   if (location != 'fridge' || cookDay == null || useBy == null) return null;
@@ -551,13 +564,27 @@ List<BagFix> planBagFixes(
 /// What Today says about tomorrow's protein when no frozen bag is due to be moved: it is already in the fridge
 /// (a Friday/Saturday/Sunday dinner packed or marinated in the fridge), or tomorrow is shopping day and the
 /// protein is bought fresh. Null = nothing is prepared for it ("no frozen bag: buy fresh" is then true).
-String? tomorrowProteinNote(DateTime tomorrow, Iterable<FreezerBag> bags, Set<String> dishIds, {bool arabic = false}) {
+List<FreezerBag> _fridgeBagsFor(DateTime tomorrow, Iterable<FreezerBag> bags, Set<String> dishIds) {
   final d = _d(tomorrow);
-  final inFridge = [
+  return [
     for (final b in bags)
       if (!b.deleted && bagIsActive(b) && b.dishId != null && dishIds.contains(b.dishId) && (b.location == 'fridge' || b.status == 'thawing') && (b.cookDay == null || _d(b.cookDay!) == d)) b
   ];
+}
+
+/// R8-U5: tomorrow's bag in the fridge expires before tomorrow's dinner (the note is then the red conflict line).
+bool tomorrowBagConflict(DateTime tomorrow, Iterable<FreezerBag> bags, Set<String> dishIds) =>
+    _fridgeBagsFor(tomorrow, bags, dishIds).any(bagUseByBeforeDinner);
+
+String? tomorrowProteinNote(DateTime tomorrow, Iterable<FreezerBag> bags, Set<String> dishIds, {bool arabic = false}) {
+  final d = _d(tomorrow);
+  final inFridge = _fridgeBagsFor(tomorrow, bags, dishIds);
   if (inFridge.isNotEmpty) {
+    // R8-U5: a bag that expires before tomorrow's dinner never gets "Cook it tomorrow": the red conflict line instead.
+    final bad = [for (final b in inFridge) if (bagUseByBeforeDinner(b)) b];
+    if (bad.isNotEmpty) {
+      return bad.map((b) => '${b.treatment ?? b.label}: ${bagConflictLine(b, arabic: arabic)}').toSet().join('\n');
+    }
     final names = inFridge.map((b) => b.treatment ?? b.label).toSet().join(arabic ? '، ' : ', ');
     return arabic ? 'جاهز في التلاجة: $names. اطبخه بكرة.' : 'Already in the fridge: $names. Cook it tomorrow.';
   }

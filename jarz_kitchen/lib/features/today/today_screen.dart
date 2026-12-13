@@ -1,7 +1,7 @@
 // Today: the home screen. One glance = what to cook, what to move, what to log.
 import '../../core/l10n/person_names.dart' show personLabelById;
 import '../../core/widgets/snack_on_navigation.dart' show showUndoSnackBar;
-import '../freezer/freezer_logic.dart' show atThawBody, bagExpiredOutsideFreezer, bagUseByBeforeDinner, bagsToDeal, rawSeafoodAction, RawSeafoodAction, tomorrowProteinNote;
+import '../freezer/freezer_logic.dart' show atThawBody, bagConflictText, bagExpiredOutsideFreezer, bagUseByBeforeDinner, bagsToDeal, rawSeafoodAction, RawSeafoodAction, tomorrowBagConflict, tomorrowProteinNote;
 import '../freezer/freezer_repository.dart' show bagArabicProvider, freezerBagsProvider, freezerRepoProvider;
 import '../freezer/thaw_move.dart' show moveBagToFridge;
 import 'package:flutter/material.dart';
@@ -282,9 +282,7 @@ class _DinnerEntryCard extends ConsumerWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  context.tr(
-                      'Its bag is only good until ${fmtDate(context, 'EEE', conflictBag.useBy!)}, dinner is ${fmtDate(context, 'EEE', e.day)}: cook it earlier or discard it.',
-                      'الكيس صالح لحد ${fmtDate(context, 'EEE', conflictBag.useBy!)} بس، والعشاء ${fmtDate(context, 'EEE', e.day)}: اطبخه بدري أو ارميه.'),
+                  bagConflictText(conflictBag.useBy!, e.day, arabic: context.isArabic),
                   key: const Key('dinner-bag-conflict'),
                   style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.chili),
                 ),
@@ -338,6 +336,21 @@ final _statusGuard = OnceGuard();
 
 // ------------------------------------------------------------------ rate
 
+/// R8-U1: the dinner was marked skipped or eaten out: rating it means it was eaten at home, so ask first.
+Future<bool> _confirmAte(BuildContext context, String dishName) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(c.tr('Did you eat it?', 'أكلتوه؟')),
+        content: Text(c.tr('$dishName was marked as not cooked. Rating it marks it as cooked.', '$dishName كان متعلّم إنه مااتطبخش. التقييم هيعلّمه اتطبخ.')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.tr('Cancel', 'إلغاء'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(c.tr('Yes, we ate it', 'أيوه، أكلناه'))),
+        ],
+      ),
+    ) ??
+    false;
+
 /// Marks last night's dinner cooked or skipped, and rates; one at a time per tap.
 final _rateGuard = OnceGuard();
 
@@ -377,9 +390,12 @@ class _RateCard extends ConsumerWidget {
     // Before cooking, tonight's own rating stays hidden (Cook is the primary action), but last night's
     // "Did you cook it?" / rating stays visible until it is answered (R2-C10).
     final lastKind = l == null ? LastNightKind.none : lastNightKind(l.status);
+    // R8-U1: last night's dinner that nobody marked asks "Did you cook it?" first, rated or not.
+    final askFirst = l != null && lastKind == LastNightKind.askCooked ? l : null;
     final candidates = <PlanEntry>[if (tonightReady) t, if (l != null && lastKind != LastNightKind.none) l];
     final ratedAt = [for (final c in candidates) ratedBy(c, person)?.updatedAt];
-    final targetIdx = firstUnratedIndex(ratedAt);
+    final askIdx = askFirst == null ? null : candidates.indexOf(askFirst);
+    final targetIdx = askIdx != null && askIdx >= 0 ? askIdx : firstUnratedIndex(ratedAt);
     final partner = partnerOf(person);
     if (targetIdx == null) {
       if (candidates.isEmpty) return const SizedBox.shrink();
@@ -468,7 +484,11 @@ class _RateCard extends ConsumerWidget {
                       if (!context.mounted) return;
                       if (!await confirmDropDialog(context, dishName)) return;
                     }
-                    await saveRating(db, entry.dishId!, person, v, day: entry.day);
+                    if (!await rateDinnerEntry(db, entry, person, v)) {
+                      if (!context.mounted) return;
+                      if (!await _confirmAte(context, dishName)) return;
+                      await rateDinnerEntry(db, entry, person, v, confirmedAte: true);
+                    }
                   }),
                   child: Text(verdictLabelOf(context, v), style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
@@ -550,15 +570,27 @@ class _MoveBagCard extends ConsumerWidget {
     if (bags.isEmpty) {
       // Say it once, and only when there is a dinner tomorrow that would have wanted a bag.
       final dinners = (ref.watch(planDayProvider(tomorrow)).value ?? const <PlanEntry>[]).where((e) => e.slot == 'dinner' && e.dishId != null && e.status == 'planned');
-      if (dinners.isEmpty) return const SizedBox.shrink();
+      if (dinners.isEmpty) {
+        // R8-U6: tomorrow is shopping day and next week is not planned yet: still say so
+        if (tomorrow.weekday != DateTime.friday) return const SizedBox.shrink();
+        return SectionCard(
+          title: context.tr('Tomorrow is shopping day', 'بكرة يوم الشراء'),
+          icon: Icons.shopping_basket_outlined,
+          child: Text(context.tr('The protein is bought and prepped fresh. Plan next week in Plan.', 'البروتين بيتشترى ويتجهّز طازة. خطّط الأسبوع الجاي من الخطة.')),
+        );
+      }
       // Fridge-marinated or Friday-bought protein is not "nothing in the freezer" (R2-U3/U4).
-      final note = tomorrowProteinNote(tomorrow, ref.watch(freezerBagsProvider).value ?? const <FreezerBag>[], {for (final e in dinners) e.dishId!}, arabic: context.isArabic);
+      final bagsNow = ref.watch(freezerBagsProvider).value ?? const <FreezerBag>[];
+      final dishIdsTomorrow = {for (final e in dinners) e.dishId!};
+      final note = tomorrowProteinNote(tomorrow, bagsNow, dishIdsTomorrow, arabic: context.isArabic);
       // R7-U4: a dinner whose base / sauce is made in a prep session has nothing to thaw and nothing to buy fresh
       final dishMap = ref.watch(dishesByIdProvider).value ?? const <String, Dish>{};
       final madeInPrep = dinners.any((e) => decodeList(dishMap[e.dishId]?.componentsJson ?? '[]', DishComponentRef.fromJson).isNotEmpty);
+      final conflict = tomorrowBagConflict(tomorrow, bagsNow, dishIdsTomorrow);
       return SectionCard(
         title: context.tr('Tomorrow\'s bag', 'كيس بُكرة'),
         icon: Icons.ac_unit,
+        accent: conflict ? AppColors.chili : null,
         child: Text(note ??
             (madeInPrep
                 ? context.tr('Nothing to thaw: its base is made in a prep session (see Prep).', 'مفيش حاجة تتفك: الأساس بيتعمل في جلسة تحضير (شوف التحضير).')

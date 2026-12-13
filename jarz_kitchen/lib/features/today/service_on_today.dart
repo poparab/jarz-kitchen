@@ -24,7 +24,7 @@ import '../cook/cook_repository.dart' show needQtyByComponent;
 import '../cook/from_fridge.dart';
 import '../cook/service_widgets.dart';
 import '../planner/rules/breakfast_rules.dart' show isHimOnly;
-import '../prep/prep_stock.dart' show prepBatchesProvider, stockForPull;
+import '../prep/prep_stock.dart' show prepBatchesProvider, stockForPull, stockLeftFor;
 import '../track/track_repository.dart' show dayKey, settingProvider;
 import '../track/track_widgets.dart' show dishTitle;
 
@@ -109,7 +109,7 @@ class DinnerServiceSection extends ConsumerWidget {
             final id = item.componentId;
             final need = pullNeedFor(item: item, dish: dish, components: components, cookDay: day, plannedOnCookDay: true);
             if (need == PullNeed.inBag) return const SizedBox.shrink(); // the marinade is on the protein already (R3-U9)
-            final line = pullStockLine(context, item, id == null ? null : stockForPull(stock, id, day, needQty: needQty[id]), need: need, needQty: id == null ? null : needQty[id]);
+            final line = pullStockLine(context, item, id == null ? null : stockForPull(stock, id, day, needQty: needQty[id]), need: need, needQty: id == null ? null : needQty[id], totalLeft: id == null ? null : stockLeftFor(stock, id, day));
             return PullTile(
               text: serviceText(context, item.text, item.textAr),
               done: ticks.contains(i),

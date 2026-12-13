@@ -14,20 +14,21 @@ class DishStatusService {
   final AppDatabase db;
   DishStatusService(this.db);
 
-  Future<void> setStatus(String entryId, String status) async {
-    final changed = await stockQueue.run(() => _setStatusNow(entryId, status));
+  /// [now] is the moment jars are checked against (tests; the dinner's own day by default).
+  Future<void> setStatus(String entryId, String status, {DateTime? now}) async {
+    final changed = await stockQueue.run(() => _setStatusNow(entryId, status, now));
     // A dinner skipped or eaten out leaves its bag behind: re-link or free it, re-plan the thaw reminders.
     if (changed && (status == 'skipped' || status == 'eaten_out' || status == 'planned')) await syncBagsWithPlan(db);
   }
 
-  Future<bool> _setStatusNow(String entryId, String status) => db.transaction(() async {
+  Future<bool> _setStatusNow(String entryId, String status, DateTime? now) => db.transaction(() async {
         final before = await (db.select(db.planEntries)..where((t) => t.id.equals(entryId))).getSingleOrNull();
         if (before == null || before.status == status) return false;
         await (db.update(db.planEntries)..where((t) => t.id.equals(entryId)))
             .write(PlanEntriesCompanion(status: Value(status), updatedAt: Value(DateTime.now())));
         final stock = PrepStockRepository(db);
         if (status == 'cooked') {
-          await stock.consumeForEntryNow(before);
+          await stock.consumeForEntryNow(before, now: now);
         } else if (before.status == 'cooked') {
           await stock.restoreForEntryNow(before);
         }

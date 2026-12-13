@@ -127,6 +127,9 @@ NOTES = {
 }
 
 
+from library_bag_ar import SPLIT as LIB_SPLIT
+
+
 def apply(dishes):
     for d in dishes:
         t = TEXT.get(d['id'])
@@ -135,6 +138,9 @@ def apply(dishes):
         else:
             d.pop('summaryAr', None)
             d.pop('splitNoteAr', None)
+            # R8-U6: a library dish swapped into the plan gets a bag: its split note is Arabic too
+            if d.get('splitNote') in LIB_SPLIT:
+                d['splitNoteAr'] = LIB_SPLIT[d['splitNote']]
         d.pop('carbSideAr', None)
         for l in d.get('ingredients') or []:
             l.pop('noteAr', None)

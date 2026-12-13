@@ -391,7 +391,7 @@ class _TodayCard extends StatelessWidget {
               Expanded(child: Text(p.name, style: t.titleMedium)),
               TextButton(onPressed: onPickProgram, child: Text(context.tr('Change', 'غيّر'))),
             ]),
-            if (isDeloadWeek(week))
+            if (showDeloadChip(week, sessions.length)) // R8-U6: no "deload" before anything was logged
               Padding(
                 padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s),
                 child: Chip(avatar: const Icon(Icons.self_improvement, size: 18), label: Text(context.tr('Week $week is a deload: 40% lighter, same reps', 'أسبوع $week تخفيف: أخف بـ 40% بنفس العدّات'))),

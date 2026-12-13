@@ -75,11 +75,30 @@ bool continuesAfterSession(ScheduledTask t) => t.after || (t.kind == 'passive' &
 int sessionLengthMin(Iterable<ScheduledTask> tasks) =>
     tasks.where((e) => !continuesAfterSession(e)).fold<int>(0, (m, e) => e.endMin > m ? e.endMin : m);
 
+/// R8-U6: minutes a long appliance step runs by itself, read from its title ("pressure 50 min + 15 natural release",
+/// "bake 45 min"). A braise whose title also says "sear" is mostly the pressure cooker working, not a person.
+final _unattended = [
+  RegExp(r'(?:pressure|slow[- ]?cook(?:er)?|braise|bake|roast|oven)\w*\s*(?:for\s*)?(\d+)\s*(h|hr|min)'),
+  RegExp(r'(\d+)\s*(?:(h|hr|min)\w*\s*)?(?:of\s*)?(?:natural release|in the oven|slow[- ]?cook)'),
+];
+int _unattendedMinutes(String lower) {
+  var sum = 0;
+  for (final rx in _unattended) {
+    for (final m in rx.allMatches(lower)) {
+      final n = int.parse(m.group(1)!);
+      sum += (m.group(2) == null || m.group(2) == 'min') ? n : n * 60;
+    }
+  }
+  return sum;
+}
+
 /// Minutes a person is needed for an appliance task (oven/burner).
 int attentionMinutes(String kind, String title, int minutes, {int base = 5}) {
   if (kind == 'hands') return minutes;
   if (kind == 'passive') return 0;
   final t = title.toLowerCase();
+  final away = _unattendedMinutes(t);
+  if (away >= 20 && away < minutes) return (minutes - away) < base ? base : minutes - away;
   if (_attentionWords.any(t.contains)) return minutes;
   return minutes < base ? minutes : base;
 }

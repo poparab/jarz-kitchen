@@ -366,7 +366,10 @@ Future<Map<String, String>> thawNightNotes(AppDatabase db, Iterable<FreezerBag> 
 /// stored text is shown as it is.
 class BagArabic {
   final String? title, note;
-  const BagArabic(this.title, this.note);
+
+  /// The dish's Arabic name alone, and its Arabic split note (R8-U6: library dishes too); null without one.
+  final String? dishName, split;
+  const BagArabic(this.title, this.note, {this.dishName, this.split});
 }
 
 const _proteinAr = {
@@ -405,5 +408,9 @@ final bagArabicProvider = FutureProvider.autoDispose.family<BagArabic, FreezerBa
     final fz = FreezerInfo.parse(dish.freezerJson);
     if ((fz.labelNoteAr ?? '').isNotEmpty && fz.labelNote != null && bag.atThaw!.startsWith(fz.labelNote!.split(' · ').first)) note = fz.labelNoteAr;
   }
-  return BagArabic(title, note);
+  // The split note on the bag is the dish's own split note: its Arabic version is on the service card
+  final svc = ServiceCard.parse(dish.serviceJson);
+  final split = (bag.split == null || bag.split == dish.splitNote) && (svc.splitNoteAr ?? '').isNotEmpty ? svc.splitNoteAr : null;
+  final nm = (dish.nameAr ?? '').trim();
+  return BagArabic(title, note, dishName: nm.isEmpty ? null : nm, split: split);
 });

@@ -777,7 +777,7 @@ class _Review extends ConsumerWidget {
     final ctx = s.ctx!;
     final ing = ref.read(ingredientMapProvider);
     final comps = ref.read(componentMapProvider);
-    final fix = planProteinFixAvoiding(
+    final fix = clearingProteinFix(
       avoid: ctx.input.lastWeekIds,
       day: i.day!,
       personId: i.personId!,

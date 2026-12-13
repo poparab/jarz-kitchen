@@ -86,7 +86,8 @@ const rules = <String, (String, String)>{
   'midweek_overrun_unnamed': ('P2', 'Mid-week overruns its 2 h cap and names no job to move'),
   'saturday_empty_today_claims_hour': ('P2', 'The summary Today reads for Saturday disagrees with the saved session (empty vs routine jobs)'),
   'midweek_minutes_mismatch': ('P2', 'The summary Today reads for mid-week differs from the saved timeline, or goes stale after a plan edit without the rebuild flag'),
-  'job_in_exactly_one_session_after_rebuild': ('P2', 'After a plan edit and a rebuild of one session, a scheduled job is in no saved session, or in two (R5-U1)'),
+  'job_in_exactly_one_session_after_rebuild': ('P2', 'After a plan edit and a rebuild of one session, a scheduled job is in no saved session, or in two (R5-U1); and after a rebuild once the Friday session is over, every unticked job is in a session that is still live, none stays in the past one (R8-U3)'),
+  'job_for_past_or_cooked_dinner': ('P2', 'A prep job (dish task, bag or jar) is offered on the live path for a dinner that is already cooked, skipped, eaten out or in the past (R8-U2)'),
   'plan_edit_orphan_bag': ('P1', 'After a plan edit (swap, skip, move) a live bag or a thaw reminder points at a dinner that is gone'),
   'catchup_reoffers_done': ('P1', 'The catch-up session offers a job that was already ticked, or ticking it makes a second jar'),
   'buffer_not_consumed': ('P2', 'Cooking an emergency-buffer dinner does not use the buffer bag up'),
@@ -184,8 +185,8 @@ class FitOnceRepo extends PrepRepository {
   FitOnceRepo(super.db, {super.clock});
   final _cache = <String, PrepList>{};
   @override
-  Future<PrepList> computePrepList(DateTime weekStart, {bool ignoreOwnWeekBatches = true}) async =>
-      _cache[weekStart.toString()] ??= await super.computePrepList(weekStart, ignoreOwnWeekBatches: false);
+  Future<PrepList> computePrepList(DateTime weekStart, {bool ignoreOwnWeekBatches = true, DateTime? today}) async =>
+      _cache['$weekStart|$today'] ??= await super.computePrepList(weekStart, ignoreOwnWeekBatches: false, today: today);
 }
 
 final phaseMs = <String, int>{};
@@ -1261,6 +1262,7 @@ Future<List<String>> _orphans() async {
 }
 
 var _rebuildChecked = 0;
+var _r8Checked = 0; // R8-U2/U3 blocks run on every twelfth of the rebuild-checked weeks (the whole run has a 12 minute limit)
 
 Future<void> _checkLivePaths(String w, WeekCase wc) async {
   final mdIdx = wc.midweekWeekday;
@@ -1298,8 +1300,9 @@ Future<void> _checkLivePaths(String w, WeekCase wc) async {
   final dinnerDish = planned.where((p) => p.isDinner && p.componentIds.isNotEmpty && isAssembly(dishes[p.dishId]!)).firstOrNull;
   if (dinnerDish != null) {
     await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(id: newId(), day: dayOf(5), slot: 'lunch', dishId: Value(dinnerDish.dishId)));
-    final list = await repo.computePrepList(friday);
     final now = dayOf(2);
+    // R8-U2: on Sunday the dinners before Sunday are over: the need is the one of the dinners still ahead
+    final list = await repo.computePrepList(friday, today: now);
     final eff = effectiveNextKind(friday, mi, now)!;
     final live = await repo.liveSession(friday, eff, now: now);
     final jars = await (db.select(db.prepBatches)..where((t) => t.deleted.equals(false) & t.status.equals('active'))).get();
@@ -1472,6 +1475,64 @@ Future<void> _checkLivePaths(String w, WeekCase wc) async {
       if (e.value.length > 1) fail('job_in_exactly_one_session_after_rebuild', w, '${e.key} is listed in ${e.value.join(' and ')}');
       if (!expectedD.contains(e.key) && !e.key.contains('~frozen') && !e.key.endsWith(topUpSuffix)) {
         fail('job_in_exactly_one_session_after_rebuild', w, '${e.key} stays in ${e.value.join(', ')} but the plan no longer has it');
+      }
+    }
+  }
+  if ((_r8Checked++) % 12 != 0) return;
+  // ---- E. R8-U3: the Friday session was fully ticked, the plan changes at 21:30 and Friday is rebuilt: its unticked jobs are in a LIVE session
+  if (freshD.length >= 4 && nights.length >= 5) {
+    final fridayRow = (await repoD.sessionFor(friday, 'friday'))!;
+    for (final t in decodeList(fridayRow.timelineJson, ScheduledTask.fromJson)) {
+      await repoD.setDone(fridayRow, t.key, true);
+    }
+    await PlanRepository(db).setSlot(dayOf(nights[4]), 'dinner', freshD[3].id);
+    final night = DateTime(friday.year, friday.month, friday.day, 21, 30);
+    await repoD.buildAndSave(weekStart: friday, kind: 'friday', reminders: false, now: night);
+    final rowsE = {for (final k in sessionKinds) k: await repoD.sessionFor(sessionDayOf(friday, k, mi), k)};
+    final fr = rowsE['friday']!;
+    final doneE = decodeDone(fr.doneJson);
+    for (final t in decodeList(fr.timelineJson, ScheduledTask.fromJson)) {
+      if (!(doneE[t.key] ?? false)) fail('job_in_exactly_one_session_after_rebuild', w, '${t.key} (${t.title}) is unticked in the Friday session after Friday night (a past session)');
+    }
+    final listE = await repoD.computePrepList(friday, today: prepToday(night, friday, mi));
+    final whereE = <String, List<String>>{};
+    final tooMuchE = <String>{};
+    for (final k in sessionKinds) {
+      final row = rowsE[k];
+      if (row == null) continue;
+      for (final t in decodeList(row.timelineJson, ScheduledTask.fromJson)) {
+        if (batchKeyOfTask(t.key) != null) (whereE[t.key] ??= []).add(k);
+      }
+      if (k != 'friday') {
+        final snap = MiseSnapshot.decode(await getSetting(db, miseSettingKey(row.id)));
+        tooMuchE.addAll(snap.tooMuch.map((n) => n.name));
+        tooMuchE.addAll(snap.moved.map((n) => n.name));
+      }
+    }
+    for (final b in listE.batches) {
+      if (b.atThaw || (doneE[b.taskKey] ?? false)) continue;
+      if (b.frozen && listE.batches.any((o) => !o.frozen && o.componentId == b.componentId && o.session == b.session)) continue;
+      final in_ = whereE[b.taskKey] ?? const <String>[];
+      final live = in_.where((k) => k != 'friday').toList();
+      if (live.length == 1 && !in_.contains('friday')) continue;
+      if (in_.isEmpty && tooMuchE.any((n) => b.name.contains(n) || n.contains(b.name))) continue; // named as "too much for the session", not lost
+      fail('job_in_exactly_one_session_after_rebuild', w, '${b.name} (${b.session}) is in ${in_.isEmpty ? 'no session' : in_.join(' and ')} after Friday night, not in exactly one live session');
+    }
+  }
+  // ---- F. R8-U2: on the mid-week day, with Sunday cooked and Friday/Saturday past, no job is offered for a dinner that is over
+  {
+    final midDay = sessionDayOf(friday, 'midweek', mi);
+    final nowF = DateTime(midDay.year, midDay.month, midDay.day, 12);
+    final all = await (db.select(db.planEntries)..where((e) => e.deleted.equals(false))).get();
+    final dinnersF = all.where((e) => e.slot == 'dinner' && e.dishId != null && e.day.isBefore(midDay)).toList()..sort((a, b) => a.day.compareTo(b.day));
+    if (dinnersF.isNotEmpty) await DishStatusService(db).setStatus(dinnersF.last.id, 'cooked');
+    final entriesF = await (db.select(db.planEntries)..where((e) => e.deleted.equals(false))).get();
+    final aheadF = {for (final e in entriesF) if (e.dishId != null && e.status == 'planned' && !dateOnly(e.day).isBefore(midDay)) e.dishId!};
+    final goneF = {for (final e in entriesF) if (e.dishId != null && !aheadF.contains(e.dishId)) e.dishId!};
+    if (goneF.isNotEmpty) {
+      final live = await repoD.liveSession(friday, 'midweek', now: nowF);
+      for (final t in live.result.tasks) {
+        if (goneF.contains(t.dishId)) fail('job_for_past_or_cooked_dinner', w, '${t.title} [${t.key}] is offered on $midDay for a dinner that is over');
       }
     }
   }

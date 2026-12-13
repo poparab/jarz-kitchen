@@ -62,10 +62,11 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
   /// The week and session shown: the week asked for (arrows, route) first, else the planning week; the
   /// session is the next one that is not past (Friday, Saturday, mid-week, then next Friday).
   ({DateTime week, String kind}) _resolve() {
-    final today = ref.read(todayProvider);
     final mi = ref.read(midweekIndexProvider);
     final explicit = _weekPick ?? (widget.weekFriday == null ? null : prepWeekStart(widget.weekFriday!));
-    var week = explicit ?? planningWeekStart(today);
+    var week = explicit ?? planningWeekStart(ref.read(todayProvider));
+    // R8-U3: Friday night the Friday session is over: the screen opens on the next one.
+    final today = prepToday(ref.read(clockProvider), week, mi);
     if (_kindPick != null) return (week: week, kind: _kindPick!);
     var kind = nextSessionKind(week, mi, today);
     // Every session past but dinners still ahead this week: the late catch-up session (R2-M5).
@@ -119,7 +120,7 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
         }
         return;
       }
-      final built = await ref.read(prepRepoProvider).buildAndSave(weekStart: _weekStart, kind: _kind, startAt: startAt, now: ref.read(clockProvider));
+      final built = await ref.read(prepRepoProvider).buildAndSave(weekStart: _weekStart, kind: _kind, startAt: startAt, now: ref.read(clockProvider), pullCarrier: true);
       if (!mounted) return;
       final real = built.result.tasks.where((t) => t.dishId != 'session' || !t.key.startsWith('session:shop')).length;
       if (real == 0) {

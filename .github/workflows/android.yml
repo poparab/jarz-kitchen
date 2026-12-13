@@ -21,7 +21,43 @@ permissions:
   contents: read
 
 jobs:
+  test:
+    name: Test (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: true
+      matrix:
+        part: [simulation, rest]
+    defaults:
+      run:
+        working-directory: jarz_kitchen
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.6'
+          channel: stable
+          cache: true
+
+      - name: Pub get
+        run: flutter pub get
+
+      - name: Analyze
+        if: matrix.part == 'rest'
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: |
+          if [ "${{ matrix.part }}" = simulation ]; then
+            flutter test --timeout 45m test/audit
+          else
+            flutter test $(ls -d test/*/ | grep -v '^test/audit/$')
+          fi
+
   build:
+    needs: test
     name: Build APK and distribute
     runs-on: ubuntu-latest
     timeout-minutes: 75
@@ -48,12 +84,6 @@ jobs:
       - name: Pub get
         run: flutter pub get
 
-      - name: Analyze
-        run: flutter analyze --no-fatal-infos
-
-      - name: Test
-        timeout-minutes: 40
-        run: flutter test
 
       - name: Decode release signing key
         if: env.HAS_KEYSTORE == 'true'

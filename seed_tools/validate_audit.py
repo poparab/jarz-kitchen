@@ -769,6 +769,19 @@ def rule_dish_text_ar(ctx, err):
             err('dish %s: safety.note has no Arabic version (noteAr)' % d['id'])
 
 
+def rule_library_bag_ar(ctx, err):
+    """R8-U6: a library dish (not active yet) swapped into the plan gets a bag: its split note has an Arabic version without
+    English words (its freezer note is covered by rule_label_note_ar once it is in label_notes_ar.EXACT)."""
+    for d in ctx['dishes']:
+        if d.get('status') == 'active' or not (d.get('splitNote') or '').strip():
+            continue
+        v = d.get('splitNoteAr') or ''
+        if not _has_ar(v):
+            err('dish %s: library split note %r has no Arabic version (splitNoteAr)' % (d['id'], d['splitNote']))
+        elif re.search(r'[A-Za-z]{2,}', v):
+            err('dish %s: splitNoteAr has English words: %r' % (d['id'], v))
+
+
 def rule_arabic_dish_spelling(ctx, err):
     """One Arabic spelling per dish name and no Persian letters (ک ی) in Arabic names (R4-U5)."""
     names = {}
@@ -789,7 +802,7 @@ RULES = [rule_acid_freezer, rule_protein_qty, rule_keep_days, rule_substitutions
          rule_whole_cut, rule_breakfast_light, rule_arabic_text, rule_step_order, rule_passive_min, rule_session_components, rule_timers, rule_step_timer_text,
          rule_component_cook_min, rule_variant_tags, rule_total_min, rule_depends_on,
          rule_acid_split, rule_marinate_window, rule_marinate_session, rule_garlic_oil, rule_fish_acid, rule_short_window, rule_thaw_arabic, rule_freeze_months,
-         rule_no_dev_notes, rule_component_name_ar, rule_label_note_ar, rule_dish_text_ar, rule_arabic_dish_spelling]
+         rule_no_dev_notes, rule_component_name_ar, rule_label_note_ar, rule_dish_text_ar, rule_library_bag_ar, rule_arabic_dish_spelling]
 
 
 def run(data, ings, err):

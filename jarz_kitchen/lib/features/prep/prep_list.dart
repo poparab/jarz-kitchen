@@ -454,6 +454,16 @@ class PrepList {
 
 }
 
+/// R8-U2: the list without the batches whose every dinner is over (their last need is before [todayIdx], the number of days
+/// since the week's Friday). The split into sessions is fitted over the WHOLE week, so Friday, Saturday and mid-week keep
+/// agreeing on who makes what; only what no dinner ahead needs any more is dropped, afterwards.
+PrepList withoutPastBatches(PrepList list, int todayIdx) => PrepList(
+      [for (final b in list.batches) if (b.lastNeedDay >= todayIdx) b],
+      list.flags,
+      moved: list.moved,
+      hints: list.hints,
+    );
+
 /// Active minutes after sub-linear scaling: x(1 + 0.3 (scale - 1)), at least 1.
 int scaledActiveMin(int baseMin, double scale) {
   final f = 1 + 0.3 * (scale - 1);

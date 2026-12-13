@@ -111,7 +111,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     if (i.code != 'protein_short' || i.day == null || i.personId == null) return IssueTile(i);
     final ing = ref.read(ingredientMapProvider);
     final comps = ref.read(componentMapProvider);
-    final fix = planProteinFix(
+    final fix = clearingProteinFix(
       day: i.day!,
       personId: i.personId!,
       weekEntries: entries,

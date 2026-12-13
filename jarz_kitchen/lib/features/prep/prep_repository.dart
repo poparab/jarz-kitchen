@@ -49,6 +49,24 @@ String? nextSessionKind(DateTime weekStart, int midweekIdx, DateTime today) {
   return null;
 }
 
+/// When a session's own work is over for the day: its window after its default start, but never before 21:00 (the
+/// household is done with the kitchen by then). R8-U3.
+DateTime sessionEndsAt(String kind, DateTime day) {
+  final byWindow = defaultStart(day, kind).add(Duration(minutes: windowMinutes(kind)));
+  final evening = DateTime(day.year, day.month, day.day, 21);
+  return byWindow.isAfter(evening) ? byWindow : evening;
+}
+
+/// R8-U3: the date the prep logic counts as "today" for the prep week of [weekStart]: the real day, or tomorrow once
+/// a session that sits on today's date is over ("Friday night": the Friday session is past, Saturday is the next one).
+DateTime prepToday(DateTime now, DateTime weekStart, int midweekIdx) {
+  final d = dateOnly(now);
+  for (final k in sessionKinds) {
+    if (sessionDayOf(weekStart, k, midweekIdx) == d && !now.isBefore(sessionEndsAt(k, d))) return addDays(d, 1);
+  }
+  return d;
+}
+
 bool _inWeek(DateTime weekStart, DateTime today) {
   final w = dateOnly(weekStart);
   final t = dateOnly(today);
@@ -94,7 +112,10 @@ final miseSnapshotProvider = StreamProvider.family<MiseSnapshot, String>((ref, s
 class BuiltSession {
   final PrepSession row;
   final ScheduleResult result;
-  const BuiltSession(this.row, this.result);
+
+  /// The fitted list this session was built from (what a later session of the cascade reads, R8-U3).
+  final PrepList? list;
+  const BuiltSession(this.row, this.result, {this.list});
 }
 
 /// The session as the live plan would build it right now (nothing saved).
@@ -125,15 +146,19 @@ class PrepRepository {
   PrepRepository(this.db, {DateTime Function()? clock}) : clock = clock ?? DateTime.now;
 
   /// Dishes planned in the prep week starting at [weekStart] (a Friday).
-  Future<List<PlannedDish>> plannedForWeek(DateTime weekStart) async {
+  ///
+  /// R8-U2: with [today] (the week contains it) a dinner that is already cooked, or whose day is past, is not planned
+  /// work any more: no job is offered for it. Without [today] only skipped and eaten-out entries are left out.
+  Future<List<PlannedDish>> plannedForWeek(DateTime weekStart, {DateTime? today}) async {
     final from = dateOnly(weekStart);
     final to = addDays(from, 7);
+    final live = today != null && _inWeek(from, today);
     final entries = await (db.select(db.planEntries)
           ..where((e) =>
               e.deleted.equals(false) &
-              e.day.isBiggerOrEqualValue(from) &
+              e.day.isBiggerOrEqualValue(live ? dateOnly(today) : from) &
               e.day.isSmallerThanValue(to) &
-              e.status.isNotIn(const ['skipped', 'eaten_out']) &
+              e.status.isNotIn(live ? const ['skipped', 'eaten_out', 'cooked'] : const ['skipped', 'eaten_out']) &
               e.dishId.isNotNull())
           ..orderBy([(e) => OrderingTerm.asc(e.day)]))
         .get();
@@ -169,7 +194,7 @@ class PrepRepository {
   /// The week's component batches (sauces, pickles, rubs...) from the plan, existing stock and
   /// the mid-week day. Batches made in this week's own sessions are ignored as stock so that
   /// rebuilding a session gives the same list.
-  Future<PrepList> computePrepList(DateTime weekStart, {bool ignoreOwnWeekBatches = true}) async {
+  Future<PrepList> computePrepList(DateTime weekStart, {bool ignoreOwnWeekBatches = true, DateTime? today}) async {
     final from = dateOnly(weekStart);
     final to = addDays(from, 7);
     final entries = await (db.select(db.planEntries)
@@ -189,7 +214,7 @@ class PrepRepository {
     ];
     // Every session reads the same fitted split, so Friday, Saturday and mid-week agree on who
     // makes what (and nothing is made twice).
-    return fitPrepList(
+    final fitted = fitPrepList(
       weekStart: from,
       needs: needsFromPlan(weekStart: from, entries: entries, dishes: dishes, components: comps),
       components: comps,
@@ -197,6 +222,7 @@ class PrepRepository {
       stock: stock,
       midweekIndex: await midweekIndex(),
     ).list;
+    return today != null && _inWeek(from, today) ? withoutPastBatches(fitted, today.difference(from).inDays) : fitted;
   }
 
   Future<Map<String, MiseComponent>> _miseComponents() async => {
@@ -260,15 +286,29 @@ class PrepRepository {
   /// The session [kind] of the week of [weekStart] as the live plan builds it. When the week is opened
   /// after a session's day (Thursday planning is fine; Saturday planning is not), that past session's
   /// unticked work moves to the next session that is not past (E17).
-  Future<LiveSession> liveSession(DateTime weekStart, String kind, {DateTime? now, int burners = 4}) async {
+  Future<LiveSession> liveSession(DateTime weekStart, String kind, {DateTime? now, int burners = 4, PrepList? rawList, PrepList? carrierList, bool pullCarrier = false}) async {
     final week = dateOnly(weekStart);
     final mi = await midweekIndex();
     final day = sessionDayOf(week, kind, mi);
-    final planned = await plannedForWeek(week);
-    var list = await computePrepList(week);
-    final today = dateOnly(now ?? DateTime.now());
+    // R8-U3: once today's own session is over (Friday night) the day counts as tomorrow: that session is past and the
+    // next one carries its unticked work.
+    final today = prepToday(now ?? DateTime.now(), week, mi);
+    // R8-U2: a dinner already cooked or past offers no job.
+    final planned = await plannedForWeek(week, today: today);
+    var list = rawList ?? await computePrepList(week, today: today);
     final order = [for (final k in sessionKinds) (k, sessionDayOf(week, k, mi))]..sort((a, b) => a.$2.compareTo(b.$2));
-    final carries = effectiveNextKind(week, mi, today) == kind;
+    final carrier = effectiveNextKind(week, mi, today);
+    final carries = carrier == kind;
+    // R8-U3: a session that comes AFTER the one carrying the past sessions' work reads the carrier's list: what the carrier
+    // moved on to this session (it had no room for it) is made here, so no job is left in no session. The cascade hands the
+    // carrier's list down ([carrierList]); a session built on its own asks for it with [pullCarrier] (the Prep screen does).
+    if (!carries && carrier != null && _inWeek(week, today) && sessionDayOf(week, carrier, mi).isBefore(day) && order.any((e) => e.$2.isBefore(today))) {
+      if (carrierList != null) {
+        list = carrierList;
+      } else if (pullCarrier) {
+        list = (await liveSession(week, carrier, now: now, burners: burners, rawList: list)).list;
+      }
+    }
     final past = <PastSession>[];
     var pastWasBuilt = false;
     if (carries) {
@@ -308,15 +348,28 @@ class PrepRepository {
     } else if (carries) {
       merged = PrepList(merged.batches, merged.flags, moved: reconcileMoved(merged.moved, merged, const []), hints: merged.hints);
     }
+    // R8-U3: a session of this week that is already past keeps only what was ticked in it: the rest moved to the session
+    // that carries it, so nothing is offered twice and nothing waits in a session nobody can still do.
+    final isPast = _inWeek(week, today) && day.isBefore(today) && !isCatchUpSession(week, kind, mi, today);
+    var plannedHere = planned;
+    Set<String>? onlyKeys;
+    if (isPast) {
+      final row = await sessionFor(day, kind);
+      onlyKeys = {for (final e in (row == null ? const <String, bool>{} : decodeDone(row.doneJson)).entries) if (e.value) e.key};
+      plannedHere = await plannedForWeek(week);
+      final all = await computePrepList(week);
+      merged = PrepList([for (final b in all.batches) if (b.session != kind || b.atThaw || onlyKeys.contains(b.taskKey)) b], all.flags, moved: const [], hints: const {});
+    }
     final result = scheduleWeekSession(
       kind: kind,
       sessionDay: day,
-      planned: planned,
+      planned: plannedHere,
       list: merged,
       burners: burners,
       extra: extra,
+      onlyKeys: onlyKeys,
     );
-    return LiveSession(result, merged, planned, past, tooMuch: tooMuch);
+    return LiveSession(result, merged, plannedHere, past, tooMuch: tooMuch);
   }
 
   /// R2-M6: a component that was ticked (jars made) and whose need grew since (dinners added after the
@@ -367,24 +420,28 @@ class PrepRepository {
     bool reminders = true,
     DateTime? now,
     bool cascade = true,
+    bool pullCarrier = false,
   }) async {
-    final built = await _buildOne(weekStart: weekStart, kind: kind, startAt: startAt, burners: burners, reminders: reminders, now: now);
+    final built = await _buildOne(weekStart: weekStart, kind: kind, startAt: startAt, burners: burners, reminders: reminders, now: now, pullCarrier: pullCarrier);
     if (!cascade) return built;
     // R6-U1: the fit is one split of the whole week. A rebuilt session may move jobs to a later session (or pull
     // them back), so every later, not-yet-started session that was already built is rebuilt too (ticks kept, own
     // start time kept). Then each scheduled job is in exactly one saved session.
     final mi = await midweekIndex();
-    final today = dateOnly(now ?? DateTime.now());
     final week = dateOnly(weekStart);
+    final today = prepToday(now ?? DateTime.now(), week, mi);
     final myDay = sessionDayOf(week, kind, mi);
     final later = [for (final k in sessionKinds) if (k != kind && sessionDayOf(week, k, mi).isAfter(myDay)) k]
       ..sort((a, b) => sessionDayOf(week, a, mi).compareTo(sessionDayOf(week, b, mi)));
+    final carrierKind = effectiveNextKind(week, mi, today);
+    var carrierList = carrierKind == kind ? built.list : null;
     for (final k in later) {
       final d = sessionDayOf(week, k, mi);
       if (d.isBefore(today)) continue;
       final row = await sessionFor(d, k);
       if (row == null) continue;
-      await _buildOne(weekStart: weekStart, kind: k, startAt: row.startAt, burners: burners, reminders: reminders, now: now);
+      final b = await _buildOne(weekStart: weekStart, kind: k, startAt: row.startAt, burners: burners, reminders: reminders, now: now, carrierList: carrierList);
+      if (carrierKind == k) carrierList = b.list;
     }
     return built;
   }
@@ -396,15 +453,17 @@ class PrepRepository {
     int burners = 4,
     bool reminders = true,
     DateTime? now,
+    PrepList? carrierList,
+    bool pullCarrier = false,
   }) async {
     final mi = await midweekIndex();
     final day = sessionDayOf(weekStart, kind, mi);
-    final live = await liveSession(weekStart, kind, now: now, burners: burners);
+    final live = await liveSession(weekStart, kind, now: now, burners: burners, carrierList: carrierList, pullCarrier: pullCarrier);
     final planned = live.planned;
     final mise = live.list;
     // The shop walk belongs to Friday only.
     final result = live.result;
-    final today = dateOnly(now ?? DateTime.now());
+    final today = prepToday(now ?? DateTime.now(), dateOnly(weekStart), mi);
     // The late "today, catch-up" session starts this evening, not on its (past) day.
     final start = startAt ?? (isCatchUpSession(dateOnly(weekStart), kind, mi, today) ? defaultStart(today, kind) : defaultStart(day, kind));
     final json = encodeList(result.tasks);
@@ -450,7 +509,7 @@ class PrepRepository {
         nightBefore: nightBeforeSoaks(mise, kind, day, namesAr: await ingredientNamesAr(db)),
       ).encode(),
     );
-    return BuiltSession(row, result);
+    return BuiltSession(row, result, list: mise);
   }
 
   /// After the mid-week day changed: if this week's mid-week session exists on the new day,
@@ -580,6 +639,12 @@ class PrepRepository {
     final repo = FreezerRepository(db);
     final existing = await repo.findFor(dishId, cookDay);
     if (existing != null) return existing.id;
+    // R8-U2: never a bag for a dinner that is already behind us: a cook day before the packing day, or a dinner already cooked.
+    if (dateOnly(cookDay).isBefore(dateOnly(packedOn))) return null;
+    final cooked = await (db.select(db.planEntries)
+          ..where((e) => e.deleted.equals(false) & e.slot.equals('dinner') & e.dishId.equals(dishId) & e.day.equals(dateOnly(cookDay)) & e.status.equals('cooked')))
+        .get();
+    if (cooked.isNotEmpty) return null;
     final dish = await (db.select(db.dishes)..where((d) => d.id.equals(dishId))).getSingleOrNull();
     if (dish == null) return null;
     final comps = {

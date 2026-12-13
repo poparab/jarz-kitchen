@@ -55,6 +55,16 @@ PrepBatch? stockForPull(Iterable<PrepBatch> all, String componentId, DateTime da
   return usable.first;
 }
 
+/// R8-U6: all that is left of [componentId] on [day]: every active jar that is still good (the pull line counts the jars
+/// together, as the stock takes them one after the other, not just the one it names).
+double stockLeftFor(Iterable<PrepBatch> all, String componentId, DateTime day) {
+  var sum = 0.0;
+  for (final b in all) {
+    if (!b.deleted && b.status == 'active' && b.componentId == componentId && b.qtyLeft > _eps && !dateOnly(b.useBy).isBefore(dateOnly(day))) sum += b.qtyLeft;
+  }
+  return sum;
+}
+
 /// Active batches that must be used within [days] days of [now] (use-by on or before that day).
 /// Expired jars are never "use first": they are listed by [expiredBatches] ("Expired, bin it").
 List<PrepBatch> useFirstBatches(Iterable<PrepBatch> all, DateTime now, {int days = useFirstDays}) {

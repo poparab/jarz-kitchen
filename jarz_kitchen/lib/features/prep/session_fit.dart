@@ -26,6 +26,7 @@ ScheduleResult scheduleWeekSession({
   required PrepList list,
   int burners = 4,
   List<SessionTask> extra = const [],
+  Set<String>? onlyKeys,
 }) {
   // Marinades the fitter made in a later session: the Friday marinate step says when they are made.
   final later = kind == 'friday'
@@ -35,7 +36,7 @@ ScheduleResult scheduleWeekSession({
     ...buildSessionTasks(kind: kind, sessionDay: sessionDay, planned: planned, laterMarinades: later),
     ...miseSessionTasks(list, kind),
     ...extra,
-  ];
+  ].where((t) => onlyKeys == null || onlyKeys.contains(t.key)).toList();
   return scheduleBest(tasks, config: SchedulerConfig(burners: burners, shopWalkMin: kind == 'friday' && tasks.isNotEmpty ? 30 : 0));
 }
 

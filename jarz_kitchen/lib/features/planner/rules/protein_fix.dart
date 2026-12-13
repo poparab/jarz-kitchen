@@ -184,3 +184,40 @@ ProteinFix? _bestSwap(DateTime d0, String personId, Person person, List<PlanEntr
   }
   return bestFix;
 }
+
+/// R8-U4: the day's entries as they would be after [fix] is applied (a snack replaces the day's snack, a swap replaces its dinner).
+List<PlanEntry> applyProteinFix(List<PlanEntry> weekEntries, ProteinFix fix) {
+  final d0 = dateOnly(fix.day);
+  bool onDay(PlanEntry e) => dateOnly(e.day) == d0;
+  if (fix.isSnack) {
+    return [for (final e in weekEntries) if (!(onDay(e) && e.slot == 'snack')) e, _fake(d0, 'snack', fix.snack!.id)];
+  }
+  return [for (final e in weekEntries) if (onDay(e) && e.slot == 'dinner' && !e.deleted) _fake(d0, 'dinner', fix.swapTo!.id) else e];
+}
+
+/// R8-U4: [planProteinFixAvoiding], but only a fix that really clears the day's shortfall for BOTH people is returned.
+/// A fix that leaves someone short (or tips the other person under) is not offered: the screen shows the shortfall
+/// plainly and says to add a snack by hand, instead of a button that does nothing or makes it worse.
+ProteinFix? clearingProteinFix({
+  required DateTime day,
+  required String personId,
+  required List<PlanEntry> weekEntries,
+  required List<Dish> dishes,
+  required List<Person> people,
+  Set<String> avoid = const {},
+  bool Function(Dish)? allowed,
+  bool sameTypeOnly = false,
+  bool allowFriSat = false,
+}) {
+  final fix = planProteinFixAvoiding(
+      day: day, personId: personId, weekEntries: weekEntries, dishes: dishes, people: people, avoid: avoid, allowed: allowed, sameTypeOnly: sameTypeOnly, allowFriSat: allowFriSat);
+  if (fix == null) return null;
+  final byId = {for (final d in dishes) d.id: d};
+  final after = applyProteinFix(weekEntries, fix);
+  final d0 = dateOnly(day);
+  final dayAfter = [for (final e in after) if (dateOnly(e.day) == d0 && !e.deleted) e];
+  for (final p in people) {
+    if (proteinShortfall(dayAfter, byId, p) != null) return null;
+  }
+  return fix;
+}
