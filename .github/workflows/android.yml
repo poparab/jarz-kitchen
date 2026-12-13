@@ -81,8 +81,8 @@ jobs:
       - name: Pub get
         run: flutter pub get
 
-      - name: Fetch the Material fonts (Roboto and the icon font) into the Flutter SDK cache
-        run: flutter precache --universal
+      - name: Bundle the app assets (copies the Material icon font into build/flutter_assets)
+        run: flutter build bundle
 
       - name: Install fonts (Arabic for the Arabic shots, Roboto as a fallback)
         run: sudo apt-get update && sudo apt-get install -y fonts-noto-core fonts-roboto

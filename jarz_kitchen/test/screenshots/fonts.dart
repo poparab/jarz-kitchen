@@ -103,6 +103,14 @@ Future<LoadedFonts> loadWalkthroughFonts() async {
       notes.add('Roboto from the system fonts (${files.length} files); the Material icon font still needs the SDK cache');
     }
   }
+  // CI: `flutter build bundle` copies the icon font into the app's own assets
+  final bundled = File('build/flutter_assets/fonts/MaterialIcons-Regular.otf');
+  if (bundled.existsSync()) {
+    final l = FontLoader('MaterialIcons')..addFont(_bytes(bundled));
+    await l.load();
+    icons = true;
+    notes.add('Material icon font from build/flutter_assets');
+  }
   if (dir == null) {
     notes.add('Flutter material_fonts folder not found: text will render in the test font (boxes)');
   } else {
