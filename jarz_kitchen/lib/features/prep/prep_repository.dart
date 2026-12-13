@@ -222,7 +222,7 @@ class PrepRepository {
       stock: stock,
       midweekIndex: await midweekIndex(),
     ).list;
-    return today != null && _inWeek(from, today) ? withoutPastBatches(fitted, today.difference(from).inDays) : fitted;
+    return today != null && _inWeek(from, today) ? withoutPastBatches(fitted, daysBetweenDates(from, today)) : fitted;
   }
 
   Future<Map<String, MiseComponent>> _miseComponents() async => {
