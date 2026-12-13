@@ -43,6 +43,8 @@ void main() {
     stdout.writeln('WALKTHROUGH: ${walk.results.where((r) => r.status == 'ok').length} shots, ${failed.length} failed, '
         '${walk.results.where((r) => r.status == 'skipped').length} skipped, ${clockStart.elapsed.inSeconds}s');
     await t.pumpWidget(const SizedBox());
+    // let snackbar, debounce and reminder timers run out so none is left pending at the end
+    await t.pump(const Duration(minutes: 10));
     expect(failed, isEmpty, reason: 'steps that could not be reproduced: ${failed.map((r) => '${r.stem} (${r.note})').join('; ')}');
   });
 }
