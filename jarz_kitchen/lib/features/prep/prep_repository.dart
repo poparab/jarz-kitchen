@@ -227,17 +227,15 @@ class PrepRepository {
     return today != null && _inWeek(from, today) ? withoutPastBatches(fitted, daysBetweenDates(from, today)) : fitted;
   }
 
-  /// Dishes already backed by an active stocked/pre-packed freezer bag for [weekStart], so Friday prep skips
+  /// Dishes already backed by an active unassigned Monthly Commissary bag for [weekStart], so Friday prep skips
   /// duplicating their protein-prep & pack tasks (and the shop walk when all dinners are stocked).
   Future<Set<String>> _stockedDishIds(DateTime weekStart) async {
-    final w = dateOnly(weekStart);
     final bags = await (db.select(db.freezerBags)..where((b) => b.deleted.equals(false) & b.dishId.isNotNull())).get();
     final out = <String>{};
     for (final b in bags) {
       if (!bagIsActive(b)) continue;
       final isUnclaimedFrozen = b.location == 'freezer' && b.status == 'frozen' && b.cookDay == null && !b.emergencyBuffer;
-      final isPrePacked = b.cookDay != null && dateOnly(b.packedOn).isBefore(w);
-      if (isUnclaimedFrozen || isPrePacked) {
+      if (isUnclaimedFrozen) {
         out.add(b.dishId!);
       }
     }

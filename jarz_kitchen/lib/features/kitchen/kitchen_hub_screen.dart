@@ -8,7 +8,6 @@ import '../../core/clock.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
-import '../commissary/commissary_repository.dart' show commissaryStockCountProvider;
 
 final _dishCountProvider = StreamProvider<int>((ref) {
   final db = ref.watch(dbProvider);
@@ -50,7 +49,7 @@ final _tiles = <_Tile>[
   _Tile('Library', Icons.menu_book_rounded, '/library', AppColors.ember, (r) => r.watch(_dishCountProvider)),
   _Tile('Shopping list', Icons.shopping_basket_rounded, '/shop', AppColors.herb, (r) => r.watch(_openShoppingProvider)),
   const _Tile('Prep session', Icons.timer_rounded, '/prep', AppColors.charcoal),
-  _Tile('Commissary', Icons.inventory_2_rounded, '/commissary', AppColors.saffron, (r) => r.watch(commissaryStockCountProvider)),
+  const _Tile('Commissary', Icons.inventory_2_rounded, '/commissary', AppColors.saffron),
   const _Tile('Prep fridge', Icons.soup_kitchen_rounded, '/prep-fridge', AppColors.herb),
   const _Tile('Prep & storage guide', Icons.eco_rounded, '/prep-guide', AppColors.herb),
   _Tile('Fridge & freezer', Icons.ac_unit_rounded, '/freezer', AppColors.him, (r) => r.watch(_inventoryCountProvider)),
@@ -65,7 +64,6 @@ String? _countLabel(BuildContext c, String route, int n) => switch (route) {
           ? c.tr('No list yet · Make it from the plan', 'مفيش قائمة لسه · اعملها من الخطة')
           : c.tr(n == 0 ? 'All done this week' : '$n to buy', n == 0 ? 'خلصت الأسبوع ده' : '$n للشراء'),
       '/freezer' => c.tr(n == 1 ? '1 item' : '$n items', n == 1 ? 'عنصر واحد' : '$n عنصر'),
-      '/commissary' => c.tr(n == 1 ? '1 frozen bag' : '$n frozen bags', n == 1 ? 'كيس واحد مجمّد' : '$n أكياس مجمّدة'),
       _ => null,
     };
 
