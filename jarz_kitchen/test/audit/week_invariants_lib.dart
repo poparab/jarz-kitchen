@@ -261,7 +261,13 @@ Future<List<WeekCase>> generateWeeks() async {
   final chicken = of((d) => d.proteinType == 'chicken');
   final red = of((d) => d.proteinType == 'beef' || d.proteinType == 'lamb');
   final seafood = of(_isSeafood);
-  final bfPool = [for (final d in dishes.values) if (d.mealType == 'breakfast') d]..sort((a, b) => a.id.compareTo(b.id));
+  final bfPool = [
+    for (final d in dishes.values)
+      if (d.mealType == 'breakfast' &&
+          const {'active', 'keep', 'tweak', 'want_to_try'}.contains(d.status) &&
+          !decodeStrings(d.tagsJson).contains('him_only'))
+        d
+  ]..sort((a, b) => a.id.compareTo(b.id));
   Map<int, String> breakfasts() {
     final home = bfPool.where((d) => decodeStrings(d.tagsJson).contains('home')).toList();
     final office = bfPool.where((d) => decodeStrings(d.tagsJson).contains('office')).toList();

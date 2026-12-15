@@ -236,7 +236,11 @@ List<Dish> applyDishFilter(List<Dish> dishes, DishFilter f,
     if (f.tradition != null && d.tradition != f.tradition) return false;
     if (f.heat != null && d.heat != f.heat) return false;
     if (f.difficulty != null && d.difficulty != f.difficulty) return false;
-    if (f.status != null && d.status != f.status) return false;
+    if (f.status != null) {
+      if (d.status != f.status) return false;
+    } else if (q.isEmpty && d.status == 'drop') {
+      return false;
+    }
     if (f.maxActiveMin != null && (d.activeMin ?? 0) > f.maxActiveMin!) return false;
     return true;
   }).toList();

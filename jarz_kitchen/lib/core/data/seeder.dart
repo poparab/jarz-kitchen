@@ -78,6 +78,8 @@ final _failedFiles = <String>{};
 
 String _hashKey(String file) => 'seed.hash.v2.$file';
 
+const _catalogSyncKey = 'seed.catalog.3tier.v1';
+
 /// When a bundled seed file changed since it was last applied, existing rows pick up the new
 /// content: every seeded component, and dishes whose source is sprint01 / scout. Dishes made or
 /// imported by the user, ratings, status, tweak notes and photos are never touched.
@@ -90,12 +92,14 @@ Future<void> _refreshChanged(
 ) async {
   final stored = <String, String>{
     for (final s in await db.select(db.settings).get())
-      if (s.key.startsWith('seed.hash.v2.')) s.key: s.value,
+      if (s.key.startsWith('seed.hash.v2.') || s.key == _catalogSyncKey) s.key: s.value,
   };
+  final needCatalogSync = onlyMissing && stored[_catalogSyncKey] != '1';
   for (final entry in hashes.entries) {
     final key = _hashKey(entry.key);
     final changed = stored[key] != entry.value;
-    if (changed && onlyMissing) {
+    final runDishes = entry.key == 'dishes.json' && (changed || needCatalogSync);
+    if (onlyMissing && (changed || runDishes)) {
       final rows = files[entry.key] ?? const [];
       if (entry.key == 'components.json') {
         for (final m in rows) {
@@ -115,9 +119,27 @@ Future<void> _refreshChanged(
           try {
             final cur = await (db.select(db.dishes)..where((t) => t.id.equals(id))).getSingleOrNull();
             if (cur == null) continue;
+            final edited = dishUserEdited(cur.serviceJson);
+            if (needCatalogSync && !edited) {
+              if (m['status'] == 'drop' && cur.status != 'drop' && cur.status != 'keep') {
+                await (db.update(db.dishes)..where((t) => t.id.equals(id)))
+                    .write(const DishesCompanion(status: Value('drop')));
+                continue;
+              }
+              if (m['status'] == 'active' && m['source'] == 'sprint01' && cur.source == 'library_v5') {
+                final upd = _dish(m).copyWith(
+                  status: cur.status == 'keep' ? const Value.absent() : Value(m['status'] as String),
+                  tweakNotes: const Value.absent(),
+                  photoUrl: const Value.absent(),
+                );
+                await (db.update(db.dishes)..where((t) => t.id.equals(id))).write(upd);
+                continue;
+              }
+            }
+            if (!changed) continue;
             // breakfast_v2 dishes were first seeded with source 'manual': match them by id
             final seeded = cur.source == 'sprint01' || cur.source == 'scout' || id.startsWith('dish-bf-');
-            if (seeded && !dishUserEdited(cur.serviceJson)) {
+            if (seeded && !edited) {
               final upd = _dish(m).copyWith(
                 status: const Value.absent(),
                 tweakNotes: const Value.absent(),
@@ -142,6 +164,9 @@ Future<void> _refreshChanged(
     if (changed && !_failedFiles.contains(entry.key)) {
       await db.into(db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: entry.value));
     }
+  }
+  if (files.containsKey('dishes.json') && !_failedFiles.contains('dishes.json') && stored[_catalogSyncKey] != '1') {
+    await db.into(db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: _catalogSyncKey, value: '1'));
   }
 }
 

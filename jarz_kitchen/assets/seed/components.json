@@ -7807,5 +7807,231 @@
   "yieldUnit": "g",
   "yieldQty": 640,
   "finish": []
+ },
+ {
+  "id": "cmp-harissa-paprika-butter-coins",
+  "name": "Harissa-smoked paprika compound butter coins",
+  "nameAr": "أقراص زبدة بالهريسة والبابريكا المدخنة",
+  "role": "garnish",
+  "ingredients": [
+   {
+    "ingredientId": "ing-butter",
+    "name": "Butter (unsalted)",
+    "qty": 100,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-harissa",
+    "name": "Harissa paste",
+    "qty": 20,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-smoked-paprika",
+    "name": "Smoked paprika",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes (pul biber)",
+    "qty": 2,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-lemon",
+    "name": "Lemon zest (finely grated)",
+    "qty": 1,
+    "unit": "pc",
+    "note": "zest only",
+    "noteAr": "بشر ليمون فقط"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 2,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whip softened butter with harissa paste, smoked paprika, red pepper flakes, grated lemon zest and salt until smooth.",
+    "textAr": "اخفق الزبدة الطرية مع معجون الهريسة والبابريكا المدخنة والشطة المجروشة وبشر الليمون والملح لحد ما تنعم."
+   },
+   {
+    "text": "Roll into a tight parchment log; fridge 7 days or freeze coins 3 months. Melt over steaks, chops or grilled chicken.",
+    "textAr": "لفّها رول في ورق زبدة؛ التلاجة 7 أيام أو فريزر قطع 3 شهور. دوّب قرص فوق الستيك أو الريش أو الفراخ المشوية."
+   }
+  ],
+  "keepsDays": 7,
+  "freezable": true,
+  "heat": 2,
+  "notes": null,
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 15,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Parchment log inside freezer bag, laid flat",
+   "containerAr": "رول ورق زبدة جوه كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 90,
+  "yieldUnit": "g",
+  "yieldQty": 132,
+  "finish": []
+ },
+ {
+  "id": "cmp-zaatar-preserved-lemon-butter-coins",
+  "name": "Za'atar & preserved-lemon compound butter coins",
+  "nameAr": "أقراص زبدة بالزعتر والليمون المخلل",
+  "role": "garnish",
+  "ingredients": [
+   {
+    "ingredientId": "ing-butter",
+    "name": "Butter (unsalted)",
+    "qty": 100,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-zaatar",
+    "name": "Za'atar (DIY blend)",
+    "qty": 12,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-preserved-lemon",
+    "name": "Preserved lemon (finely minced)",
+    "qty": 15,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic (grated)",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (finely chopped)",
+    "qty": 8,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 2,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Fold za'atar, finely minced preserved lemon, grated garlic, chopped parsley and black pepper into softened butter.",
+    "textAr": "قلّب الزعتر والليمون المخلل المفروم ناعم والتوم المبشور والبقدونس والفلفل الأسود في الزبدة الطرية."
+   },
+   {
+    "text": "Roll into a log and slice into 10 g coins; fridge 4 days or freeze coins 3 months. Melt over pan-seared fish fillets or roast chicken.",
+    "textAr": "لفّها رول وقطّعها أقراص 10 جم؛ التلاجة 4 أيام أو فريزر 3 شهور. دوّب قرص فوق فيليه السمك أو الفراخ المشوية."
+   }
+  ],
+  "keepsDays": 4,
+  "freezable": true,
+  "heat": 0,
+  "notes": null,
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 15,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Parchment log inside freezer bag, laid flat",
+   "containerAr": "رول ورق زبدة جوه كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 90,
+  "yieldUnit": "g",
+  "yieldQty": 141,
+  "finish": []
+ },
+ {
+  "id": "cmp-chili-lime-cilantro-butter-coins",
+  "name": "Chili-lime-cilantro compound butter coins",
+  "nameAr": "أقراص زبدة بالشطة والليمون الأخضر والكزبرة",
+  "role": "garnish",
+  "ingredients": [
+   {
+    "ingredientId": "ing-butter",
+    "name": "Butter (unsalted)",
+    "qty": 100,
+    "unit": "g",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-lime",
+    "name": "Lime zest (finely grated)",
+    "qty": 1,
+    "unit": "pc",
+    "note": "zest only",
+    "noteAr": "بشر ليمون أخضر فقط"
+   },
+   {
+    "ingredientId": "ing-cilantro",
+    "name": "Cilantro (finely chopped)",
+    "qty": 12,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes (pul biber)",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 3,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic (grated)",
+    "qty": 4,
+    "unit": "g"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 2,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mash softened butter with lime zest, chopped cilantro, red pepper flakes, cumin, grated garlic and salt.",
+    "textAr": "اهرِس الزبدة الطرية مع بشر الليمون الأخضر والكزبرة والشطة المجروشة والكمون والتوم المبشور والملح."
+   },
+   {
+    "text": "Roll into a log and slice into 10 g coins; fridge 4 days or freeze coins 3 months. Melt over seared fish, shrimp or fajita steak.",
+    "textAr": "لفّها رول وقطّعها أقراص 10 جم؛ التلاجة 4 أيام أو فريزر 3 شهور. دوّب قرص فوق السمك أو الجمبري أو الستيك."
+   }
+  ],
+  "keepsDays": 4,
+  "freezable": true,
+  "heat": 2,
+  "notes": null,
+  "prep": {
+   "activeMin": 8,
+   "passiveMin": 15,
+   "resource": "hands",
+   "who": "either",
+   "finishSteps": [],
+   "container": "Parchment log inside freezer bag, laid flat",
+   "containerAr": "رول ورق زبدة جوه كيس فريزر متفرد مسطّح"
+  },
+  "freezerDays": 90,
+  "yieldUnit": "g",
+  "yieldQty": 129,
+  "finish": []
  }
 ]

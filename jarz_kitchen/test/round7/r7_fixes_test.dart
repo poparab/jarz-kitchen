@@ -604,6 +604,36 @@ void main() {
           }
         }
       }
+      if (checked == 0) {
+        // After dropping 135 complex dishes, auto-planned weeks stay under session caps; exercise the same
+        // invariant deterministically against a component-heavy week.
+        await w.reset();
+        await w.db.delete(w.db.planEntries).go();
+        final fri = DateTime(2026, 12, 18);
+        const dinners = [
+          'dish-a1', 'dish-a2', 'dish-b1', 'dish-b2',
+          'dish-b4', 'dish-scout-singari-sea-bass', 'dish-scout-tandoori-prawns',
+        ];
+        const breakfasts = [
+          'dish-bf-hummus-shawarma', 'dish-bf-taameya', 'dish-bf-ful-gebna',
+          'dish-bf-hawawshi', 'dish-bf-beef-burrito', 'dish-bf-chicken-burrito', 'dish-bf-shakshuka-cup',
+        ];
+        for (var i = 0; i < 7; i++) {
+          final d = fri.add(Duration(days: i));
+          await w.entry(d, 'dinner', dinners[i]);
+          await w.entry(d, 'breakfast', breakfasts[i]);
+        }
+        await w.buildAll(fri);
+        for (final k in sessionKinds) {
+          final sess = await PrepRepository(w.db, clock: () => fri).liveSession(fri, k, now: fri.subtract(const Duration(days: 1)));
+          for (final h in [...(sess.list.hints[k] ?? const []), ...sess.tooMuch]) {
+            final rows = [for (final t in sess.result.tasks) if (t.dishId == 'component' && t.title.contains(h.name)) t.endMin - t.startMin];
+            if (rows.isEmpty) continue;
+            checked++;
+            expect(rows, contains(h.minutes), reason: 'heavy week $k: "${h.name}" says ${h.minutes} min, rows $rows');
+          }
+        }
+      }
       expect(checked, greaterThan(0));
     });
   });

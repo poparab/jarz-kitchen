@@ -12,9 +12,16 @@ void main() {
     await addDish(db, 'a', name: 'Lamb kofta', protein: 'lamb', difficulty: 'medium', active: 30);
     await addDish(db, 'b', name: 'Chicken shawarma', protein: 'chicken', active: 15, status: 'keep');
     await addDish(db, 'c', name: 'Shrimp bisque', protein: 'shrimp', active: 20, status: 'want_to_try');
+    await addDish(db, 'd_drop', name: 'Dropped stew', protein: 'beef', active: 45, status: 'drop');
     dishes = await db.select(db.dishes).get();
   });
   tearDown(() => db.close());
+
+  test('dropped dishes are hidden by default, shown on status=drop or search', () {
+    expect(applyDishFilter(dishes, const DishFilter()).map((d) => d.id).toSet(), {'a', 'b', 'c'});
+    expect(applyDishFilter(dishes, const DishFilter(status: 'drop')).map((d) => d.id), ['d_drop']);
+    expect(applyDishFilter(dishes, const DishFilter(query: 'dropped')).map((d) => d.id), ['d_drop']);
+  });
 
   test('search, protein, status, max active', () {
     expect(applyDishFilter(dishes, const DishFilter(query: 'kofta')).map((d) => d.id), ['a']);

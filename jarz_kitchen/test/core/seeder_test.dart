@@ -98,4 +98,39 @@ void main() {
     expect(dishes.map((d) => d.id).toSet(), {'dish-1', 'dish-2'});
     expect(dishes.firstWhere((d) => d.id == 'dish-1').name, 'Edited');
   });
+
+  test('3-tier catalog upgrade drops unedited removed dishes and promotes unedited library_v5 dishes while keeping user keep/edits', () async {
+    final oldFiles = {
+      'people.json': _files()['people.json']!,
+      'dishes.json': jsonEncode([
+        {'id': 'd-drop-me', 'name': 'Complex kebab', 'mealType': 'dinner', 'status': 'want_to_try', 'source': 'library_v5'},
+        {'id': 'd-keep-override', 'name': 'User kept dish', 'mealType': 'dinner', 'status': 'keep', 'source': 'library_v5'},
+        {'id': 'd-promote', 'name': 'Tagliata', 'mealType': 'dinner', 'status': 'want_to_try', 'source': 'library_v5'},
+        {'id': 'd-edited-drop', 'name': 'Edited dish', 'mealType': 'dinner', 'status': 'active', 'source': 'sprint01', 'service': {'userEdited': true}},
+      ]),
+    };
+    await seedIfEmpty(db, loader: _loader(oldFiles));
+    // Simulate a device upgrading from before seed.catalog.3tier.v1 existed
+    await (db.delete(db.settings)..where((s) => s.key.equals('seed.catalog.3tier.v1'))).go();
+
+    final newFiles = {
+      'people.json': _files()['people.json']!,
+      'dishes.json': jsonEncode([
+        {'id': 'd-drop-me', 'name': 'Complex kebab', 'mealType': 'dinner', 'status': 'drop', 'source': 'library_v5'},
+        {'id': 'd-keep-override', 'name': 'User kept dish', 'mealType': 'dinner', 'status': 'drop', 'source': 'library_v5'},
+        {'id': 'd-promote', 'name': 'Tagliata', 'mealType': 'dinner', 'status': 'active', 'source': 'sprint01', 'nameAr': 'تاجلياتا'},
+        {'id': 'd-edited-drop', 'name': 'Edited dish', 'mealType': 'dinner', 'status': 'drop', 'source': 'sprint01'},
+        {'id': 'd-new', 'name': 'Short ribs', 'mealType': 'dinner', 'status': 'active', 'source': 'sprint01', 'nameAr': 'ضلوع'},
+      ]),
+    };
+    await reseedMissing(db, loader: _loader(newFiles));
+    final byId = {for (final d in await db.select(db.dishes).get()) d.id: d};
+    expect(byId['d-drop-me']!.status, 'drop');
+    expect(byId['d-keep-override']!.status, 'keep');
+    expect(byId['d-promote']!.status, 'active');
+    expect(byId['d-promote']!.source, 'sprint01');
+    expect(byId['d-promote']!.nameAr, 'تاجلياتا');
+    expect(byId['d-edited-drop']!.status, 'active');
+    expect(byId['d-new']!.status, 'active');
+  });
 }
