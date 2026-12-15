@@ -15,6 +15,7 @@
 //   /commissary            Monthly commissary waves (features/commissary)
 //   /freezer               Fridge & freezer (features/freezer)
 //   /prep-fridge           Prep fridge: stock of prepped components (features/prep)
+//   /prep-guide            Prep & storage guide (features/prep)
 //   /train                 Train            (features/train)
 //   /train/session/:id     Live workout     (id == 'new?mode=home|gym|swim')
 //   /track                 Track            (features/track)
@@ -42,6 +43,7 @@ import '../features/planner/planner_screen.dart';
 import '../features/planner/swipe/swipe_screen.dart';
 import '../features/prep/prep_fridge_screen.dart';
 import '../features/prep/prep_screen.dart';
+import '../features/prep/prep_storage_guide_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shop/shop_screen.dart';
 import '../features/today/today_screen.dart';
@@ -92,6 +94,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/freezer', builder: (c, s) => const FreezerScreen()),
     GoRoute(path: '/commissary', builder: (c, s) => DeepLinkFrame(tab: 2, child: const CommissaryScreen())),
     GoRoute(path: '/prep-fridge', builder: (c, s) => const PrepFridgeScreen()),
+    GoRoute(path: '/prep-guide', builder: (c, s) => DeepLinkFrame(tab: 2, child: const PrepStorageGuideScreen())),
     GoRoute(
       path: '/train/session/:id',
       builder: (c, s) => WorkoutSessionScreen(

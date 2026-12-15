@@ -135,6 +135,11 @@ class _CommissaryScreenState extends ConsumerState<CommissaryScreen> {
         title: Text(context.tr('Monthly Commissary', 'التجهيز الشهري')),
         leading: BackButton(onPressed: () => context.canPop() ? context.pop() : context.go('/')),
         actions: [
+          IconButton(
+            tooltip: context.tr('Prep & storage guide', 'دليل التحضير والتخزين'),
+            icon: const Icon(Icons.eco_outlined),
+            onPressed: () => context.push('/prep-guide'),
+          ),
           Padding(
             padding: const EdgeInsetsDirectional.only(end: AppSpace.m),
             child: Chip(
@@ -494,6 +499,18 @@ class _BatchingAndStorageGuideCard extends StatelessWidget {
               'أمان الحمل: المأكولات البحرية النية تعيش يوم واحد فقط في التلاجة (جمّدها فوراً لو مش هتتطبخ بكرة).',
             ),
             style: tt.bodySmall?.copyWith(color: cs.error, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: AppSpace.s),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/prep-guide'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+              icon: const Icon(Icons.eco_outlined),
+              label: Text(
+                context.tr('Open full Prep & Storage Guide', 'افتح دليل التحضير والتخزين الكامل'),
+              ),
+            ),
           ),
         ],
       ),

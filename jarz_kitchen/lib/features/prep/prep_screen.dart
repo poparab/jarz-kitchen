@@ -192,6 +192,11 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
         leading: BackButton(onPressed: () => context.canPop() ? context.pop() : context.go('/')),
         actions: [
           IconButton(
+            tooltip: context.tr('Prep & storage guide', 'دليل التحضير والتخزين'),
+            icon: const Icon(Icons.eco_outlined),
+            onPressed: () => context.push('/prep-guide'),
+          ),
+          IconButton(
             tooltip: context.tr('Fridge & freezer', 'الثلاجة والفريزر'),
             icon: const Icon(Icons.kitchen_outlined),
             onPressed: () => context.push('/freezer'),

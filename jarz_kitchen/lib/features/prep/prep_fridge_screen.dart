@@ -29,6 +29,13 @@ class PrepFridgeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(context.tr('Prep fridge', 'تلاجة التحضير')),
         leading: BackButton(onPressed: () => context.canPop() ? context.pop() : context.go('/kitchen')),
+        actions: [
+          IconButton(
+            tooltip: context.tr('Prep & storage guide', 'دليل التحضير والتخزين'),
+            icon: const Icon(Icons.eco_outlined),
+            onPressed: () => context.push('/prep-guide'),
+          ),
+        ],
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
