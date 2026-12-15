@@ -396,7 +396,8 @@ void main() {
     });
 
     test('the dish picker lists one Adana kebab and one beef pho (same name or variant group)', () {
-      final all = [for (final d in w.dishes.values) if (d.status != 'drop') d];
+      // Curated 3-tier catalog drops duplicate pho/Adana variants; still exercise dedupeForPicker across all seed rows.
+      final all = w.dishes.values.toList();
       expect(all.where((d) => d.name == 'Beef pho (no noodles)'), hasLength(2), reason: 'the library holds two rows named Beef pho (dinner and soup)');
       expect(all.where((d) => decodeStrings(d.tagsJson).contains('variant:adana-kebab')), hasLength(3), reason: 'the three Adana kebabs share one group');
       final listed = dedupeForPicker(all);
