@@ -12,6 +12,7 @@
 //   /shop                  Shopping list    (features/shop)
 //   /cook/:dishId          Cook mode        (features/cook)
 //   /prep[?week=yyyy-mm-dd] Prep session of the week (features/prep)
+//   /commissary            Monthly commissary waves (features/commissary)
 //   /freezer               Fridge & freezer (features/freezer)
 //   /prep-fridge           Prep fridge: stock of prepped components (features/prep)
 //   /train                 Train            (features/train)
@@ -29,6 +30,7 @@ import 'l10n/l10n.dart';
 
 import '../features/coach/coach_screen.dart';
 import '../features/coach/sprint_screen.dart';
+import '../features/commissary/commissary_screen.dart';
 import '../features/cook/cook_mode_screen.dart';
 import '../features/discover/discover_screen.dart';
 import '../features/freezer/freezer_screen.dart';
@@ -88,6 +90,7 @@ final appRouter = GoRouter(
       },
     ),
     GoRoute(path: '/freezer', builder: (c, s) => const FreezerScreen()),
+    GoRoute(path: '/commissary', builder: (c, s) => DeepLinkFrame(tab: 2, child: const CommissaryScreen())),
     GoRoute(path: '/prep-fridge', builder: (c, s) => const PrepFridgeScreen()),
     GoRoute(
       path: '/train/session/:id',

@@ -239,6 +239,7 @@ List<SessionTask> buildSessionTasks({
   required List<PlannedDish> planned,
   bool autoTasks = true,
   List<PlannedBatch> laterMarinades = const [],
+  Set<String> stockedDishIds = const {},
 }) {
   final out = <SessionTask>[];
   final seen = <String>{};
@@ -250,9 +251,11 @@ List<SessionTask> buildSessionTasks({
 
   for (final dish in planned) {
     if (!seen.add(dish.dishId)) continue;
+    final stockedFri = fri && dish.isDinner && stockedDishIds.contains(dish.dishId);
     final stays = fri && dish.isDinner && dinnerStaysInFridge(dish, sessionDay);
     final included = <PrepTask>[];
     for (final t in dish.tasks) {
+      if (stockedFri && t.when != 'cook_day') continue;
       if (!_taskInSession(t, dish, kind, sessionDay)) continue;
       if (fri && isThawMoveTask(t)) continue; // no "move the bag from the freezer" on packing day
       included.add(t);
@@ -349,6 +352,7 @@ List<SessionTask> buildSessionTasks({
     // dinner after the first one).
     final merged = <String, String>{};
     for (final dish in dinners) {
+      if (stockedDishIds.contains(dish.dishId)) continue;
       final cook = _d(dish.day);
       if (cook == _d(sessionDay)) continue; // cooked tonight, nothing to store
       final id = packTaskId(cook);

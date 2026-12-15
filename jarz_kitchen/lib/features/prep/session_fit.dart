@@ -27,17 +27,20 @@ ScheduleResult scheduleWeekSession({
   int burners = 4,
   List<SessionTask> extra = const [],
   Set<String>? onlyKeys,
+  Set<String> stockedDishIds = const {},
 }) {
   // Marinades the fitter made in a later session: the Friday marinate step says when they are made.
   final later = kind == 'friday'
       ? [for (final b in list.batches) if (b.role == 'marinade' && !b.atThaw && !b.frozen && b.session != 'friday') b]
       : const <PlannedBatch>[];
   final tasks = [
-    ...buildSessionTasks(kind: kind, sessionDay: sessionDay, planned: planned, laterMarinades: later),
+    ...buildSessionTasks(kind: kind, sessionDay: sessionDay, planned: planned, laterMarinades: later, stockedDishIds: stockedDishIds),
     ...miseSessionTasks(list, kind),
     ...extra,
   ].where((t) => onlyKeys == null || onlyKeys.contains(t.key)).toList();
-  return scheduleBest(tasks, config: SchedulerConfig(burners: burners, shopWalkMin: kind == 'friday' && tasks.isNotEmpty ? 30 : 0));
+  final dinners = planned.where((p) => p.isDinner);
+  final allStocked = dinners.isNotEmpty && dinners.every((d) => stockedDishIds.contains(d.dishId));
+  return scheduleBest(tasks, config: SchedulerConfig(burners: burners, shopWalkMin: kind == 'friday' && tasks.isNotEmpty && !allStocked ? 30 : 0));
 }
 
 /// A session that is already past when the week is planned or opened (E17).
@@ -75,11 +78,16 @@ PrepList withCatchUp(PrepList list, String to, List<PastSession> past) {
 }
 
 /// The unticked dish tasks of the past sessions, to be done in the session [to] instead.
-List<SessionTask> catchUpTasks({required List<PastSession> past, required List<PlannedDish> planned, List<PlannedBatch> later = const []}) {
+List<SessionTask> catchUpTasks({
+  required List<PastSession> past,
+  required List<PlannedDish> planned,
+  List<PlannedBatch> later = const [],
+  Set<String> stockedDishIds = const {},
+}) {
   final out = <SessionTask>[];
   final have = <String>{};
   for (final p in past) {
-    for (final t in buildSessionTasks(kind: p.kind, sessionDay: p.day, planned: planned, laterMarinades: later)) {
+    for (final t in buildSessionTasks(kind: p.kind, sessionDay: p.day, planned: planned, laterMarinades: later, stockedDishIds: stockedDishIds)) {
       if (p.doneKeys.contains(t.key)) continue;
       if (t.dishId == 'session' && t.task.id.startsWith('shop')) continue;
       if (have.add(t.key)) out.add(t);
@@ -128,11 +136,12 @@ CarryFit fitCarry({
   required Map<String, MiseComponent> components,
   required DateTime today,
   int burners = 4,
+  Set<String> stockedDishIds = const {},
 }) {
   final cap = midweekCapFor(planned, DateTime(weekStart.year, weekStart.month, weekStart.day + midweekIndex));
   DateTime dayOf(String k) => sessionDayOf(weekStart, k, midweekIndex);
   ScheduleResult run(String k, PrepList l, List<SessionTask> e) =>
-      scheduleWeekSession(kind: k, sessionDay: dayOf(k), planned: planned, list: l, burners: burners, extra: k == kind ? e : const []);
+      scheduleWeekSession(kind: k, sessionDay: dayOf(k), planned: planned, list: l, burners: burners, extra: k == kind ? e : const [], stockedDishIds: stockedDishIds);
   int over(String k, PrepList l, List<SessionTask> e) => overrunOf(k, run(k, l, e), capMin: cap);
   int hands(String k, PrepList l, List<SessionTask> e) => summarizeSession(run(k, l, e).tasks).handsMin;
 
@@ -296,13 +305,20 @@ int midweekCapFor(List<PlannedDish> planned, DateTime midweekDay) {
   return math.max(15, midweekHandsCapMin - dinner);
 }
 
-_Eval _evaluate(PrepList list, DateTime weekStart, int midweekIndex, List<PlannedDish> planned, int burners) {
+_Eval _evaluate(
+  PrepList list,
+  DateTime weekStart,
+  int midweekIndex,
+  List<PlannedDish> planned,
+  int burners, {
+  Set<String> stockedDishIds = const {},
+}) {
   final cap = midweekCapFor(planned, DateTime(weekStart.year, weekStart.month, weekStart.day + midweekIndex));
   final results = <String, ScheduleResult>{};
   var over = 0;
   for (final k in sessionKinds) {
     final day = DateTime(weekStart.year, weekStart.month, weekStart.day + (k == 'friday' ? 0 : (k == 'saturday' ? 1 : midweekIndex)));
-    final r = scheduleWeekSession(kind: k, sessionDay: day, planned: planned, list: list, burners: burners);
+    final r = scheduleWeekSession(kind: k, sessionDay: day, planned: planned, list: list, burners: burners, stockedDishIds: stockedDishIds);
     results[k] = r;
     over += overrunOf(k, r, capMin: cap);
   }
@@ -367,6 +383,7 @@ Map<String, int> consumerSessionIndex(List<PlannedDish> planned, Map<String, Mis
   int midweekIndex = defaultMidweekIndex,
   int burners = 4,
   int maxMoves = 12,
+  Set<String> stockedDishIds = const {},
 }) {
   final consumers = consumerSessionIndex(planned, components);
   PrepList plan(Set<String> avoid) => buildPrepList(
@@ -382,7 +399,7 @@ Map<String, int> consumerSessionIndex(List<PlannedDish> planned, Map<String, Mis
   final cap = midweekCapFor(planned, DateTime(weekStart.year, weekStart.month, weekStart.day + midweekIndex));
   final avoid = <String>{};
   var list = plan(avoid);
-  var eval = _evaluate(list, weekStart, midweekIndex, planned, burners);
+  var eval = _evaluate(list, weekStart, midweekIndex, planned, burners, stockedDishIds: stockedDishIds);
   final firstBatches = {for (final b in list.batches) b.key: b};
 
   for (var move = 0; move < maxMoves && eval.overrun > 0; move++) {
@@ -410,7 +427,7 @@ Map<String, int> consumerSessionIndex(List<PlannedDish> planned, Map<String, Mis
         // R3-U1: a marinade a dish task coats with is never made after that task
         final lateTo = consumers[b.componentId];
         if (lateTo != null && l.batches.any((x) => x.componentId == b.componentId && !x.frozen && !x.atThaw && sessionKinds.indexOf(x.session) > lateTo)) continue;
-        final e = _evaluate(l, weekStart, midweekIndex, planned, burners);
+        final e = _evaluate(l, weekStart, midweekIndex, planned, burners, stockedDishIds: stockedDishIds);
         if (e.overrun < (bestEval?.overrun ?? eval.overrun)) {
           bestEval = e;
           bestList = l;

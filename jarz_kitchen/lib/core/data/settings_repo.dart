@@ -37,7 +37,8 @@ bool isSharedSettingKey(String key) =>
     key == 'her.eggs' ||
     key == 'train.schedule' ||
     key.startsWith('sprint.') ||
-    key.startsWith('cook.pullTicks.');
+    key.startsWith('cook.pullTicks.') ||
+    key.startsWith('commissary.');
 
 /// `coach_notes.kind` of the rows that carry shared settings. Readers of coach notes must ignore it.
 const sharedSettingKind = 'setting';

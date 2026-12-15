@@ -17,6 +17,14 @@ const midweekHandsCapMin = 45;
 /// Saturday short prep (chef's night cooking is in the evening and not counted).
 const saturdayWindowMin = 60;
 
+/// Light Friday freshness prep window (greens, quick fresh marinades, sauces when proteins are stocked).
+const fridayFreshnessWindowMin = 90;
+
+/// Weeknight active-time rules: <=15m preferred (info nudge above), <=30m max (warn above).
+/// Passive oven, air-fryer, or pressure-cooker time is unlimited.
+const weeknightPreferredActiveMin = 15;
+const weeknightMaxActiveMin = 30;
+
 /// A jar or bag with this many days or fewer left is "use first"; fridge soon = 1 day, freezer
 /// soon = 14 days; the freezer shelf is 90 days.
 const useFirstDays = 2;

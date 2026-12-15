@@ -3,8 +3,9 @@ import 'dart:math' as math;
 
 import '../../core/db/database.dart';
 import '../../core/models/models.dart';
+import '../../core/providers.dart' show addDays, dateOnly;
+import '../freezer/freezer_logic.dart' show bagIsActive, isCommissaryStockBag;
 import '../prep/prep_list.dart' show isAssembly, isReheatEntry, reheatShare;
-import '../../core/providers.dart' show addDays;
 
 /// Shop keys stored in ShoppingItems.shop / Ingredients.defaultShop.
 const shopKeys = ['butcher', 'chicken_shop', 'fish_shop', 'grocery'];
@@ -161,6 +162,11 @@ bool _isKebab(Dish d) {
 
 bool _isChicken(Dish d) => (d.proteinType ?? '').toLowerCase().contains('chicken');
 
+bool _isRawProteinLine(IngredientLine l, Ingredient? ing) =>
+    ing != null &&
+    (const {'poultry', 'red_meat', 'seafood'}.contains(ing.category) ||
+        const {'butcher', 'chicken_shop', 'fish_shop'}.contains(ing.defaultShop));
+
 /// Rounds a needed quantity "up" to something you can actually buy.
 double roundNeed(double qty, String unit, {required String shop, String? category}) {
   switch (unit) {
@@ -197,6 +203,7 @@ class ShoppingInputs {
   final Map<String, Component> components;
   final List<Ingredient> ingredients;
   final List<PantryStock> pantry;
+  final List<FreezerBag> freezerBags;
   final bool includeBuffer;
 
   /// Scaled ingredient lines of the component batches the week's prep list makes (already net of
@@ -209,6 +216,7 @@ class ShoppingInputs {
     this.components = const {},
     this.ingredients = const [],
     this.pantry = const [],
+    this.freezerBags = const [],
     this.includeBuffer = false,
     this.componentLines = const [],
   });
@@ -263,15 +271,16 @@ GeneratedList generateNeeds(ShoppingInputs inp) {
     for (final en in scales.entries) (en.key, en.value),
   ];
 
+  final bufferDishes = <Dish>[];
   if (inp.includeBuffer) {
     final kebab = dishList.where(_isKebab).firstOrNull;
     final chicken = dishList.where(_isChicken).firstOrNull;
     if (kebab != null) {
-      dishList.add(kebab);
+      bufferDishes.add(kebab);
       notes.add('Buffer: +1 kebab log (${kebab.name})');
     }
     if (chicken != null) {
-      dishList.add(chicken);
+      bufferDishes.add(chicken);
       notes.add('Buffer: +1 marinated chicken (${chicken.name})');
     }
     if (kebab == null && chicken == null) {
@@ -316,7 +325,32 @@ GeneratedList generateNeeds(ShoppingInputs inp) {
       }
   }
 
+  final stockPool = <String, List<FreezerBag>>{};
+  for (final b in inp.freezerBags) {
+    if (b.deleted || !bagIsActive(b) || b.emergencyBuffer || b.dishId == null) continue;
+    if (!isCommissaryStockBag(b) && !dateOnly(b.packedOn).isBefore(from)) continue;
+    stockPool.putIfAbsent(b.dishId!, () => []).add(b);
+  }
+  for (final list in stockPool.values) {
+    list.sort((a, b) => a.packedOn.compareTo(b.packedOn));
+  }
+
   for (final d in dishList) {
+    final pool = stockPool[d.id];
+    final fromStock = pool != null && pool.isNotEmpty;
+    if (fromStock) {
+      pool.removeAt(0);
+      notes.add('From freezer stock: ${d.name} (protein skipped)');
+    }
+    for (final l in expandDishLines(d, inp.components)) {
+      if (fromStock) {
+        final ing = byId[l.ingredientId] ?? byName[normName(l.name)];
+        if (_isRawProteinLine(l, ing)) continue;
+      }
+      addLine(l, 1);
+    }
+  }
+  for (final d in bufferDishes) {
     for (final l in expandDishLines(d, inp.components)) {
       addLine(l, 1);
     }

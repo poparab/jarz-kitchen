@@ -102,6 +102,20 @@ class FreezerRepository {
     return null;
   }
 
+  /// Moves a wave of frozen bags to the fridge; returns how many moved without a thaw warning.
+  Future<int> moveWaveToFridge(List<String> bagIds, {DateTime? now}) async {
+    var moved = 0;
+    for (final id in bagIds) {
+      if (await byId(id) == null) continue;
+      final warn = await moveToFridge(id, now: now);
+      if (warn == null) moved++;
+    }
+    return moved;
+  }
+
+  /// Counts available commissary stock bags grouped by dish id.
+  Future<Map<String, int>> commissaryStockCounts() async => countCommissaryStockByDish(await all());
+
   /// R2-M3: the bags follow the plan. A bag whose dinner was swapped, skipped, eaten out or cleared is
   /// re-linked to the same dish's new day when it moved, otherwise it becomes a spare bag that counts toward
   /// the emergency buffer. Returns how many bags changed.

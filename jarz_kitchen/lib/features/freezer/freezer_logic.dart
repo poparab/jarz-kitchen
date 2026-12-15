@@ -303,6 +303,78 @@ String? bagEditError({required String location, required DateTime? cookDay, requ
       : 'A fridge bag cannot expire before its cook day. Change one of the dates, or keep it in the freezer.';
 }
 
+class ThawWavePlan {
+  final List<FreezerBag> moveNow;
+  final List<FreezerBag> holdForNightBefore;
+  const ThawWavePlan({
+    this.moveNow = const [],
+    this.holdForNightBefore = const [],
+  });
+  bool get isEmpty => moveNow.isEmpty && holdForNightBefore.isEmpty;
+}
+
+/// True when [b] is an active, non-buffer frozen bag with no assigned cook day (commissary stock).
+bool isCommissaryStockBag(FreezerBag b) =>
+    !b.deleted &&
+    bagIsActive(b) &&
+    b.location == 'freezer' &&
+    b.status == 'frozen' &&
+    b.cookDay == null &&
+    !b.emergencyBuffer &&
+    b.dishId != null;
+
+/// Available commissary stock bags grouped by dish id.
+Map<String, int> countCommissaryStockByDish(Iterable<FreezerBag> bags) {
+  final counts = <String, int>{};
+  for (final b in bags) {
+    if (!isCommissaryStockBag(b)) continue;
+    counts[b.dishId!] = (counts[b.dishId!] ?? 0) + 1;
+  }
+  return counts;
+}
+
+/// Splits frozen bags due in the next 1..[windowDays] days into bags safe to move to the fridge now
+/// vs. bags that must wait until the night before (consistent with [thawedUseBy] and TTC seafood safety).
+ThawWavePlan planThawWave(Iterable<FreezerBag> bags, DateTime today, {int windowDays = 3}) {
+  final t = _d(today);
+  final moveNow = <FreezerBag>[];
+  final hold = <FreezerBag>[];
+  final candidates = [
+    for (final b in bags)
+      if (!b.deleted && bagIsActive(b) && b.location == 'freezer' && b.status == 'frozen' && b.cookDay != null) b,
+  ]..sort((a, b) {
+      final c = _d(a.cookDay!).compareTo(_d(b.cookDay!));
+      return c != 0 ? c : a.id.compareTo(b.id);
+    });
+  for (final b in candidates) {
+    final cook = _d(b.cookDay!);
+    final days = daysBetweenDates(t, cook);
+    if (days < 1 || days > windowDays) continue;
+    if (isRawSeafood(b.protein)) {
+      if (days == 1) {
+        moveNow.add(b);
+      } else {
+        hold.add(b);
+      }
+      continue;
+    }
+    if ((b.protein ?? '').toLowerCase() == 'chicken') {
+      if (days <= 2 && !thawedUseBy(b, t).isBefore(cook)) {
+        moveNow.add(b);
+      } else {
+        hold.add(b);
+      }
+      continue;
+    }
+    if (!thawedUseBy(b, t).isBefore(cook)) {
+      moveNow.add(b);
+    } else {
+      hold.add(b);
+    }
+  }
+  return ThawWavePlan(moveNow: moveNow, holdForNightBefore: hold);
+}
+
 /// What a thaw move on [today] would do to a bag whose dinner is later than the thawed use-by (R7-B2).
 class ThawWarning {
   /// The use-by the bag would get if moved now.
@@ -498,6 +570,7 @@ List<BagFix> planBagFixes(
   Iterable<PlanEntry> entries, {
   DateTime? today,
   Map<String, DateTime> spareFrom = const {},
+  bool claimCommissaryStock = true,
 }) {
   String k(String dish, DateTime day) => '$dish|${_d(day)}';
   final dinners = [for (final e in entries) if (e.slot == 'dinner' && e.dishId != null) e];
@@ -556,6 +629,27 @@ List<BagFix> planBagFixes(
       // R4-B11: only a dinner of the spare's own prep week (a spare never silently becomes a dinner weeks away)
       final any = mine.where((b) => !spent.contains(b.id) && bagServesDay(b, day, today) && daysBetweenDates(_d(spareFrom[b.id]!), day).abs() <= 6);
       if (any.isNotEmpty) link(any.first, day);
+    }
+  }
+  if (claimCommissaryStock) {
+    final stock = [
+      for (final b in bags)
+        if (isCommissaryStockBag(b) && !spent.contains(b.id)) b,
+    ]..sort((a, b) {
+        final c = a.packedOn.compareTo(b.packedOn);
+        return c != 0 ? c : a.id.compareTo(b.id);
+      });
+    for (final dish in open.keys.toList()) {
+      final mine = [for (final b in stock) if (b.dishId == dish && !spent.contains(b.id)) b];
+      if (mine.isEmpty) continue;
+      for (final day in [...open[dish]!]..sort()) {
+        final hit = mine.where((b) => !spent.contains(b.id) && bagServesDay(b, day, today));
+        if (hit.isEmpty) continue;
+        final b = hit.first;
+        open[dish] = [for (final x in open[dish]!) if (x != day) x];
+        spent.add(b.id);
+        out.add(BagFix(b.id, day, fromSpare: false));
+      }
     }
   }
   return out;

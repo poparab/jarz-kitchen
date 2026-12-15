@@ -15,6 +15,7 @@ import 'package:drift/drift.dart';
 import '../../../core/db/database.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
+import '../../prep/prep_constants.dart' show weeknightMaxActiveMin, weeknightPreferredActiveMin;
 import '../../prep/prep_list.dart' show isAssembly;
 import '../../../core/data/settings_repo.dart';
 import 'breakfast_rules.dart';
@@ -165,6 +166,9 @@ class DraftInput {
 
   /// Most `want_to_try` dinners in the week (Draft: 1; the swipe deck passes its new-dish budget).
   final int maxWantToTry;
+
+  /// Frozen unclaimed bags already in stock (dishId -> count), preferred by stock-first scoring.
+  final Map<String, int> stockedBags;
   const DraftInput({
     required this.friday,
     required this.dinners,
@@ -186,6 +190,7 @@ class DraftInput {
     this.proteinFloors,
     this.breakfastsPerWeek = 2,
     this.maxWantToTry = 1,
+    this.stockedBags = const {},
   });
 
   /// The same input with another candidate pool (used by the swipe deck to plan only what was picked).
@@ -217,6 +222,7 @@ class DraftInput {
         proteinFloors: proteinFloors,
         breakfastsPerWeek: breakfastsPerWeek ?? this.breakfastsPerWeek,
         maxWantToTry: maxWantToTry ?? this.maxWantToTry,
+        stockedBags: stockedBags,
       );
 }
 
@@ -227,10 +233,12 @@ double dinnerScore(DraftInput inp, Dish d, [DateTime? day]) {
   final avg = inp.avgStars[d.id];
   if (avg != null) s += (avg - 3) * 0.4;
   s += (inp.verdictScore[d.id] ?? 0) * 0.15;
+  if ((inp.stockedBags[d.id] ?? 0) > 0) s += 0.8;
   if (day != null) {
     if (day.weekday == DateTime.friday && cooksItself(d)) s += 2;
     if (day.weekday == DateTime.saturday && d.difficulty != 'easy') s += 0.8;
     if (day.weekday == DateTime.saturday && (d.proteinType == 'beef' || d.proteinType == 'lamb')) s += 0.4;
+    if (day.weekday != DateTime.friday && day.weekday != DateTime.saturday && (d.activeMin ?? 99) <= weeknightPreferredActiveMin) s += 0.25;
   }
   s += houseBonus(inp.dishComponents[d.id] ?? const [], inp.houseIds);
   return s;
@@ -396,7 +404,7 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
 
   bool dayOk(Dish d, DateTime day) {
     if (day.weekday == DateTime.saturday || day.weekday == DateTime.friday) return true;
-    return d.difficulty == 'easy' && (d.activeMin ?? 0) <= 20;
+    return d.difficulty == 'easy' && (d.activeMin ?? 0) <= weeknightMaxActiveMin;
   }
 
   final bfById = {for (final d in inp.breakfasts) d.id: d};
@@ -723,6 +731,20 @@ Future<DraftContext> loadDraftContext(
   final base = int.tryParse(await getSetting(db, newPerWeekKey) ?? '') ?? defaultNewPerWeek;
 
   final cookedIds = {for (final e in entries) if (e.dishId != null && e.status == 'cooked') e.dishId!};
+  final frozenBags = await (db.select(db.freezerBags)
+        ..where((b) =>
+            b.deleted.equals(false) &
+            b.location.equals('freezer') &
+            b.status.equals('frozen') &
+            b.cookDay.isNull() &
+            b.emergencyBuffer.equals(false) &
+            b.dishId.isNotNull()))
+      .get();
+  final stockedBags = <String, int>{};
+  for (final b in frozenBags) {
+    final id = b.dishId!;
+    stockedBags[id] = (stockedBags[id] ?? 0) + 1;
+  }
   return DraftContext(
     allowedIds: {for (final d in dishes) if (allowed(d)) d.id},
     friday: fri,
@@ -748,6 +770,7 @@ Future<DraftContext> loadDraftContext(
       caps: mealCaps(people),
       proteinFloors: proteinFloors(people),
       lockedBreakfasts: lockedBreakfastDish,
+      stockedBags: stockedBags,
     ),
   );
 }

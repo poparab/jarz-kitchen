@@ -214,6 +214,7 @@ class PrepRepository {
     ];
     // Every session reads the same fitted split, so Friday, Saturday and mid-week agree on who
     // makes what (and nothing is made twice).
+    final stocked = await _stockedDishIds(from);
     final fitted = fitPrepList(
       weekStart: from,
       needs: needsFromPlan(weekStart: from, entries: entries, dishes: dishes, components: comps),
@@ -221,8 +222,26 @@ class PrepRepository {
       planned: await plannedForWeek(from),
       stock: stock,
       midweekIndex: await midweekIndex(),
+      stockedDishIds: stocked,
     ).list;
     return today != null && _inWeek(from, today) ? withoutPastBatches(fitted, daysBetweenDates(from, today)) : fitted;
+  }
+
+  /// Dishes already backed by an active stocked/pre-packed freezer bag for [weekStart], so Friday prep skips
+  /// duplicating their protein-prep & pack tasks (and the shop walk when all dinners are stocked).
+  Future<Set<String>> _stockedDishIds(DateTime weekStart) async {
+    final w = dateOnly(weekStart);
+    final bags = await (db.select(db.freezerBags)..where((b) => b.deleted.equals(false) & b.dishId.isNotNull())).get();
+    final out = <String>{};
+    for (final b in bags) {
+      if (!bagIsActive(b)) continue;
+      final isUnclaimedFrozen = b.location == 'freezer' && b.status == 'frozen' && b.cookDay == null && !b.emergencyBuffer;
+      final isPrePacked = b.cookDay != null && dateOnly(b.packedOn).isBefore(w);
+      if (isUnclaimedFrozen || isPrePacked) {
+        out.add(b.dishId!);
+      }
+    }
+    return out;
   }
 
   Future<Map<String, MiseComponent>> _miseComponents() async => {
@@ -321,9 +340,10 @@ class PrepRepository {
       }
       list = await _withTopUps(week, list, mi, kind);
     }
+    final stocked = await _stockedDishIds(week);
     var merged = past.isEmpty ? list : withCatchUp(list, kind, past);
     final later = [for (final b in list.batches) if (b.role == 'marinade' && !b.atThaw && !b.frozen && b.session != 'friday') b];
-    var extra = past.isEmpty ? const <SessionTask>[] : catchUpTasks(past: past, planned: planned, later: later);
+    var extra = past.isEmpty ? const <SessionTask>[] : catchUpTasks(past: past, planned: planned, later: later, stockedDishIds: stocked);
     var tooMuch = const <FitNote>[];
     // R3-U4: work an edit adds to a week that was already built (top-ups, what a built-but-unticked past session
     // leaves) goes through the same cap as the planner's own batches. A week that is first planned late has no
@@ -340,6 +360,7 @@ class PrepRepository {
         components: await _miseComponents(),
         today: today,
         burners: burners,
+        stockedDishIds: stocked,
       );
       merged = fit.list;
       extra = fit.extra;
@@ -368,6 +389,7 @@ class PrepRepository {
       burners: burners,
       extra: extra,
       onlyKeys: onlyKeys,
+      stockedDishIds: stocked,
     );
     return LiveSession(result, merged, plannedHere, past, tooMuch: tooMuch);
   }

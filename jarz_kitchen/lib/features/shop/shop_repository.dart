@@ -8,6 +8,7 @@ import '../../core/data/settings_repo.dart' show getSetting, setSetting;
 import '../../core/db/database.dart';
 import '../../core/providers.dart';
 import '../../core/serial_queue.dart';
+import '../freezer/freezer_repository.dart' show FreezerRepository;
 import '../prep/prep_repository.dart';
 import 'shopping_generator.dart';
 
@@ -137,6 +138,7 @@ class ShopRepository {
     final comps = await (db.select(db.components)..where((t) => t.deleted.equals(false))).get();
     final ings = await (db.select(db.ingredients)..where((t) => t.deleted.equals(false))).get();
     final pantry = await (db.select(db.pantryStocks)..where((t) => t.deleted.equals(false))).get();
+    final bags = await FreezerRepository(db).all();
     // Component batches of the week's prep list (net of the active prep stock) for assembly dishes.
     final prep = await PrepRepository(db).computePrepList(weekStart, ignoreOwnWeekBatches: true);
     final gen = generateNeeds(ShoppingInputs(
@@ -147,6 +149,7 @@ class ShopRepository {
       components: {for (final c in comps) c.id: c},
       ingredients: ings,
       pantry: pantry,
+      freezerBags: bags,
       includeBuffer: includeBuffer,
     ));
     final existing = await _existing(weekStart);

@@ -7,6 +7,7 @@ import '../../../core/db/database.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart' show daysBetweenDates, prepWeekStart;
 import '../../cook/doneness.dart';
+import '../../prep/prep_constants.dart' show weeknightMaxActiveMin, weeknightPreferredActiveMin;
 import 'fridge_life.dart';
 
 enum Severity { block, warn, info }
@@ -405,10 +406,15 @@ List<RuleIssue> checkWeek(
       continue;
     }
     final active = d.activeMin;
-    if (d.difficulty != 'easy' || (active != null && active > 20)) {
+    if (d.difficulty != 'easy' || (active != null && active > weeknightMaxActiveMin)) {
       issues.add(RuleIssue(Severity.warn, 'weeknight_hard',
-          'Weeknight dinner should be easy, 20 min active or less: ${d.name}${active != null ? ' ($active min)' : ''}',
-          messageAr: 'عشا أيام الأسبوع يبقى سهل و20 دقيقة شغل فعلي أو أقل: ${d.nameAr ?? d.name}${active != null ? ' ($active دقيقة)' : ''}',
+          'Weeknight dinner should be easy, $weeknightMaxActiveMin min active or less (passive oven/air-fryer/pressure-cooker time is fine): ${d.name}${active != null ? ' ($active min)' : ''}',
+          messageAr: 'عشا أيام الأسبوع يبقى سهل و$weeknightMaxActiveMin دقيقة شغل فعلي أو أقل (وقت الفرن أو القلاية الهوائية أو حلة الضغط مش محسوب): ${d.nameAr ?? d.name}${active != null ? ' ($active دقيقة)' : ''}',
+          dishId: d.id, day: e.day));
+    } else if (active != null && active > weeknightPreferredActiveMin) {
+      issues.add(RuleIssue(Severity.info, 'weeknight_long_active',
+          'Weeknight active time is $active min (preferred: $weeknightPreferredActiveMin min or less; passive cook time is fine): ${d.name}',
+          messageAr: 'الشغل الفعلي في عشا يوم الأسبوع $active دقيقة (المفضل: $weeknightPreferredActiveMin دقيقة أو أقل؛ وقت السوى السلبي عادي): ${d.nameAr ?? d.name}',
           dishId: d.id, day: e.day));
     }
   }

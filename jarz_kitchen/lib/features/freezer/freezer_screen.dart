@@ -36,6 +36,11 @@ class FreezerScreen extends ConsumerWidget {
         title: Text(context.tr('Fridge & freezer', 'الثلاجة والفريزر')),
         leading: BackButton(onPressed: () => context.canPop() ? context.pop() : context.go('/')),
         actions: [
+          IconButton(
+            tooltip: context.tr('Commissary', 'تحضير الفريزر'),
+            icon: const Icon(Icons.inventory_2_outlined),
+            onPressed: () => context.push('/commissary'),
+          ),
           if (!kIsWeb)
             IconButton(
               tooltip: context.tr('Scan a label', 'مسح ملصق'),
@@ -65,7 +70,9 @@ class FreezerScreen extends ConsumerWidget {
           for (final b in bags) {
             sections[sectionOf(b)]!.add(b);
           }
-          final buffer = bufferCount(bags, today: ref.watch(todayProvider));
+          final today = ref.watch(todayProvider);
+          final buffer = bufferCount(bags, today: today);
+          final wave = planThawWave(bags, today);
           Widget bagList(List<FreezerBag> l) => Column(children: [
                 for (final b in l) _BagCard(bag: b, repo: repo, after: after, onEdit: () => _edit(context, repo, b, after)),
               ]);
@@ -83,6 +90,7 @@ class FreezerScreen extends ConsumerWidget {
                           'علّم ${bufferTarget - buffer} عشاء مجمّد كمان كاحتياطي (كباب زيادة، فراخ متبلة).')),
                 ),
               ),
+              if (wave.moveNow.isNotEmpty) _ThawWaveCard(wave: wave, repo: repo, today: today, after: after),
               if (bags.isEmpty && jars.isEmpty)
                 Card(
                   child: Padding(
@@ -202,6 +210,109 @@ class _EmptyLine extends StatelessWidget {
       Padding(padding: const EdgeInsets.symmetric(vertical: AppSpace.s, horizontal: 4), child: Text(text));
 }
 
+class _ThawWaveCard extends ConsumerStatefulWidget {
+  final ThawWavePlan wave;
+  final FreezerRepository repo;
+  final DateTime today;
+  final Future<void> Function() after;
+  const _ThawWaveCard({required this.wave, required this.repo, required this.today, required this.after});
+
+  @override
+  ConsumerState<_ThawWaveCard> createState() => _ThawWaveCardState();
+}
+
+class _ThawWaveCardState extends ConsumerState<_ThawWaveCard> {
+  final _guard = OnceGuard();
+
+  String _bagTitle(BuildContext context, FreezerBag b, Map<String, Dish> dishMap) {
+    if (context.isArabic && b.dishId != null) {
+      final ar = bagTitleArabic(b, dishMap[b.dishId!]);
+      if (ar != null) return ar;
+    }
+    return b.treatment ?? b.label;
+  }
+
+  String _holdNote(BuildContext context, FreezerBag b) {
+    if (isRawSeafood(b.protein)) {
+      return context.tr('Raw seafood thaws the night before only', 'المأكولات البحرية بتتفك ليلة قبلها بس');
+    }
+    if ((b.protein ?? '').toLowerCase() == 'chicken') {
+      return context.tr('Chicken max 2 days', 'الفراخ بحد أقصى يومين');
+    }
+    return context.tr('Max 2 days in fridge', 'بحد أقصى يومين في التلاجة');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final wave = widget.wave;
+    final dishMap = context.isArabic ? (ref.watch(dishesByIdProvider).value ?? const <String, Dish>{}) : const <String, Dish>{};
+    return Card(
+      key: const Key('thaw-wave-card'),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpace.m),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.kitchen_outlined),
+                const SizedBox(width: AppSpace.s),
+                Expanded(
+                  child: Text(
+                    context.tr('2-3 Day Thaw Rotation', 'تدوير الفك 2-3 أيام'),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+            if (wave.moveNow.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.s),
+              for (final b in wave.moveNow)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Text(
+                    '• ${_bagTitle(context, b, dishMap)} — ${fmtDate(context, 'EEE d MMM', b.cookDay!)}',
+                  ),
+                ),
+              const SizedBox(height: AppSpace.s),
+              FilledButton.tonal(
+                key: const Key('move-wave-to-fridge'),
+                style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => _guard.run(() async {
+                  await widget.repo.moveWaveToFridge([for (final b in wave.moveNow) b.id], now: widget.today);
+                  await widget.after();
+                }),
+                child: Text(
+                  context.tr(
+                    'Move wave to fridge (${wave.moveNow.length})',
+                    'انقل المجموعة للتلاجة (${wave.moveNow.length})',
+                  ),
+                ),
+              ),
+            ],
+            if (wave.holdForNightBefore.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.s),
+              Text(
+                context.tr('Hold for night before:', 'استنّى ليلة قبلها:'),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 2),
+              for (final b in wave.holdForNightBefore)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Text(
+                    '• ${_bagTitle(context, b, dishMap)} — ${fmtDate(context, 'EEE d MMM', b.cookDay!)} (${_holdNote(context, b)})',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 Color _expiryColor(Expiry e) {
   switch (e) {
     case Expiry.ok:
@@ -308,6 +419,8 @@ class _BagCardState extends ConsumerState<_BagCard> {
               ),
             if (bag.emergencyBuffer && active)
               Chip(avatar: const Icon(Icons.shield, size: 18), label: Text(context.tr('Emergency buffer', 'احتياطي طوارئ'))),
+            if (isCommissaryStockBag(bag))
+              Chip(avatar: const Icon(Icons.inventory_2_outlined, size: 18), label: Text(context.tr('Commissary stock', 'مخزون الفريزر'))),
             if (!active) Chip(label: Text(bag.status == 'used' ? context.tr('Used', 'تم الاستخدام') : context.tr('Discarded', 'مرمي'))),
           ]),
           if (bag.atThaw != null && bag.atThaw!.isNotEmpty)
