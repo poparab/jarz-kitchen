@@ -25,12 +25,14 @@ import '../shop/shopping_generator.dart'
 /// Four rotating weekly waves across a monthly commissary cycle.
 enum CommissaryWave {
   redMeat,
+  braise,
   chicken,
   seafood,
   basesAndButters;
 
   String label(bool ar) => switch (this) {
         CommissaryWave.redMeat => ar ? 'اللحوم الحمراء' : 'Red Meat',
+        CommissaryWave.braise => ar ? 'اليخنات والطواجن' : 'Braises',
         CommissaryWave.chicken => ar ? 'الفراخ' : 'Chicken',
         CommissaryWave.seafood => ar ? 'الأسماك والمأكولات البحرية' : 'Seafood',
         CommissaryWave.basesAndButters => ar ? 'الأساسيات والزبدة المنكّهة' : 'Bases & Butters',
@@ -38,26 +40,40 @@ enum CommissaryWave {
 
   String subtitle(bool ar) => switch (this) {
         CommissaryWave.redMeat => ar ? 'كفتة وستيك وريش · الأسبوع 1' : 'Kofta logs, steaks & chops · Week 1',
+        CommissaryWave.braise => ar ? 'طواجن ويخنات مطبوخة · ابدأ بيها الأول' : 'Slow-cooked, cooled & frozen flat · start these first',
         CommissaryWave.chicken => ar ? 'صدور وأوراك وشيش متبل · الأسبوع 2' : 'Marinated breasts, thighs & skewers · Week 2',
         CommissaryWave.seafood => ar ? 'أسماك قليلة الزئبق وجمبري · الأسبوع 3' : 'Low-mercury fish & shrimp · Week 3',
         CommissaryWave.basesAndButters => ar ? 'مرقة وبهارات جافة وتتبيلات · الأسبوع 4' : 'Broths, dry rubs, marinades & butters · Week 4',
       };
 }
 
-/// True when [d] belongs to [wave] (excludes deleted and `drop` dishes).
+/// True when [d] is a slow-cooked braise batch (tag `braise`).
+bool isBraiseDish(Dish d) => decodeStrings(d.tagsJson).any((t) => t.trim().toLowerCase() == 'braise');
+
+/// True when [d] belongs to [wave] (excludes deleted and `drop` dishes). Braises live only in
+/// [CommissaryWave.braise]; the protein waves hold raw marinated bags.
 bool dishMatchesWave(Dish d, CommissaryWave wave) {
   if (d.deleted || d.status == 'drop') return false;
   final p = (d.proteinType ?? '').trim().toLowerCase();
+  final braise = isBraiseDish(d);
   switch (wave) {
+    case CommissaryWave.braise:
+      return braise;
     case CommissaryWave.redMeat:
-      return p == 'beef' || p == 'lamb';
+      return !braise && (p == 'beef' || p == 'lamb');
     case CommissaryWave.chicken:
-      return p == 'chicken';
+      return !braise && p == 'chicken';
     case CommissaryWave.seafood:
-      return p == 'fish' || p == 'shrimp' || p == 'seafood';
+      return !braise && (p == 'fish' || p == 'shrimp' || p == 'seafood');
     case CommissaryWave.basesAndButters:
       return false;
   }
+}
+
+/// Components always offered in Bases & Butters: the shakshouka base and every butter coin.
+bool isCommissaryStaple(Component c) {
+  final id = c.id.toLowerCase();
+  return id == 'cmp-shakshuka-base' || id.contains('shakshuka') || id.contains('butter-coins') || id.contains('-butter');
 }
 
 const _baseWaveRoles = {'base', 'rub', 'marinade', 'garnish', 'oil'};
@@ -67,7 +83,7 @@ bool componentMatchesWave(Component c, CommissaryWave wave) {
   if (c.deleted) return false;
   if (wave != CommissaryWave.basesAndButters) return false;
   final role = c.role.trim().toLowerCase();
-  return _baseWaveRoles.contains(role) || c.freezable || (c.keepsDays ?? 0) >= 30;
+  return _baseWaveRoles.contains(role) || c.freezable || (c.keepsDays ?? 0) >= 30 || isCommissaryStaple(c);
 }
 
 /// How a marinade/rub/base component should be batched and stored.
@@ -255,6 +271,9 @@ class CommissaryPrepItem {
   final String? splitNote;
   final String? atThawNoteText;
 
+  /// True for slow-cooked braise batches (their [passiveMin] overlaps other work).
+  final bool braise;
+
   const CommissaryPrepItem({
     required this.id,
     required this.isComponent,
@@ -271,6 +290,7 @@ class CommissaryPrepItem {
     required this.passiveMin,
     this.splitNote,
     this.atThawNoteText,
+    this.braise = false,
   });
 
   String nameFor(bool arabic) => arabic && (nameAr ?? '').isNotEmpty ? nameAr! : name;
@@ -342,6 +362,210 @@ class _AtThawAcc {
     this.nameAr,
     required this.unit,
   });
+}
+
+
+/// Hands-on minutes for one braise batch when its prep tasks list only the pot time (sear + assemble + pack).
+const braiseHandsOnMin = 20;
+
+/// Fallback hands-on minutes per bag (trim, portion, marinate, pack) when a dish has no prep tasks data.
+const bagHandsOnFallbackMin = 4;
+
+/// Month session time budget: green up to [sessionBudgetMaxMin], amber above.
+const sessionBudgetMinMin = 180;
+const sessionBudgetMaxMin = 240;
+
+const _commissaryPrepWhen = {'friday', 'saturday'};
+
+/// Session minutes for [count] bags of [d]: `(handsOn, passive)`.
+///
+/// Built from the dish's prep tasks (trim/marinate/pack work done in the commissary session), NOT the
+/// eat-day cook time. Braises (tag `braise`) get at least [braiseHandsOnMin] hands-on minutes for the
+/// sear/assemble and their pot time as passive. Dishes with no prep tasks fall back to the legacy
+/// `activeMin` estimate.
+(int, int) dishSessionMinutes(Dish d, int count) {
+  final tasks = [
+    for (final t in decodeList(d.prepTasksJson, PrepTask.fromJson))
+      if (_commissaryPrepWhen.contains(t.when)) t,
+  ];
+  final braise = isBraiseDish(d);
+  if (tasks.isEmpty && !braise) {
+    final baseActive = d.activeMin ?? 15;
+    var passive = 0;
+    if (d.totalMin != null && d.totalMin! > baseActive) passive = d.totalMin! - baseActive;
+    return (scaledActiveMin(baseActive, count.toDouble()), passive);
+  }
+  var hands = 0;
+  var passive = 0;
+  for (final t in tasks) {
+    if (t.kind == 'hands') {
+      hands += t.minutes;
+    } else {
+      passive += t.minutes;
+    }
+  }
+  if (braise) {
+    if (hands < braiseHandsOnMin) hands = braiseHandsOnMin;
+    if (passive == 0 && d.totalMin != null && d.totalMin! > hands) passive = d.totalMin! - hands;
+  } else if (hands == 0) {
+    hands = bagHandsOnFallbackMin;
+  }
+  return (scaledActiveMin(hands, count.toDouble()), passive);
+}
+
+/// Total session timing across several wave plans.
+class SessionBudget {
+  /// Hands-on minutes summed over every wave.
+  final int activeMin;
+
+  /// Passive minutes summed (braise pots, resting).
+  final int passiveMin;
+
+  /// Estimated wall-clock minutes with braises started first and everything else done while they cook.
+  final int wallMin;
+
+  /// Suggested order: wave -> hands-on minutes, only waves that have work.
+  final List<(CommissaryWave, int)> order;
+
+  const SessionBudget({
+    required this.activeMin,
+    required this.passiveMin,
+    required this.wallMin,
+    required this.order,
+  });
+
+  bool get withinTarget => wallMin <= sessionBudgetMaxMin;
+  bool get isEmpty => activeMin == 0;
+}
+
+/// Wave order for the session: braises first, then red meat, chicken, seafood, bases & butters last.
+const sessionWaveOrder = [
+  CommissaryWave.braise,
+  CommissaryWave.redMeat,
+  CommissaryWave.chicken,
+  CommissaryWave.seafood,
+  CommissaryWave.basesAndButters,
+];
+
+SessionBudget buildSessionBudget(Iterable<CommissaryPlan> plans) {
+  var active = 0;
+  var passive = 0;
+  var braiseHands = 0;
+  var longestBraisePassive = 0;
+  final byWave = <CommissaryWave, int>{};
+  for (final p in plans) {
+    active += p.totalActiveMin;
+    passive += p.totalPassiveMin;
+    if (p.totalActiveMin > 0) byWave[p.wave] = (byWave[p.wave] ?? 0) + p.totalActiveMin;
+    for (final i in p.prepItems) {
+      if (!i.braise) continue;
+      braiseHands += i.activeMin;
+      longestBraisePassive = math.max(longestBraisePassive, i.passiveMin);
+    }
+  }
+  final wall = math.max(active, braiseHands + longestBraisePassive);
+  return SessionBudget(
+    activeMin: active,
+    passiveMin: passive,
+    wallMin: wall,
+    order: [for (final w in sessionWaveOrder) if (byWave.containsKey(w)) (w, byWave[w]!)],
+  );
+}
+
+/// ~28 dinners a month from the weekly protein rhythm (3 chicken, 2 red meat, 2 seafood x 4 weeks).
+enum MonthProtein {
+  chicken(12),
+  redMeat(8),
+  fish(4),
+  shrimp(4);
+
+  final int quota;
+  const MonthProtein(this.quota);
+
+  /// Seafood can stay weekly-fresh from the fish shop (raw seafood thaws night-before only).
+  bool get freshWeeklyOk => this == fish || this == shrimp;
+
+  String label(bool ar) => switch (this) {
+        MonthProtein.chicken => ar ? 'فراخ' : 'Chicken',
+        MonthProtein.redMeat => ar ? 'لحوم حمراء' : 'Red meat',
+        MonthProtein.fish => ar ? 'سمك' : 'Fish',
+        MonthProtein.shrimp => ar ? 'جمبري / شوربة بحرية' : 'Shrimp / seafood soup',
+      };
+}
+
+const monthDinnerQuota = 28;
+
+MonthProtein? monthProteinOf(Dish d) {
+  switch ((d.proteinType ?? '').trim().toLowerCase()) {
+    case 'chicken':
+      return MonthProtein.chicken;
+    case 'beef':
+    case 'lamb':
+      return MonthProtein.redMeat;
+    case 'fish':
+      return MonthProtein.fish;
+    case 'shrimp':
+    case 'seafood':
+      return MonthProtein.shrimp;
+  }
+  return null;
+}
+
+class MonthQuotaRow {
+  final MonthProtein protein;
+  final int stocked;
+  final int planned;
+
+  /// Of [stocked] + [planned], how many are braises.
+  final int braises;
+
+  const MonthQuotaRow({required this.protein, required this.stocked, required this.planned, required this.braises});
+
+  int get quota => protein.quota;
+  int get remaining => math.max(0, quota - stocked - planned);
+  bool get covered => remaining == 0;
+}
+
+class MonthPlan {
+  final List<MonthQuotaRow> rows;
+  const MonthPlan(this.rows);
+
+  int get quota => rows.fold(0, (a, r) => a + r.quota);
+  int get stocked => rows.fold(0, (a, r) => a + r.stocked);
+  int get planned => rows.fold(0, (a, r) => a + r.planned);
+  int get remaining => rows.fold(0, (a, r) => a + r.remaining);
+
+  /// Frozen commissary dinners vs the monthly quota.
+  double get coverage => quota == 0 ? 0 : math.min(1, (stocked + planned) / quota);
+}
+
+/// Month plan: quota per protein vs bags already frozen ([stockByDish]) and bags planned in this session
+/// ([plannedByDish], merged across waves).
+MonthPlan buildMonthPlan({
+  required Map<String, Dish> dishes,
+  required Map<String, int> stockByDish,
+  required Map<String, int> plannedByDish,
+}) {
+  final stocked = {for (final p in MonthProtein.values) p: 0};
+  final planned = {for (final p in MonthProtein.values) p: 0};
+  final braises = {for (final p in MonthProtein.values) p: 0};
+  void add(Map<String, int> src, Map<MonthProtein, int> dst, {bool countBraise = true}) {
+    for (final e in src.entries) {
+      final d = dishes[e.key];
+      if (d == null || d.deleted || e.value <= 0) continue;
+      final p = monthProteinOf(d);
+      if (p == null) continue;
+      dst[p] = dst[p]! + e.value;
+      if (countBraise && isBraiseDish(d)) braises[p] = braises[p]! + e.value;
+    }
+  }
+
+  add(stockByDish, stocked);
+  add(plannedByDish, planned);
+  return MonthPlan([
+    for (final p in MonthProtein.values)
+      MonthQuotaRow(protein: p, stocked: stocked[p]!, planned: planned[p]!, braises: braises[p]!),
+  ]);
 }
 
 const _assemblyBagRoles = {'marinade', 'rub', 'base', 'protein'};
@@ -509,16 +733,8 @@ CommissaryPlan buildCommissaryPlan({
       status: 'frozen',
     );
 
-    final baseActive = d.activeMin ?? 15;
-    final activeMin = scaledActiveMin(baseActive, count.toDouble());
-    final tasks = decodeList(d.prepTasksJson, PrepTask.fromJson);
-    var passiveMin = 0;
-    for (final t in tasks) {
-      if (t.kind == 'passive') passiveMin += t.minutes;
-    }
-    if (passiveMin == 0 && d.totalMin != null && d.totalMin! > baseActive) {
-      passiveMin = d.totalMin! - baseActive;
-    }
+    final braise = isBraiseDish(d);
+    final (activeMin, passiveMin) = dishSessionMinutes(d, count);
 
     totalBags += count;
     totalActiveMin += activeMin;
@@ -537,6 +753,7 @@ CommissaryPlan buildCommissaryPlan({
       passiveMin: passiveMin,
       splitNote: d.splitNote,
       atThawNoteText: atThaw,
+      braise: braise,
     ));
   }
 

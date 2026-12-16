@@ -110,11 +110,12 @@ PrepSummary summarizeSession(List<ScheduledTask> tasks, {DateTime? start}) {
 
 /// Hands-on minutes of a schedule result that count against the session cap: Friday and Saturday are
 /// judged by the clock (makespan), mid-week by hands-on minutes ([midweekHandsCapMin]).
-int overrunOf(String kind, ScheduleResult r, {int? capMin}) => overrunMinOf(kind, summarizeSession(r.tasks), capMin: capMin);
+int overrunOf(String kind, ScheduleResult r, {int? capMin, bool freshness = false}) =>
+    overrunMinOf(kind, summarizeSession(r.tasks), capMin: capMin, freshness: freshness);
 
 /// Minutes a session runs over its window (Friday, Saturday: clock; mid-week: hands-on cap).
-int overrunMinOf(String kind, PrepSummary s, {int? capMin}) {
-  final window = kind == 'midweek' && capMin != null ? capMin : sessionWindowMin(kind);
+int overrunMinOf(String kind, PrepSummary s, {int? capMin, bool freshness = false}) {
+  final window = kind == 'midweek' && capMin != null ? capMin : sessionWindowMin(kind, freshness: freshness);
   // Friday: the clock window. Mid-week: hands-on minutes. Saturday (R8-U6): until the last person is free, so a braise
   // that cooks by itself does not count as prep time.
   final used = kind == 'midweek' ? s.handsMin : (kind == 'saturday' ? s.peopleSpanMin : s.makespanMin);

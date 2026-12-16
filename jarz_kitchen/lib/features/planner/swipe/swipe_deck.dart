@@ -9,6 +9,7 @@
 import 'dart:math';
 
 import '../../../core/db/database.dart';
+import '../../prep/prep_constants.dart' show weeknightMaxActiveMin, weeknightPreferredActiveMin;
 import '../../prep/prep_list.dart' show isAssembly;
 import '../rules/auto_plan.dart';
 import '../rules/breakfast_rules.dart';
@@ -420,13 +421,15 @@ class SwipeDeck {
     final placed = {...res.dinners};
     final unplaced = [for (final d in dinners) if (!placed.values.contains(d.id)) d];
     final emptyDays = [for (final d in days) if (!input.lockedDinnerDish.containsKey(d) && !placed.containsKey(d)) d];
-    bool easyOk(Dish d, DateTime day) =>
+    // Weeknight fit: the preferred active time first, the hard maximum second (same constants as the rules).
+    bool easyOk(Dish d, DateTime day, {int limit = weeknightMaxActiveMin}) =>
         day.weekday == DateTime.friday ||
         day.weekday == DateTime.saturday ||
-        (d.difficulty == 'easy' && (d.activeMin ?? 0) <= 20);
+        (d.difficulty == 'easy' && (d.activeMin ?? 0) <= limit);
     for (final day in emptyDays) {
       if (unplaced.isEmpty) break;
-      final pick = unplaced.firstWhere((d) => easyOk(d, day), orElse: () => unplaced.first);
+      final pick = unplaced.firstWhere((d) => easyOk(d, day, limit: weeknightPreferredActiveMin),
+          orElse: () => unplaced.firstWhere((d) => easyOk(d, day), orElse: () => unplaced.first));
       unplaced.remove(pick);
       placed[day] = pick.id;
     }

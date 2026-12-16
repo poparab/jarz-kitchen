@@ -1,5 +1,6 @@
 // Service info on Today: the dinner's her-plate line, fridge checklist, finish lines and steps, and
 // the breakfast rows with their appliance/minutes subtitle and bottom sheet.
+import '../planner/rules/household_rules.dart' show weeknightTargetActiveMin;
 import '../../core/service_card_of.dart';
 import 'dart:convert';
 
@@ -229,7 +230,12 @@ class _BreakfastSheet extends StatelessWidget {
           Wrap(spacing: 8, runSpacing: 4, children: [
             if ((card.mode ?? '').isNotEmpty) Chip(label: Text(serviceModeLabel(context, card.mode!))),
             if (hasAppliance) Chip(avatar: Icon(serviceApplianceIcon(card.appliance), size: 18), label: Text(serviceApplianceLabel(context, card.appliance!))),
-            if (card.activeMin != null) Chip(avatar: const Icon(Icons.timer_outlined, size: 18), label: Text(context.tr('${card.activeMin} min active', '${card.activeMin} د شغل فعلي'))),
+            if (card.activeMin != null) Chip(
+              avatar: Icon(Icons.timer_outlined, size: 18, color: card.activeMin! <= weeknightTargetActiveMin ? AppColors.herb : null),
+              label: Text(card.activeMin! <= weeknightTargetActiveMin
+                  ? context.tr('≤10 min · ${card.activeMin} min active', '≤10 د · ${card.activeMin} د شغل فعلي')
+                  : context.tr('${card.activeMin} min active', '${card.activeMin} د شغل فعلي')),
+              side: card.activeMin! <= weeknightTargetActiveMin ? const BorderSide(color: AppColors.herb) : null),
             if (card.waitMin != null) Chip(avatar: const Icon(Icons.hourglass_bottom, size: 18), label: Text(context.tr('${card.waitMin} min hands-off', '${card.waitMin} د من غير تدخل'))),
             if (isHimOnly(dish)) Chip(avatar: const Icon(Icons.person, size: 18, color: AppColors.him), label: Text(context.tr('Him only', 'له بس'))),
           ]),

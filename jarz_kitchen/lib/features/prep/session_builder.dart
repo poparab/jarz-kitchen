@@ -251,7 +251,8 @@ List<SessionTask> buildSessionTasks({
 
   for (final dish in planned) {
     if (!seen.add(dish.dishId)) continue;
-    final stockedFri = fri && dish.isDinner && stockedDishIds.contains(dish.dishId);
+    // A dinner already in the freezer (commissary bag) needs no prep of its own in any session: only its cook-day steps.
+    final stockedFri = dish.isDinner && stockedDishIds.contains(dish.dishId);
     final stays = fri && dish.isDinner && dinnerStaysInFridge(dish, sessionDay);
     final included = <PrepTask>[];
     for (final t in dish.tasks) {

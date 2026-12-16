@@ -72,7 +72,7 @@ class FreezerScreen extends ConsumerWidget {
           }
           final today = ref.watch(todayProvider);
           final buffer = bufferCount(bags, today: today);
-          final wave = planThawWave(bags, today);
+          final wave = planThawWave(bags, today, cookedDishIds: ref.watch(cookedDishIdsProvider).value ?? const {});
           Widget bagList(List<FreezerBag> l) => Column(children: [
                 for (final b in l) _BagCard(bag: b, repo: repo, after: after, onEdit: () => _edit(context, repo, b, after)),
               ]);

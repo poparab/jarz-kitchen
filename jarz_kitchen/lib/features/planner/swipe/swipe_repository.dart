@@ -10,8 +10,10 @@ import '../../../core/db/database.dart';
 import '../../../core/sync/done_merge.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
+import '../../freezer/freezer_repository.dart' show FreezerRepository, scheduleThawReminders;
 import '../../library/library_repository.dart';
 import '../../prep/prep_list.dart' show isAssembly;
+import '../../prep/prep_reminders.dart' show guardedReminderRun;
 import '../../prep/prep_repository.dart';
 import '../../shop/shop_repository.dart';
 import '../rules/auto_plan.dart' show pastDaysOf, planClock;
@@ -232,6 +234,10 @@ class SwipeRepository {
     bool reminders = true,
   }) async {
     await ensureHouseSet(fri);
+    // The bags follow the plan BEFORE shopping and prep read it: a bag of commissary stock is claimed by its
+    // dinner now, whatever the reminders setting says (shopping skips that protein, prep skips that dish's work).
+    final claimed = await FreezerRepository(db).reconcileWithPlan();
+    if (reminders && claimed > 0) await guardedReminderRun(() => scheduleThawReminders(db), name: 'thaw');
     final lib = LibraryRepository(db);
     for (final id in neverIds) {
       await lib.setStatus(id, 'drop');

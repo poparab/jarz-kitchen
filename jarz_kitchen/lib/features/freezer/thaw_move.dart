@@ -22,7 +22,7 @@ String thawWarningText(BuildContext context, ThawWarning w) {
 /// The one thaw move every screen uses: moves the bag, or shows the R7-B2 warning with "Keep frozen" as the default
 /// and "Move anyway" as the explicit choice. Returns true when the bag was moved.
 Future<bool> moveBagToFridge(BuildContext context, FreezerRepository repo, FreezerBag bag, DateTime today) async {
-  final warn = thawWarning(bag, today);
+  final warn = thawWarning(bag, today, cookedDishIds: await repo.cookedDishIds());
   if (warn == null) {
     await repo.moveToFridge(bag.id, now: today);
     return true;

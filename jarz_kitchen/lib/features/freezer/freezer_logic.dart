@@ -207,9 +207,12 @@ NewBag buildBag({
 /// Use-by of a bag that was just thawed on [today] (never refrozen): raw fish and shellfish keep 1 day,
 /// other raw protein 2, cooked chicken and other cooked dishes 3. The freezer's own use-by is never
 /// later than the fridge's, so the earlier date wins when the bag was already close to its date.
-DateTime thawedUseBy(FreezerBag bag, DateTime today, {bool cooked = false}) {
+///
+/// A bag counts as cooked when [cooked] is set, its label says "cooked", or its dish is in [cookedDishIds] (the
+/// commissary braises: dishes tagged `braise` are cooked, cooled and frozen, so they keep 3 days, not the raw 2).
+DateTime thawedUseBy(FreezerBag bag, DateTime today, {bool cooked = false, Set<String> cookedDishIds = const {}}) {
   final p = (bag.protein ?? '').toLowerCase();
-  final isCooked = cooked || RegExp(r'\bcooked\b').hasMatch(bag.label.toLowerCase());
+  final isCooked = cooked || (bag.dishId != null && cookedDishIds.contains(bag.dishId)) || RegExp(r'\bcooked\b').hasMatch(bag.label.toLowerCase());
   final raw = RegExp(r'fish|shrimp|prawn|seafood|calamari|squid').hasMatch(p);
   final days = isCooked ? 3 : (raw ? 1 : 2);
   final t = addDays(_d(today), days);
@@ -335,7 +338,7 @@ Map<String, int> countCommissaryStockByDish(Iterable<FreezerBag> bags) {
 
 /// Splits frozen bags due in the next 1..[windowDays] days into bags safe to move to the fridge now
 /// vs. bags that must wait until the night before (consistent with [thawedUseBy] and TTC seafood safety).
-ThawWavePlan planThawWave(Iterable<FreezerBag> bags, DateTime today, {int windowDays = 3}) {
+ThawWavePlan planThawWave(Iterable<FreezerBag> bags, DateTime today, {int windowDays = 3, Set<String> cookedDishIds = const {}}) {
   final t = _d(today);
   final moveNow = <FreezerBag>[];
   final hold = <FreezerBag>[];
@@ -359,14 +362,14 @@ ThawWavePlan planThawWave(Iterable<FreezerBag> bags, DateTime today, {int window
       continue;
     }
     if ((b.protein ?? '').toLowerCase() == 'chicken') {
-      if (days <= 2 && !thawedUseBy(b, t).isBefore(cook)) {
+      if (days <= 2 && !thawedUseBy(b, t, cookedDishIds: cookedDishIds).isBefore(cook)) {
         moveNow.add(b);
       } else {
         hold.add(b);
       }
       continue;
     }
-    if (!thawedUseBy(b, t).isBefore(cook)) {
+    if (!thawedUseBy(b, t, cookedDishIds: cookedDishIds).isBefore(cook)) {
       moveNow.add(b);
     } else {
       hold.add(b);
@@ -386,14 +389,14 @@ class ThawWarning {
   const ThawWarning(this.useBy, this.cookDay, this.moveOn);
 }
 
-ThawWarning? thawWarning(FreezerBag bag, DateTime today) {
+ThawWarning? thawWarning(FreezerBag bag, DateTime today, {Set<String> cookedDishIds = const {}}) {
   if (bag.cookDay == null) return null;
   final cook = _d(bag.cookDay!);
-  final useBy = thawedUseBy(bag, today);
+  final useBy = thawedUseBy(bag, today, cookedDishIds: cookedDishIds);
   if (!useBy.isBefore(cook)) return null;
   final night = addDays(cook, -1);
   // moving on the night before gets the full thaw days, unless the bag's own use-by is already earlier
-  final later = thawedUseBy(bag, night);
+  final later = thawedUseBy(bag, night, cookedDishIds: cookedDishIds);
   return ThawWarning(useBy, cook, !later.isBefore(cook) ? night : null);
 }
 

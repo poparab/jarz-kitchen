@@ -8,10 +8,11 @@ import '../../core/clock.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../commissary/commissary_repository.dart' show commissaryStockCountProvider;
 
 final _dishCountProvider = StreamProvider<int>((ref) {
   final db = ref.watch(dbProvider);
-  final q = db.dishes.count(where: (t) => t.deleted.equals(false));
+  final q = db.dishes.count(where: (t) => t.deleted.equals(false) & t.status.equals('drop').not());
   return q.watchSingle();
 });
 
@@ -36,6 +37,9 @@ final _inventoryCountProvider = Provider<AsyncValue<int>>((ref) {
   return b.hasValue && j.hasValue ? AsyncData(b.requireValue + j.requireValue) : const AsyncLoading();
 });
 
+/// The Commissary tile nudges when frozen commissary stock covers fewer dinners than this.
+const commissaryNudgeBelow = 7;
+
 class _Tile {
   const _Tile(this.title, this.icon, this.route, this.color, [this.count]);
   final String title;
@@ -49,7 +53,7 @@ final _tiles = <_Tile>[
   _Tile('Library', Icons.menu_book_rounded, '/library', AppColors.ember, (r) => r.watch(_dishCountProvider)),
   _Tile('Shopping list', Icons.shopping_basket_rounded, '/shop', AppColors.herb, (r) => r.watch(_openShoppingProvider)),
   const _Tile('Prep session', Icons.timer_rounded, '/prep', AppColors.charcoal),
-  const _Tile('Commissary', Icons.inventory_2_rounded, '/commissary', AppColors.saffron),
+  _Tile('Commissary', Icons.inventory_2_rounded, '/commissary', AppColors.saffron, (r) => r.watch(commissaryStockCountProvider)),
   const _Tile('Prep fridge', Icons.soup_kitchen_rounded, '/prep-fridge', AppColors.herb),
   const _Tile('Prep & storage guide', Icons.eco_rounded, '/prep-guide', AppColors.herb),
   _Tile('Fridge & freezer', Icons.ac_unit_rounded, '/freezer', AppColors.him, (r) => r.watch(_inventoryCountProvider)),
@@ -63,6 +67,9 @@ String? _countLabel(BuildContext c, String route, int n) => switch (route) {
       '/shop' => n < 0
           ? c.tr('No list yet · Make it from the plan', 'مفيش قائمة لسه · اعملها من الخطة')
           : c.tr(n == 0 ? 'All done this week' : '$n to buy', n == 0 ? 'خلصت الأسبوع ده' : '$n للشراء'),
+      '/commissary' => n < commissaryNudgeBelow
+          ? c.tr('$n dinners stocked · Run the monthly commissary', '$n عشا في الفريزر · شغّل التجهيز الشهري')
+          : c.tr('$n dinners stocked', '$n عشا في الفريزر'),
       '/freezer' => c.tr(n == 1 ? '1 item' : '$n items', n == 1 ? 'عنصر واحد' : '$n عنصر'),
       _ => null,
     };

@@ -452,7 +452,8 @@
    "argentinian",
    "assembly",
    "chef_night",
-   "variant:chimichurri-steak"
+   "variant:chimichurri-steak",
+   "commissary"
   ],
   "tweakNotes": null,
   "kcalPerPortion": 670,
@@ -551,7 +552,7 @@
   "mealType": "dinner",
   "proteinType": "chicken",
   "tradition": "Lebanese",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "easy",
   "activeMin": 15,
   "totalMin": 25,
@@ -590,6 +591,12 @@
     "unit": "g",
     "note": "On the side",
     "noteAr": "على الجنب"
+   },
+   {
+    "role": "sauce",
+    "componentId": "cmp-shatta",
+    "qty": 25,
+    "unit": "g"
    }
   ],
   "ingredients": [
@@ -717,13 +724,14 @@
    "chicken",
    "lebanese",
    "kebab",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "tweakNotes": null,
-  "kcalPerPortion": 668,
-  "proteinPerPortion": 66.6,
-  "carbsPerPortion": 27.8,
-  "fiberPerPortion": 8.1,
+  "kcalPerPortion": 679,
+  "proteinPerPortion": 66.7,
+  "carbsPerPortion": 28.4,
+  "fiberPerPortion": 8.2,
   "service": {
    "activeMin": 15,
    "pull": [
@@ -758,6 +766,11 @@
     {
      "text": "Veg and herbs for the fattoush dressing: Romaine lettuce 250 g, tomato 250 g, cucumber 250 g, radish 80 g, parsley 15 g, mint 10 g, pumpkin seeds 20 g",
      "textAr": "الخضار والأعشاب لـفتوش: خس رومين 250 جم، طماطم 250 جم، خيار 250 جم، فجل 80 جم، بقدونس 15 جم، نعناع 10 جم، لب قرع 20 جم"
+    },
+    {
+     "text": "House shatta chili sauce (25 g)",
+     "textAr": "شطة بيتي (25 جم)",
+     "componentId": "cmp-shatta"
     }
    ],
    "fire": [
@@ -789,6 +802,11 @@
      "componentId": "cmp-fattoush",
      "text": "Toss the cut veg and herbs with the 50 g of dressing; add the toasted pumpkin seeds at the last second for crunch.",
      "textAr": "قلّب الخضار المقطعة والأعشاب بـ 50 جم من الصوص؛ وضيف لب القرع المحمّص في آخر لحظة للقرمشة."
+    },
+    {
+     "text": "Serve a spoon of shatta on the side for bold heat.",
+     "textAr": "قدّم معلقة شطة على الجنب لحرارة عالية.",
+     "componentId": "cmp-shatta"
     }
    ],
    "herNote": "Chicken to 74 °C, same for both; pasteurized toum is fine.",
@@ -995,7 +1013,8 @@
    "pan",
    "seafood",
    "spanish",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "tweakNotes": null,
   "kcalPerPortion": 450,
@@ -1251,7 +1270,8 @@
    "chicken",
    "portuguese",
    "oven",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "tweakNotes": null,
   "kcalPerPortion": 570,
@@ -1551,7 +1571,8 @@
    "turkish",
    "kebab",
    "assembly",
-   "variant:adana-kebab"
+   "variant:adana-kebab",
+   "commissary"
   ],
   "tweakNotes": null,
   "kcalPerPortion": 777,
@@ -1833,7 +1854,8 @@
    "peruvian",
    "oven",
    "assembly",
-   "variant:pollo-a-la-brasa"
+   "variant:pollo-a-la-brasa",
+   "commissary"
   ],
   "tweakNotes": null,
   "kcalPerPortion": 545,
@@ -1920,7 +1942,7 @@
   "mealType": "dinner",
   "proteinType": "lamb",
   "tradition": "Egyptian",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "easy",
   "activeMin": 20,
   "totalMin": 40,
@@ -1954,6 +1976,12 @@
     "role": "sauce",
     "componentId": "cmp-tahini-lemon",
     "qty": 60,
+    "unit": "g"
+   },
+   {
+    "role": "sauce",
+    "componentId": "cmp-shatta",
+    "qty": 25,
     "unit": "g"
    }
   ],
@@ -2091,13 +2119,14 @@
    "lamb",
    "egyptian",
    "assembly",
-   "chef_night"
+   "chef_night",
+   "commissary"
   ],
   "tweakNotes": null,
-  "kcalPerPortion": 632,
-  "proteinPerPortion": 35.6,
-  "carbsPerPortion": 51.4,
-  "fiberPerPortion": 15.6,
+  "kcalPerPortion": 643,
+  "proteinPerPortion": 35.7,
+  "carbsPerPortion": 52.0,
+  "fiberPerPortion": 15.7,
   "service": {
    "activeMin": 20,
    "pull": [
@@ -2132,6 +2161,11 @@
     {
      "text": "Veg and herbs for the salata baladi dressing: Tomato 350 g, cucumber 300 g, white / yellow onion 60 g, parsley 15 g",
      "textAr": "الخضار والأعشاب لـسلطة بلدي: طماطم 350 جم، خيار 300 جم، بصل 60 جم، بقدونس 15 جم"
+    },
+    {
+     "text": "House shatta chili sauce (25 g)",
+     "textAr": "شطة بيتي (25 جم)",
+     "componentId": "cmp-shatta"
     }
    ],
    "fire": [
@@ -2185,6 +2219,11 @@
     {
      "text": "Plate with the grilled veg, baba ghanoug, tahini and the baladi salad.",
      "textAr": "قدّم مع الخضار المشوي والبابا غنوج والطحينة وسلطة بلدي."
+    },
+    {
+     "text": "Serve a spoon of shatta on the side for bold heat.",
+     "textAr": "قدّم معلقة شطة على الجنب لحرارة عالية.",
+     "componentId": "cmp-shatta"
     }
    ],
    "herNote": "Her chops to 63 °C plus a 3 min rest.",
@@ -2367,7 +2406,8 @@
    "egyptian",
    "passive",
    "assembly",
-   "reheat_ok"
+   "reheat_ok",
+   "commissary"
   ],
   "tweakNotes": null,
   "kcalPerPortion": 535,
@@ -2444,7 +2484,7 @@
   "mealType": "dinner",
   "proteinType": "chicken",
   "tradition": "Persian",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "easy",
   "activeMin": 15,
   "totalMin": 25,
@@ -2475,6 +2515,12 @@
     "unit": "g",
     "note": "Melt and baste in the last 2 min",
     "noteAr": "دوّبها وادهن بيها في آخر دقيقتين"
+   },
+   {
+    "role": "pickle",
+    "componentId": "cmp-pickled-chilies",
+    "qty": 30,
+    "unit": "g"
    }
   ],
   "ingredients": [
@@ -2635,13 +2681,14 @@
    "persian",
    "kebab",
    "assembly",
-   "variant:joojeh-kabab"
+   "variant:joojeh-kabab",
+   "commissary"
   ],
   "tweakNotes": null,
-  "kcalPerPortion": 566,
-  "proteinPerPortion": 61.8,
-  "carbsPerPortion": 22.0,
-  "fiberPerPortion": 5.0,
+  "kcalPerPortion": 569,
+  "proteinPerPortion": 61.9,
+  "carbsPerPortion": 22.6,
+  "fiberPerPortion": 5.1,
   "service": {
    "activeMin": 15,
    "pull": [
@@ -2667,6 +2714,11 @@
     {
      "text": "For the plate: Tomatoes 500 g, radish 60 g, onion wedges 80 g",
      "textAr": "للطبق: طماطم 500 جم، فجل 60 جم، بصل 80 جم"
+    },
+    {
+     "text": "Quick-pickled chilies (30 g)",
+     "textAr": "شطة خضرا مخللة سريعة (30 جم)",
+     "componentId": "cmp-pickled-chilies"
     }
    ],
    "fire": [
@@ -2697,6 +2749,11 @@
     {
      "text": "Serve with the charred tomatoes, the herb plate (mint, basil, parsley, radish) and the cucumber yogurt.",
      "textAr": "قدّم مع الطماطم المتفحّمة وطبق الأعشاب (نعناع وريحان وبقدونس وفجل) وماست وخيار."
+    },
+    {
+     "text": "Serve the pickled chilies on the side for bold heat.",
+     "textAr": "قدّم الشطة الخضرا المخللة على الجنب لحرارة عالية.",
+     "componentId": "cmp-pickled-chilies"
     }
    ],
    "herNote": "Chicken to 74 °C, same for both.",
@@ -2927,7 +2984,8 @@
    "fish",
    "moroccan",
    "oven",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "tweakNotes": null,
   "kcalPerPortion": 603,
@@ -3177,7 +3235,8 @@
    "beef",
    "korean",
    "assembly",
-   "variant:bulgogi-wraps"
+   "variant:bulgogi-wraps",
+   "commissary"
   ],
   "tweakNotes": null,
   "kcalPerPortion": 581,
@@ -3438,7 +3497,8 @@
    "indian",
    "oven",
    "assembly",
-   "variant:tandoori-chicken"
+   "variant:tandoori-chicken",
+   "commissary"
   ],
   "tweakNotes": null,
   "kcalPerPortion": 521,
@@ -3525,7 +3585,7 @@
   "mealType": "dinner",
   "proteinType": "chicken",
   "tradition": "Japanese",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "easy",
   "activeMin": 18,
   "totalMin": 22,
@@ -3553,6 +3613,12 @@
     "role": "side",
     "componentId": "cmp-sesame-spinach",
     "qty": 26,
+    "unit": "g"
+   },
+   {
+    "role": "oil",
+    "componentId": "cmp-chili-garlic-crisp-oil",
+    "qty": 15,
     "unit": "g"
    }
   ],
@@ -3685,13 +3751,14 @@
    "chicken",
    "japanese",
    "assembly",
-   "variant:momo-yakitori"
+   "variant:momo-yakitori",
+   "commissary"
   ],
   "tweakNotes": null,
-  "kcalPerPortion": 436,
-  "proteinPerPortion": 56.5,
-  "carbsPerPortion": 20.7,
-  "fiberPerPortion": 5.5,
+  "kcalPerPortion": 471,
+  "proteinPerPortion": 56.6,
+  "carbsPerPortion": 21.2,
+  "fiberPerPortion": 5.6,
   "service": {
    "activeMin": 18,
    "pull": [
@@ -3721,6 +3788,11 @@
     {
      "text": "Veg and herbs for the sunomono dressing: Cucumber 400 g",
      "textAr": "الخضار والأعشاب لـسلطة خيار ياباني: خيار 400 جم"
+    },
+    {
+     "text": "Chili-garlic crisp oil (15 g)",
+     "textAr": "زيت شطة وثوم مقرمش (15 جم)",
+     "componentId": "cmp-chili-garlic-crisp-oil"
     }
    ],
    "fire": [
@@ -3764,6 +3836,11 @@
     {
      "text": "Chili flakes on top; serve with sunomono and sesame spinach.",
      "textAr": "شطة مجروشة فوق؛ قدّم مع الصنومونو وسبانخ السمسم."
+    },
+    {
+     "text": "Spoon the chili-garlic crisp oil over the plate for bold heat.",
+     "textAr": "حط معلقة من زيت الشطة والثوم المقرمش على الطبق لحرارة عالية.",
+     "componentId": "cmp-chili-garlic-crisp-oil"
     }
    ],
    "herNote": "Chicken to 74 °C, same for both.",
@@ -4029,7 +4106,9 @@
    "oven",
    "passive",
    "assembly",
-   "reheat_ok"
+   "reheat_ok",
+   "braise",
+   "commissary"
   ],
   "tweakNotes": null,
   "kcalPerPortion": 633,
@@ -6400,10 +6479,10 @@
   "tradition": "Syrian",
   "heat": 3,
   "difficulty": "easy",
-  "activeMin": 20,
-  "totalMin": 35,
-  "status": "drop",
-  "source": "library_v5",
+  "activeMin": 15,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Stove",
   "summary": "Aleppo-style lamb kebab laced with tomato-pepper paste, served with garlic yogurt, toasted pine nuts and a grilled whole tomato.",
@@ -6422,7 +6501,8 @@
     "qty": 100,
     "unit": "g",
     "note": "grated and squeezed dry",
-    "group": "Kebab"
+    "group": "Kebab",
+    "noteAr": "مبشور ومعصور"
    },
    {
     "ingredientId": "ing-tomato-paste",
@@ -6437,7 +6517,8 @@
     "qty": 80,
     "unit": "g",
     "note": "very finely chopped",
-    "group": "Kebab"
+    "group": "Kebab",
+    "noteAr": "مفروم ناعم جداً"
    },
    {
     "ingredientId": "ing-red-pepper-flakes",
@@ -6445,7 +6526,8 @@
     "qty": 4,
     "unit": "g",
     "note": "bold amount, Aleppo-style heat",
-    "group": "Kebab"
+    "group": "Kebab",
+    "noteAr": "كمية جريئة، حرارة حلبي"
    },
    {
     "ingredientId": "ing-baharat",
@@ -6460,7 +6542,8 @@
     "qty": 20,
     "unit": "g",
     "note": "finely chopped",
-    "group": "Kebab"
+    "group": "Kebab",
+    "noteAr": "مفروم ناعم"
    },
    {
     "ingredientId": "ing-salt",
@@ -6482,7 +6565,8 @@
     "qty": 4,
     "unit": "g",
     "note": "grated",
-    "group": "To serve"
+    "group": "To serve",
+    "noteAr": "مبشور"
    },
    {
     "ingredientId": "ing-pine-nuts",
@@ -6491,7 +6575,8 @@
     "unit": "g",
     "note": "toasted",
     "group": "To serve",
-    "finisher": true
+    "finisher": true,
+    "noteAr": "محمّص"
    },
    {
     "ingredientId": "ing-tomato",
@@ -6499,7 +6584,8 @@
     "qty": 450,
     "unit": "g",
     "note": "whole, for grilling",
-    "group": "To serve"
+    "group": "To serve",
+    "noteAr": "كاملة للشوي"
    },
    {
     "ingredientId": "ing-romaine",
@@ -6526,34 +6612,30 @@
   ],
   "steps": [
    {
-    "text": "Knead the mince with the paste, onion, pepper, baharat, parsley and salt for 2 minutes.",
-    "textAr": "اعجن اللحمة مع المعجون والبصل والفلفل والبهارات والبقدونس والملح دقيقتين."
+    "text": "Heat the grill or a heavy grill pan on max for 5 min.",
+    "textAr": "سخّن الشواية أو طاسة الجريل التقيلة على أعلى درجة 5 دقايق.",
+    "minutes": 5,
+    "timerLabel": "Heat the grill",
+    "timerLabelAr": "تسخين الشواية"
    },
    {
-    "text": "Shape on skewers and grill on high, turning, until browned and 71 C inside.",
-    "textAr": "شكّلها على أسياخ واشوي على نار عالية مع التقليب حتى تتحمّر وتوصل ٧١ درجة.",
+    "text": "Grill the thawed skewers on high, turning, until browned and 71 °C inside; grill the whole tomatoes alongside until blistered.",
+    "textAr": "اشوي الأسياخ الفاكّة على نار عالية مع التقليب لحد ما تتحمّر وتوصل 71 درجة من جوه؛ واشوي الطماطم كاملة جنبها لحد ما تتقشر.",
     "minutes": 13,
     "timerLabel": "Grill kebab",
-    "tempC": 71,
-    "timerLabelAr": "شوي الكباب"
+    "timerLabelAr": "شوي الكباب",
+    "tempC": 71
    },
    {
-    "text": "Grill the whole tomatoes alongside until blistered.",
-    "textAr": "اشوي الطماطم كاملة جنبها حتى تتقشر وتتحمّر.",
-    "minutes": 8,
-    "timerLabel": "Tomatoes",
-    "timerLabelAr": "الطماطم"
-   },
-   {
-    "text": "Toast the pine nuts in a dry pan 2 minutes. Stir garlic into the yogurt. Serve kebab on yogurt with tomato, nuts and a dressed romaine side.",
-    "textAr": "حمّص الصنوبر في طاسة ناشفة دقيقتين، وقلّب التوم في الزبادي. قدّم الكباب فوق الزبادي مع الطماطم والصنوبر وسلطة الخس."
+    "text": "Toast the pine nuts in a dry pan 2 min. Serve the kebab on the garlic yogurt with the tomatoes, pine nuts and dressed romaine.",
+    "textAr": "حمّص الصنوبر في طاسة ناشفة دقيقتين. قدّم الكباب فوق زبادي الثوم مع الطماطم والصنوبر وسلطة الخس."
    }
   ],
   "prepTasks": [
    {
     "id": "mix",
-    "title": "Mix and shape kebab on skewers",
-    "titleAr": "اعجن الكباب وشكّله على الأسياخ",
+    "title": "Knead the kebab mix, shape on skewers, bag flat and freeze",
+    "titleAr": "اعجني خلطة الكباب وشكّليها على أسياخ وفريز مسطّح",
     "who": "either",
     "when": "friday",
     "kind": "hands",
@@ -6561,9 +6643,19 @@
     "dependsOn": []
    },
    {
+    "id": "thaw",
+    "title": "Move the skewer bag from freezer to fridge",
+    "titleAr": "انقل كيس الأسياخ من الفريزر للتلاجة",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2,
+    "dependsOn": []
+   },
+   {
     "id": "prep",
-    "title": "Wash tomatoes and romaine, mix yogurt-garlic",
-    "titleAr": "اغسلي الطماطم والخس وحضّري الزبادي بالتوم",
+    "title": "Wash tomatoes and romaine, mix the garlic yogurt",
+    "titleAr": "اغسلي الطماطم والخس وحضّري زبادي الثوم",
     "who": "her",
     "when": "cook_day",
     "kind": "hands",
@@ -6572,25 +6664,29 @@
    },
    {
     "id": "cook",
-    "title": "Grill kebab and tomatoes",
-    "titleAr": "اشوي الكباب والطماطم",
+    "title": "Grill the kebab and tomatoes, toast the pine nuts",
+    "titleAr": "اشوي الكباب والطماطم وحمّص الصنوبر",
     "who": "him",
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
-    "dependsOn": []
+    "dependsOn": [
+     "prep"
+    ]
    }
   ],
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Aleppo lamb kebab | uncooked on skewers | 500 g him / 250 g her",
    "keepsDaysFridge": 3,
-   "labelNoteAr": "كباب حلبي ضاني · نيّة على أسياخ · 500 جم له / 250 جم لها"
+   "labelNote": "Aleppo lamb kebab | raw on skewers | 500 g him / 250 g her",
+   "labelNoteAr": "كباب حلبي ضاني | نيّ على أسياخ | 500 جم له / 250 جم لها"
   },
   "safety": {
    "herTargetTempC": 71,
-   "note": "Mince to 71 C for her portion. Pasteurized yogurt only."
+   "note": "Mince to 71 C for her portion. Pasteurized yogurt only.",
+   "noteAr": "الفرم لحد 71 درجة لحصتها. زبادي مبستر بس.",
+   "wholeCut": false
   },
   "splitNote": "500 g him / 250 g her",
   "carbSide": "None needed",
@@ -6601,14 +6697,61 @@
   "costNote": "$$",
   "photoUrl": null,
   "tags": [
-   "library-v5",
-   "main",
-   "anti-inflam-moderate",
-   "protein-45g",
-   "kebab"
+   "assembly",
+   "commissary",
+   "grill",
+   "kebab",
+   "lamb",
+   "syrian"
   ],
   "tweakNotes": null,
-  "splitNoteAr": "500 جم له / 250 جم لها"
+  "splitNoteAr": "500 جم له / 250 جم لها",
+  "service": {
+   "activeMin": 15,
+   "pull": [
+    {
+     "text": "Thawed raw Aleppo lamb kebab on skewers (750 g lamb mince)",
+     "textAr": "كباب حلبي ضاني نيّ فاكك على أسياخ (750 جم ضاني مفروم)"
+    },
+    {
+     "text": "Garlic yogurt: Greek yogurt 200 g, garlic 4 g; pine nuts 15 g",
+     "textAr": "زبادي الثوم: زبادي يوناني 200 جم، ثوم 4 جم؛ صنوبر 15 جم"
+    },
+    {
+     "text": "Whole tomatoes 450 g for grilling; romaine 150 g, lemon juice 15 g, olive oil 10 g",
+     "textAr": "طماطم كاملة 450 جم للشوي؛ خس 150 جم، عصير ليمون 15 جم، زيت زيتون 10 جم"
+    }
+   ],
+   "fire": [
+    {
+     "atMin": 0,
+     "text": "Heat the grill or a heavy grill pan on max for 5 min.",
+     "textAr": "سخّن الشواية أو طاسة الجريل التقيلة على أعلى درجة 5 دقايق.",
+     "minutes": 5,
+     "timerLabel": "Heat the grill",
+     "timerLabelAr": "تسخين الشواية"
+    },
+    {
+     "atMin": 5,
+     "text": "Grill the thawed skewers on high, turning, until browned and 71 °C inside; grill the whole tomatoes alongside until blistered.",
+     "textAr": "اشوي الأسياخ الفاكّة على نار عالية مع التقليب لحد ما تتحمّر وتوصل 71 درجة من جوه؛ واشوي الطماطم كاملة جنبها لحد ما تتقشر.",
+     "minutes": 13,
+     "timerLabel": "Grill kebab",
+     "timerLabelAr": "شوي الكباب",
+     "tempC": 71
+    }
+   ],
+   "finish": [
+    {
+     "text": "Toast the pine nuts in a dry pan 2 min. Serve the kebab on the garlic yogurt with the tomatoes, pine nuts and dressed romaine.",
+     "textAr": "حمّص الصنوبر في طاسة ناشفة دقيقتين. قدّم الكباب فوق زبادي الثوم مع الطماطم والصنوبر وسلطة الخس."
+    }
+   ],
+   "herNote": "Mince kebab to 71 °C for her portion; pasteurized yogurt only.",
+   "herNoteAr": "كباب الفرم لحد 71 درجة لحصتها؛ زبادي مبستر بس."
+  },
+  "summaryAr": "كباب ضاني حلبي بمعجون الفلفل والطماطم والشطة، مع زبادي بالتوم وصنوبر محمّص وطماطم مشوية.",
+  "carbSideAr": "من غير كارب"
  },
  {
   "id": "dish-lib-main-005",
@@ -6617,7 +6760,7 @@
   "mealType": "dinner",
   "proteinType": "chicken",
   "tradition": "Palestinian",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "medium",
   "activeMin": 15,
   "totalMin": 42,
@@ -6626,7 +6769,14 @@
   "sourceUrl": null,
   "equipment": "Oven",
   "summary": "Chicken roasted over sweet sumac onions in the musakhan spirit, finished with toasted almonds on a bed of romaine.",
-  "components": [],
+  "components": [
+   {
+    "role": "sauce",
+    "componentId": "cmp-shatta",
+    "qty": 25,
+    "unit": "g"
+   }
+  ],
   "ingredients": [
    {
     "ingredientId": "ing-chicken-thigh-bone-in-skin-on",
@@ -6846,10 +6996,10 @@
   },
   "splitNote": "1.4 kg bone-in: 2 pieces her, 4 him",
   "carbSide": "Her bread is optional",
-  "kcalPerPortion": 777,
-  "proteinPerPortion": 46.9,
-  "carbsPerPortion": 28.1,
-  "fiberPerPortion": 8.1,
+  "kcalPerPortion": 788,
+  "proteinPerPortion": 47.0,
+  "carbsPerPortion": 28.7,
+  "fiberPerPortion": 8.2,
   "costNote": "$",
   "photoUrl": null,
   "tags": [
@@ -6876,6 +7026,11 @@
     {
      "text": "To serve: Romaine 300 g, almonds 25 g, lemon juice 25 g, Greek yogurt 120 g, garlic 3 g",
      "textAr": "للتقديم: خس رومين 300 جم، لوز 25 جم، عصير ليمون 25 جم، زبادي يوناني 120 جم، توم 3 جم"
+    },
+    {
+     "text": "House shatta chili sauce (25 g)",
+     "textAr": "شطة بيتي (25 جم)",
+     "componentId": "cmp-shatta"
     }
    ],
    "fire": [
@@ -6901,6 +7056,11 @@
     {
      "text": "Dress the romaine with lemon, plate thighs and onions on top, scatter toasted almonds and serve with yogurt sauce.",
      "textAr": "تبّل الخس بالليمون، قدّم الأوراك والبصل فوقه مع اللوز المحمّص والزبادي على الجنب."
+    },
+    {
+     "text": "Serve a spoon of shatta on the side for bold heat.",
+     "textAr": "قدّم معلقة شطة على الجنب لحرارة عالية.",
+     "componentId": "cmp-shatta"
     }
    ],
    "herNote": "Chicken to 74 °C at the bone.",
@@ -9036,24 +9196,43 @@
   "mealType": "dinner",
   "proteinType": "lamb",
   "tradition": "Egyptian",
-  "heat": 2,
+  "heat": 3,
   "difficulty": "easy",
-  "activeMin": 20,
-  "totalMin": 30,
-  "status": "drop",
-  "source": "library_v5",
+  "activeMin": 15,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Stove/grill",
-  "summary": "Cubed lamb marinated in grated onion and cumin, grilled hard on skewers, with an Egyptian salata baladi.",
-  "components": [],
+  "summary": "Lean beef and lamb cubes marinated in grated onion, cumin and chili, grilled hard on skewers, with an Egyptian salata baladi and shatta.",
+  "components": [
+   {
+    "role": "sauce",
+    "componentId": "cmp-shatta",
+    "qty": 25,
+    "unit": "g"
+   }
+  ],
   "ingredients": [
+   {
+    "ingredientId": "ing-beef-shoulder",
+    "name": "Lean beef cubes (boneless)",
+    "qty": 500,
+    "unit": "g",
+    "note": "trimmed of all visible fat, 3 cm cubes",
+    "group": "Meat",
+    "nameAr": "لحم بقري قطع",
+    "noteAr": "متنضّف من الدهن، مكعبات 3 سم"
+   },
    {
     "ingredientId": "ing-lamb-shoulder",
     "name": "Lamb shoulder",
-    "qty": 1500,
+    "qty": 500,
     "unit": "g",
-    "note": "bone-in, about half is bone and fat; ask the butcher to cube it (about 750 g of meat)",
-    "group": "Lamb"
+    "note": "bone-in, about half is bone and fat; ask the butcher to bone and trim it (about 250 g of meat, a little tail fat is fine)",
+    "group": "Meat",
+    "nameAr": "كتف ضاني",
+    "noteAr": "بالعضم، حوالي نصه عضم ودهن؛ اطلب من الجزار يفصّله وينضّفه (حوالي 250 جم لحمة، شوية دهن لية مفيش مشكلة)"
    },
    {
     "ingredientId": "ing-onion",
@@ -9061,7 +9240,8 @@
     "qty": 150,
     "unit": "g",
     "note": "grated",
-    "group": "Marinade"
+    "group": "Marinade",
+    "noteAr": "مبشور"
    },
    {
     "ingredientId": "ing-cumin",
@@ -9090,6 +9270,15 @@
     "qty": 2,
     "unit": "g",
     "group": "Marinade"
+   },
+   {
+    "ingredientId": "ing-red-pepper-flakes",
+    "name": "Red pepper flakes (pul biber / dried shatta)",
+    "qty": 3,
+    "unit": "g",
+    "note": "bold amount",
+    "group": "Marinade",
+    "noteAr": "كمية جريئة"
    },
    {
     "ingredientId": "ing-olive-oil",
@@ -9130,10 +9319,11 @@
    {
     "ingredientId": "ing-green-chili",
     "name": "Green chili",
-    "qty": 5,
+    "qty": 10,
     "unit": "g",
-    "note": "optional",
-    "group": "Salata baladi"
+    "note": "chopped, bold amount",
+    "group": "Salata baladi",
+    "noteAr": "مفروم، كمية جريئة"
    },
    {
     "ingredientId": "ing-lemon-juice",
@@ -9162,49 +9352,65 @@
     "name": "Salt",
     "unit": "to_taste",
     "note": "to taste",
-    "group": "Salata baladi"
+    "group": "Salata baladi",
+    "noteAr": "على الذوق"
    }
   ],
   "steps": [
    {
-    "text": "Thread the lamb on skewers, pressing the cubes together.",
-    "textAr": "ركّب اللحم على الأسياخ واضغط المكعبات جنب بعض."
+    "text": "Heat the grill or a heavy grill pan on max for 5 min.",
+    "textAr": "سخّن الشواية أو طاسة الجريل التقيلة على أعلى درجة 5 دقايق.",
+    "minutes": 5,
+    "timerLabel": "Heat the grill",
+    "timerLabelAr": "تسخين الشواية"
    },
    {
-    "text": "Grill on high heat, turning every 3 minutes, 12-14 minutes in total, until a probe reads 63 C for her. His can come off a minute earlier (55-57 C); rest hers 3 minutes before serving.",
-    "textAr": "اشوي على نار عالية مع التقليب كل ٣ دقايق، ١٢-١٤ دقيقة، حتى تصل ٦٣ درجة لحصتها، وحصته ممكن تطلع قبلها بدقيقة وسيبي نصيبها يرتاح 3 دقايق قبل التقديم.",
-    "minutes": 13,
-    "timerLabel": "Grill lamb",
-    "tempC": 63,
-    "timerLabelAr": "شوي الضاني"
+    "text": "Grill the skewers on high, turning every 3 min, about 12 min, until a probe reads 55-57 °C for his skewers; pull his.",
+    "textAr": "اشوي الأسياخ على نار عالية مع التقليب كل 3 دقايق، حوالي 12 دقيقة، لحد ما الترمومتر يقرا 55-57 درجة لأسياخه؛ اسحب أسياخه.",
+    "minutes": 12,
+    "timerLabel": "Grill his skewers",
+    "timerLabelAr": "شوي أسياخه",
+    "tempC": 57
    },
    {
-    "text": "Rest 3 minutes under foil.",
-    "textAr": "سيبها ٣ دقايق مغطاة بورق الألومنيوم.",
+    "text": "Return hers 1-2 min more until a probe reads 63 °C.",
+    "textAr": "سيبي أسياخها 1-2 دقيقة كمان لحد ما الترمومتر يقرا 63 درجة.",
+    "minutes": 2,
+    "timerLabel": "Finish hers",
+    "timerLabelAr": "تكملة أسياخها",
+    "tempC": 63
+   },
+   {
+    "text": "Rest 3 min under foil.",
+    "textAr": "سيبها 3 دقايق مغطاة بورق الألومنيوم.",
     "minutes": 3,
     "timerLabel": "Rest",
     "timerLabelAr": "راحة"
    },
    {
-    "text": "Dice the salad vegetables and dress with lemon, oil, cumin and salt.",
-    "textAr": "قطّع الخضار وتبّلها بالليمون والزيت والكمون والملح."
+    "text": "Serve the kebab with the dressed salata baladi and a spoon of shatta on the side.",
+    "textAr": "قدّم الكباب مع السلطة البلدي المتتبّلة ومعلقة شطة على الجنب."
+   },
+   {
+    "text": "Serve a spoon of shatta on the side for bold heat.",
+    "textAr": "قدّم معلقة شطة على الجنب لحرارة عالية."
    }
   ],
   "prepTasks": [
    {
     "id": "mar",
-    "title": "Grate onion, marinate lamb, thread skewers, bag",
-    "titleAr": "اضرب البصل وتبّل اللحم ورصّه على الأسياخ",
+    "title": "Trim and cube the beef and lamb, grate the onion, marinate (no acid), thread skewers, bag flat and freeze",
+    "titleAr": "نضّفي اللحمة البقري والضاني وقطّعيهم مكعبات، ابشري البصل وتبّلي (من غير حموضة) وركّبي الأسياخ وفريز مسطّح",
     "who": "him",
     "when": "friday",
     "kind": "hands",
-    "minutes": 20,
+    "minutes": 22,
     "dependsOn": []
    },
    {
     "id": "thaw",
-    "title": "Move bag to fridge",
-    "titleAr": "انقل الكيس للتلاجة",
+    "title": "Move the skewer bag from freezer to fridge",
+    "titleAr": "انقل كيس الأسياخ من الفريزر للتلاجة",
     "who": "her",
     "when": "day_before",
     "kind": "hands",
@@ -9213,8 +9419,8 @@
    },
    {
     "id": "salad",
-    "title": "Chop salata baladi",
-    "titleAr": "قطّعي السلطة البلدي",
+    "title": "Chop the salad veg",
+    "titleAr": "قطّعي خضار السلطة",
     "who": "her",
     "when": "cook_day",
     "kind": "hands",
@@ -9223,46 +9429,119 @@
    },
    {
     "id": "cook",
-    "title": "Grill the lamb",
-    "titleAr": "اشوي اللحمة",
+    "title": "Grill the lamb skewers",
+    "titleAr": "اشوي أسياخ الضاني",
     "who": "him",
     "when": "cook_day",
     "kind": "burner",
     "minutes": 16,
-    "dependsOn": []
+    "dependsOn": [
+     "salad"
+    ]
    }
   ],
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Lamb kebab | onion-cumin marinade | 500 g him / 250 g her",
    "keepsDaysFridge": 3,
-   "labelNoteAr": "كباب ضاني | تتبيلة البصل والكمون | 500 جم له / 250 جم لها"
+   "labelNote": "Lamb kebab skewers | onion-cumin marinade, no acid | 500 g him / 250 g her",
+   "labelNoteAr": "أسياخ كباب ضاني | تتبيلة البصل والكمون من غير حموضة | 500 جم له / 250 جم لها"
   },
   "safety": {
    "herTargetTempC": 63,
    "note": "Whole cuts to 63 C plus 3 minutes rest for her; his can be rarer. Pull hers later.",
    "wholeCut": true,
    "hisMinC": 55,
-   "hisMaxC": 57
+   "hisMaxC": 57,
+   "noteAr": "الضاني لحد 63 درجة وراحة 3 دقايق لحصتها؛ حصته ممكن تكون أقل استواء. حصتها تتأخر."
   },
-  "splitNote": "1.5 kg bone-in (about 750 g of meat): 500 g him / 250 g her",
+  "splitNote": "750 g meat (500 g lean beef + 500 g bone-in lamb shoulder, about 250 g of meat): 500 g him / 250 g her",
   "carbSide": "Her bread is optional",
-  "kcalPerPortion": 1634,
-  "proteinPerPortion": 88.3,
-  "carbsPerPortion": 17.6,
-  "fiberPerPortion": 4.1,
+  "kcalPerPortion": 723,
+  "proteinPerPortion": 51.0,
+  "carbsPerPortion": 18.9,
+  "fiberPerPortion": 4.5,
   "costNote": "$$$",
   "photoUrl": null,
   "tags": [
-   "library-v5",
-   "main",
-   "anti-inflam-moderate",
-   "protein-50g",
-   "kebab"
+   "assembly",
+   "commissary",
+   "grill",
+   "kebab",
+   "lamb",
+   "egyptian"
   ],
   "tweakNotes": null,
-  "splitNoteAr": "1.5 كجم بالعضم (حوالي 750 جم لحمة): 500 جم له / 250 جم لها"
+  "splitNoteAr": "750 جم لحمة (500 جم بقري قليل الدهن + 500 جم كتف ضاني بالعضم، حوالي 250 جم لحمة): 500 جم له / 250 جم لها",
+  "service": {
+   "activeMin": 15,
+   "pull": [
+    {
+     "text": "Thawed marinated cubes on skewers (500 g lean beef + 500 g bone-in lamb shoulder, boned: about 750 g of meat)",
+     "textAr": "مكعبات متتبّلة على أسياخ فاكّة (500 جم بقري قليل الدهن + 500 جم كتف ضاني بالعضم بعد التفصيل: حوالي 750 جم لحمة)"
+    },
+    {
+     "text": "Salata baladi: tomato 350 g, cucumber 300 g, onion 60 g, parsley 15 g, green chili 10 g, lemon juice 25 g, olive oil 10 g, cumin 1 g",
+     "textAr": "سلطة بلدي: طماطم 350 جم، خيار 300 جم، بصل 60 جم، بقدونس 15 جم، شطة خضرا 10 جم، عصير ليمون 25 جم، زيت زيتون 10 جم، كمون 1 جم"
+    },
+    {
+     "text": "House shatta chili sauce (25 g)",
+     "textAr": "شطة بيتي (25 جم)",
+     "componentId": "cmp-shatta"
+    }
+   ],
+   "fire": [
+    {
+     "atMin": 0,
+     "text": "Heat the grill or a heavy grill pan on max for 5 min.",
+     "textAr": "سخّن الشواية أو طاسة الجريل التقيلة على أعلى درجة 5 دقايق.",
+     "minutes": 5,
+     "timerLabel": "Heat the grill",
+     "timerLabelAr": "تسخين الشواية"
+    },
+    {
+     "atMin": 5,
+     "text": "Grill the skewers on high, turning every 3 min, about 12 min, until a probe reads 55-57 °C for his skewers; pull his.",
+     "textAr": "اشوي الأسياخ على نار عالية مع التقليب كل 3 دقايق، حوالي 12 دقيقة، لحد ما الترمومتر يقرا 55-57 درجة لأسياخه؛ اسحب أسياخه.",
+     "minutes": 12,
+     "timerLabel": "Grill his skewers",
+     "timerLabelAr": "شوي أسياخه",
+     "tempC": 57
+    },
+    {
+     "atMin": 17,
+     "text": "Return hers 1-2 min more until a probe reads 63 °C.",
+     "textAr": "سيبي أسياخها 1-2 دقيقة كمان لحد ما الترمومتر يقرا 63 درجة.",
+     "minutes": 2,
+     "timerLabel": "Finish hers",
+     "timerLabelAr": "تكملة أسياخها",
+     "tempC": 63
+    },
+    {
+     "atMin": 19,
+     "text": "Rest 3 min under foil.",
+     "textAr": "سيبها 3 دقايق مغطاة بورق الألومنيوم.",
+     "minutes": 3,
+     "timerLabel": "Rest",
+     "timerLabelAr": "راحة"
+    }
+   ],
+   "finish": [
+    {
+     "text": "Serve the kebab with the dressed salata baladi and a spoon of shatta on the side.",
+     "textAr": "قدّم الكباب مع السلطة البلدي المتتبّلة ومعلقة شطة على الجنب."
+    },
+    {
+     "text": "Serve a spoon of shatta on the side for bold heat.",
+     "textAr": "قدّم معلقة شطة على الجنب لحرارة عالية.",
+     "componentId": "cmp-shatta"
+    }
+   ],
+   "herNote": "Whole lamb cubes to 63 °C plus 3 min rest for her; his can be rarer, so pull hers later.",
+   "herNoteAr": "مكعبات الضاني لحد 63 درجة وراحة 3 دقايق لحصتها؛ حصته ممكن تكون أقل استواء، فحصتها تتأخر."
+  },
+  "summaryAr": "مكعبات لحمة بقري وضاني متتبّلة بالبصل المبشور والكمون والشطة، مشوية على نار عالية على أسياخ مع سلطة بلدي.",
+  "carbSideAr": "العيش لها اختياري"
  },
  {
   "id": "dish-lib-main-027",
@@ -11633,24 +11912,33 @@
   "mealType": "dinner",
   "proteinType": "lamb",
   "tradition": "Turkish",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "medium",
-  "activeMin": 25,
-  "totalMin": 245,
-  "status": "drop",
-  "source": "library_v5",
+  "activeMin": 12,
+  "totalMin": 30,
+  "status": "want_to_try",
+  "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Oven/slow cooker",
-  "summary": "Spiced whole lamb shoulder roasted low until it pulls apart, with roasted peppers, garlic yogurt and salata baladi.",
-  "components": [],
+  "summary": "Trimmed spiced lamb shoulder roasted low until it pulls apart, rendered fat skimmed, frozen in its juices; reheated with charred peppers, garlic yogurt, salata baladi and pickled chilies.",
+  "components": [
+   {
+    "role": "pickle",
+    "componentId": "cmp-pickled-chilies",
+    "qty": 30,
+    "unit": "g"
+   }
+  ],
   "ingredients": [
    {
     "ingredientId": "ing-lamb-shoulder",
     "name": "Lamb shoulder",
     "qty": 1500,
     "unit": "g",
-    "note": "bone-in, about half is bone and fat",
-    "group": "Lamb"
+    "note": "bone-in, about half is bone and fat; trim all visible fat before roasting",
+    "group": "Lamb",
+    "nameAr": "كتف ضاني",
+    "noteAr": "بالعضم، حوالي نصه عضم ودهن؛ شيل كل الدهن الظاهر قبل الشوي"
    },
    {
     "ingredientId": "ing-garlic",
@@ -11658,7 +11946,8 @@
     "qty": 30,
     "unit": "g",
     "note": "paste",
-    "group": "Rub"
+    "group": "Rub",
+    "noteAr": "عجينة"
    },
    {
     "ingredientId": "ing-cumin",
@@ -11677,10 +11966,11 @@
    {
     "ingredientId": "ing-red-pepper-flakes",
     "name": "Red pepper flakes (pul biber / dried shatta)",
-    "qty": 5,
+    "qty": 6,
     "unit": "g",
     "note": "bold amount",
-    "group": "Rub"
+    "group": "Rub",
+    "noteAr": "كمية جريئة"
    },
    {
     "ingredientId": "ing-salt",
@@ -11699,7 +11989,7 @@
    {
     "ingredientId": "ing-olive-oil",
     "name": "Olive oil (extra virgin / light)",
-    "qty": 40,
+    "qty": 15,
     "unit": "g",
     "group": "Rub",
     "finisher": true
@@ -11710,7 +12000,8 @@
     "qty": 200,
     "unit": "g",
     "note": "thick rings",
-    "group": "Roasting tray"
+    "group": "Roasting tray",
+    "noteAr": "حلقات سميكة"
    },
    {
     "ingredientId": "ing-water",
@@ -11729,7 +12020,7 @@
    {
     "ingredientId": "ing-greek-yogurt",
     "name": "Greek yogurt (full-fat)",
-    "qty": 250,
+    "qty": 150,
     "unit": "g",
     "group": "Garlic yogurt"
    },
@@ -11792,7 +12083,7 @@
    {
     "ingredientId": "ing-olive-oil",
     "name": "Olive oil (extra virgin / light)",
-    "qty": 10,
+    "qty": 5,
     "unit": "g",
     "group": "Salata baladi",
     "finisher": true
@@ -11800,40 +12091,30 @@
   ],
   "steps": [
    {
-    "text": "Score the lamb deeply on all sides and rub with the garlic-spice paste.",
-    "textAr": "شرّط الضاني بعمق من كل الجهات ودعكه بعجينة التوم والتوابل."
+    "text": "Warm the thawed pulled lamb with its juices in a covered pot for 12 min until steaming at 74 °C.",
+    "textAr": "سخّن اللحمة المسحّبة الفاكّة مع عصارتها في حلة مغطاة 12 دقيقة لحد ما يطلع بخار وتوصل 74 درجة.",
+    "minutes": 12,
+    "timerLabel": "Warm the lamb",
+    "timerLabelAr": "تسخين الضاني",
+    "tempC": 74
    },
    {
-    "text": "Put the onion rings and water in a deep tray, set the lamb on top, and seal tightly with foil.",
-    "textAr": "ضع حلقات البصل والماء في صينية عميقة وحط الضاني فوقها وغطّي بإحكام بالألومنيوم."
+    "text": "Char the whole bell peppers in a hot dry pan or air fryer for 8 min until blistered.",
+    "textAr": "شوّح الفلفل الرومي كامل في طاسة ناشفة سخنة أو إيرفراير 8 دقايق لحد ما يتقشر.",
+    "minutes": 8,
+    "timerLabel": "Char peppers",
+    "timerLabelAr": "تحمير الفلفل"
    },
    {
-    "text": "Roast at 175 C for 2.5 hours covered, then uncover 30 minutes to colour. Tender at about 90 C (a fork slides in; if not, give it 20 more minutes); it must pass 63 C for her.",
-    "textAr": "اشوي على 175 درجة ساعتين ونص مغطى ثم اكشفه 30 دقيقة ليتحمّر. ينضج على 90 درجة تقريباً (الشوكة تدخل بسهولة؛ لو لأ اديه 20 دقيقة كمان)؛ وأقل حد لحصتها 63 درجة.",
-    "minutes": 180,
-    "timerLabel": "Slow roast",
-    "timerLabelAr": "تحمير بطيء"
-   },
-   {
-    "text": "Add whole peppers to the tray for the last 25 minutes.",
-    "textAr": "ضيف الفلفل كامل للصينية آخر ٢٥ دقيقة.",
-    "minutes": 25,
-    "timerLabel": "Peppers",
-    "timerLabelAr": "الفلفل"
-   },
-   {
-    "text": "Rest 20 minutes, pull apart, and serve with yogurt and salata baladi.",
-    "textAr": "سيبه ٢٠ دقيقة ثم فتّته وقدّمه مع الزبادي والسلطة البلدي.",
-    "minutes": 20,
-    "timerLabel": "Rest",
-    "timerLabelAr": "راحة"
+    "text": "Serve the lamb with the garlic yogurt, charred peppers and salata baladi.",
+    "textAr": "قدّم الضاني مع زبادي الثوم والفلفل المشوي والسلطة البلدي."
    }
   ],
   "prepTasks": [
    {
     "id": "rub",
-    "title": "Score lamb and rub with spice paste",
-    "titleAr": "شرّطي الضاني ودعكيه بالتوابل",
+    "title": "Trim all visible fat, score the lamb and rub with the garlic-spice paste",
+    "titleAr": "شيلي الدهن الظاهر وشرّطي الضاني ودعكيه بعجينة التوم والتوابل",
     "who": "her",
     "when": "friday",
     "kind": "hands",
@@ -11842,58 +12123,141 @@
    },
    {
     "id": "roast",
-    "title": "Slow-roast lamb 3 hours (175 C, covered then uncovered)",
-    "titleAr": "اشوي الضاني 3 ساعات (175 درجة، مغطى وبعدين مكشوف)",
+    "title": "Slow-roast the trimmed lamb 3 hours (175 C, covered then uncovered), rest, pull apart, skim the rendered fat and freeze flat in the lean juices",
+    "titleAr": "اشوي الضاني المتنضّف ببطء 3 ساعات (175 درجة، مغطى وبعدين مكشوف) وسيبه يرتاح وفتّته واشيل الدهن الدايب وفريزه مسطّح في العصارة",
     "who": "him",
     "when": "friday",
     "kind": "oven",
     "minutes": 180,
     "dependsOn": [
      "rub"
-    ],
-    "maxWaitMin": 30
+    ]
+   },
+   {
+    "id": "thaw",
+    "title": "Move the pulled-lamb bag from freezer to fridge",
+    "titleAr": "انقل كيس الضاني المسحّب من الفريزر للتلاجة",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2,
+    "dependsOn": []
    },
    {
     "id": "salad",
-    "title": "Make garlic yogurt and salata baladi",
-    "titleAr": "حضّري الزبادي بالتوم والسلطة البلدي",
+    "title": "Make the garlic yogurt and salata baladi",
+    "titleAr": "حضّري زبادي الثوم والسلطة البلدي",
     "who": "her",
     "when": "cook_day",
     "kind": "hands",
     "minutes": 15,
     "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Warm the lamb and char the peppers",
+    "titleAr": "سخّن الضاني وشوّح الفلفل",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 14,
+    "dependsOn": [
+     "salad"
+    ]
    }
   ],
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Roast lamb shoulder | pulled meat freezes in juices | portion in bags",
-   "keepsDaysFridge": 4,
-   "labelNoteAr": "كتف ضاني محمّر | اللحمة المسحّبة بتتجمد في عصارتها | قسّمها في أكياس"
+   "keepsDaysFridge": 3,
+   "labelNote": "Pulled roast lamb | cooked in its juices | reheat steaming | eat within 3 days",
+   "labelNoteAr": "ضاني مشوي مسحّب | مطبوخ في عصارته | يتسخّن لحد ما يطلع بخار | يتاكل في 3 أيام"
   },
   "safety": {
-   "herTargetTempC": 63,
-   "note": "Cooked until pull-apart tender, well past 63 C. Cooled leftovers refrigerated within 2 hours and reheated steaming."
+   "herTargetTempC": 74,
+   "note": "Cooked until pull-apart tender, well past 63 C; reheat steaming hot to 74 C. Cooled leftovers refrigerated within 2 hours.",
+   "noteAr": "الضاني مستوي لحد ما يتفتّت، أعلى من 63 درجة بكتير. البواقي تتبرّد وتتحط في التلاجة في خلال ساعتين وتتسخّن لحد ما يطلع بخار.",
+   "wholeCut": false
   },
   "splitNote": "1.5 kg bone-in shoulder: about 500 g meat him / 250 g her after bone loss",
   "carbSide": "Her bread is optional",
-  "kcalPerPortion": 1831,
-  "proteinPerPortion": 98.7,
-  "carbsPerPortion": 36.7,
-  "fiberPerPortion": 8.4,
+  "kcalPerPortion": 739,
+  "proteinPerPortion": 53.3,
+  "carbsPerPortion": 36.2,
+  "fiberPerPortion": 8.6,
   "costNote": "$$",
   "photoUrl": null,
   "tags": [
-   "library-v5",
-   "main",
-   "anti-inflam-moderate",
-   "protein-50g",
-   "oven",
+   "assembly",
+   "commissary",
+   "braise",
+   "reheat_ok",
    "passive",
-   "friday_only"
+   "lamb",
+   "turkish"
   ],
   "tweakNotes": null,
-  "splitNoteAr": "كتف 1.5 كجم بالعضم: حوالي 500 جم لحمة له / 250 جم لها بعد العضم"
+  "splitNoteAr": "كتف 1.5 كجم بالعضم: حوالي 500 جم لحمة له / 250 جم لها بعد العضم",
+  "service": {
+   "activeMin": 12,
+   "pull": [
+    {
+     "text": "Thawed pulled roast lamb in its juices (1.5 kg bone-in shoulder, about 750 g of meat)",
+     "textAr": "ضاني مشوي مسحّب فاكك في عصارته (1.5 كجم كتف بالعضم، حوالي 750 جم لحمة)"
+    },
+    {
+     "text": "Bell pepper 400 g (whole, to char)",
+     "textAr": "فلفل رومي 400 جم (كامل للتحمير)"
+    },
+    {
+     "text": "Garlic yogurt: Greek yogurt 150 g, garlic 6 g, lemon juice 10 g, salt 1 g",
+     "textAr": "زبادي الثوم: زبادي يوناني 150 جم، ثوم 6 جم، عصير ليمون 10 جم، ملح 1 جم"
+    },
+    {
+     "text": "Salata baladi: tomato 350 g, cucumber 300 g, onion 60 g, parsley 15 g, lemon juice 25 g, olive oil 5 g",
+     "textAr": "سلطة بلدي: طماطم 350 جم، خيار 300 جم، بصل 60 جم، بقدونس 15 جم، عصير ليمون 25 جم، زيت زيتون 5 جم"
+    },
+    {
+     "text": "Quick-pickled chilies (30 g)",
+     "textAr": "شطة خضرا مخللة سريعة (30 جم)",
+     "componentId": "cmp-pickled-chilies"
+    }
+   ],
+   "fire": [
+    {
+     "atMin": 0,
+     "text": "Warm the thawed pulled lamb with its juices in a covered pot for 12 min until steaming at 74 °C.",
+     "textAr": "سخّن اللحمة المسحّبة الفاكّة مع عصارتها في حلة مغطاة 12 دقيقة لحد ما يطلع بخار وتوصل 74 درجة.",
+     "minutes": 12,
+     "timerLabel": "Warm the lamb",
+     "timerLabelAr": "تسخين الضاني",
+     "tempC": 74
+    },
+    {
+     "atMin": 2,
+     "text": "Char the whole bell peppers in a hot dry pan or air fryer for 8 min until blistered.",
+     "textAr": "شوّح الفلفل الرومي كامل في طاسة ناشفة سخنة أو إيرفراير 8 دقايق لحد ما يتقشر.",
+     "minutes": 8,
+     "timerLabel": "Char peppers",
+     "timerLabelAr": "تحمير الفلفل"
+    }
+   ],
+   "finish": [
+    {
+     "text": "Serve the lamb with the garlic yogurt, charred peppers and salata baladi.",
+     "textAr": "قدّم الضاني مع زبادي الثوم والفلفل المشوي والسلطة البلدي."
+    },
+    {
+     "text": "Serve the pickled chilies on the side for bold heat.",
+     "textAr": "قدّم الشطة الخضرا المخللة على الجنب لحرارة عالية.",
+     "componentId": "cmp-pickled-chilies"
+    }
+   ],
+   "herNote": "Lamb cooked pull-apart tender (well past 63 °C); reheat steaming hot to 74 °C and eat within 3 days of thawing.",
+   "herNoteAr": "الضاني مستوي لحد ما يتفتّت (أعلى من 63 درجة بكتير)؛ يتسخّن لحد 74 درجة ويتاكل في 3 أيام من الفك."
+  },
+  "summaryAr": "كتف ضاني متتبّل ومشوي ببطء لحد ما يتفتّت، يتجمد في عصارته ويتسخّن مع فلفل مشوي وزبادي بالتوم وسلطة بلدي وشطة مخللة.",
+  "carbSideAr": "العيش لها اختياري"
  },
  {
   "id": "dish-lib-main-044",
@@ -12200,7 +12564,7 @@
   "mealType": "dinner",
   "proteinType": "chicken",
   "tradition": "Moroccan",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "medium",
   "activeMin": 12,
   "totalMin": 42,
@@ -12209,7 +12573,14 @@
   "sourceUrl": null,
   "equipment": "Stove/slow cooker",
   "summary": "Bone-in chicken thighs braised with preserved lemon, green olives, ginger, turmeric and saffron, with a herb salad.",
-  "components": [],
+  "components": [
+   {
+    "role": "sauce",
+    "componentId": "cmp-harissa",
+    "qty": 25,
+    "unit": "g"
+   }
+  ],
   "ingredients": [
    {
     "ingredientId": "ing-chicken-thigh-bone-in-skin-on",
@@ -12460,10 +12831,10 @@
   },
   "splitNote": "1.4 kg bone-in: 2 pieces her, 4 him",
   "carbSide": "Her rice or bread is optional",
-  "kcalPerPortion": 714,
-  "proteinPerPortion": 42.3,
-  "carbsPerPortion": 23.7,
-  "fiberPerPortion": 6.8,
+  "kcalPerPortion": 743,
+  "proteinPerPortion": 42.6,
+  "carbsPerPortion": 25.2,
+  "fiberPerPortion": 7.4,
   "costNote": "$",
   "photoUrl": null,
   "tags": [
@@ -12491,6 +12862,11 @@
     {
      "text": "Herb salad: Romaine 200 g, cucumber 200 g, tomato 250 g, lemon juice 20 g, olive oil 10 g",
      "textAr": "سلطة الأعشاب: خس 200 جم، خيار 200 جم، طماطم 250 جم، عصير ليمون 20 جم، زيت زيتون 10 جم"
+    },
+    {
+     "text": "Harissa paste (25 g)",
+     "textAr": "هريسة (25 جم)",
+     "componentId": "cmp-harissa"
     }
    ],
    "fire": [
@@ -12517,6 +12893,11 @@
     {
      "text": "Scatter chopped cilantro and parsley over the tagine and serve alongside the dressed herb salad.",
      "textAr": "رشّ الكزبرة والبقدونس على الطاجن وقدّمه مع السلطة."
+    },
+    {
+     "text": "Serve a spoon of harissa on the side for bold heat.",
+     "textAr": "قدّم معلقة هريسة على الجنب لحرارة عالية.",
+     "componentId": "cmp-harissa"
     }
    ],
    "herNote": "Reheat steaming hot to 74 °C at the bone; eat within 3 days of cooking.",
@@ -13106,13 +13487,13 @@
   "tradition": "Moroccan",
   "heat": 2,
   "difficulty": "easy",
-  "activeMin": 15,
-  "totalMin": 25,
-  "status": "drop",
-  "source": "library_v5",
+  "activeMin": 12,
+  "totalMin": 30,
+  "status": "want_to_try",
+  "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Stove",
-  "summary": "Shrimp seared hot in chermoula, with cauliflower couscous, preserved lemon and olives.",
+  "summary": "Shrimp seared hot in bold chermoula, with cauliflower couscous, preserved lemon and olives.",
   "components": [],
   "ingredients": [
    {
@@ -13121,7 +13502,9 @@
     "qty": 750,
     "unit": "g",
     "note": "peeled",
-    "group": "Shrimp"
+    "group": "Shrimp",
+    "nameAr": "جمبري",
+    "noteAr": "مقشر"
    },
    {
     "ingredientId": "ing-parsley",
@@ -13161,10 +13544,11 @@
    {
     "ingredientId": "ing-red-pepper-flakes",
     "name": "Red pepper flakes (pul biber / dried shatta)",
-    "qty": 4,
+    "qty": 6,
     "unit": "g",
     "note": "bold amount",
-    "group": "Chermoula"
+    "group": "Chermoula",
+    "noteAr": "كمية جريئة"
    },
    {
     "ingredientId": "ing-olive-oil",
@@ -13194,7 +13578,8 @@
     "qty": 700,
     "unit": "g",
     "note": "riced",
-    "group": "Cauliflower couscous"
+    "group": "Cauliflower couscous",
+    "noteAr": "مفروم زي الرز"
    },
    {
     "ingredientId": "ing-olive-oil",
@@ -13217,7 +13602,8 @@
     "qty": 20,
     "unit": "g",
     "note": "rind, minced",
-    "group": "Sides"
+    "group": "Sides",
+    "noteAr": "القشر مفروم"
    },
    {
     "ingredientId": "ing-olives-green",
@@ -13250,78 +13636,98 @@
   ],
   "steps": [
    {
-    "text": "Blend the chermoula. Coat the shrimp and leave 20 minutes at most.",
-    "textAr": "اطحن الشرمولة وغطّي بها الجمبري ولا تتركه أكثر من ٢٠ دقيقة.",
+    "text": "Stir the lemon juice into the thawed shrimp-and-chermoula bag and leave 20 min at most.",
+    "textAr": "قلّب عصير الليمون في كيس الجمبري بالشرمولة الفاكك وسيبه 20 دقيقة بالكتير.",
     "minutes": 20,
-    "timerLabel": "Marinate",
-    "timerLabelAr": "التتبيل"
+    "timerLabel": "Marinate (20 min max)",
+    "timerLabelAr": "التتبيل (20 دقيقة بالكتير)"
    },
    {
-    "text": "Heat a pan until very hot. Sear the shrimp in two batches, 2 minutes per side, until fully opaque.",
-    "textAr": "سخّن الطاسة جداً واشوي الجمبري على دفعتين، ٢ دقيقة لكل وش حتى يصبح معتماً تماماً.",
+    "text": "Steam-fry the riced cauliflower with oil and salt 4 min until just tender; stir through the preserved lemon.",
+    "textAr": "قلّب القرنبيط المفروم بالزيت والملح 4 دقايق لحد ما يلين وضيف الليمون المخلل.",
+    "minutes": 4,
+    "timerLabel": "Cauliflower couscous",
+    "timerLabelAr": "كسكسي القرنبيط"
+   },
+   {
+    "text": "Heat a pan until very hot. Sear the shrimp in two batches, 2 min per side, until fully opaque.",
+    "textAr": "سخّن الطاسة جداً واشوي الجمبري على دفعتين، دقيقتين لكل وش، لحد ما يبقى معتم تماماً.",
     "minutes": 8,
     "timerLabel": "Sear shrimp",
     "timerLabelAr": "تحمير الجمبري"
    },
    {
-    "text": "Steam-fry the cauliflower with oil and salt 4 minutes until just tender; stir through the preserved lemon.",
-    "textAr": "قلّب القرنبيط بالزيت والملح ٤ دقايق حتى يلين وأضف الليمون المخلل.",
-    "minutes": 4,
-    "timerLabel": "Cauli couscous",
-    "timerLabelAr": "كسكسي القرنبيط"
-   },
-   {
-    "text": "Serve shrimp on the couscous with olives and the herb salad.",
-    "textAr": "قدّم الجمبري على الكسكسي مع الزيتون والسلطة."
+    "text": "Serve the shrimp on the cauliflower couscous with olives and the herb salad.",
+    "textAr": "قدّم الجمبري على كسكسي القرنبيط مع الزيتون وسلطة الأعشاب."
    }
   ],
   "prepTasks": [
    {
     "id": "blend",
-    "title": "Blend chermoula, rice cauliflower",
-    "titleAr": "اطحن الشرمولة وافرمي القرنبيط",
+    "title": "Blend the chermoula (herbs, garlic, spices, oil; no lemon)",
+    "titleAr": "اطحن الشرمولة (أعشاب وتوم وتوابل وزيت؛ من غير ليمون)",
     "who": "her",
-    "when": "cook_day",
+    "when": "friday",
     "kind": "hands",
-    "minutes": 15,
+    "minutes": 10,
     "dependsOn": []
    },
    {
-    "id": "mar",
-    "title": "Coat shrimp in chermoula",
-    "titleAr": "غطّي الجمبري بالشرمولة",
+    "id": "bag",
+    "title": "Coat the raw peeled shrimp in the chermoula, bag flat and freeze",
+    "titleAr": "غطّي الجمبري المقشر النيّ بالشرمولة وحطه في أكياس مسطّحة وفريز",
     "who": "him",
-    "when": "cook_day",
+    "when": "friday",
     "kind": "hands",
-    "minutes": 5,
+    "minutes": 6,
     "dependsOn": [
      "blend"
-    ],
-    "maxWaitMin": 20
+    ]
+   },
+   {
+    "id": "thaw",
+    "title": "Move the shrimp bag from freezer to fridge (night before only)",
+    "titleAr": "انقل كيس الجمبري من الفريزر للتلاجة (الليلة اللي قبلها بس)",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2,
+    "dependsOn": []
+   },
+   {
+    "id": "prep",
+    "title": "Rice the cauliflower, mince the preserved lemon and chop the herb salad",
+    "titleAr": "افرمي القرنبيط واقطّعي الليمون المخلل وسلطة الأعشاب",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 12,
+    "dependsOn": []
    },
    {
     "id": "cook",
-    "title": "Sear shrimp, steam cauliflower",
-    "titleAr": "اشوي الجمبري وحمّر القرنبيط",
+    "title": "Marinate 20 min, steam-fry the cauliflower and sear the shrimp",
+    "titleAr": "تتبيل 20 دقيقة وتقليب القرنبيط وتحمير الجمبري",
     "who": "him",
     "when": "cook_day",
     "kind": "burner",
     "minutes": 15,
     "dependsOn": [
-     "mar"
+     "prep"
     ]
    }
   ],
   "freezer": {
-   "freezable": false,
+   "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Shrimp in chermoula | marinate 20 min only | do not freeze marinated",
    "keepsDaysFridge": 1,
-   "labelNoteAr": "جمبري بالشرمولة | يتتبّل 20 دقيقة بس | ما يتجمدش متتبّل"
+   "labelNote": "Raw shrimp in chermoula (no lemon) | 750 g | thaw night before, stir in 30 g lemon juice 20 min before cooking, cook within 1 day",
+   "labelNoteAr": "جمبري نيّ في الشرمولة (من غير ليمون) | 750 جم | يتفك الليلة اللي قبلها، ضيف 30 جم عصير ليمون قبل الطبخ بـ 20 دقيقة، ويتطبخ في خلال يوم"
   },
   "safety": {
    "herTargetTempC": null,
-   "note": "Shrimp fully opaque and firm for her; discard any marinade that touched raw shrimp."
+   "note": "Shrimp fully opaque and firm for her; discard any marinade that touched raw shrimp.",
+   "noteAr": "الجمبري معتم ومتماسك تماماً لحصتها؛ ارمي أي تتبيلة لمست الجمبري النيّ. الجمبري النيّ بيتجمد ويتفك الليلة اللي قبلها بس."
   },
   "splitNote": "500 g him / 250 g her",
   "carbSide": "Cauliflower replaces couscous; her rice is optional",
@@ -13332,13 +13738,71 @@
   "costNote": "$$",
   "photoUrl": null,
   "tags": [
-   "library-v5",
-   "main",
-   "anti-inflam-excellent",
-   "protein-38g"
+   "assembly",
+   "commissary",
+   "seafood",
+   "shrimp",
+   "quick"
   ],
   "tweakNotes": null,
-  "splitNoteAr": "500 جم له / 250 جم لها"
+  "splitNoteAr": "500 جم له / 250 جم لها",
+  "service": {
+   "activeMin": 12,
+   "pull": [
+    {
+     "text": "Thawed raw shrimp (جمبري) in chermoula (no lemon), 750 g",
+     "textAr": "جمبري نيّ فاكك في الشرمولة (من غير ليمون) 750 جم"
+    },
+    {
+     "text": "Lemon juice 30 g (stirred in 20 min before cooking)",
+     "textAr": "عصير ليمون 30 جم (يتضاف قبل الطبخ بـ 20 دقيقة)"
+    },
+    {
+     "text": "Cauliflower 700 g (riced), olive oil 10 g, salt 4 g, preserved lemon 20 g, green olives 60 g",
+     "textAr": "قرنبيط 700 جم (مفروم)، زيت زيتون 10 جم، ملح 4 جم، ليمون مخلل 20 جم، زيتون أخضر 60 جم"
+    },
+    {
+     "text": "Herb salad: romaine 200 g, tomato 250 g, cucumber 200 g",
+     "textAr": "سلطة الأعشاب: خس 200 جم، طماطم 250 جم، خيار 200 جم"
+    }
+   ],
+   "fire": [
+    {
+     "atMin": 0,
+     "text": "Stir the lemon juice into the thawed shrimp-and-chermoula bag and leave 20 min at most.",
+     "textAr": "قلّب عصير الليمون في كيس الجمبري بالشرمولة الفاكك وسيبه 20 دقيقة بالكتير.",
+     "minutes": 20,
+     "timerLabel": "Marinate (20 min max)",
+     "timerLabelAr": "التتبيل (20 دقيقة بالكتير)"
+    },
+    {
+     "atMin": 14,
+     "text": "Steam-fry the riced cauliflower with oil and salt 4 min until just tender; stir through the preserved lemon.",
+     "textAr": "قلّب القرنبيط المفروم بالزيت والملح 4 دقايق لحد ما يلين وضيف الليمون المخلل.",
+     "minutes": 4,
+     "timerLabel": "Cauliflower couscous",
+     "timerLabelAr": "كسكسي القرنبيط"
+    },
+    {
+     "atMin": 20,
+     "text": "Heat a pan until very hot. Sear the shrimp in two batches, 2 min per side, until fully opaque.",
+     "textAr": "سخّن الطاسة جداً واشوي الجمبري على دفعتين، دقيقتين لكل وش، لحد ما يبقى معتم تماماً.",
+     "minutes": 8,
+     "timerLabel": "Sear shrimp",
+     "timerLabelAr": "تحمير الجمبري"
+    }
+   ],
+   "finish": [
+    {
+     "text": "Serve the shrimp on the cauliflower couscous with olives and the herb salad.",
+     "textAr": "قدّم الجمبري على كسكسي القرنبيط مع الزيتون وسلطة الأعشاب."
+    }
+   ],
+   "herNote": "Her shrimp fully opaque and firm; discard any marinade that touched raw shrimp.",
+   "herNoteAr": "الجمبري يبقى معتم ومتماسك تماماً؛ ارمي أي تتبيلة لمست الجمبري النيّ."
+  },
+  "summaryAr": "جمبري مشوي بالشرمولة المغربية الحارة مع كسكسي قرنبيط وليمون مخلل وزيتون وسلطة أعشاب.",
+  "carbSideAr": "القرنبيط بدل الكسكسي؛ الرز لها اختياري"
  },
  {
   "id": "dish-lib-main-052",
@@ -14129,7 +14593,7 @@
   "mealType": "dinner",
   "proteinType": "beef",
   "tradition": "Italian",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "easy",
   "activeMin": 14,
   "totalMin": 42,
@@ -14138,7 +14602,14 @@
   "sourceUrl": null,
   "equipment": "Stove",
   "summary": "Hard-seared beef sliced thin over peppery arugula with shaved parmesan, lemon, olive oil and balsamic drops.",
-  "components": [],
+  "components": [
+   {
+    "role": "oil",
+    "componentId": "cmp-chili-garlic-crisp-oil",
+    "qty": 15,
+    "unit": "g"
+   }
+  ],
   "ingredients": [
    {
     "ingredientId": "ing-beef-tenderloin",
@@ -14321,10 +14792,10 @@
   },
   "splitNote": "500 g him / 250 g her",
   "carbSide": "Her bread is optional",
-  "kcalPerPortion": 550,
-  "proteinPerPortion": 60.6,
-  "carbsPerPortion": 8.5,
-  "fiberPerPortion": 2.6,
+  "kcalPerPortion": 585,
+  "proteinPerPortion": 60.7,
+  "carbsPerPortion": 9.0,
+  "fiberPerPortion": 2.7,
   "costNote": "$$$",
   "photoUrl": null,
   "tags": [
@@ -14347,6 +14818,11 @@
     {
      "text": "Salad: Arugula 250 g, tomato 200 g, parmesan 40 g, lemon juice 20 g, balsamic 15 g, olive oil 25 g",
      "textAr": "السلطة: جرجير 250 جم، طماطم 200 جم، بارميزان 40 جم، عصير ليمون 20 جم، بلسميك 15 جم، زيت زيتون 25 جم"
+    },
+    {
+     "text": "Chili-garlic crisp oil (15 g)",
+     "textAr": "زيت شطة وثوم مقرمش (15 جم)",
+     "componentId": "cmp-chili-garlic-crisp-oil"
     }
    ],
    "fire": [
@@ -14373,6 +14849,11 @@
     {
      "text": "Slice thin against the grain onto the salad of arugula and tomato; top with parmesan, lemon, olive oil and balsamic.",
      "textAr": "قطّع الستيك شرايح رفيعة فوق سلطة الجرجير والطماطم؛ وزّع البارميزان والليمون وزيت الزيتون والبلسميك."
+    },
+    {
+     "text": "Spoon the chili-garlic crisp oil over the plate for bold heat.",
+     "textAr": "حط معلقة من زيت الشطة والثوم المقرمش على الطبق لحرارة عالية.",
+     "componentId": "cmp-chili-garlic-crisp-oil"
     }
    ],
    "herNote": "Hers reaches 63 °C and rests 3 min. Pasteurized parmesan only.",
@@ -14386,7 +14867,7 @@
   "mealType": "dinner",
   "proteinType": "chicken",
   "tradition": "Italian",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "medium",
   "activeMin": 12,
   "totalMin": 42,
@@ -14395,7 +14876,14 @@
   "sourceUrl": null,
   "equipment": "Stove",
   "summary": "Hunter-style chicken braised in tomato, olives, rosemary and garlic (no wine), with a romaine salad.",
-  "components": [],
+  "components": [
+   {
+    "role": "oil",
+    "componentId": "cmp-chili-garlic-crisp-oil",
+    "qty": 15,
+    "unit": "g"
+   }
+  ],
   "ingredients": [
    {
     "ingredientId": "ing-chicken-thigh-bone-in-skin-on",
@@ -14601,10 +15089,10 @@
   },
   "splitNote": "1.4 kg bone-in: 2 pieces her, 4 him",
   "carbSide": "Her rice or pasta is optional",
-  "kcalPerPortion": 729,
-  "proteinPerPortion": 43.5,
-  "carbsPerPortion": 28.8,
-  "fiberPerPortion": 9.2,
+  "kcalPerPortion": 764,
+  "proteinPerPortion": 43.6,
+  "carbsPerPortion": 29.3,
+  "fiberPerPortion": 9.3,
   "costNote": "$",
   "photoUrl": null,
   "tags": [
@@ -14628,6 +15116,11 @@
     {
      "text": "Salad: Romaine 250 g, cucumber 200 g, lemon juice 20 g, olive oil 10 g",
      "textAr": "السلطة: خس رومين 250 جم، خيار 200 جم، عصير ليمون 20 جم، زيت زيتون 10 جم"
+    },
+    {
+     "text": "Chili-garlic crisp oil (15 g)",
+     "textAr": "زيت شطة وثوم مقرمش (15 جم)",
+     "componentId": "cmp-chili-garlic-crisp-oil"
     }
    ],
    "fire": [
@@ -14645,6 +15138,11 @@
     {
      "text": "Spoon sauce and olives over the chicken and serve alongside dressed romaine and cucumber.",
      "textAr": "وزّع الصوص والزيتون فوق الفراخ وقدّمها مع سلطة الخس والخيار."
+    },
+    {
+     "text": "Spoon the chili-garlic crisp oil over the plate for bold heat.",
+     "textAr": "حط معلقة من زيت الشطة والثوم المقرمش على الطبق لحرارة عالية.",
+     "componentId": "cmp-chili-garlic-crisp-oil"
     }
    ],
    "herNote": "Reheat steaming hot to 74 °C at the bone; eat within 3 days of cooking.",
@@ -14844,16 +15342,23 @@
   "mealType": "dinner",
   "proteinType": "mixed",
   "tradition": "Italian-American",
-  "heat": 2,
+  "heat": 3,
   "difficulty": "medium",
-  "activeMin": 20,
-  "totalMin": 35,
-  "status": "drop",
-  "source": "library_v5",
+  "activeMin": 12,
+  "totalMin": 25,
+  "status": "want_to_try",
+  "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Stove",
-  "summary": "Shrimp, calamari and bolti in a fennel-scented tomato broth with garlic and parsley.",
-  "components": [],
+  "summary": "Low-mercury tilapia (بلطي), shrimp (جمبري) and calamari (كاليماري) in a fennel-scented tomato broth with garlic, parsley and bold chili.",
+  "components": [
+   {
+    "role": "sauce",
+    "componentId": "cmp-shatta",
+    "qty": 25,
+    "unit": "g"
+   }
+  ],
   "ingredients": [
    {
     "ingredientId": "ing-tilapia-fillet",
@@ -14861,7 +15366,9 @@
     "qty": 250,
     "unit": "g",
     "note": "بلطي (Nile tilapia), 3 cm pieces",
-    "group": "Seafood"
+    "group": "Seafood",
+    "nameAr": "فيليه بلطي",
+    "noteAr": "بلطي، قطع 3 سم"
    },
    {
     "ingredientId": "ing-shrimp",
@@ -14869,7 +15376,9 @@
     "qty": 250,
     "unit": "g",
     "note": "peeled",
-    "group": "Seafood"
+    "group": "Seafood",
+    "nameAr": "جمبري",
+    "noteAr": "مقشر"
    },
    {
     "ingredientId": "ing-calamari",
@@ -14877,7 +15386,9 @@
     "qty": 250,
     "unit": "g",
     "note": "كاليماري, rings",
-    "group": "Seafood"
+    "group": "Seafood",
+    "nameAr": "كاليماري",
+    "noteAr": "كاليماري حلقات"
    },
    {
     "ingredientId": "ing-onion",
@@ -14885,7 +15396,8 @@
     "qty": 150,
     "unit": "g",
     "note": "diced",
-    "group": "Broth"
+    "group": "Broth",
+    "noteAr": "مقطّع مكعبات"
    },
    {
     "ingredientId": "ing-garlic",
@@ -14933,10 +15445,11 @@
    {
     "ingredientId": "ing-red-pepper-flakes",
     "name": "Red pepper flakes (pul biber / dried shatta)",
-    "qty": 4,
+    "qty": 6,
     "unit": "g",
     "note": "bold amount",
-    "group": "Broth"
+    "group": "Broth",
+    "noteAr": "كمية جريئة"
    },
    {
     "ingredientId": "ing-bay-leaves",
@@ -14991,37 +15504,30 @@
   ],
   "steps": [
    {
-    "text": "Soften the onion and garlic in the oil 4 minutes with the fennel seeds and chili.",
-    "textAr": "ليّن البصل والتوم في الزيت ٤ دقايق مع الشمر والشطة.",
-    "minutes": 4,
-    "timerLabel": "Soften onion",
-    "timerLabelAr": "تطرية البصل"
+    "text": "Tip the thawed tomato-fennel broth into a wide pot, cover and simmer 8 min until steaming hot.",
+    "textAr": "فضّي مرق الطماطم والشمر الفاكك في حلة واسعة وغطّيها واسبكها 8 دقايق لحد ما يطلع بخار.",
+    "minutes": 8,
+    "timerLabel": "Reheat broth",
+    "timerLabelAr": "تسخين المرق"
    },
    {
-    "text": "Add the paste, tomatoes, stock, bay and salt, and simmer 12 minutes.",
-    "textAr": "ضيف المعجون والطماطم والمرق وورق الغار والملح واتركها ١٢ دقيقة.",
-    "minutes": 12,
-    "timerLabel": "Broth",
-    "timerLabelAr": "المرق"
-   },
-   {
-    "text": "Add the fish and simmer 4 minutes, then the calamari and shrimp for 3 more minutes, until the fish is 63 C and the shrimp opaque.",
-    "textAr": "ضيف السمك ٤ دقايق ثم الكاليماري والجمبري ٣ دقايق حتى يصل السمك ٦٣ درجة ويصبح الجمبري معتماً.",
+    "text": "Add the tilapia pieces and simmer 4 min, then the calamari and shrimp 3 min more, until the fish reaches 63 °C and the shrimp and calamari are fully opaque.",
+    "textAr": "ضيف قطع البلطي واسبكها 4 دقايق، وبعدين الكاليماري والجمبري 3 دقايق كمان، لحد ما السمك يوصل 63 درجة والجمبري والكاليماري يبقوا معتمين تماماً.",
     "minutes": 7,
     "timerLabel": "Seafood",
-    "tempC": 63,
-    "timerLabelAr": "المأكولات البحرية"
+    "timerLabelAr": "المأكولات البحرية",
+    "tempC": 63
    },
    {
-    "text": "Scatter parsley and serve with the romaine salad.",
-    "textAr": "انثر البقدونس وقدّم مع سلطة الخس."
+    "text": "Scatter the parsley, add shatta at the table and serve with the romaine-cucumber salad.",
+    "textAr": "رشّ البقدونس وضيف الشطة على السفرة وقدّمها مع سلطة الخس والخيار."
    }
   ],
   "prepTasks": [
    {
     "id": "broth",
-    "title": "Make the tomato-fennel broth",
-    "titleAr": "حضّر مرق الطماطم والشمر",
+    "title": "Simmer onion, garlic, fennel, chili, tomatoes, stock and bay 16 min; cool and freeze flat (no seafood)",
+    "titleAr": "سبّك البصل والتوم والشمر والشطة والطماطم والمرق وورق الغار 16 دقيقة؛ برّده وفريز مسطّح (من غير مأكولات بحرية)",
     "who": "him",
     "when": "friday",
     "kind": "burner",
@@ -15029,19 +15535,39 @@
     "dependsOn": []
    },
    {
+    "id": "bag",
+    "title": "Cut the tilapia into 3 cm pieces, ring the calamari; bag fish, calamari and shrimp raw in flat bags and freeze",
+    "titleAr": "قطّعي البلطي قطع 3 سم والكاليماري حلقات؛ حطي السمك والكاليماري والجمبري نيّين في أكياس مسطّحة وفريز",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 8,
+    "dependsOn": []
+   },
+   {
+    "id": "thaw",
+    "title": "Move the broth and seafood bags from freezer to fridge (seafood: night before only)",
+    "titleAr": "انقل أكياس المرق والمأكولات البحرية من الفريزر للتلاجة (المأكولات البحرية الليلة اللي قبلها بس)",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2,
+    "dependsOn": []
+   },
+   {
     "id": "prep",
-    "title": "Cut fish, rinse calamari, wash romaine",
-    "titleAr": "قطّعي السمك واغسلي الكاليماري والخس",
+    "title": "Wash the romaine, slice the cucumber and chop the parsley",
+    "titleAr": "اغسلي الخس وقطّعي الخيار والبقدونس",
     "who": "her",
     "when": "cook_day",
     "kind": "hands",
-    "minutes": 12,
+    "minutes": 8,
     "dependsOn": []
    },
    {
     "id": "cook",
-    "title": "Reheat broth, add seafood",
-    "titleAr": "سخّن المرق وأضف المأكولات البحرية",
+    "title": "Reheat the broth and add the seafood",
+    "titleAr": "سخّن المرق وضيف المأكولات البحرية",
     "who": "him",
     "when": "cook_day",
     "kind": "burner",
@@ -15054,30 +15580,88 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Broth only | no seafood | add fresh seafood at cook",
-   "keepsDaysFridge": 3,
-   "labelNoteAr": "مرقة بس | من غير مأكولات بحرية | ضيف المأكولات البحرية طازة وقت الطبخ"
+   "keepsDaysFridge": 1,
+   "labelNote": "Broth + raw seafood in separate bags | no lemon | thaw night before, cook within 1 day",
+   "labelNoteAr": "المرق والمأكولات البحرية النيّة في أكياس منفصلة | من غير ليمون | يتفك الليلة اللي قبلها ويتطبخ في خلال يوم"
   },
   "safety": {
    "herTargetTempC": 63,
-   "note": "Fish to 63 C; shrimp and calamari fully opaque. Low-mercury seafood only. Broth freezes; seafood is added fresh."
+   "note": "Fish to 63 C; shrimp and calamari fully opaque. Low-mercury seafood only. Broth freezes; seafood is added fresh.",
+   "noteAr": "السمك لحد 63 درجة والجمبري والكاليماري معتمين تماماً. مأكولات بحرية قليلة الزئبق بس. المرق بيتجمد والمأكولات البحرية النيّة بتتجمد في كيس منفصل."
   },
   "splitNote": "500 g him / 250 g her mixed seafood",
   "carbSide": "Her bread is optional",
-  "kcalPerPortion": 455,
-  "proteinPerPortion": 53.6,
-  "carbsPerPortion": 28.1,
-  "fiberPerPortion": 8.2,
+  "kcalPerPortion": 466,
+  "proteinPerPortion": 53.7,
+  "carbsPerPortion": 28.7,
+  "fiberPerPortion": 8.3,
   "costNote": "$$",
   "photoUrl": null,
   "tags": [
-   "library-v5",
-   "main",
-   "anti-inflam-excellent",
-   "protein-40g"
+   "assembly",
+   "commissary",
+   "seafood",
+   "reheat_ok",
+   "passive"
   ],
   "tweakNotes": null,
-  "splitNoteAr": "مأكولات بحرية مشكّلة: 500 جم له / 250 جم لها"
+  "splitNoteAr": "مأكولات بحرية مشكّلة: 500 جم له / 250 جم لها",
+  "service": {
+   "activeMin": 12,
+   "pull": [
+    {
+     "text": "Thawed tomato-fennel broth (whole bag)",
+     "textAr": "مرق الطماطم والشمر فاكك من الفريزر (الكيس كله)"
+    },
+    {
+     "text": "Thawed low-mercury seafood: tilapia (بلطي) 250 g, shrimp (جمبري) 250 g, calamari (كاليماري) 250 g",
+     "textAr": "مأكولات بحرية فاكّة قليلة الزئبق: بلطي 250 جم، جمبري 250 جم، كاليماري 250 جم"
+    },
+    {
+     "text": "Parsley 20 g; salad: romaine 250 g, cucumber 200 g, lemon juice 20 g, olive oil 10 g",
+     "textAr": "بقدونس 20 جم؛ السلطة: خس 250 جم، خيار 200 جم، عصير ليمون 20 جم، زيت زيتون 10 جم"
+    },
+    {
+     "text": "House shatta chili sauce (25 g)",
+     "textAr": "شطة بيتي (25 جم)",
+     "componentId": "cmp-shatta"
+    }
+   ],
+   "fire": [
+    {
+     "atMin": 0,
+     "text": "Tip the thawed tomato-fennel broth into a wide pot, cover and simmer 8 min until steaming hot.",
+     "textAr": "فضّي مرق الطماطم والشمر الفاكك في حلة واسعة وغطّيها واسبكها 8 دقايق لحد ما يطلع بخار.",
+     "minutes": 8,
+     "timerLabel": "Reheat broth",
+     "timerLabelAr": "تسخين المرق"
+    },
+    {
+     "atMin": 8,
+     "text": "Add the tilapia pieces and simmer 4 min, then the calamari and shrimp 3 min more, until the fish reaches 63 °C and the shrimp and calamari are fully opaque.",
+     "textAr": "ضيف قطع البلطي واسبكها 4 دقايق، وبعدين الكاليماري والجمبري 3 دقايق كمان، لحد ما السمك يوصل 63 درجة والجمبري والكاليماري يبقوا معتمين تماماً.",
+     "minutes": 7,
+     "timerLabel": "Seafood",
+     "timerLabelAr": "المأكولات البحرية",
+     "tempC": 63
+    }
+   ],
+   "finish": [
+    {
+     "text": "Scatter the parsley, add shatta at the table and serve with the romaine-cucumber salad.",
+     "textAr": "رشّ البقدونس وضيف الشطة على السفرة وقدّمها مع سلطة الخس والخيار."
+    },
+    {
+     "text": "Serve a spoon of shatta on the side for bold heat.",
+     "textAr": "قدّم معلقة شطة على الجنب لحرارة عالية.",
+     "componentId": "cmp-shatta"
+    }
+   ],
+   "herNote": "Fish to 63 °C; shrimp and calamari fully opaque; broth reheated steaming hot. Cook thawed seafood within 1 day.",
+   "herNoteAr": "السمك لحد 63 درجة؛ الجمبري والكاليماري معتمين تماماً؛ المرق يتسخّن لحد ما يطلع بخار. المأكولات الفاكّة تتطبخ في خلال يوم."
+  },
+  "summaryAr": "بلطي وجمبري وكاليماري (قليلة الزئبق) في مرق طماطم وشمر وتوم وبقدونس وشطة جريئة، مع سلطة خس وخيار.",
+  "carbSideAr": "العيش لها اختياري"
  },
  {
   "id": "dish-lib-main-064",
@@ -17129,7 +17713,7 @@
   "mealType": "dinner",
   "proteinType": "chicken",
   "tradition": "Mexican",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "easy",
   "activeMin": 18,
   "totalMin": 42,
@@ -17138,7 +17722,14 @@
   "sourceUrl": null,
   "equipment": "Stove",
   "summary": "Same smoky fajita treatment on chicken strips, over crisp romaine with pico and lime crema.",
-  "components": [],
+  "components": [
+   {
+    "role": "pickle",
+    "componentId": "cmp-pickled-chilies",
+    "qty": 30,
+    "unit": "g"
+   }
+  ],
   "ingredients": [
    {
     "ingredientId": "ing-chicken-breast",
@@ -17345,10 +17936,10 @@
   },
   "splitNote": "500 g him / 250 g her",
   "carbSide": "Optional 150 g cooked black beans for him on a carb night.",
-  "kcalPerPortion": 640,
-  "proteinPerPortion": 66.9,
-  "carbsPerPortion": 39.5,
-  "fiberPerPortion": 14.0,
+  "kcalPerPortion": 643,
+  "proteinPerPortion": 67.0,
+  "carbsPerPortion": 40.1,
+  "fiberPerPortion": 14.1,
   "costNote": "$",
   "photoUrl": null,
   "tags": [
@@ -17375,6 +17966,11 @@
     {
      "text": "Bowl: Romaine 350 g, tomato 250 g, red onion 50 g, cilantro 20 g, avocado 150 g, Greek yogurt 120 g, lime 2 pc",
      "textAr": "البول: خس 350 جم، طماطم 250 جم، بصل أحمر 50 جم، كزبرة 20 جم، أفوكادو 150 جم، زبادي يوناني 120 جم، لايم 2 حبة"
+    },
+    {
+     "text": "Quick-pickled chilies (30 g)",
+     "textAr": "شطة خضرا مخللة سريعة (30 جم)",
+     "componentId": "cmp-pickled-chilies"
     }
    ],
    "fire": [
@@ -17400,6 +17996,11 @@
     {
      "text": "Build bowls over shredded romaine with chicken, charred peppers, pico, sliced avocado and lime yogurt crema.",
      "textAr": "رصّ البول فوق الخس: الفراخ، الفلفل والبصل، البيكو دي جايو، الأفوكادو وكريمة الزبادي باللايم."
+    },
+    {
+     "text": "Serve the pickled chilies on the side for bold heat.",
+     "textAr": "قدّم الشطة الخضرا المخللة على الجنب لحرارة عالية.",
+     "componentId": "cmp-pickled-chilies"
     }
    ],
    "herNote": "Chicken strips to 74 °C for both plates.",
@@ -17646,23 +18247,32 @@
   "mealType": "dinner",
   "proteinType": "chicken",
   "tradition": "Mexican",
-  "heat": 2,
+  "heat": 3,
   "difficulty": "easy",
-  "activeMin": 20,
-  "totalMin": 35,
-  "status": "drop",
-  "source": "library_v5",
+  "activeMin": 10,
+  "totalMin": 20,
+  "status": "want_to_try",
+  "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Stove",
-  "summary": "Shredded chicken in smoky tomato and chipotle-style sauce, served in romaine cups.",
-  "components": [],
+  "summary": "Shredded boneless chicken thighs in a smoky tomato-chili tinga sauce, served in romaine cups with lime and pickled chilies.",
+  "components": [
+   {
+    "role": "pickle",
+    "componentId": "cmp-pickled-chilies",
+    "qty": 30,
+    "unit": "g"
+   }
+  ],
   "ingredients": [
    {
-    "ingredientId": "ing-chicken-breast",
-    "name": "Chicken breast",
+    "ingredientId": "ing-chicken-thigh-boneless",
+    "name": "Chicken thighs, boneless skinless",
     "qty": 750,
     "unit": "g",
-    "group": "Chicken"
+    "group": "Chicken",
+    "note": "shredded after poaching",
+    "noteAr": "مفتتة بعد السلق"
    },
    {
     "ingredientId": "ing-water",
@@ -17716,7 +18326,7 @@
    {
     "ingredientId": "ing-cayenne",
     "name": "Cayenne",
-    "qty": 5,
+    "qty": 8,
     "unit": "g",
     "group": "Sauce"
    },
@@ -17781,37 +18391,23 @@
   ],
   "steps": [
    {
-    "text": "Simmer the chicken in salted water with bay 15 min until 74 °C; shred.",
-    "textAr": "اسلقي الفراخ في مية وملح وورق لورا 15 دقيقة لحد 74 درجة ثم فتّتيها.",
-    "minutes": 15,
-    "timerLabel": "Poach",
-    "tempC": 74,
-    "timerLabelAr": "السلق"
+    "text": "Tip the thawed tinga into a pan, cover and warm 10 min, stirring, until steaming hot at 74 °C.",
+    "textAr": "فضّي التينجا الفاكّة في طاسة وغطّيها وسخّنها 10 دقايق مع التقليب لحد ما يطلع بخار وتوصل 74 درجة.",
+    "minutes": 10,
+    "timerLabel": "Warm tinga",
+    "timerLabelAr": "تسخين التينجا",
+    "tempC": 74
    },
    {
-    "text": "Fry onion and garlic in oil 4 min, add spices, then blended tomato and vinegar; simmer 8 min until thick.",
-    "textAr": "حمّري البصل والتوم في الزيت 4 دقايق وضيفي التوابل والطماطم والخل واتركيها 8 دقايق لحد ما تتخن.",
-    "minutes": 12,
-    "timerLabel": "Sauce",
-    "timerLabelAr": "الصوص"
-   },
-   {
-    "text": "Fold the shredded chicken into the sauce, simmer 3 min.",
-    "textAr": "قلّبي الفراخ المفتتة في الصلصة وسيبيها 3 دقايق.",
-    "minutes": 3,
-    "timerLabel": "Combine",
-    "timerLabelAr": "الخلط"
-   },
-   {
-    "text": "Spoon into romaine cups, top with yogurt, cilantro and lime.",
-    "textAr": "املي الخس بالتينجا وزبادي وكزبرة وليمون."
+    "text": "Spoon into romaine cups, top with Greek yogurt, cilantro, lime and pickled chilies.",
+    "textAr": "املي كاسات الخس بالتينجا وزبادي يوناني وكزبرة وليمون وشطة خضرا مخللة."
    }
   ],
   "prepTasks": [
    {
     "id": "poach",
-    "title": "Poach and shred the chicken (can be Friday)",
-    "titleAr": "اسلقي الفراخ وفتّتيها",
+    "title": "Poach the thighs 18 min to 74 °C and shred",
+    "titleAr": "اسلقي الفخاد 18 دقيقة لحد 74 درجة وفتّتيها",
     "who": "him",
     "when": "friday",
     "kind": "burner",
@@ -17820,8 +18416,8 @@
    },
    {
     "id": "sauce",
-    "title": "Make the tinga sauce, cool and pack",
-    "titleAr": "اعملي صلصة التينجا",
+    "title": "Make the tinga sauce, fold in the chicken, cool and freeze flat",
+    "titleAr": "حضّري صلصة التينجا وقلّبي فيها الفراخ وبرّديها وفريز مسطّح",
     "who": "either",
     "when": "friday",
     "kind": "burner",
@@ -17831,48 +18427,118 @@
     ]
    },
    {
+    "id": "thaw",
+    "title": "Move the tinga bag from freezer to fridge",
+    "titleAr": "انقل كيس التينجا من الفريزر للتلاجة",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2,
+    "dependsOn": []
+   },
+   {
     "id": "serve",
-    "title": "Warm tinga, wash romaine",
-    "titleAr": "سخّني التينجا واغسلي الخس",
+    "title": "Wash the romaine and cut the lime",
+    "titleAr": "اغسلي الخس وقطّعي الليمون",
     "who": "her",
     "when": "cook_day",
     "kind": "hands",
     "minutes": 8,
     "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Warm the tinga and fill the romaine cups",
+    "titleAr": "سخّن التينجا واملي كاسات الخس",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 10,
+    "dependsOn": [
+     "serve"
+    ]
    }
   ],
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Cooked tinga freezes flat; reheat steaming hot.",
    "keepsDaysFridge": 3,
-   "labelNoteAr": "التينجا المطبوخة بتتجمد مسطّحة؛ تتسخّن لحد ما يطلع بخار."
+   "labelNote": "Cooked chicken tinga | freezes flat | reheat steaming | eat within 3 days",
+   "labelNoteAr": "تينجا فراخ مطبوخة | بتتجمد مسطّحة | تتسخّن لحد ما يطلع بخار | تتاكل في 3 أيام"
   },
   "safety": {
-   "note": "Cooked chicken reheated until steaming hot; eat within 3 days.",
-   "herTargetTempC": 74
+   "note": "Chicken thighs to 74 C when poached; reheat until steaming hot and eat within 3 days.",
+   "herTargetTempC": 74,
+   "noteAr": "الفراخ لحد 74 درجة والبواقي تتسخّن لحد ما يطلع بخار. فخاد بدون عضم بس."
   },
   "splitNote": "500 g him / 250 g her",
   "carbSide": "No carb.",
-  "kcalPerPortion": 498,
-  "proteinPerPortion": 64.0,
-  "carbsPerPortion": 24.6,
-  "fiberPerPortion": 8.7,
+  "kcalPerPortion": 507,
+  "proteinPerPortion": 57.3,
+  "carbsPerPortion": 25.7,
+  "fiberPerPortion": 9.0,
   "costNote": "$",
   "photoUrl": null,
   "tags": [
-   "mexican",
+   "assembly",
+   "commissary",
+   "braise",
+   "reheat_ok",
+   "passive",
    "chicken",
-   "tacos",
-   "passive"
+   "mexican"
   ],
   "tweakNotes": null,
-  "splitNoteAr": "500 جم له / 250 جم لها"
+  "splitNoteAr": "500 جم له / 250 جم لها",
+  "service": {
+   "activeMin": 10,
+   "pull": [
+    {
+     "text": "Thawed cooked chicken tinga (750 g thighs, shredded in sauce)",
+     "textAr": "تينجا فراخ مطبوخة فاكّة (750 جم فخاد، مفتتة في الصلصة)"
+    },
+    {
+     "text": "Romaine cups 300 g, Greek yogurt 100 g, cilantro 15 g, lime 1 pc",
+     "textAr": "كاسات خس رومين 300 جم، زبادي يوناني 100 جم، كزبرة 15 جم، ليمون أخضر 1 حبة"
+    },
+    {
+     "text": "Quick-pickled chilies (30 g)",
+     "textAr": "شطة خضرا مخللة سريعة (30 جم)",
+     "componentId": "cmp-pickled-chilies"
+    }
+   ],
+   "fire": [
+    {
+     "atMin": 0,
+     "text": "Tip the thawed tinga into a pan, cover and warm 10 min, stirring, until steaming hot at 74 °C.",
+     "textAr": "فضّي التينجا الفاكّة في طاسة وغطّيها وسخّنها 10 دقايق مع التقليب لحد ما يطلع بخار وتوصل 74 درجة.",
+     "minutes": 10,
+     "timerLabel": "Warm tinga",
+     "timerLabelAr": "تسخين التينجا",
+     "tempC": 74
+    }
+   ],
+   "finish": [
+    {
+     "text": "Spoon into romaine cups, top with Greek yogurt, cilantro, lime and pickled chilies.",
+     "textAr": "املي كاسات الخس بالتينجا وزبادي يوناني وكزبرة وليمون وشطة خضرا مخللة."
+    },
+    {
+     "text": "Serve the pickled chilies on the side for bold heat.",
+     "textAr": "قدّم الشطة الخضرا المخللة على الجنب لحرارة عالية.",
+     "componentId": "cmp-pickled-chilies"
+    }
+   ],
+   "herNote": "Reheat steaming hot to 74 °C; eat within 3 days of thawing. Whole boneless thighs, shredded.",
+   "herNoteAr": "تتسخّن لحد ما يطلع بخار وتوصل 74 درجة؛ تتاكل في 3 أيام من الفك. فخاد كاملة بدون عضم ومفتتة."
+  },
+  "summaryAr": "فخاد فراخ بدون عضم مفتتة في صلصة تينجا بالطماطم والشطة المدخنة، في كاسات خس مع ليمون وشطة خضرا مخللة.",
+  "carbSideAr": "من غير كارب"
  },
  {
   "id": "dish-lib-main-090",
-  "name": "Chili con carne (low-carb)",
-  "nameAr": "تشيلي كون كارني (قليل الكارب)",
+  "name": "Chili con carne",
+  "nameAr": "تشيلي كون كارني",
   "mealType": "dinner",
   "proteinType": "beef",
   "tradition": "Tex-Mex",
@@ -18088,7 +18754,7 @@
    "noteAr": "اللحمة المفرومة توصل 71 درجة؛ البواقي تتسخّن لحد ما تطلع بخار."
   },
   "splitNote": "500 g him / 250 g her mince",
-  "carbSide": "Beans are his measured carb: 150 g cooked for him.",
+  "carbSide": "Carb night: the beans are his measured carb (150 g cooked); no extra rice.",
   "kcalPerPortion": 768,
   "proteinPerPortion": 66.2,
   "carbsPerPortion": 47.5,
@@ -18100,12 +18766,13 @@
    "commissary",
    "braise",
    "reheat_ok",
-   "passive"
+   "passive",
+   "carb_day"
   ],
   "tweakNotes": null,
   "splitNoteAr": "500 جم له / 250 جم لها",
   "summaryAr": "تشيلي كون كارني غني بالكمون والبابريكا المدخنة والكاكاو والفاصوليا الحمرا، بيتجهز دفعة واحدة ويتسخّن سريعاً.",
-  "carbSideAr": "الفاصوليا هي الكارب المحسوب له: 150 جم مطبوخة له.",
+  "carbSideAr": "يوم كارب: الفاصوليا هي الكارب المحسوب له (150 جم مطبوخة)؛ من غير رز زيادة.",
   "service": {
    "activeMin": 10,
    "pull": [
@@ -19474,7 +20141,7 @@
   "mealType": "dinner",
   "proteinType": "chicken",
   "tradition": "Japanese",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "easy",
   "activeMin": 15,
   "totalMin": 42,
@@ -19483,7 +20150,14 @@
   "sourceUrl": null,
   "equipment": "Stove/air fryer",
   "summary": "Sticky honey-soy chicken thighs with ginger and garlic, roasted hot and served with sesame cauliflower.",
-  "components": [],
+  "components": [
+   {
+    "role": "oil",
+    "componentId": "cmp-chili-garlic-crisp-oil",
+    "qty": 15,
+    "unit": "g"
+   }
+  ],
   "ingredients": [
    {
     "ingredientId": "ing-chicken-thigh-boneless",
@@ -19655,10 +20329,10 @@
   },
   "splitNote": "500 g him / 250 g her",
   "carbSide": "Carb night: 150 g cooked basmati for him.",
-  "kcalPerPortion": 494,
-  "proteinPerPortion": 55.6,
-  "carbsPerPortion": 20.5,
-  "fiberPerPortion": 5.2,
+  "kcalPerPortion": 529,
+  "proteinPerPortion": 55.7,
+  "carbsPerPortion": 21.0,
+  "fiberPerPortion": 5.3,
   "costNote": "$",
   "photoUrl": null,
   "tags": [
@@ -19685,6 +20359,11 @@
     {
      "text": "Finish: Sesame oil 10 g, sesame seeds 12 g",
      "textAr": "اللمسة الأخيرة: زيت سمسم 10 جم، سمسم 12 جم"
+    },
+    {
+     "text": "Chili-garlic crisp oil (15 g)",
+     "textAr": "زيت شطة وثوم مقرمش (15 جم)",
+     "componentId": "cmp-chili-garlic-crisp-oil"
     }
    ],
    "fire": [
@@ -19710,6 +20389,11 @@
     {
      "text": "Slice the chicken and serve beside roasted cauliflower with a drizzle of sesame oil and toasted sesame seeds.",
      "textAr": "قطّع الفراخ وقدّمها جنب القرنبيط مع رشة زيت سمسم وسمسم."
+    },
+    {
+     "text": "Spoon the chili-garlic crisp oil over the plate for bold heat.",
+     "textAr": "حط معلقة من زيت الشطة والثوم المقرمش على الطبق لحرارة عالية.",
+     "componentId": "cmp-chili-garlic-crisp-oil"
     }
    ],
    "herNote": "Chicken reaches 74 °C for both plates.",
@@ -20768,7 +21452,7 @@
   "mealType": "dinner",
   "proteinType": "chicken",
   "tradition": "Chinese",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "easy",
   "activeMin": 12,
   "totalMin": 42,
@@ -20777,7 +21461,14 @@
   "sourceUrl": null,
   "equipment": "Oven/air fryer",
   "summary": "Five-spice chicken thighs roasted with a soy-honey glaze, served on crisp romaine.",
-  "components": [],
+  "components": [
+   {
+    "role": "oil",
+    "componentId": "cmp-chili-garlic-crisp-oil",
+    "qty": 15,
+    "unit": "g"
+   }
+  ],
   "ingredients": [
    {
     "ingredientId": "ing-chicken-thigh-bone-in-skin-on",
@@ -20959,10 +21650,10 @@
   },
   "splitNote": "1.4 kg bone-in: ~900 g him / ~500 g her",
   "carbSide": "Carb night: 150 g cooked basmati for him.",
-  "kcalPerPortion": 640,
-  "proteinPerPortion": 42.1,
-  "carbsPerPortion": 18.7,
-  "fiberPerPortion": 4.7,
+  "kcalPerPortion": 675,
+  "proteinPerPortion": 42.2,
+  "carbsPerPortion": 19.2,
+  "fiberPerPortion": 4.8,
   "costNote": "$",
   "photoUrl": null,
   "tags": [
@@ -20989,6 +21680,11 @@
     {
      "text": "Salad: Romaine 350 g, cucumber 250 g, lime juice 25 ml, sesame seeds 10 g",
      "textAr": "السلطة: خس 350 جم، خيار 250 جم، عصير لايم 25 مل، سمسم 10 جم"
+    },
+    {
+     "text": "Chili-garlic crisp oil (15 g)",
+     "textAr": "زيت شطة وثوم مقرمش (15 جم)",
+     "componentId": "cmp-chili-garlic-crisp-oil"
     }
    ],
    "fire": [
@@ -21014,6 +21710,11 @@
     {
      "text": "Serve chicken over crisp romaine and cucumber finished with lime juice and toasted sesame seeds.",
      "textAr": "قدّم الفراخ فوق الخس والخيار مع عصير اللايم والسمسم."
+    },
+    {
+     "text": "Spoon the chili-garlic crisp oil over the plate for bold heat.",
+     "textAr": "حط معلقة من زيت الشطة والثوم المقرمش على الطبق لحرارة عالية.",
+     "componentId": "cmp-chili-garlic-crisp-oil"
     }
    ],
    "herNote": "Chicken to 74 °C at the bone with clear juices.",
@@ -22676,7 +23377,7 @@
   "mealType": "dinner",
   "proteinType": "shrimp",
   "tradition": "Greek",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "easy",
   "activeMin": 10,
   "totalMin": 42,
@@ -22685,7 +23386,14 @@
   "sourceUrl": null,
   "equipment": "Stove / oven",
   "summary": "Greek-style shrimp baked in garlicky tomato sauce topped with feta, oregano and parsley.",
-  "components": [],
+  "components": [
+   {
+    "role": "pickle",
+    "componentId": "cmp-pickled-chilies",
+    "qty": 30,
+    "unit": "g"
+   }
+  ],
   "ingredients": [
    {
     "ingredientId": "ing-shrimp",
@@ -22858,10 +23566,10 @@
   },
   "splitNote": "500 g him / 250 g her",
   "carbSide": "Optional 150 g cooked white beans for him.",
-  "kcalPerPortion": 482,
-  "proteinPerPortion": 58.9,
-  "carbsPerPortion": 24.3,
-  "fiberPerPortion": 7.4,
+  "kcalPerPortion": 485,
+  "proteinPerPortion": 59.0,
+  "carbsPerPortion": 24.9,
+  "fiberPerPortion": 7.5,
   "costNote": "$",
   "photoUrl": null,
   "tags": [
@@ -22888,6 +23596,11 @@
     {
      "text": "Salad: Romaine 250 g, cucumber 250 g, lemon juice 20 ml",
      "textAr": "السلطة: خس 250 جم، خيار 250 جم، عصير ليمون 20 مل"
+    },
+    {
+     "text": "Quick-pickled chilies (30 g)",
+     "textAr": "شطة خضرا مخللة سريعة (30 جم)",
+     "componentId": "cmp-pickled-chilies"
     }
    ],
    "fire": [
@@ -22912,6 +23625,11 @@
     {
      "text": "Scatter chopped parsley over the saganaki and serve with dressed romaine and cucumber.",
      "textAr": "رشّ البقدونس على الساجاناكي وقدّمه مع سلطة الخس والخيار."
+    },
+    {
+     "text": "Serve the pickled chilies on the side for bold heat.",
+     "textAr": "قدّم الشطة الخضرا المخللة على الجنب لحرارة عالية.",
+     "componentId": "cmp-pickled-chilies"
     }
    ],
    "herNote": "Cook shrimp until fully opaque; use pasteurized feta only.",
@@ -23137,7 +23855,7 @@
   "mealType": "dinner",
   "proteinType": "chicken",
   "tradition": "Modern",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "easy",
   "activeMin": 15,
   "totalMin": 42,
@@ -23146,7 +23864,14 @@
   "sourceUrl": null,
   "equipment": "Stove",
   "summary": "Pan-seared chicken breast fillet basted in garlic-lemon butter and parsley.",
-  "components": [],
+  "components": [
+   {
+    "role": "sauce",
+    "componentId": "cmp-peri-peri-sauce",
+    "qty": 30,
+    "unit": "g"
+   }
+  ],
   "ingredients": [
    {
     "ingredientId": "ing-chicken-breast",
@@ -23339,10 +24064,10 @@
   },
   "splitNote": "500 g him / 250 g her",
   "carbSide": "Carb night: 150 g cooked basmati for him.",
-  "kcalPerPortion": 492,
-  "proteinPerPortion": 60.2,
-  "carbsPerPortion": 17.5,
-  "fiberPerPortion": 5.7,
+  "kcalPerPortion": 504,
+  "proteinPerPortion": 60.4,
+  "carbsPerPortion": 18.4,
+  "fiberPerPortion": 5.9,
   "costNote": "$",
   "photoUrl": null,
   "tags": [
@@ -23366,6 +24091,11 @@
     {
      "text": "Salad: Romaine 300 g, cucumber 250 g, tomato 250 g, lemon juice 30 ml, olive oil 15 g, salt 3 g",
      "textAr": "السلطة: خس رومين 300 جم، خيار 250 جم، طماطم 250 جم، عصير ليمون 30 مل، زيت زيتون 15 جم، ملح 3 جم"
+    },
+    {
+     "text": "Peri-peri sauce (30 g)",
+     "textAr": "صوص بيري بيري (30 جم)",
+     "componentId": "cmp-peri-peri-sauce"
     }
    ],
    "fire": [
@@ -23392,6 +24122,11 @@
     {
      "text": "Toss the salad with lemon, olive oil and salt right before serving.",
      "textAr": "قلّب السلطة بالليمون وزيت الزيتون والملح قبل التقديم مباشرة."
+    },
+    {
+     "text": "Spoon peri-peri sauce over or beside the chicken for bold heat.",
+     "textAr": "حط صوص بيري بيري فوق الفراخ أو جنبها لحرارة عالية.",
+     "componentId": "cmp-peri-peri-sauce"
     }
    ],
    "herNote": "Chicken to 74 °C for both plates.",
@@ -27877,7 +28612,7 @@
   "mealType": "soup",
   "proteinType": "dairy",
   "tradition": "Egyptian",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "easy",
   "activeMin": 10,
   "totalMin": 42,
@@ -27886,7 +28621,14 @@
   "sourceUrl": null,
   "equipment": "Pressure cooker",
   "summary": "About 470 kcal and 28 g protein for him per big bowl. Red lentil and cauliflower soup with cumin and turmeric, lemon and grilled halloumi.",
-  "components": [],
+  "components": [
+   {
+    "role": "sauce",
+    "componentId": "cmp-shatta",
+    "qty": 25,
+    "unit": "g"
+   }
+  ],
   "ingredients": [
    {
     "ingredientId": "ing-lentils-red",
@@ -28036,10 +28778,10 @@
   },
   "splitNote": "Serve from the pot: him two big bowls, her one. Add a boiled egg or two to his bowl if protein runs short.",
   "carbSide": null,
-  "kcalPerPortion": 427,
-  "proteinPerPortion": 25.2,
-  "carbsPerPortion": 38.0,
-  "fiberPerPortion": 7.5,
+  "kcalPerPortion": 438,
+  "proteinPerPortion": 25.3,
+  "carbsPerPortion": 38.6,
+  "fiberPerPortion": 7.6,
   "costNote": "$",
   "photoUrl": null,
   "tags": [
@@ -28062,6 +28804,11 @@
     {
      "text": "Sliced halloumi 150 g, lemon juice 45 g",
      "textAr": "شرايح حلومي 150 جم، عصير ليمون 45 جم"
+    },
+    {
+     "text": "House shatta chili sauce (25 g)",
+     "textAr": "شطة بيتي (25 جم)",
+     "componentId": "cmp-shatta"
     }
    ],
    "fire": [
@@ -28087,6 +28834,11 @@
     {
      "text": "Ladle soup into bowls and top with seared halloumi slices.",
      "textAr": "اغرف الشوربة في الأطباق وحط فوقها شرايح الحلومي المشوية."
+    },
+    {
+     "text": "Serve a spoon of shatta on the side for bold heat.",
+     "textAr": "قدّم معلقة شطة على الجنب لحرارة عالية.",
+     "componentId": "cmp-shatta"
     }
    ],
    "herNote": "Pasteurized halloumi; soup reheated steaming hot to 74 °C.",
@@ -31096,7 +31848,7 @@
   "mealType": "dinner",
   "proteinType": "beef",
   "tradition": "Egyptian",
-  "heat": 1,
+  "heat": 2,
   "activeMin": 15,
   "totalMin": 25,
   "status": "want_to_try",
@@ -31276,7 +32028,8 @@
    "beef",
    "kebab",
    "egyptian",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "difficulty": "easy",
   "components": [
@@ -31301,15 +32054,21 @@
     "unit": "g",
     "note": "On the tomato-onion salad",
     "noteAr": "على سلطة الطماطم والبصل"
+   },
+   {
+    "role": "sauce",
+    "componentId": "cmp-shatta",
+    "qty": 25,
+    "unit": "g"
    }
   ],
   "photoUrl": null,
   "tweakNotes": null,
   "costNote": null,
-  "kcalPerPortion": 751,
-  "proteinPerPortion": 52.2,
-  "carbsPerPortion": 20.5,
-  "fiberPerPortion": 6.2,
+  "kcalPerPortion": 762,
+  "proteinPerPortion": 52.3,
+  "carbsPerPortion": 21.1,
+  "fiberPerPortion": 6.3,
   "service": {
    "activeMin": 15,
    "pull": [
@@ -31335,6 +32094,11 @@
     {
      "text": "Salad (cut at service): Tomato 300 g, red onion 70 g, parsley 20 g",
      "textAr": "سلطة (تتقطع وقت التقديم): طماطم 300 جم، بصل أحمر 70 جم، بقدونس 20 جم"
+    },
+    {
+     "text": "House shatta chili sauce (25 g)",
+     "textAr": "شطة بيتي (25 جم)",
+     "componentId": "cmp-shatta"
     }
    ],
    "fire": [
@@ -31365,6 +32129,11 @@
     {
      "text": "Serve the kofta over the tomato-onion salad and spoon the tahini over.",
      "textAr": "قدّم الكفتة فوق سلطة الطماطم والبصل واسكب الطحينة فوقها."
+    },
+    {
+     "text": "Serve a spoon of shatta on the side for bold heat.",
+     "textAr": "قدّم معلقة شطة على الجنب لحرارة عالية.",
+     "componentId": "cmp-shatta"
     }
    ],
    "herNote": "Her kofta to 71 °C at the centre.",
@@ -31379,7 +32148,7 @@
   "mealType": "dinner",
   "proteinType": "fish",
   "tradition": "Egyptian",
-  "heat": 1,
+  "heat": 2,
   "activeMin": 15,
   "totalMin": 40,
   "status": "want_to_try",
@@ -31594,15 +32363,21 @@
     "unit": "g",
     "note": "On the green salad",
     "noteAr": "على السلطة الخضرا"
+   },
+   {
+    "role": "sauce",
+    "componentId": "cmp-shatta",
+    "qty": 25,
+    "unit": "g"
    }
   ],
   "photoUrl": null,
   "tweakNotes": null,
   "costNote": null,
-  "kcalPerPortion": 453,
-  "proteinPerPortion": 30.9,
-  "carbsPerPortion": 23.1,
-  "fiberPerPortion": 6.6,
+  "kcalPerPortion": 464,
+  "proteinPerPortion": 31.0,
+  "carbsPerPortion": 23.7,
+  "fiberPerPortion": 6.7,
   "service": {
    "activeMin": 15,
    "pull": [
@@ -31627,6 +32402,11 @@
     {
      "text": "Topping: Tomato 250 g, white / yellow onion 80 g, bell pepper 120 g",
      "textAr": "للتزيين: طماطم 250 جم، بصل 80 جم، فلفل رومي 120 جم"
+    },
+    {
+     "text": "House shatta chili sauce (25 g)",
+     "textAr": "شطة بيتي (25 جم)",
+     "componentId": "cmp-shatta"
     }
    ],
    "fire": [
@@ -31662,6 +32442,11 @@
     {
      "text": "Cut the salad at the table (romaine lettuce, cucumber and tomato) and dress it with 40 g of the dressing.",
      "textAr": "قطّع السلطة على السفرة (خس رومين، خيار، طماطم) وتبّلها بـ 40 جم من الصوص."
+    },
+    {
+     "text": "Serve a spoon of shatta on the side for bold heat.",
+     "textAr": "قدّم معلقة شطة على الجنب لحرارة عالية.",
+     "componentId": "cmp-shatta"
     }
    ],
    "herNote": "Her fish to 63 °C and opaque; bones removed.",
@@ -31811,7 +32596,8 @@
    "grill",
    "chicken",
    "lebanese",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "difficulty": "easy",
   "components": [
@@ -32086,7 +32872,8 @@
    "chicken",
    "kebab",
    "turkish",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "difficulty": "easy",
   "components": [
@@ -32764,7 +33551,7 @@
   "mealType": "dinner",
   "proteinType": "beef",
   "tradition": "Persian",
-  "heat": 1,
+  "heat": 2,
   "activeMin": 15,
   "totalMin": 25,
   "status": "want_to_try",
@@ -32929,7 +33716,8 @@
    "beef",
    "kebab",
    "persian",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "difficulty": "easy",
   "components": [
@@ -32954,15 +33742,21 @@
     "componentId": "cmp-mast-o-khiar",
     "qty": 205,
     "unit": "g"
+   },
+   {
+    "role": "pickle",
+    "componentId": "cmp-pickled-chilies",
+    "qty": 30,
+    "unit": "g"
    }
   ],
   "photoUrl": null,
   "tweakNotes": null,
   "costNote": null,
-  "kcalPerPortion": 768,
-  "proteinPerPortion": 57.3,
-  "carbsPerPortion": 24.0,
-  "fiberPerPortion": 5.7,
+  "kcalPerPortion": 771,
+  "proteinPerPortion": 57.4,
+  "carbsPerPortion": 24.6,
+  "fiberPerPortion": 5.8,
   "service": {
    "activeMin": 15,
    "pull": [
@@ -32988,6 +33782,11 @@
     {
      "text": "Side: Tomato 300 g, bell pepper 150 g, red onion 80 g",
      "textAr": "جنب الطبق: طماطم 300 جم، فلفل رومي 150 جم، بصل أحمر 80 جم"
+    },
+    {
+     "text": "Quick-pickled chilies (30 g)",
+     "textAr": "شطة خضرا مخللة سريعة (30 جم)",
+     "componentId": "cmp-pickled-chilies"
     }
    ],
    "fire": [
@@ -33014,6 +33813,11 @@
      "componentId": "cmp-mast-o-khiar",
      "text": "Grate the cucumber, squeeze it dry, fold into the yogurt with the mint; walnuts on top (Persian) or a pinch of cumin (raita).",
      "textAr": "اشرش الخيار واعصره كويس وقلّبه مع الزبادي والنعناع؛ العين الجمل فوقه (فارسي) أو رشة كمون (رايتا)."
+    },
+    {
+     "text": "Serve the pickled chilies on the side for bold heat.",
+     "textAr": "قدّم الشطة الخضرا المخللة على الجنب لحرارة عالية.",
+     "componentId": "cmp-pickled-chilies"
     }
    ],
    "herNote": "Her kebab to 71 °C at the centre.",
@@ -33684,7 +34488,8 @@
    "beef",
    "kebab",
    "peruvian",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "difficulty": "easy",
   "components": [
@@ -34089,12 +34894,23 @@
   "prepTasks": [
    {
     "id": "clean",
-    "title": "Clean the calamari, cut into rings and scored pieces; fridge",
-    "titleAr": "نضّف الكاليماري وقطّعه حلقات وقطع مشرّطة؛ في التلاجة",
-    "who": "him",
+    "title": "Clean the calamari, cut into rings and scored pieces, bag flat unseasoned and freeze",
+    "titleAr": "نضّف الكاليماري وقطّعه حلقات وقطع مشرّطة، وحطه في أكياس مسطّحة من غير تتبيل وفريز",
+    "who": "her",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 15,
+    "dependsOn": []
+   },
+   {
+    "id": "thaw",
+    "title": "Move calamari bag from freezer to fridge (night before only)",
+    "titleAr": "انقل كيس الكاليماري من الفريزر للتلاجة (الليلة اللي قبلها بس)",
+    "who": "either",
     "when": "day_before",
     "kind": "hands",
-    "minutes": 15
+    "minutes": 2,
+    "dependsOn": []
    },
    {
     "id": "coat",
@@ -34128,14 +34944,16 @@
    }
   ],
   "freezer": {
-   "freezable": false,
+   "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Chili paste jar · mix Friday, toss with calamari on cook day",
-   "labelNoteAr": "برطمان معجون الشطة · اخلطه الجمعة وقلّب به الكاليماري يوم الطبخ"
+   "keepsDaysFridge": 1,
+   "labelNote": "Raw cleaned calamari | unseasoned | thaw the night before, cook within 1 day | chili paste (has vinegar and lemon) tossed on when cooking",
+   "labelNoteAr": "كاليماري نيّة منضّفة | من غير تتبيل | تتفك في التلاجة الليلة اللي قبلها وتتطبخ في خلال يوم | معجون الشطة (فيه خل وليمون) يتحط وقت الطبخ"
   },
   "safety": {
-   "note": "Calamari fully opaque for her; low mercury. Rice wine replaced by rice vinegar, no alcohol; scallion left out.",
-   "herTargetTempC": 63
+   "note": "Calamari fully opaque for her; low mercury. Rice wine replaced by rice vinegar, no alcohol; scallion left out. Frozen raw; thaw the night before only.",
+   "herTargetTempC": 63,
+   "noteAr": "الكاليماري معتم تماماً (63 درجة)، قليل الزئبق. بيتجمد نيّ؛ يتفك الليلة اللي قبلها بس."
   },
   "splitNote": "Him: two-thirds of the protein and a double salad. Her: one-third; her carb side is hers to add.",
   "carbSide": "No rice; leaves are the wrap.",
@@ -34144,12 +34962,13 @@
    "grill",
    "seafood",
    "korean",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "difficulty": "easy",
   "components": [
    {
-    "role": "marinade",
+    "role": "sauce",
     "componentId": "cmp-korean-chili-paste",
     "qty": 145,
     "unit": "g",
@@ -34168,8 +34987,8 @@
    "activeMin": 15,
    "pull": [
     {
-     "text": "Calamari, cleaned, 750 g",
-     "textAr": "كاليماري منضّف 750 جم"
+     "text": "Raw calamari, thawed overnight in the fridge, 750 g",
+     "textAr": "كاليماري نيّة فاكك في التلاجة بالليل 750 جم"
     },
     {
      "componentId": "cmp-korean-chili-paste",
@@ -34205,8 +35024,8 @@
      "textAr": "سمسم فوق؛ قدّم في أوراق خس رومين مع الخيار والبصل الأحمر."
     }
    ],
-   "herNote": "Her calamari fully opaque and firm (63 °C).",
-   "herNoteAr": "الكاليماري يبقى معتم ومتماسك تماماً (63 درجة)."
+   "herNote": "Her calamari fully opaque and firm (63 °C); thawed raw calamari cooked within 1 day.",
+   "herNoteAr": "الكاليماري يبقى معتم ومتماسك تماماً (63 درجة)؛ الكاليماري الفاكك يتطبخ في خلال يوم."
   },
   "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
@@ -34457,7 +35276,7 @@
   "mealType": "dinner",
   "proteinType": "chicken",
   "tradition": "Japanese",
-  "heat": 1,
+  "heat": 2,
   "activeMin": 20,
   "totalMin": 50,
   "status": "want_to_try",
@@ -34597,7 +35416,8 @@
    "oven",
    "chicken",
    "japanese",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "difficulty": "easy",
   "components": [
@@ -34614,15 +35434,21 @@
     "componentId": "cmp-sunomono",
     "qty": 30,
     "unit": "g"
+   },
+   {
+    "role": "oil",
+    "componentId": "cmp-chili-garlic-crisp-oil",
+    "qty": 15,
+    "unit": "g"
    }
   ],
   "photoUrl": null,
   "tweakNotes": null,
   "costNote": null,
-  "kcalPerPortion": 539,
-  "proteinPerPortion": 44.3,
-  "carbsPerPortion": 16.1,
-  "fiberPerPortion": 5.0,
+  "kcalPerPortion": 574,
+  "proteinPerPortion": 44.4,
+  "carbsPerPortion": 16.6,
+  "fiberPerPortion": 5.1,
   "service": {
    "activeMin": 20,
    "pull": [
@@ -34647,6 +35473,11 @@
     {
      "text": "Veg and herbs for the sunomono dressing: Cucumber 400 g",
      "textAr": "الخضار والأعشاب لـسلطة خيار ياباني: خيار 400 جم"
+    },
+    {
+     "text": "Chili-garlic crisp oil (15 g)",
+     "textAr": "زيت شطة وثوم مقرمش (15 جم)",
+     "componentId": "cmp-chili-garlic-crisp-oil"
     }
    ],
    "fire": [
@@ -34689,6 +35520,11 @@
     {
      "text": "Cut the salad at the table (romaine lettuce) and dress it with olive oil, lemon and salt.",
      "textAr": "قطّع السلطة على السفرة (خس رومين) وتبّلها بزيت الزيتون والليمون والملح."
+    },
+    {
+     "text": "Spoon the chili-garlic crisp oil over the plate for bold heat.",
+     "textAr": "حط معلقة من زيت الشطة والثوم المقرمش على الطبق لحرارة عالية.",
+     "componentId": "cmp-chili-garlic-crisp-oil"
     }
    ],
    "herNote": "Wings to 74 °C at the thickest joint, same for both.",
@@ -35042,13 +35878,24 @@
   ],
   "prepTasks": [
    {
-    "id": "coat",
-    "title": "Toss the shrimp with the yogurt-tandoori paste 30 min before cooking",
-    "titleAr": "قلّب الجمبري بمعجون الزبادي والتندوري قبل الطبخ بنص ساعة",
+    "id": "bag",
+    "title": "Toss the shrimp with the yogurt-tandoori paste (no lemon), bag flat and freeze",
+    "titleAr": "قلّب الجمبري بمعجون الزبادي والتندوري (من غير ليمون) وحطه في أكياس مسطّحة وفريز",
     "who": "her",
-    "when": "cook_day",
+    "when": "friday",
     "kind": "hands",
-    "minutes": 5
+    "minutes": 8,
+    "dependsOn": []
+   },
+   {
+    "id": "thaw",
+    "title": "Move shrimp bag to the fridge and add 25 g lemon juice (night before only)",
+    "titleAr": "انقل كيس الجمبري للتلاجة وضيف 25 جم عصير ليمون (الليلة اللي قبلها بس)",
+    "who": "either",
+    "when": "at_thaw",
+    "kind": "hands",
+    "minutes": 2,
+    "dependsOn": []
    },
    {
     "id": "setout",
@@ -35073,10 +35920,11 @@
    }
   ],
   "freezer": {
-   "freezable": false,
-   "acidAtThaw": false,
-   "labelNote": "Paste jar · coat the shrimp on cook day, 30 min",
-   "labelNoteAr": "برطمان المعجون · غطّي به الجمبري يوم الطبخ، 30 دقيقة"
+   "freezable": true,
+   "acidAtThaw": true,
+   "keepsDaysFridge": 1,
+   "labelNote": "Raw shrimp in yogurt-tandoori paste (no lemon) | 750 g | thaw the night before and add 25 g lemon juice, cook within 1 day",
+   "labelNoteAr": "جمبري نيّ في معجون الزبادي والتندوري (من غير ليمون) | 750 جم | يتفك الليلة اللي قبلها وضيف 25 جم عصير ليمون، ويتطبخ في خلال يوم"
   },
   "safety": {
    "note": "Shrimp fully opaque for her. Kasuri methi left out (not in pantry)."
@@ -35088,7 +35936,8 @@
    "grill",
    "shrimp",
    "indian",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "difficulty": "easy",
   "components": [
@@ -35124,8 +35973,12 @@
    "activeMin": 10,
    "pull": [
     {
-     "text": "Shrimp, peeled, 750 g (coated 30 min before cooking)",
-     "textAr": "جمبري مقشر 750 جم (متتبّل قبل الطبخ بنص ساعة)"
+     "text": "Shrimp in yogurt-tandoori paste, thawed overnight with 25 g lemon juice, 750 g",
+     "textAr": "جمبري في معجون الزبادي والتندوري فاكك بالليل مع 25 جم عصير ليمون 750 جم"
+    },
+    {
+     "text": "Yogurt paste (frozen on the shrimp): Greek yogurt 80 g, ginger 12 g, garlic 12 g, olive oil 15 g, salt 7 g; lemon juice 25 g added at thaw",
+     "textAr": "معجون الزبادي (متجمد على الجمبري): زبادي يوناني 80 جم، جنزبيل 12 جم، ثوم 12 جم، زيت زيتون 15 جم، ملح 7 جم؛ عصير الليمون 25 جم يتضاف وقت الفك"
     },
     {
      "componentId": "cmp-tandoori-dry-mix",
@@ -35145,10 +35998,6 @@
     {
      "text": "Salad (cut at service): Cucumber 300 g, red onion 70 g, tomato 200 g",
      "textAr": "سلطة (تتقطع وقت التقديم): خيار 300 جم، بصل أحمر 70 جم، طماطم 200 جم"
-    },
-    {
-     "text": "Yogurt paste: Greek yogurt 80 g, ginger 12 g, garlic 12 g, lemon juice 25 g, olive oil 15 g, salt 7 g",
-     "textAr": "معجون الزبادي: زبادي يوناني 80 جم، جنزبيل 12 جم، ثوم 12 جم، عصير ليمون 25 جم، زيت زيتون 15 جم، ملح 7 جم"
     }
    ],
    "fire": [
@@ -35185,8 +36034,8 @@
      "textAr": "قطّع السلطة على السفرة (خيار، بصل أحمر، طماطم) وتبّلها بـ 30 جم من الصوص."
     }
    ],
-   "herNote": "Her shrimp fully opaque; rest 1 min.",
-   "herNoteAr": "الجمبري يبقى معتم تماماً؛ سيّبه دقيقة يرتاح."
+   "herNote": "Her shrimp fully opaque; rest 1 min. Thawed raw shrimp cooked within 1 day.",
+   "herNoteAr": "الجمبري يبقى معتم تماماً؛ سيّبه دقيقة يرتاح. الجمبري الفاكك يتطبخ في خلال يوم."
   },
   "splitNoteAr": "هو: ثلثين البروتين وسلطة دبل. هي: التلت؛ والنشويات بتاعتها هي اللي بتضيفها."
  },
@@ -35552,7 +36401,8 @@
    "grill",
    "chicken",
    "mexican",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "difficulty": "easy",
   "components": [
@@ -35798,7 +36648,8 @@
    "beef",
    "steak",
    "mexican",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "difficulty": "easy",
   "components": [
@@ -36059,7 +36910,8 @@
    "chicken",
    "kebab",
    "georgian",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "difficulty": "easy",
   "components": [
@@ -36315,7 +37167,8 @@
    "grill",
    "lamb",
    "moroccan",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "difficulty": "easy",
   "components": [
@@ -36422,7 +37275,7 @@
   "mealType": "dinner",
   "proteinType": "lamb",
   "tradition": "Moroccan",
-  "heat": 1,
+  "heat": 2,
   "activeMin": 15,
   "totalMin": 30,
   "status": "want_to_try",
@@ -36580,7 +37433,8 @@
    "oven",
    "lamb",
    "moroccan",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "difficulty": "easy",
   "components": [
@@ -36605,15 +37459,21 @@
     "componentId": "cmp-lemon-vinaigrette",
     "qty": 35,
     "unit": "g"
+   },
+   {
+    "role": "sauce",
+    "componentId": "cmp-harissa",
+    "qty": 25,
+    "unit": "g"
    }
   ],
   "photoUrl": null,
   "tweakNotes": null,
   "costNote": null,
-  "kcalPerPortion": 603,
-  "proteinPerPortion": 34.8,
-  "carbsPerPortion": 25.3,
-  "fiberPerPortion": 7.8,
+  "kcalPerPortion": 632,
+  "proteinPerPortion": 35.1,
+  "carbsPerPortion": 26.8,
+  "fiberPerPortion": 8.4,
   "service": {
    "activeMin": 15,
    "pull": [
@@ -36643,6 +37503,11 @@
     {
      "text": "Side: Green beans 400 g",
      "textAr": "جنب الطبق: فاصوليا خضراء 400 جم"
+    },
+    {
+     "text": "Harissa paste (25 g)",
+     "textAr": "هريسة (25 جم)",
+     "componentId": "cmp-harissa"
     }
    ],
    "fire": [
@@ -36686,6 +37551,11 @@
     {
      "text": "Cut the salad at the table (romaine lettuce, tomato and cucumber) and dress it with 35 g of the dressing.",
      "textAr": "قطّع السلطة على السفرة (خس رومين، طماطم، خيار) وتبّلها بـ 35 جم من الصوص."
+    },
+    {
+     "text": "Serve a spoon of harissa on the side for bold heat.",
+     "textAr": "قدّم معلقة هريسة على الجنب لحرارة عالية.",
+     "componentId": "cmp-harissa"
     }
    ],
    "herNote": "Her chops to 63 °C, then rest 3 min.",
@@ -36824,7 +37694,8 @@
    "beef",
    "steak",
    "thai",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "difficulty": "easy",
   "components": [
@@ -37050,7 +37921,8 @@
    "grill",
    "chicken",
    "thai",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "difficulty": "easy",
   "components": [
@@ -37442,7 +38314,7 @@
   "heat": 2,
   "activeMin": 15,
   "totalMin": 25,
-  "status": "drop",
+  "status": "want_to_try",
   "source": "manual",
   "sourceUrl": null,
   "equipment": "Pan",
@@ -37568,7 +38440,8 @@
    "chicken",
    "burrito",
    "mexican",
-   "assembly"
+   "assembly",
+   "commissary"
   ],
   "difficulty": "easy",
   "components": [
@@ -38459,8 +39332,8 @@
  },
  {
   "id": "dish-bf-shakshuka-cup",
-  "name": "Shakshuka cup with white cheese or mini kofta (no egg)",
-  "nameAr": "كوب شكشوكة بالجبنة البيضاء أو كفتة صغيرة (من غير بيض)",
+  "name": "Shakshuka cup with white cheese or mini kofta (egg-free base)",
+  "nameAr": "كوب شكشوكة بالجبنة البيضاء أو كفتة صغيرة (قاعدة من غير بيض)",
   "mealType": "breakfast",
   "proteinType": "mixed",
   "tradition": "Egyptian",
@@ -38472,7 +39345,7 @@
   "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Air fryer, 2 small oven dishes (ramekins)",
-  "summary": "Egg-free shakshuka in cups: tomato base from the mid-week session, white cheese cubes and mini kofta.",
+  "summary": "Egg-free shakshuka in cups: tomato base from the mid-week session, white cheese cubes and mini kofta. His plate only gets 2 boiled eggs as an extra.",
   "components": [
    {
     "role": "sauce",
@@ -38694,8 +39567,8 @@
     },
     {
      "componentId": "cmp-boiled-eggs",
-     "text": "2 boiled eggs (him only)",
-     "textAr": "2 بيض مسلوق (له بس)"
+     "text": "His extra: 2 boiled eggs (not on her plate)",
+     "textAr": "إضافة له بس: بيضتين مسلوقتين (مش في طبقها)"
     }
    ],
    "fire": [
@@ -38718,8 +39591,8 @@
    "finish": [
     {
      "componentId": "cmp-boiled-eggs",
-     "text": "2 boiled eggs on his plate only, salt and cumin.",
-     "textAr": "2 بيض مسلوق في طبقه هو بس، مع ملح وكمون."
+     "text": "2 boiled eggs on his plate only, salt and cumin (his extra).",
+     "textAr": "2 بيض مسلوق في طبقه هو بس، مع ملح وكمون (إضافة له بس)."
     }
    ],
    "herNote": "Her mini kofta to 71 °C (mince); white cheese pasteurized.",
@@ -40150,7 +41023,7 @@
   "mealType": "dinner",
   "proteinType": "beef",
   "tradition": "Italian",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "easy",
   "activeMin": 12,
   "totalMin": 16,
@@ -40177,6 +41050,12 @@
     "role": "dressing",
     "componentId": "cmp-lemon-vinaigrette",
     "qty": 40,
+    "unit": "g"
+   },
+   {
+    "role": "sauce",
+    "componentId": "cmp-harissa",
+    "qty": 25,
     "unit": "g"
    }
   ],
@@ -40337,10 +41216,10 @@
   "splitNoteAr": "1.4 كجم بالعضم متشال دهنه: حوالي 930 جم له / 470 جم لها",
   "carbSide": "Optional 150 g cooked white beans or basmati on a swim day for him.",
   "carbSideAr": "اختياري له 150 جم فاصوليا بيضا أو بسمتي في يوم السباحة.",
-  "kcalPerPortion": 640,
-  "proteinPerPortion": 44.5,
-  "carbsPerPortion": 14.2,
-  "fiberPerPortion": 3.4,
+  "kcalPerPortion": 669,
+  "proteinPerPortion": 44.8,
+  "carbsPerPortion": 15.7,
+  "fiberPerPortion": 4.0,
   "costNote": "$$",
   "photoUrl": null,
   "tags": [
@@ -40368,6 +41247,11 @@
      "text": "Lemon vinaigrette (40 g)",
      "textAr": "فينيجريت ليمون (40 جم)",
      "componentId": "cmp-lemon-vinaigrette"
+    },
+    {
+     "text": "Harissa paste (25 g)",
+     "textAr": "هريسة (25 جم)",
+     "componentId": "cmp-harissa"
     }
    ],
    "fire": [
@@ -40390,6 +41274,11 @@
      "text": "Grate 1 small clove garlic (3 g) into 40 g lemon vinaigrette and toss the greens.",
      "textAr": "ابشر فص توم صغير (3 جم) في 40 جم فينيجريت الليمون وقلّب الخضرة.",
      "componentId": "cmp-lemon-vinaigrette"
+    },
+    {
+     "text": "Serve a spoon of harissa on the side for bold heat.",
+     "textAr": "قدّم معلقة هريسة على الجنب لحرارة عالية.",
+     "componentId": "cmp-harissa"
     }
    ],
    "herNote": "Reheat steaming hot to 74 °C.",
@@ -40705,13 +41594,14 @@
   ],
   "ingredients": [
    {
-    "ingredientId": "ing-lamb-shoulder",
-    "name": "Lamb shanks or shoulder, bone-in (موزة ضاني)",
+    "ingredientId": "ing-lamb-shank",
+    "name": "Lamb shanks, bone-in (موزة ضاني)",
     "qty": 1500,
     "unit": "g",
     "group": "Braise",
     "note": "~50% bone and trimmed fat",
-    "noteAr": "حوالي 50% عضم ودهن متشال"
+    "noteAr": "حوالي 50% عضم ودهن متشال",
+    "nameAr": "موزة ضاني"
    },
    {
     "ingredientId": "ing-harissa",
@@ -40847,8 +41737,8 @@
   "carbSideAr": "اختياري له 150 جم رز بسمتي مطبوخ في يوم الكارب.",
   "kcalPerPortion": 690,
   "proteinPerPortion": 47.0,
-  "carbsPerPortion": 12.5,
-  "fiberPerPortion": 3.8,
+  "carbsPerPortion": 19.7,
+  "fiberPerPortion": 6.7,
   "costNote": "$$$",
   "photoUrl": null,
   "tags": [
@@ -40906,7 +41796,7 @@
   "mealType": "dinner",
   "proteinType": "beef",
   "tradition": "Mediterranean",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "easy",
   "activeMin": 12,
   "totalMin": 15,
@@ -40933,6 +41823,12 @@
     "role": "dressing",
     "componentId": "cmp-lemon-vinaigrette",
     "qty": 35,
+    "unit": "g"
+   },
+   {
+    "role": "sauce",
+    "componentId": "cmp-harissa",
+    "qty": 25,
     "unit": "g"
    }
   ],
@@ -41097,10 +41993,10 @@
   "splitNoteAr": "500 جم له / 250 جم لها",
   "carbSide": "Optional 200 g roasted sweet potato for him on swim day.",
   "carbSideAr": "اختياري له 200 جم بطاطا مشوية في يوم السباحة.",
-  "kcalPerPortion": 665,
-  "proteinPerPortion": 51.0,
-  "carbsPerPortion": 15.8,
-  "fiberPerPortion": 5.4,
+  "kcalPerPortion": 694,
+  "proteinPerPortion": 51.3,
+  "carbsPerPortion": 17.3,
+  "fiberPerPortion": 6.0,
   "costNote": "$$",
   "photoUrl": null,
   "tags": [
@@ -41132,6 +42028,11 @@
     {
      "text": "Veg & salad: Green beans 400 g, arugula 150 g",
      "textAr": "الخضار والسلطة: فاصوليا خضرا 400 جم، جرجير 150 جم"
+    },
+    {
+     "text": "Harissa paste (25 g)",
+     "textAr": "هريسة (25 جم)",
+     "componentId": "cmp-harissa"
     }
    ],
    "fire": [
@@ -41162,6 +42063,11 @@
      "text": "Grate 1 small clove garlic (3 g) into 35 g lemon vinaigrette and toss the arugula.",
      "textAr": "ابشر فص توم صغير (3 جم) في 35 جم فينيجريت الليمون وقلّب الجرجير.",
      "componentId": "cmp-lemon-vinaigrette"
+    },
+    {
+     "text": "Serve a spoon of harissa on the side for bold heat.",
+     "textAr": "قدّم معلقة هريسة على الجنب لحرارة عالية.",
+     "componentId": "cmp-harissa"
     }
    ],
    "herNote": "Reheat steaming hot to 74 °C.",
@@ -41398,7 +42304,7 @@
   "mealType": "dinner",
   "proteinType": "fish",
   "tradition": "Mediterranean",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "easy",
   "activeMin": 8,
   "totalMin": 12,
@@ -41406,12 +42312,12 @@
   "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Heavy skillet",
-  "summary": "7-minute crispy-skin sea bass fillets (فيليه قاروص), finished off-heat with a melting Za'atar preserved-lemon butter coin and salata baladi.",
-  "summaryAr": "فيليه سمك قاروص مقرمش في طاسة سخنة في 7 دقايق، يتقدّم مع قرص زبدة الأعشاب والليمون المخلل وسلطة بلدي.",
+  "summary": "7-minute crispy-skin sea bass fillets (فيليه قاروص), finished off-heat with a melting garlic-herb butter coin and salata baladi.",
+  "summaryAr": "فيليه سمك قاروص مقرمش في طاسة سخنة في 7 دقايق، يتقدّم مع قرص زبدة التوم والأعشاب وسلطة بلدي.",
   "components": [
    {
     "role": "garnish",
-    "componentId": "cmp-zaatar-preserved-lemon-butter-coins",
+    "componentId": "cmp-garlic-herb-butter-coins",
     "qty": 30,
     "unit": "g"
    },
@@ -41419,6 +42325,12 @@
     "role": "salad",
     "componentId": "cmp-salata-baladi",
     "qty": 40,
+    "unit": "g"
+   },
+   {
+    "role": "sauce",
+    "componentId": "cmp-shatta",
+    "qty": 25,
     "unit": "g"
    }
   ],
@@ -41570,10 +42482,10 @@
   "splitNoteAr": "500 جم له / 250 جم لها فيليه قاروص",
   "carbSide": "Optional 150 g cooked basmati on a carb night for him.",
   "carbSideAr": "اختياري له 150 جم رز بسمتي مطبوخ في يوم الكارب.",
-  "kcalPerPortion": 445,
+  "kcalPerPortion": 462,
   "proteinPerPortion": 50.5,
-  "carbsPerPortion": 8.2,
-  "fiberPerPortion": 2.9,
+  "carbsPerPortion": 8.5,
+  "fiberPerPortion": 2.8,
   "costNote": "$$",
   "photoUrl": null,
   "tags": [
@@ -41592,9 +42504,9 @@
      "textAr": "فيليه قاروص فاكك ومنشّف كويس 750 جم"
     },
     {
-     "text": "Za'atar & preserved-lemon compound butter coins (30 g)",
-     "textAr": "أقراص زبدة بالزعتر والليمون المخلل (30 جم)",
-     "componentId": "cmp-zaatar-preserved-lemon-butter-coins"
+     "text": "Garlic-herb compound butter coins (30 g)",
+     "textAr": "أقراص زبدة بالثوم والأعشاب (30 جم)",
+     "componentId": "cmp-garlic-herb-butter-coins"
     },
     {
      "text": "Salata baladi dressing (40 g)",
@@ -41604,6 +42516,11 @@
     {
      "text": "Salad veg: Tomato 300 g, cucumber 250 g, romaine 200 g, parsley 15 g, lemon 1 pc",
      "textAr": "الخضار: طماطم 300 جم، خيار 250 جم، خس 200 جم، بقدونس 15 جم، ليمون 1 حبة"
+    },
+    {
+     "text": "House shatta chili sauce (25 g)",
+     "textAr": "شطة بيتي (25 جم)",
+     "componentId": "cmp-shatta"
     }
    ],
    "fire": [
@@ -41629,6 +42546,11 @@
     {
      "text": "Top hot fillets with melted butter coins, parsley, lemon squeeze at the table and serve with salata baladi.",
      "textAr": "حط قرص الزبدة على السمك السخن مع البقدونس وعصرة ليمون على السفرة وقدّمها مع السلطة البلدي."
+    },
+    {
+     "text": "Serve a spoon of shatta on the side for bold heat.",
+     "textAr": "قدّم معلقة شطة على الجنب لحرارة عالية.",
+     "componentId": "cmp-shatta"
     }
    ],
    "herNote": "Cook fish until opaque (63 °C); squeeze lemon at the table.",
@@ -41642,7 +42564,7 @@
   "mealType": "dinner",
   "proteinType": "fish",
   "tradition": "Egyptian",
-  "heat": 1,
+  "heat": 2,
   "difficulty": "easy",
   "activeMin": 8,
   "totalMin": 12,
@@ -41663,6 +42585,12 @@
     "role": "salad",
     "componentId": "cmp-greens-kit",
     "qty": 200,
+    "unit": "g"
+   },
+   {
+    "role": "sauce",
+    "componentId": "cmp-shatta",
+    "qty": 25,
     "unit": "g"
    }
   ],
@@ -41810,10 +42738,10 @@
   "splitNoteAr": "500 جم له / 250 جم لها فيليه بلطي",
   "carbSide": "Optional 150 g cooked basmati on a swim day for him.",
   "carbSideAr": "اختياري له 150 جم رز بسمتي مطبوخ في يوم السباحة.",
-  "kcalPerPortion": 420,
-  "proteinPerPortion": 54.0,
-  "carbsPerPortion": 9.8,
-  "fiberPerPortion": 3.5,
+  "kcalPerPortion": 431,
+  "proteinPerPortion": 54.1,
+  "carbsPerPortion": 10.4,
+  "fiberPerPortion": 3.6,
   "costNote": "$",
   "photoUrl": null,
   "tags": [
@@ -41848,6 +42776,11 @@
     {
      "text": "Salad veg: Tomato 250 g, cucumber 250 g",
      "textAr": "خضار السلطة: طماطم 250 جم، خيار 250 جم"
+    },
+    {
+     "text": "House shatta chili sauce (25 g)",
+     "textAr": "شطة بيتي (25 جم)",
+     "componentId": "cmp-shatta"
     }
    ],
    "fire": [
@@ -41870,6 +42803,11 @@
     {
      "text": "Drizzle with tahini-lemon sauce and serve alongside cucumber, tomato and greens.",
      "textAr": "وزّع صوص الطحينة بالليمون وقدّم مع الخيار والطماطم والخضرة."
+    },
+    {
+     "text": "Serve a spoon of shatta on the side for bold heat.",
+     "textAr": "قدّم معلقة شطة على الجنب لحرارة عالية.",
+     "componentId": "cmp-shatta"
     }
    ],
    "herNote": "Zero wheat bran; cook tilapia to 63 °C.",
@@ -42123,7 +43061,7 @@
  {
   "id": "dish-bf-beef-labneh-mezze",
   "name": "Spiced beef & labneh mezze plate (no bread)",
-  "nameAr": "طبق لحمة متبّلة مع لبنة وخضار (بدون بيض)",
+  "nameAr": "طبق لحمة متبّلة مع لبنة وخضار (قاعدة من غير بيض)",
   "mealType": "breakfast",
   "proteinType": "beef",
   "tradition": "Levantine",
@@ -42135,8 +43073,8 @@
   "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Microwave or small pan",
-  "summary": "3-minute egg-free breakfast plate: pre-cooked spiced lean beef mince from the batch, creamy labneh with za'atar and oil, cucumber, tomato and arugula.",
-  "summaryAr": "فطار خالي من البيض في 3 دقايق: لحمة مفرومة متبّلة مطبوخة مسبقاً، لبنة بالزعتر وزيت الزيتون، خيار وطماطم وجرجير.",
+  "summary": "3-minute egg-free breakfast plate: pre-cooked spiced lean beef mince from the batch, creamy labneh with za'atar and oil, cucumber, tomato and arugula. His plate only gets 2 boiled eggs as an extra.",
+  "summaryAr": "فطار خالي من البيض في 3 دقايق: لحمة مفرومة متبّلة مطبوخة مسبقاً، لبنة بالزعتر وزيت الزيتون، خيار وطماطم وجرجير. طبقه هو بس فيه بيضتين مسلوقتين إضافة.",
   "components": [
    {
     "role": "protein",
@@ -42289,8 +43227,8 @@
      "textAr": "خيار 180 جم، طماطم 180 جم، جرجير 100 جم، زعتر 4 جم، زيت زيتون 12 جم"
     },
     {
-     "text": "2 boiled eggs (him only)",
-     "textAr": "2 بيض مسلوق (له بس)",
+     "text": "His extra: 2 boiled eggs (not on her plate)",
+     "textAr": "إضافة له بس: بيضتين مسلوقتين (مش في طبقها)",
      "componentId": "cmp-boiled-eggs"
     }
    ],
@@ -42305,8 +43243,8 @@
    ],
    "finish": [
     {
-     "text": "Sprinkle za'atar and drizzle olive oil over the labneh; add 2 boiled eggs to his plate.",
-     "textAr": "رشّ الزعتر وزيت الزيتون فوق اللبنة وضيف بيضتين مسلوقتين لطبقه."
+     "text": "Sprinkle za'atar and drizzle olive oil over the labneh; add 2 boiled eggs to his plate (his extra).",
+     "textAr": "رشّ الزعتر وزيت الزيتون فوق اللبنة وضيف بيضتين مسلوقتين لطبقه (إضافة له بس)."
     }
    ],
    "herNote": "Egg-free base; reheat cooked beef steaming hot to 71 °C.",
@@ -42323,7 +43261,7 @@
  {
   "id": "dish-bf-chicken-halloumi-box",
   "name": "Herbed chicken breast & halloumi breakfast box",
-  "nameAr": "بوكس فراخ بالأعشاب وحلوم مشوي (بدون بيض)",
+  "nameAr": "بوكس فراخ بالأعشاب وحلوم مشوي (قاعدة من غير بيض)",
   "mealType": "breakfast",
   "proteinType": "chicken",
   "tradition": "Mediterranean",
@@ -42335,8 +43273,8 @@
   "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Office box / skillet",
-  "summary": "Office-ready egg-free breakfast box: sliced batch herbed chicken breast, seared halloumi with oregano, crisp cucumber, tomatoes and olives.",
-  "summaryAr": "بوكس فطار للشغل بدون بيض: شرايح فراخ بالأعشاب، حلومي مشوي بالأوريجانو، خيار وطماطم وزيتون.",
+  "summary": "Office-ready egg-free breakfast box: sliced batch herbed chicken breast, seared halloumi with oregano, crisp cucumber, tomatoes and olives. His plate only gets 2 boiled eggs as an extra.",
+  "summaryAr": "بوكس فطار للشغل بدون بيض: شرايح فراخ بالأعشاب، حلومي مشوي بالأوريجانو، خيار وطماطم وزيتون. طبقه هو بس فيه بيضتين مسلوقتين إضافة.",
   "components": [
    {
     "role": "salad",
@@ -42479,8 +43417,8 @@
      "textAr": "صدور فراخ مشوية 180 جم، حلومي 120 جم، طماطم 200 جم، خيار 200 جم، زيتون كالاماتا 30 جم، أوريجانو 2 جم، زيت زيتون 8 جم"
     },
     {
-     "text": "2 boiled eggs (him only)",
-     "textAr": "2 بيض مسلوق (له بس)",
+     "text": "His extra: 2 boiled eggs (not on her plate)",
+     "textAr": "إضافة له بس: بيضتين مسلوقتين (مش في طبقها)",
      "componentId": "cmp-boiled-eggs"
     }
    ],
@@ -42494,8 +43432,8 @@
    ],
    "finish": [
     {
-     "text": "Add 2 boiled eggs to his box only.",
-     "textAr": "ضيف بيضتين مسلوقتين لبوكسه هو بس."
+     "text": "Add 2 boiled eggs to his box only (his extra).",
+     "textAr": "ضيف بيضتين مسلوقتين لبوكسه هو بس (إضافة له بس)."
     }
    ],
    "herNote": "Eat cold chicken within 3 days of cooking; pasteurized halloumi.",
@@ -42512,7 +43450,7 @@
  {
   "id": "dish-bf-quraish-spiced-beef",
   "name": "Savory cottage cheese (quraish) & spiced seared beef bowl",
-  "nameAr": "بول جبنة قريش ولحمة متبّلة ببهارات البسطرمة (بدون بيض)",
+  "nameAr": "بول جبنة قريش ولحمة متبّلة ببهارات البسطرمة (قاعدة من غير بيض)",
   "mealType": "breakfast",
   "proteinType": "beef",
   "tradition": "Egyptian",
@@ -42524,8 +43462,8 @@
   "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Bowl / quick pan",
-  "summary": "2-minute high-protein Egyptian bowl: pasteurized cottage cheese (جبنة قريش) topped with fully cooked fenugreek-garlic-paprika seared beef, pul biber, olive oil and arugula.",
-  "summaryAr": "بول فطار مصري عالي البروتين في دقيقتين: جبنة قريش مبسترة مع لحمة مشوّحة ببهارات البسطرمة (التوم والبابريكا والحلبة) وشطة وجرجير.",
+  "summary": "2-minute high-protein Egyptian bowl: pasteurized cottage cheese (جبنة قريش) topped with fully cooked fenugreek-garlic-paprika seared beef, pul biber, olive oil and arugula. His plate only gets 2 boiled eggs as an extra.",
+  "summaryAr": "بول فطار مصري عالي البروتين في دقيقتين: جبنة قريش مبسترة مع لحمة مشوّحة ببهارات البسطرمة (التوم والبابريكا والحلبة) وشطة وجرجير. طبقه هو بس فيه بيضتين مسلوقتين إضافة.",
   "components": [
    {
     "role": "salad",
@@ -42661,8 +43599,8 @@
      "textAr": "جبنة قريش 360 جم، لحمة مشوّحة متبّلة 180 جم، جرجير 120 جم، خيار 200 جم، زيت زيتون 12 جم، شطة مجروشة 2 جم"
     },
     {
-     "text": "2 boiled eggs (him only)",
-     "textAr": "2 بيض مسلوق (له بس)",
+     "text": "His extra: 2 boiled eggs (not on her plate)",
+     "textAr": "إضافة له بس: بيضتين مسلوقتين (مش في طبقها)",
      "componentId": "cmp-boiled-eggs"
     }
    ],
@@ -42677,8 +43615,8 @@
    ],
    "finish": [
     {
-     "text": "Finish with a thread of olive oil and pul biber flakes; add 2 boiled eggs for him.",
-     "textAr": "حط رشة زيت زيتون وشطة مجروشة؛ وضيف بيضتين مسلوقتين له."
+     "text": "Finish with a thread of olive oil and pul biber flakes; add 2 boiled eggs for him (his extra).",
+     "textAr": "حط رشة زيت زيتون وشطة مجروشة؛ وضيف بيضتين مسلوقتين له (إضافة له بس)."
     }
    ],
    "herNote": "Pasteurized cottage cheese; beef cooked through to 71 °C (no raw cured meat).",

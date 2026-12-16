@@ -548,4 +548,94 @@ void main() {
       expect(rub.useBy, DateTime(2026, 12, 11 + 45));
     });
   });
+
+  group('session time, braise wave and month plan', () {
+    PrepTask t(String id, String kind, int min, {String when = 'friday'}) =>
+        PrepTask(id: id, title: id, kind: kind, minutes: min, when: when);
+
+    test('time comes from prep tasks, not eat-day activeMin', () {
+      final d = _dish('d1', 'Chicken shish', protein: 'chicken', activeMin: 12, tasks: [
+        t('trim', 'hands', 6),
+        t('rest', 'passive', 30),
+        t('thaw', 'hands', 2, when: 'day_before'),
+        t('cook', 'hands', 10, when: 'cook_day'),
+      ]);
+      expect(dishSessionMinutes(d, 1), (6, 30));
+      final (a3, _) = dishSessionMinutes(d, 4);
+      expect(a3, greaterThan(6));
+      expect(a3, lessThan(24)); // sub-linear batching, not 4 x 6
+    });
+
+    test('braise gets hands-on floor and its pot time as passive; wave is separate from red meat', () {
+      final b = _dish('b1', 'Beef braise', protein: 'beef', activeMin: 12, totalMin: 200, tags: const ['braise'], tasks: [
+        t('pot', 'burner', 150),
+      ]);
+      expect(isBraiseDish(b), isTrue);
+      expect(dishSessionMinutes(b, 1), (braiseHandsOnMin, 150));
+      expect(dishMatchesWave(b, CommissaryWave.braise), isTrue);
+      expect(dishMatchesWave(b, CommissaryWave.redMeat), isFalse);
+      final raw = _dish('r1', 'Steak', protein: 'beef');
+      expect(dishMatchesWave(raw, CommissaryWave.braise), isFalse);
+    });
+
+    test('dishes without prep tasks keep the legacy estimate', () {
+      final d = _dish('d2', 'Plain', protein: 'chicken', activeMin: 20, totalMin: 35);
+      expect(dishSessionMinutes(d, 1), (20, 15));
+    });
+
+    test('session budget overlaps braise passive time and flags over-budget', () {
+      CommissaryPlan plan(CommissaryWave w, int active, {List<CommissaryPrepItem> items = const []}) => CommissaryPlan(
+            wave: w,
+            needs: const [],
+            prepItems: items,
+            atThawChecklist: const [],
+            totalBags: 0,
+            totalComponentBatches: 0,
+            totalActiveMin: active,
+            totalPassiveMin: items.fold(0, (a, i) => a + i.passiveMin),
+          );
+      final braiseItem = CommissaryPrepItem(
+          id: 'b', isComponent: false, name: 'b', count: 2, storageLocation: 'freezer', shelfDays: 90, activeMin: 30, passiveMin: 150, braise: true);
+      final ok = buildSessionBudget([
+        plan(CommissaryWave.braise, 30, items: [braiseItem]),
+        plan(CommissaryWave.redMeat, 50),
+        plan(CommissaryWave.chicken, 60),
+      ]);
+      expect(ok.activeMin, 140);
+      expect(ok.wallMin, 180); // 30 + 150 braise pot runs under the other work
+      expect(ok.withinTarget, isTrue);
+      expect(ok.order.map((e) => e.$1).toList(), [CommissaryWave.braise, CommissaryWave.redMeat, CommissaryWave.chicken]);
+      final over = buildSessionBudget([plan(CommissaryWave.chicken, 200), plan(CommissaryWave.seafood, 60)]);
+      expect(over.wallMin, 260);
+      expect(over.withinTarget, isFalse);
+    });
+
+    test('month plan counts stocked vs planned per protein against the quota', () {
+      final dishes = {
+        'c1': _dish('c1', 'C', protein: 'chicken'),
+        'b1': _dish('b1', 'B', protein: 'lamb', tags: const ['braise']),
+        'f1': _dish('f1', 'F', protein: 'fish'),
+        's1': _dish('s1', 'S', protein: 'shrimp'),
+      };
+      final m = buildMonthPlan(
+        dishes: dishes,
+        stockByDish: {'c1': 5, 'b1': 2},
+        plannedByDish: {'c1': 4, 'b1': 1, 'f1': 2, 's1': 1},
+      );
+      expect(m.quota, monthDinnerQuota);
+      final chicken = m.rows.firstWhere((r) => r.protein == MonthProtein.chicken);
+      expect((chicken.stocked, chicken.planned, chicken.remaining), (5, 4, 3));
+      final red = m.rows.firstWhere((r) => r.protein == MonthProtein.redMeat);
+      expect((red.stocked, red.planned, red.braises, red.remaining), (2, 1, 3, 5));
+      expect(m.rows.firstWhere((r) => r.protein == MonthProtein.fish).remaining, 2);
+      expect(MonthProtein.fish.freshWeeklyOk, isTrue);
+    });
+
+    test('shakshouka base and butter coins are Bases & Butters staples', () {
+      final shak = _comp('cmp-shakshuka-base', 'Shakshouka base', role: 'sauce', freezable: true);
+      final coins = _comp('cmp-saffron-butter', 'Saffron butter', role: 'sauce', freezable: false);
+      expect(componentMatchesWave(shak, CommissaryWave.basesAndButters), isTrue);
+      expect(componentMatchesWave(coins, CommissaryWave.basesAndButters), isTrue);
+    });
+  });
 }

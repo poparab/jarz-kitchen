@@ -133,4 +133,73 @@ void main() {
     expect(byId['d-edited-drop']!.status, 'active');
     expect(byId['d-new']!.status, 'active');
   });
+
+  Map<String, String> dishFiles(List<Map<String, dynamic>> dishes) =>
+      {'people.json': _files()['people.json']!, 'dishes.json': jsonEncode(dishes)};
+
+  test('v1 drop sets updatedAt and never drops dishes in a plan, freezer or ratings', () async {
+    Map<String, dynamic> d(String id, String status) => {'id': id, 'name': id, 'mealType': 'dinner', 'status': status, 'source': 'library_v5'};
+    final old = dishFiles([d('p', 'want_to_try'), d('plan', 'want_to_try'), d('bag', 'want_to_try'), d('rated', 'want_to_try')]);
+    final nu = dishFiles([d('p', 'drop'), d('plan', 'drop'), d('bag', 'drop'), d('rated', 'drop')]);
+    await seedIfEmpty(db, loader: _loader(old));
+    await (db.delete(db.settings)..where((s) => s.key.equals('seed.catalog.3tier.v1'))).go();
+    final before = DateTime.now().subtract(const Duration(seconds: 1));
+    final future = DateTime.now().add(const Duration(days: 2));
+    await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(id: 'pe1', day: DateTime(future.year, future.month, future.day), slot: 'dinner', dishId: const Value('plan')));
+    await db.into(db.freezerBags).insert(FreezerBagsCompanion.insert(id: 'fb1', label: 'bag', packedOn: DateTime.now(), dishId: const Value('bag')));
+    await db.into(db.ratings).insert(RatingsCompanion.insert(id: 'r1', dishId: 'rated', person: 'him', day: DateTime.now(), verdict: 'keep'));
+    await reseedMissing(db, loader: _loader(nu));
+    final byId = {for (final x in await db.select(db.dishes).get()) x.id: x};
+    expect(byId['p']!.status, 'drop');
+    expect(byId['p']!.updatedAt.isAfter(before), isTrue);
+    expect(byId['plan']!.status, 'want_to_try');
+    expect(byId['bag']!.status, 'want_to_try');
+    expect(byId['rated']!.status, 'want_to_try');
+  });
+
+  test('v2 pass rescues seed-dropped dishes to want_to_try, keeps keep/edited/own drops', () async {
+    Map<String, dynamic> d(String id, String status, {Map<String, dynamic>? service, String name = 'x'}) =>
+        {'id': id, 'name': name, 'mealType': 'dinner', 'status': status, 'source': 'library_v5', if (service != null) 'service': service};
+    final old = dishFiles([
+      d('dish-lib-main-063', 'want_to_try'),
+      d('dish-lib-main-051', 'want_to_try'),
+      d('dish-lib-main-025', 'want_to_try'),
+      d('dish-lib-main-043', 'want_to_try', service: {'userEdited': true}),
+      d('dish-lib-main-088', 'want_to_try'),
+      d('other', 'want_to_try'),
+      {...d('dish-chicken-burrito-bowl', 'want_to_try', name: 'Mine'), 'source': 'manual'},
+    ]);
+    final nu = dishFiles([
+      d('dish-lib-main-063', 'want_to_try', name: 'Rescued v2'),
+      d('dish-lib-main-051', 'want_to_try'),
+      d('dish-lib-main-025', 'want_to_try'),
+      d('dish-lib-main-043', 'want_to_try'),
+      d('dish-lib-main-088', 'want_to_try'),
+      d('other', 'want_to_try'),
+      {...d('dish-chicken-burrito-bowl', 'want_to_try', name: 'Seed overwrite'), 'source': 'manual'},
+    ]);
+    await seedIfEmpty(db, loader: _loader(old));
+    await (db.delete(db.settings)..where((s) => s.key.equals('seed.catalog.3tier.v2'))).go();
+    Future<void> setStatus(String id, String st) =>
+        (db.update(db.dishes)..where((t) => t.id.equals(id))).write(DishesCompanion(status: Value(st)));
+    await setStatus('dish-lib-main-063', 'drop'); // seed drop (recorded)
+    await setStatus('dish-lib-main-051', 'keep'); // user keep
+    await setStatus('dish-lib-main-025', 'drop'); // user's own drop (not recorded)
+    await setStatus('dish-lib-main-043', 'drop'); // edited
+    await setStatus('other', 'drop'); // not in v2 list
+    await setStatus('dish-chicken-burrito-bowl', 'drop');
+    await db.into(db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: 'seed.catalog.autodropped', value: jsonEncode(['dish-lib-main-063', 'dish-lib-main-088', 'dish-chicken-burrito-bowl'])));
+    await reseedMissing(db, loader: _loader(nu));
+    final byId = {for (final x in await db.select(db.dishes).get()) x.id: x};
+    expect(byId['dish-lib-main-063']!.status, 'want_to_try');
+    expect(byId['dish-lib-main-063']!.name, 'Rescued v2');
+    expect(byId['dish-lib-main-051']!.status, 'keep');
+    expect(byId['dish-lib-main-025']!.status, 'drop');
+    expect(byId['dish-lib-main-043']!.status, 'drop');
+    expect(byId['other']!.status, 'drop');
+    expect(byId['dish-chicken-burrito-bowl']!.status, 'want_to_try');
+    expect(byId['dish-chicken-burrito-bowl']!.name, 'Mine');
+    final key = await (db.select(db.settings)..where((s) => s.key.equals('seed.catalog.3tier.v2'))).getSingle();
+    expect(key.value, '1');
+  });
 }

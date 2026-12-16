@@ -972,12 +972,15 @@ class MiseSnapshot {
   /// The mid-week hands-on cap this session was built with (45 min minus that night's dinner).
   final int? capMin;
 
+  /// The session was built for a week that runs on commissary stock (shorter freshness windows).
+  final bool freshness;
+
   /// Soak jobs of the night before this session ("Thursday night: soak 400 g dried fava beans").
   final List<FitNote> nightBefore;
 
   /// Work that fitted in no session ("too much for Tuesday"), with its minutes.
   final List<FitNote> tooMuch;
-  const MiseSnapshot(this.batches, this.flags, {this.moved = const [], this.hints = const [], this.atThaw = const [], this.capMin, this.tooMuch = const [], this.nightBefore = const []});
+  const MiseSnapshot(this.batches, this.flags, {this.moved = const [], this.hints = const [], this.atThaw = const [], this.capMin, this.tooMuch = const [], this.nightBefore = const [], this.freshness = false});
   static const empty = MiseSnapshot([], []);
 
   Map<String, PlannedBatch> get byTaskKey => {for (final b in batches) b.taskKey: b};
@@ -998,6 +1001,7 @@ class MiseSnapshot {
         if (hints.isNotEmpty) 'hints': hints.map((e) => e.toJson()).toList(),
         if (atThaw.isNotEmpty) 'atThaw': atThaw.map((e) => e.toJson()).toList(),
         if (capMin != null) 'capMin': capMin,
+        if (freshness) 'freshness': true,
         if (tooMuch.isNotEmpty) 'tooMuch': tooMuch.map((e) => e.toJson()).toList(),
         if (nightBefore.isNotEmpty) 'nightBefore': nightBefore.map((e) => e.toJson()).toList(),
       });
@@ -1017,6 +1021,7 @@ class MiseSnapshot {
         hints: _list(raw['hints'], FitNote.fromJson),
         atThaw: _list(raw['atThaw'], PlannedBatch.fromJson),
         capMin: (raw['capMin'] as num?)?.round(),
+        freshness: raw['freshness'] == true,
         tooMuch: _list(raw['tooMuch'], FitNote.fromJson),
         nightBefore: _list(raw['nightBefore'], FitNote.fromJson),
       );

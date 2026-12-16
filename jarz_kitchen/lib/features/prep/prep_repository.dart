@@ -12,6 +12,7 @@ import '../../core/serial_queue.dart';
 import '../freezer/freezer_logic.dart';
 import '../freezer/freezer_repository.dart';
 import 'at_thaw.dart';
+import 'freshness.dart';
 import 'prep_constants.dart';
 import 'prep_list.dart';
 import 'prep_reminders.dart';
@@ -132,7 +133,9 @@ class LiveSession {
 
   /// Work that fitted in no session (top-ups, catch-up): named with its minutes, not in the task list (R3-U4).
   final List<FitNote> tooMuch;
-  const LiveSession(this.result, this.list, this.planned, this.caughtUp, {this.tooMuch = const []});
+  /// The week runs on commissary stock: the sessions are freshness sessions (shorter windows, thaw wave).
+  final bool freshness;
+  const LiveSession(this.result, this.list, this.planned, this.caughtUp, {this.tooMuch = const [], this.freshness = false});
 }
 
 /// One at a time: every tick and untick is a read-modify-write of the session's done list.
@@ -227,19 +230,39 @@ class PrepRepository {
     return today != null && _inWeek(from, today) ? withoutPastBatches(fitted, daysBetweenDates(from, today)) : fitted;
   }
 
-  /// Dishes already backed by an active unassigned Monthly Commissary bag for [weekStart], so Friday prep skips
-  /// duplicating their protein-prep & pack tasks (and the shop walk when all dinners are stocked).
+  /// Dishes whose planned dinners of the week are all backed by a Monthly Commissary bag, so Friday prep skips their
+  /// protein-prep & pack tasks (and the shop walk when every dinner is stocked).
+  ///
+  /// Counted per bag, not per dish: a bag is unclaimed stock (frozen, no cook day) or a bag already claimed for a
+  /// dinner of this week and packed before it (the claim, [FreezerRepository.reconcileWithPlan], must not make a dish
+  /// lose its stocked status). One bag covers one planned dinner, so a dish planned twice with one bag is not stocked.
+  /// Bags packed on or after [weekStart] are the week's own prep, never stock (same rule as the shopping pool).
+  Future<Set<String>> stockedDishIdsForWeek(DateTime weekStart) => _stockedDishIds(weekStart);
+
   Future<Set<String>> _stockedDishIds(DateTime weekStart) async {
+    final from = dateOnly(weekStart);
+    final to = addDays(from, 7);
     final bags = await (db.select(db.freezerBags)..where((b) => b.deleted.equals(false) & b.dishId.isNotNull())).get();
-    final out = <String>{};
+    final avail = <String, int>{};
     for (final b in bags) {
-      if (!bagIsActive(b)) continue;
-      final isUnclaimedFrozen = b.location == 'freezer' && b.status == 'frozen' && b.cookDay == null && !b.emergencyBuffer;
-      if (isUnclaimedFrozen) {
-        out.add(b.dishId!);
-      }
+      if (!bagIsActive(b) || b.emergencyBuffer) continue;
+      final unclaimed = b.cookDay == null && b.location == 'freezer' && b.status == 'frozen';
+      final claimed = b.cookDay != null &&
+          (b.location == 'freezer' || b.location == 'fridge') &&
+          !dateOnly(b.cookDay!).isBefore(from) &&
+          dateOnly(b.cookDay!).isBefore(to) &&
+          dateOnly(b.packedOn).isBefore(from);
+      if (unclaimed || claimed) avail[b.dishId!] = (avail[b.dishId!] ?? 0) + 1;
     }
-    return out;
+    if (avail.isEmpty) return const {};
+    final need = <String, int>{};
+    for (final p in await plannedForWeek(from)) {
+      if (p.isDinner) need[p.dishId] = (need[p.dishId] ?? 0) + 1;
+    }
+    return {
+      for (final e in avail.entries)
+        if (e.value >= (need[e.key] ?? 1)) e.key,
+    };
   }
 
   Future<Map<String, MiseComponent>> _miseComponents() async => {
@@ -379,6 +402,14 @@ class PrepRepository {
       final all = await computePrepList(week);
       merged = PrepList([for (final b in all.batches) if (b.session != kind || b.atThaw || onlyKeys.contains(b.taskKey)) b], all.flags, moved: const [], hints: const {});
     }
+    // Freshness week: every dinner is a bag. Friday and mid-week keep the week fresh (crisp veg, pickles) and move the
+    // next 2-3 days of bags to the fridge; the session names the bags.
+    final fresh = isFreshnessWeek(planned, stocked);
+    if (fresh && (kind == 'friday' || kind == 'midweek')) {
+      final repo = FreezerRepository(db);
+      final wave = planThawWave(await repo.all(), day, cookedDishIds: await repo.cookedDishIds());
+      extra = [...extra, ...freshnessTasks(kind: kind, thaw: wave)];
+    }
     final result = scheduleWeekSession(
       kind: kind,
       sessionDay: day,
@@ -389,7 +420,7 @@ class PrepRepository {
       onlyKeys: onlyKeys,
       stockedDishIds: stocked,
     );
-    return LiveSession(result, merged, plannedHere, past, tooMuch: tooMuch);
+    return LiveSession(result, merged, plannedHere, past, tooMuch: tooMuch, freshness: fresh);
   }
 
   /// R2-M6: a component that was ticked (jars made) and whose need grew since (dinners added after the
@@ -514,7 +545,7 @@ class PrepRepository {
       await guardedReminderRun(() => schedulePrepReminders(startAt: start, kind: kind, planned: planned));
     }
     final row = (await sessionFor(day, kind))!;
-    final cap = midweekCapFor(planned, DateTime(day.year, day.month, day.day));
+    final cap = midweekCapFor(planned, DateTime(day.year, day.month, day.day), freshness: live.freshness);
     await setSetting(
       db,
       miseSettingKey(row.id),
@@ -522,8 +553,9 @@ class PrepRepository {
         mise.forSession(kind),
         mise.flags,
         moved: [for (final m in mise.moved) if (m.from == kind || m.to == kind) m],
-        hints: overrunOf(kind, result, capMin: cap) > 0 ? overrunHints(kind, result, mise, planned) : const [],
+        hints: overrunOf(kind, result, capMin: cap, freshness: live.freshness) > 0 ? overrunHints(kind, result, mise, planned) : const [],
         capMin: kind == 'midweek' ? cap : null,
+        freshness: live.freshness,
         atThaw: mise.atThawFor(kind),
         tooMuch: live.tooMuch,
         nightBefore: nightBeforeSoaks(mise, kind, day, namesAr: await ingredientNamesAr(db)),

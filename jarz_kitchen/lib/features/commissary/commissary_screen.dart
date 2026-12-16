@@ -16,6 +16,7 @@ import '../library/library_repository.dart' show componentsProvider, dishesProvi
 import '../shop/shop_format.dart' show formatQty, shopLabelsAr, shopLabelsEn;
 import '../shop/shop_repository.dart' show pantryStocksProvider, shopIngredientsProvider;
 import 'commissary_logic.dart';
+import 'commissary_month_card.dart';
 import 'commissary_repository.dart';
 
 enum _CommissaryView { planAndPack, shoppingList }
@@ -123,6 +124,9 @@ class _CommissaryScreenState extends ConsumerState<CommissaryScreen> {
     final ings = ref.watch(shopIngredientsProvider).value ?? const <Ingredient>[];
     final pantry = ref.watch(pantryStocksProvider).value ?? const <PantryStock>[];
     final selection = ref.watch(commissaryWaveSelectionProvider(_wave)).value ?? const WaveSelection();
+    final allSelections = {
+      for (final w in CommissaryWave.values) w: ref.watch(commissaryWaveSelectionProvider(w)).value ?? const WaveSelection(),
+    };
     final totalStock = ref.watch(commissaryStockCountProvider).value ?? 0;
     final dishStock = ref.watch(commissaryStockByDishProvider).value ?? const <String, int>{};
     final compStock = ref.watch(commissaryStockByComponentProvider).value ?? const <String, ({int batches, double qtyLeft, String unit})>{};
@@ -179,6 +183,32 @@ class _CommissaryScreenState extends ConsumerState<CommissaryScreen> {
                     packedOn: ref.watch(todayProvider),
                   );
 
+                  // Month plan + session budget across every wave's saved draft.
+                  final packedOn = ref.watch(todayProvider);
+                  final allPlans = [
+                    for (final w in CommissaryWave.values)
+                      w == _wave
+                          ? plan
+                          : buildCommissaryPlan(
+                              wave: w,
+                              dishBagCounts: allSelections[w]!.dishes,
+                              componentBatchCounts: allSelections[w]!.components,
+                              dishes: dishMap,
+                              components: compMap,
+                              ingredients: ings,
+                              pantry: pantry,
+                              packedOn: packedOn,
+                            ),
+                  ];
+                  final plannedByDish = <String, int>{};
+                  for (final s in allSelections.values) {
+                    for (final e in s.dishes.entries) {
+                      plannedByDish[e.key] = (plannedByDish[e.key] ?? 0) + e.value;
+                    }
+                  }
+                  final month = buildMonthPlan(dishes: dishMap, stockByDish: dishStock, plannedByDish: plannedByDish);
+                  final budget = buildSessionBudget(allPlans);
+
                   final waveDishes = [
                     for (final d in allDishes)
                       if (dishMatchesWave(d, _wave)) d,
@@ -210,6 +240,9 @@ class _CommissaryScreenState extends ConsumerState<CommissaryScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
+                                MonthPlanCard(month: month, budget: budget),
+                                const SizedBox(height: AppSpace.m),
+
                                 // Wave chips
                                 SingleChildScrollView(
                                   scrollDirection: Axis.horizontal,

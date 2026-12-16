@@ -19,6 +19,7 @@ import '../../prep/prep_constants.dart' show weeknightMaxActiveMin, weeknightPre
 import '../../prep/prep_list.dart' show isAssembly;
 import '../../../core/data/settings_repo.dart';
 import 'breakfast_rules.dart';
+import 'household_rules.dart' show weeknightTargetActiveMin;
 import 'plates.dart';
 import 'protein_fix.dart';
 import 'fridge_life.dart';
@@ -238,7 +239,10 @@ double dinnerScore(DraftInput inp, Dish d, [DateTime? day]) {
     if (day.weekday == DateTime.friday && cooksItself(d)) s += 2;
     if (day.weekday == DateTime.saturday && d.difficulty != 'easy') s += 0.8;
     if (day.weekday == DateTime.saturday && (d.proteinType == 'beef' || d.proteinType == 'lamb')) s += 0.4;
-    if (day.weekday != DateTime.friday && day.weekday != DateTime.saturday && (d.activeMin ?? 99) <= weeknightPreferredActiveMin) s += 0.25;
+    if (day.weekday != DateTime.friday && day.weekday != DateTime.saturday && (d.activeMin ?? 99) <= weeknightPreferredActiveMin) {
+      s += 0.25;
+      if ((d.activeMin ?? 99) <= weeknightTargetActiveMin) s += 0.25; // 5-10 min on the stove
+    }
   }
   s += houseBonus(inp.dishComponents[d.id] ?? const [], inp.houseIds);
   return s;

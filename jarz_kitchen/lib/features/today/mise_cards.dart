@@ -14,8 +14,8 @@ import '../../core/clock.dart';
 import '../../core/l10n/fmt.dart';
 import '../library/library_repository.dart' show componentsProvider;
 import '../prep/at_thaw.dart' show AtThawItem, atThawItemsProvider;
-import '../freezer/freezer_logic.dart' show hasBagFor;
-import '../freezer/freezer_repository.dart' show freezerBagsProvider;
+import '../freezer/freezer_logic.dart' show hasBagFor, planThawWave, ThawWavePlan;
+import '../freezer/freezer_repository.dart' show cookedDishIdsProvider, freezerBagsProvider, freezerRepoProvider;
 import '../prep/prep_constants.dart';
 import '../prep/prep_list.dart' show FitNote;
 import '../prep/prep_repository.dart' hide upcomingDinnersProvider;
@@ -168,6 +168,47 @@ class AtThawCard extends ConsumerWidget {
         if (todayNotes.isNotEmpty) section(context.tr('Marinade for tonight', 'تتبيلة النهارده'), todayNotes),
         if (todayNotes.isNotEmpty && tomorrowNotes.isNotEmpty) const SizedBox(height: AppSpace.s),
         if (tomorrowNotes.isNotEmpty) section(context.tr('Tonight, for tomorrow\'s marinade', 'الليلة، لتتبيلة بكره'), tomorrowNotes),
+      ]),
+    );
+  }
+}
+
+/// The thaw wave due tonight: the bags of the next 2-3 days that are safe to move from the freezer to the fridge now
+/// (raw seafood and chicken that would outlive their thawed shelf life wait for the night before). Shown from the
+/// evening, only when a wave of more than one bag is due (a single bag for tomorrow is the "move it" card's job).
+bool thawWaveDue(ThawWavePlan plan, DateTime today) =>
+    plan.moveNow.length > 1 || plan.moveNow.any((b) => b.cookDay != null && dateOnly(b.cookDay!).difference(dateOnly(today)).inDays > 1);
+
+class ThawWaveCard extends ConsumerWidget {
+  const ThawWaveCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(clockProvider).hour < eveningHour) return const SizedBox.shrink();
+    final today = ref.watch(todayProvider);
+    final bags = ref.watch(freezerBagsProvider).value ?? const <FreezerBag>[];
+    final plan = planThawWave(bags, today, cookedDishIds: ref.watch(cookedDishIdsProvider).value ?? const {});
+    if (!thawWaveDue(plan, today)) return const SizedBox.shrink();
+    String day(DateTime d) => fmtDate(context, 'EEE', d);
+    String name(FreezerBag b) => '${(b.treatment ?? '').isNotEmpty ? b.treatment! : b.label} (${day(b.cookDay!)})';
+    return SectionCard(
+      title: context.tr('Thaw wave tonight', 'موجة الفك الليلة'),
+      icon: Icons.ac_unit,
+      accent: AppColors.him,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(context.tr('Move to the fridge now: ${plan.moveNow.map(name).join(', ')}.', 'انقل للتلاجة دلوقتي: ${plan.moveNow.map(name).join('، ')}.'),
+            style: const TextStyle(fontSize: 17)),
+        if (plan.holdForNightBefore.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(context.tr('Keep frozen until the night before: ${plan.holdForNightBefore.map(name).join(', ')}.',
+              'سيبهم مجمّدين لحد الليلة اللي قبل: ${plan.holdForNightBefore.map(name).join('، ')}.')),
+        ],
+        const SizedBox(height: AppSpace.s),
+        FilledButton.tonal(
+          key: const Key('thaw-wave-move'),
+          onPressed: () => ref.read(freezerRepoProvider).moveWaveToFridge([for (final b in plan.moveNow) b.id], now: today),
+          child: Text(context.tr('Move them to the fridge', 'انقلهم للتلاجة')),
+        ),
       ]),
     );
   }

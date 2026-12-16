@@ -10,7 +10,8 @@ import 'dart:math' as math;
 
 import '../../core/providers.dart' show dateOnly;
 import '../../core/models/models.dart' show PrepTask;
-import 'prep_constants.dart' show midweekHandsCapMin;
+import 'prep_constants.dart' show midweekFreshnessCapMin, midweekHandsCapMin;
+import 'freshness.dart' show isFreshnessWeek;
 import 'prep_repository.dart' show sessionDayOf;
 import 'prep_list.dart';
 import 'prep_summary.dart' show overrunOf, summarizeSession;
@@ -138,11 +139,12 @@ CarryFit fitCarry({
   int burners = 4,
   Set<String> stockedDishIds = const {},
 }) {
-  final cap = midweekCapFor(planned, DateTime(weekStart.year, weekStart.month, weekStart.day + midweekIndex));
+  final fresh = isFreshnessWeek(planned, stockedDishIds);
+  final cap = midweekCapFor(planned, DateTime(weekStart.year, weekStart.month, weekStart.day + midweekIndex), freshness: fresh);
   DateTime dayOf(String k) => sessionDayOf(weekStart, k, midweekIndex);
   ScheduleResult run(String k, PrepList l, List<SessionTask> e) =>
       scheduleWeekSession(kind: k, sessionDay: dayOf(k), planned: planned, list: l, burners: burners, extra: k == kind ? e : const [], stockedDishIds: stockedDishIds);
-  int over(String k, PrepList l, List<SessionTask> e) => overrunOf(k, run(k, l, e), capMin: cap);
+  int over(String k, PrepList l, List<SessionTask> e) => overrunOf(k, run(k, l, e), capMin: cap, freshness: fresh);
   int hands(String k, PrepList l, List<SessionTask> e) => summarizeSession(run(k, l, e).tasks).handsMin;
 
   PrepList without(PrepList l, String id) => PrepList(
@@ -294,7 +296,7 @@ class _Eval {
 
 /// The mid-week session's hands-on cap: the 45 min a weeknight can spare for the session AND that night's
 /// dinner. A 15 min dinner leaves 30 min of sauce work (never less than 15).
-int midweekCapFor(List<PlannedDish> planned, DateTime midweekDay) {
+int midweekCapFor(List<PlannedDish> planned, DateTime midweekDay, {bool freshness = false}) {
   var dinner = 0;
   for (final p in planned) {
     if (!p.isDinner || DateTime(p.day.year, p.day.month, p.day.day) != DateTime(midweekDay.year, midweekDay.month, midweekDay.day)) continue;
@@ -302,7 +304,7 @@ int midweekCapFor(List<PlannedDish> planned, DateTime midweekDay) {
       if (t.when == 'cook_day' && (t.kind == 'burner' || t.kind == 'oven') && t.minutes > dinner) dinner = t.minutes;
     }
   }
-  return math.max(15, midweekHandsCapMin - dinner);
+  return math.max(15, (freshness ? midweekFreshnessCapMin : midweekHandsCapMin) - dinner);
 }
 
 _Eval _evaluate(
@@ -313,14 +315,15 @@ _Eval _evaluate(
   int burners, {
   Set<String> stockedDishIds = const {},
 }) {
-  final cap = midweekCapFor(planned, DateTime(weekStart.year, weekStart.month, weekStart.day + midweekIndex));
+  final fresh = isFreshnessWeek(planned, stockedDishIds);
+  final cap = midweekCapFor(planned, DateTime(weekStart.year, weekStart.month, weekStart.day + midweekIndex), freshness: fresh);
   final results = <String, ScheduleResult>{};
   var over = 0;
   for (final k in sessionKinds) {
     final day = DateTime(weekStart.year, weekStart.month, weekStart.day + (k == 'friday' ? 0 : (k == 'saturday' ? 1 : midweekIndex)));
     final r = scheduleWeekSession(kind: k, sessionDay: day, planned: planned, list: list, burners: burners, stockedDishIds: stockedDishIds);
     results[k] = r;
-    over += overrunOf(k, r, capMin: cap);
+    over += overrunOf(k, r, capMin: cap, freshness: fresh);
   }
   return _Eval(results, over);
 }
@@ -396,7 +399,8 @@ Map<String, int> consumerSessionIndex(List<PlannedDish> planned, Map<String, Mis
         avoid: avoid,
       );
 
-  final cap = midweekCapFor(planned, DateTime(weekStart.year, weekStart.month, weekStart.day + midweekIndex));
+  final fresh = isFreshnessWeek(planned, stockedDishIds);
+  final cap = midweekCapFor(planned, DateTime(weekStart.year, weekStart.month, weekStart.day + midweekIndex), freshness: fresh);
   final avoid = <String>{};
   var list = plan(avoid);
   var eval = _evaluate(list, weekStart, midweekIndex, planned, burners, stockedDishIds: stockedDishIds);
@@ -407,7 +411,7 @@ Map<String, int> consumerSessionIndex(List<PlannedDish> planned, Map<String, Mis
     // hands-on cap) pulls it back to Friday when the jar still keeps until its first dinner.
     final overKinds = [
       for (final k in sessionKinds)
-        if (overrunOf(k, eval.results[k]!, capMin: cap) > 0) k,
+        if (overrunOf(k, eval.results[k]!, capMin: cap, freshness: fresh) > 0) k,
     ];
     if (overKinds.isEmpty) break;
     _Eval? bestEval;
@@ -456,7 +460,7 @@ Map<String, int> consumerSessionIndex(List<PlannedDish> planned, Map<String, Mis
 
   final hints = <String, List<FitNote>>{};
   for (final k in sessionKinds) {
-    if (overrunOf(k, eval.results[k]!, capMin: cap) <= 0) continue;
+    if (overrunOf(k, eval.results[k]!, capMin: cap, freshness: fresh) <= 0) continue;
     hints[k] = overrunHints(k, eval.results[k]!, list, planned);
   }
   return (

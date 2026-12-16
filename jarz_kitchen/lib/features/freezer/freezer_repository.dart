@@ -40,6 +40,15 @@ class FreezerRepository {
   Future<List<FreezerBag>> all() =>
       (db.select(db.freezerBags)..where((b) => b.deleted.equals(false))).get();
 
+  /// Ids of the dishes whose bags hold a cooked dish (tag `braise`): they keep 3 days after thawing, not the raw 2.
+  Future<Set<String>> cookedDishIds() async {
+    final rows = await (db.select(db.dishes)..where((d) => d.deleted.equals(false))).get();
+    return {
+      for (final d in rows)
+        if (decodeStrings(d.tagsJson).any((t) => t.trim().toLowerCase() == 'braise')) d.id,
+    };
+  }
+
   Future<FreezerBag?> byId(String id) =>
       (db.select(db.freezerBags)..where((b) => b.id.equals(id) & b.deleted.equals(false))).getSingleOrNull();
 
@@ -86,8 +95,9 @@ class FreezerRepository {
   Future<ThawWarning?> moveToFridge(String id, {DateTime? now, bool anyway = false}) async {
     final bag = await byId(id);
     final day = dateOnly(now ?? DateTime.now());
+    final cooked = bag == null ? const <String>{} : await cookedDishIds();
     if (bag != null && !anyway) {
-      final warn = thawWarning(bag, day);
+      final warn = thawWarning(bag, day, cookedDishIds: cooked);
       if (warn != null) return warn;
     }
     await _upd(
@@ -95,7 +105,7 @@ class FreezerRepository {
       FreezerBagsCompanion(
         location: const Value('fridge'),
         status: const Value('thawing'),
-        useBy: bag == null ? const Value.absent() : Value(thawedUseBy(bag, day)),
+        useBy: bag == null ? const Value.absent() : Value(thawedUseBy(bag, day, cookedDishIds: cooked)),
       ),
     );
     await setSetting(db, thawedKey(id), day.toIso8601String());
@@ -288,6 +298,11 @@ Future<void> syncBagsWithPlan(AppDatabase db) async {
 }
 
 final freezerRepoProvider = Provider<FreezerRepository>((ref) => FreezerRepository(ref.watch(dbProvider)));
+/// Dishes whose bags are cooked (braises): the thaw rules give them 3 days.
+final cookedDishIdsProvider = FutureProvider<Set<String>>((ref) {
+  ref.watch(freezerBagsProvider); // refresh when bags change
+  return ref.watch(freezerRepoProvider).cookedDishIds();
+});
 final freezerBagsProvider = StreamProvider<List<FreezerBag>>((ref) => ref.watch(freezerRepoProvider).watchAll());
 
 /// Call on app start/resume, after a sync, and after bags or plans change: schedules a 21:00

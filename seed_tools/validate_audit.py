@@ -103,7 +103,7 @@ def rule_acid_freezer(ctx, err):
 
 
 # ---------------------------------------------------------------- protein_qty
-BONE_IN = re.compile(r'bone-in|wings|lamb-chops|short-ribs|veal|whole-chicken|leg-quarter|sea-bream|sea-bass$|ing-tilapia$|ing-lamb-shoulder$', re.I)
+BONE_IN = re.compile(r'bone-in|wings|lamb-chops|short-ribs|veal|whole-chicken|leg-quarter|sea-bream|sea-bass$|ing-tilapia$|ing-lamb-shoulder$|lamb-shank', re.I)
 
 
 def rule_protein_qty(ctx, err):

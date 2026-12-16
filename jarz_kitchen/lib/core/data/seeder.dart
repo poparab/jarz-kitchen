@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../db/database.dart';
+import '../models/models.dart' show decodeStrings;
 
 /// Returns the raw text of a seed file (e.g. `dishes.json`) or null if missing.
 typedef SeedLoader = Future<String?> Function(String fileName);
@@ -79,6 +80,93 @@ final _failedFiles = <String>{};
 String _hashKey(String file) => 'seed.hash.v2.$file';
 
 const _catalogSyncKey = 'seed.catalog.3tier.v1';
+const _catalogSyncKeyV2 = 'seed.catalog.3tier.v2';
+
+/// Setting that lists the dish ids the v1 catalog pass dropped (so v2 only rescues seed drops, never a user's own drop).
+const _autoDroppedKey = 'seed.catalog.autodropped';
+
+/// Dish ids whose seed status/content changed after v1; v2 re-applies them (drop -> want_to_try when rescued).
+/// Extend this list and bump the key to run another pass.
+const catalogV2DishIds = <String>[
+  'dish-a2',
+  'dish-a3',
+  'dish-a4',
+  'dish-a5',
+  'dish-a6',
+  'dish-a7',
+  'dish-b1',
+  'dish-b2',
+  'dish-b3',
+  'dish-b4',
+  'dish-b5',
+  'dish-b6',
+  'dish-b7',
+  'dish-x1',
+  'dish-bf-beef-labneh-mezze',
+  'dish-bf-chicken-halloumi-box',
+  'dish-bf-quraish-spiced-beef',
+  'dish-bf-shakshuka-cup',
+  'dish-c-balsamic-brisket',
+  'dish-c-beef-birria',
+  'dish-c-bolti-zaatar-sumac',
+  'dish-c-harissa-lamb-shanks',
+  'dish-c-moroccan-chicken-chickpea',
+  'dish-c-seabass-herb-butter',
+  'dish-c-short-ribs',
+  'dish-chicken-burrito-bowl',
+  'dish-lib-main-004',
+  'dish-lib-main-005',
+  'dish-lib-main-025',
+  'dish-lib-main-043',
+  'dish-lib-main-046',
+  'dish-lib-main-051',
+  'dish-lib-main-058',
+  'dish-lib-main-061',
+  'dish-lib-main-063',
+  'dish-lib-main-085',
+  'dish-lib-main-088',
+  'dish-lib-main-090',
+  'dish-lib-main-108',
+  'dish-lib-main-130',
+  'dish-lib-main-151',
+  'dish-lib-main-153',
+  'dish-lib-soup-148',
+  'dish-scout-anticuchos-de-lomo',
+  'dish-scout-carne-asada',
+  'dish-scout-chermoula-lamb-chops',
+  'dish-scout-crying-tiger-beef',
+  'dish-scout-gai-yang',
+  'dish-scout-kabab-koobideh',
+  'dish-scout-katmis-mtsvadi',
+  'dish-scout-kofta-el-hati',
+  'dish-scout-lebanese-lemon-garlic-chicken',
+  'dish-scout-ojingeo-gui',
+  'dish-scout-pollo-asado',
+  'dish-scout-ras-el-hanout-lamb',
+  'dish-scout-singari-sea-bass',
+  'dish-scout-tandoori-prawns',
+  'dish-scout-tavuk-sis',
+  'dish-scout-teba-shio',
+];
+
+/// True when a dish must not be dropped: it is in a current/future plan entry, has a live freezer bag or has a rating.
+Future<bool> _dishInUse(AppDatabase db, String id) async {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final plan = await (db.select(db.planEntries)
+        ..where((t) => t.dishId.equals(id) & t.deleted.equals(false) & t.day.isBiggerOrEqualValue(today))
+        ..limit(1))
+      .get();
+  if (plan.isNotEmpty) return true;
+  final bags = await (db.select(db.freezerBags)
+        ..where((t) =>
+            t.dishId.equals(id) & t.deleted.equals(false) & (t.status.equals('frozen') | t.status.equals('thawing')))
+        ..limit(1))
+      .get();
+  if (bags.isNotEmpty) return true;
+  final ratings = await (db.select(db.ratings)..where((t) => t.dishId.equals(id) & t.deleted.equals(false))..limit(1)).get();
+  return ratings.isNotEmpty;
+}
 
 /// When a bundled seed file changed since it was last applied, existing rows pick up the new
 /// content: every seeded component, and dishes whose source is sprint01 / scout. Dishes made or
@@ -92,13 +180,19 @@ Future<void> _refreshChanged(
 ) async {
   final stored = <String, String>{
     for (final s in await db.select(db.settings).get())
-      if (s.key.startsWith('seed.hash.v2.') || s.key == _catalogSyncKey) s.key: s.value,
+      if (s.key.startsWith('seed.hash.v2.') || s.key == _catalogSyncKey || s.key == _catalogSyncKeyV2 || s.key == _autoDroppedKey)
+        s.key: s.value,
   };
   final needCatalogSync = onlyMissing && stored[_catalogSyncKey] != '1';
+  final needCatalogV2 = onlyMissing && stored[_catalogSyncKeyV2] != '1';
+  final autoDropped = <String>{
+    if (stored[_autoDroppedKey] != null) ...decodeStrings(stored[_autoDroppedKey]),
+  };
+  var autoDroppedChanged = false;
   for (final entry in hashes.entries) {
     final key = _hashKey(entry.key);
     final changed = stored[key] != entry.value;
-    final runDishes = entry.key == 'dishes.json' && (changed || needCatalogSync);
+    final runDishes = entry.key == 'dishes.json' && (changed || needCatalogSync || needCatalogV2);
     if (onlyMissing && (changed || runDishes)) {
       final rows = files[entry.key] ?? const [];
       if (entry.key == 'components.json') {
@@ -122,8 +216,10 @@ Future<void> _refreshChanged(
             final edited = dishUserEdited(cur.serviceJson);
             if (needCatalogSync && !edited) {
               if (m['status'] == 'drop' && cur.status != 'drop' && cur.status != 'keep') {
+                if (await _dishInUse(db, id)) continue;
                 await (db.update(db.dishes)..where((t) => t.id.equals(id)))
-                    .write(const DishesCompanion(status: Value('drop')));
+                    .write(DishesCompanion(status: const Value('drop'), updatedAt: Value(DateTime.now())));
+                if (autoDropped.add(id)) autoDroppedChanged = true;
                 continue;
               }
               if (m['status'] == 'active' && m['source'] == 'sprint01' && cur.source == 'library_v5') {
@@ -135,6 +231,9 @@ Future<void> _refreshChanged(
                 await (db.update(db.dishes)..where((t) => t.id.equals(id))).write(upd);
                 continue;
               }
+            }
+            if (needCatalogV2 && !edited && catalogV2DishIds.contains(id) && cur.status != 'keep') {
+              if (await _applyCatalogV2(db, cur, m, autoDropped, hasRecord: stored[_autoDroppedKey] != null)) continue;
             }
             if (!changed) continue;
             // breakfast_v2 dishes were first seeded with source 'manual': match them by id
@@ -165,9 +264,58 @@ Future<void> _refreshChanged(
       await db.into(db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: entry.value));
     }
   }
-  if (files.containsKey('dishes.json') && !_failedFiles.contains('dishes.json') && stored[_catalogSyncKey] != '1') {
-    await db.into(db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: _catalogSyncKey, value: '1'));
+  if (autoDroppedChanged) {
+    await db.into(db.settings).insertOnConflictUpdate(
+        SettingsCompanion.insert(key: _autoDroppedKey, value: jsonEncode(autoDropped.toList()..sort())));
   }
+  if (files.containsKey('dishes.json') && !_failedFiles.contains('dishes.json')) {
+    if (stored[_catalogSyncKey] != '1') {
+      await db.into(db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: _catalogSyncKey, value: '1'));
+    }
+    if (stored[_catalogSyncKeyV2] != '1') {
+      await db.into(db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: _catalogSyncKeyV2, value: '1'));
+    }
+  }
+}
+
+/// v2 pass for one dish: re-applies the seed status and content. Returns true when it handled the dish.
+/// A rescue (seed no longer drops it) only revives a dish that the seed dropped (or, on a device with no record
+/// of v1 drops, any dropped dish), moving it to `want_to_try`.
+Future<bool> _applyCatalogV2(
+  AppDatabase db,
+  Dish cur,
+  Map<String, dynamic> m,
+  Set<String> autoDropped, {
+  required bool hasRecord,
+}) async {
+  final id = cur.id;
+  final seedStatus = (m['status'] as String?) ?? 'want_to_try';
+  final now = Value(DateTime.now());
+  if (seedStatus == 'drop') {
+    if (cur.status == 'drop' || await _dishInUse(db, id)) return true;
+    await (db.update(db.dishes)..where((t) => t.id.equals(id))).write(DishesCompanion(status: const Value('drop'), updatedAt: now));
+    return true;
+  }
+  final isDropped = cur.status == 'drop';
+  if (isDropped && hasRecord && !autoDropped.contains(id)) return true; // the user's own drop stays
+  if (cur.source == 'manual' && !id.startsWith('dish-bf-')) {
+    // user-created dish: only the status flip, never its content
+    if (isDropped) {
+      await (db.update(db.dishes)..where((t) => t.id.equals(id)))
+          .write(DishesCompanion(status: const Value('want_to_try'), updatedAt: now));
+    }
+    return true;
+  }
+  final upd = _dish(m).copyWith(
+    status: isDropped ? const Value('want_to_try') : const Value.absent(),
+    tweakNotes: const Value.absent(),
+    photoUrl: const Value.absent(),
+    source: const Value.absent(),
+    sourceUrl: const Value.absent(),
+    updatedAt: now,
+  );
+  await (db.update(db.dishes)..where((t) => t.id.equals(id))).write(upd);
+  return true;
 }
 
 String _tr(Object? v) => (v as String? ?? '').trim();

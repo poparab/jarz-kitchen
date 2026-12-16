@@ -17,6 +17,9 @@ const midweekHandsCapMin = 45;
 /// Saturday short prep (chef's night cooking is in the evening and not counted).
 const saturdayWindowMin = 60;
 
+/// Mid-week (second freshness session) hands-on cap when the week runs on commissary stock.
+const midweekFreshnessCapMin = 60;
+
 /// Light Friday freshness prep window (greens, quick fresh marinades, sauces when proteins are stocked).
 const fridayFreshnessWindowMin = 90;
 
@@ -51,8 +54,11 @@ String get fridayWindowHoursText {
 }
 
 /// Window of a prep session kind in minutes: friday | saturday | midweek (hands-on cap).
-int sessionWindowMin(String kind) => switch (kind) {
-      'friday' => fridayWindowMin,
-      'midweek' => midweekHandsCapMin,
+///
+/// [freshness]: the week's dinners all come from commissary stock, so the sessions only keep things fresh (greens,
+/// sauces, pickles, the thaw wave): Friday is capped at [fridayFreshnessWindowMin], mid-week at [midweekFreshnessCapMin].
+int sessionWindowMin(String kind, {bool freshness = false}) => switch (kind) {
+      'friday' => freshness ? fridayFreshnessWindowMin : fridayWindowMin,
+      'midweek' => freshness ? midweekFreshnessCapMin : midweekHandsCapMin,
       _ => saturdayWindowMin,
     };

@@ -6806,7 +6806,7 @@
   "id": "cmp-korean-chili-paste",
   "name": "Korean-style chili paste",
   "nameAr": "معجون شطة كوري",
-  "role": "marinade",
+  "role": "sauce",
   "ingredients": [
    {
     "ingredientId": "ing-harissa",

@@ -10,6 +10,9 @@ import '../../cook/doneness.dart';
 import '../../prep/prep_constants.dart' show weeknightMaxActiveMin, weeknightPreferredActiveMin;
 import 'fridge_life.dart';
 
+/// Eating-day target: a weeknight dinner that is 5-10 min on the stove (auto-plan bonus; 15 stays the soft limit, 30 the hard one).
+const weeknightTargetActiveMin = 10;
+
 enum Severity { block, warn, info }
 
 class RuleIssue {

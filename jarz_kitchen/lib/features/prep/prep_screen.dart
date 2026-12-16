@@ -411,8 +411,8 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
 
     final summaryNums = summarizeSession(tasks, start: start);
     final makespan = summaryNums.makespanMin;
-    final window = s.kind == 'midweek' && mise.capMin != null ? mise.capMin! : windowMinutes(s.kind);
-    final over = overrunMinOf(s.kind, summaryNums, capMin: mise.capMin);
+    final window = s.kind == 'midweek' && mise.capMin != null ? mise.capMin! : sessionWindowMin(s.kind, freshness: mise.freshness);
+    final over = overrunMinOf(s.kind, summaryNums, capMin: mise.capMin, freshness: mise.freshness);
     final nowMin = _now.difference(start).inMinutes;
     final isToday = dateOnly(_now) == dateOnly(start);
 
@@ -612,6 +612,12 @@ class _Summary extends StatelessWidget {
   String _windowLabel(BuildContext context) {
     switch (kind) {
       case 'friday':
+        if (mise.freshness) {
+          final end = fridayStartHour * 60 + fridayStartMinute + window;
+          final endText = '${(end ~/ 60 % 24).toString().padLeft(2, '0')}:${(end % 60).toString().padLeft(2, '0')}';
+          return context.tr('Freshness session: $fridayStartText-$endText, $window min (the week runs on freezer stock)',
+              'جلسة الطزاجة: $fridayStartText-$endText، $window دقيقة (الأسبوع على مخزون الفريزر)');
+        }
         return context.tr('$fridayStartText-$fridayEndText, $fridayWindowHoursText h', '$fridayStartText-$fridayEndText، $fridayWindowHoursText ساعة');
       case 'midweek':
         return context.tr('hands-on cap $window min for both of you', 'حد الشغل $window دقيقة للاتنين');
