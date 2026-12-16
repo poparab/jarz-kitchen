@@ -140,9 +140,12 @@ void main() {
   test('R2-U10 the bag is packed on the day its pack task is ticked', () async {
     await w.reset();
     await w.autoWeek(fri, 3, midweek: DateTime.tuesday);
+    final packDate = DateTime(2026, 12, 23);
     final repo = PrepRepository(w.db, clock: () => DateTime(2026, 12, 23, 18));
     final b = await repo.buildAndSave(weekStart: fri, kind: 'friday', reminders: false, now: day(-1));
-    final pack = b.result.tasks.firstWhere((t) => t.key.contains(':pack-'));
+    final pack = b.result.tasks.firstWhere(
+      (t) => t.key.contains(':pack-') && !(parsePackKey(t.key)?.cookDay.isBefore(packDate) ?? true),
+    );
     final label = await repo.setDone(b.row, pack.key, true);
     expect(label, contains('packed 23 Dec'));
   });
