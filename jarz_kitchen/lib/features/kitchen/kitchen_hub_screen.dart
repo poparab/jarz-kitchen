@@ -26,12 +26,12 @@ final _openShoppingProvider = StreamProvider<int>((ref) {
 });
 
 
-/// ONE inventory count (R4-U6): the bags in the fridge and freezer and the prepped jars are one stock, shown once on
+/// ONE inventory count (R4-U6): the bags in the fridge and freezer and the frozen bases & butters are one stock (weekly fridge jars are not freezer stock), shown once on
 /// the Fridge & freezer tile (that screen lists both).
 final _bagCountProvider = StreamProvider<int>((ref) =>
     ref.watch(dbProvider).freezerBags.count(where: (t) => t.deleted.equals(false) & t.status.isIn(const ['frozen', 'thawing'])).watchSingle());
 final _jarCountProvider = StreamProvider<int>((ref) =>
-    ref.watch(dbProvider).prepBatches.count(where: (t) => t.deleted.equals(false) & t.status.equals('active')).watchSingle());
+    ref.watch(dbProvider).prepBatches.count(where: (t) => t.deleted.equals(false) & t.status.equals('active') & t.location.equals('freezer')).watchSingle());
 final _inventoryCountProvider = Provider<AsyncValue<int>>((ref) {
   final b = ref.watch(_bagCountProvider), j = ref.watch(_jarCountProvider);
   return b.hasValue && j.hasValue ? AsyncData(b.requireValue + j.requireValue) : const AsyncLoading();

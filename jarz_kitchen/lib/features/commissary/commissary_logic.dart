@@ -975,23 +975,28 @@ String formatCommissaryShopText(CommissaryPlan plan, {bool arabic = false}) {
 bool isDinnerBag(FreezerBag b) => !b.deleted && b.status == 'frozen' && b.location == 'freezer' && b.dishId != null;
 
 /// How the Fridge & freezer total splits, so the hub and the freezer screen reconcile.
+/// Freezer stock only: weekly fridge prep jars (sauces, kits, pickles) are not counted.
 class StockTotals {
   final int dinnerBags; // frozen dinners (= "dinners stocked")
-  final int otherBags; // thawing in the fridge, or a frozen bag with no dish
-  final int jars; // bases, butters and sauces (prep batches)
-  const StockTotals(this.dinnerBags, this.otherBags, this.jars);
-  int get total => dinnerBags + otherBags + jars;
+  final int thawing; // dinner bags moved to the fridge
+  final int otherBags; // a frozen bag with no dish
+  final int jars; // frozen bases & butters (commissary component batches)
+  const StockTotals(this.dinnerBags, this.thawing, this.otherBags, this.jars);
+  int get total => dinnerBags + thawing + otherBags + jars;
 }
 
-StockTotals stockTotals(Iterable<FreezerBag> bags, int jars) {
-  var dinners = 0, other = 0;
+/// [frozenJars] = active component batches stored in the freezer (never the weekly fridge jars).
+StockTotals stockTotals(Iterable<FreezerBag> bags, int frozenJars) {
+  var dinners = 0, thawing = 0, other = 0;
   for (final b in bags) {
     if (b.deleted || (b.status != 'frozen' && b.status != 'thawing')) continue;
     if (isDinnerBag(b)) {
       dinners++;
+    } else if (b.status == 'thawing') {
+      thawing++;
     } else {
       other++;
     }
   }
-  return StockTotals(dinners, other, jars);
+  return StockTotals(dinners, thawing, other, frozenJars);
 }

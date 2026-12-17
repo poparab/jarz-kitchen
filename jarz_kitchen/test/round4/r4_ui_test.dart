@@ -332,7 +332,9 @@ void main() {
       final c0 = w.compRows.values.first;
       await t.runAsync(() async {
         await w.reset();
-        await w.db.into(w.db.prepBatches).insert(PrepBatchesCompanion.insert(id: 'h1', componentId: c0.id, name: c0.name, madeOn: DateTime(2026, 12, 18), useBy: DateTime(2026, 12, 25), qty: 1, qtyLeft: 1));
+        await w.db.into(w.db.prepBatches).insert(PrepBatchesCompanion.insert(id: 'h1', componentId: c0.id, name: c0.name, madeOn: DateTime(2026, 12, 18), useBy: DateTime(2026, 12, 25), qty: 1, qtyLeft: 1, location: const Value('freezer')));
+        // a weekly fridge jar is not freezer stock: never counted
+        await w.db.into(w.db.prepBatches).insert(PrepBatchesCompanion.insert(id: 'h3', componentId: c0.id, name: c0.name, madeOn: DateTime(2026, 12, 18), useBy: DateTime(2026, 12, 25), qty: 1, qtyLeft: 1));
         await w.db.into(w.db.freezerBags).insert(FreezerBagsCompanion.insert(id: 'h2', label: 'x', packedOn: DateTime(2026, 12, 18)));
       });
       await pumpScreen(t, w.db, const KitchenHubScreen(), at: DateTime(2026, 12, 19, 10));

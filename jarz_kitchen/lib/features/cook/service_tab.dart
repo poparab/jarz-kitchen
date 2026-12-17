@@ -1,4 +1,5 @@
 // Service card of an assembly dish in Cook mode: Pull -> Fire -> Finish (+ her note).
+import '../today/active_time_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,7 +8,6 @@ import '../../core/models/models.dart';
 import '../../core/clock.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
-import '../planner/rules/household_rules.dart' show weeknightTargetActiveMin;
 import '../shop/shop_format.dart';
 import '../today/service_on_today.dart' show decodeTicks, pullTicksKey, setPullTick;
 import '../track/track_repository.dart' show settingProvider;
@@ -44,13 +44,7 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
     return ListView(padding: const EdgeInsets.all(AppSpace.m), children: [
       Wrap(spacing: 8, runSpacing: 4, children: [
         if (card.activeMin != null)
-          Chip(
-            avatar: Icon(Icons.timer_outlined, size: 18, color: card.activeMin! <= weeknightTargetActiveMin ? AppColors.herb : null),
-            label: Text(card.activeMin! <= weeknightTargetActiveMin
-                ? context.tr('≤10 min · ${card.activeMin} min active', '≤10 د · ${card.activeMin} د شغل فعلي')
-                : context.tr('${card.activeMin} min active', '${card.activeMin} د شغل فعلي')),
-            side: card.activeMin! <= weeknightTargetActiveMin ? const BorderSide(color: AppColors.herb) : null,
-          ),
+          activeTimeChip(context, card.activeMin!, dishTotalMin(widget.cd.dish, card)),
         if ((card.mode ?? '').isNotEmpty) Chip(label: Text(serviceModeLabel(context, card.mode!))),
         if ((card.appliance ?? '').isNotEmpty && card.appliance != 'none') Chip(avatar: const Icon(Icons.microwave_outlined, size: 18), label: Text(serviceApplianceLabel(context, card.appliance!))),
         if (card.waitMin != null) Chip(avatar: const Icon(Icons.hourglass_bottom, size: 18), label: Text(context.tr('${card.waitMin} min hands-off', '${card.waitMin} د من غير تدخل'))),

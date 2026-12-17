@@ -37,7 +37,7 @@ import '../planner/swipe/swipe_repository.dart';
 import '../planner/swipe/swipe_state.dart' show nextUnconfirmedWeek, swipeRoute;
 import '../prep/prep_constants.dart';
 import '../prep/prep_summary.dart';
-import '../planner/rules/household_rules.dart' show weeknightTargetActiveMin;
+import 'active_time_chip.dart';
 import 'mise_cards.dart';
 import 'sprint_today_card.dart';
 import 'service_on_today.dart';
@@ -297,13 +297,7 @@ class _DinnerEntryCard extends ConsumerWidget {
         ]),
         const SizedBox(height: 4),
         Wrap(spacing: 8, runSpacing: 4, children: [
-          if (dish?.activeMin != null) Chip(
-              avatar: Icon(Icons.timer_outlined, size: 18, color: dish!.activeMin! <= weeknightTargetActiveMin ? AppColors.herb : null),
-              label: Text(dish.activeMin! <= weeknightTargetActiveMin
-                  ? context.tr('≤10 min · ${dish.activeMin} min active', '≤10 د · ${dish.activeMin} د شغل فعلي')
-                  : context.tr('${dish.activeMin} min active', '${dish.activeMin} د شغل فعلي')),
-              side: dish.activeMin! <= weeknightTargetActiveMin ? const BorderSide(color: AppColors.herb) : null,
-              visualDensity: VisualDensity.compact),
+          if (dish?.activeMin != null) activeTimeChip(context, dish!.activeMin!, dishTotalMin(dish, null), compact: true),
           if (e.status != 'planned') Chip(avatar: const Icon(Icons.check_circle_outline, size: 18), label: Text(switch (e.status) { 'cooked' => context.tr('Cooked', 'اتطبخ'), 'eaten_out' => context.tr('Ate out', 'أكلنا برّه'), _ => context.tr('Skipped', 'اتخطّى') }), visualDensity: VisualDensity.compact),
           if (e.carbDay) Chip(label: Text(context.tr('Carb side day', 'يوم النشويات')), visualDensity: VisualDensity.compact),
         ]),

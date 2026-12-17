@@ -20,7 +20,7 @@ import 'freezer_repository.dart';
 import 'label_widgets.dart';
 import 'thaw_move.dart';
 
-/// Reconciles the hub's count: "23 dinner bags · 3 bases & butters = 26 items".
+/// Reconciles the hub's count: "23 dinner bags · 3 bases & butters = 26 items" (freezer stock only).
 class _TotalsLine extends StatelessWidget {
   const _TotalsLine({required this.totals});
   final StockTotals totals;
@@ -30,7 +30,8 @@ class _TotalsLine extends StatelessWidget {
     if (totals.total == 0) return const SizedBox.shrink();
     final parts = <String>[
       context.tr('${totals.dinnerBags} dinner bags', '${totals.dinnerBags} كيس عشا'),
-      if (totals.otherBags > 0) context.tr('${totals.otherBags} thawing / other', '${totals.otherBags} بيفك / غيره'),
+      if (totals.thawing > 0) context.tr('${totals.thawing} thawing', '${totals.thawing} بيفك'),
+      if (totals.otherBags > 0) context.tr('${totals.otherBags} other bags', '${totals.otherBags} أكياس تانية'),
       if (totals.jars > 0) context.tr('${totals.jars} bases & butters', '${totals.jars} أساسيات وزبدة'),
     ];
     return Padding(
@@ -115,7 +116,7 @@ class FreezerScreen extends ConsumerWidget {
                           'علّم ${bufferTarget - buffer} عشاء مجمّد كمان كاحتياطي (كباب زيادة، فراخ متبلة).')),
                 ),
               ),
-              _TotalsLine(totals: stockTotals(bags, jars.length)),
+              _TotalsLine(totals: stockTotals(bags, jars.where((j) => j.location == 'freezer').length)),
               if (wave.moveNow.isNotEmpty) _ThawWaveCard(wave: wave, repo: repo, today: today, after: after),
               if (bags.isEmpty && jars.isEmpty)
                 Card(
@@ -135,7 +136,7 @@ class FreezerScreen extends ConsumerWidget {
               if (sections[BagSection.fridge]!.isEmpty && bags.isNotEmpty) _EmptyLine(context.tr('Nothing thawing.', 'مفيش حاجة بتفك تجميد.')),
               bagList(sections[BagSection.fridge]!),
               if (jars.isNotEmpty) ...[
-                _header(context.tr('Prepped sauces and jars', 'صوصات وبرطمانات التحضير'), jars.length),
+                _header(context.tr('Prepped sauces and jars (fridge ones not counted above)', 'صوصات وبرطمانات التحضير (برطمانات التلاجة مش محسوبة فوق)'), jars.length),
                 for (final j in jars)
                   Card(
                     child: ListTile(

@@ -675,9 +675,20 @@ void main() {
             location: loc, status: status, emergencyBuffer: false);
       final t = stockTotals([bag('a', dish: 'd'), bag('b', dish: 'd'), bag('c', dish: 'd', status: 'thawing', loc: 'fridge'), bag('e'), bag('u', dish: 'd', status: 'used')], 3);
       expect(t.dinnerBags, 2);
-      expect(t.otherBags, 2);
+      expect(t.thawing, 1);
+      expect(t.otherBags, 1);
       expect(t.jars, 3);
       expect(t.total, 7);
+    });
+
+    test('post-prep state: weekly fridge jars are not freezer stock, only frozen bases count', () {
+      FreezerBag bag(String id, {String? dish, String status = 'frozen', String loc = 'freezer'}) => FreezerBag(
+            id: id, updatedAt: DateTime(2026), deleted: false, dishId: dish, label: id, packedOn: DateTime(2026),
+            location: loc, status: status, emergencyBuffer: false);
+      // 21 frozen dinners + 1 thawing; 3 frozen bases; the 16 weekly fridge jars are passed as zero (filtered by location).
+      final bags = [for (var i = 0; i < 21; i++) bag('f$i', dish: 'd'), bag('t', dish: 'd', status: 'thawing', loc: 'fridge')];
+      final t = stockTotals(bags, 3);
+      expect([t.dinnerBags, t.thawing, t.otherBags, t.jars, t.total], [21, 1, 0, 3, 25]);
     });
 
     test('batching a wave saves hands-on time (shared setup), braises excluded', () {
