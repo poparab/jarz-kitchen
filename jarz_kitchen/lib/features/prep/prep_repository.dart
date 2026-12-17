@@ -243,9 +243,22 @@ class PrepRepository {
     final from = dateOnly(weekStart);
     final to = addDays(from, 7);
     final bags = await (db.select(db.freezerBags)..where((b) => b.deleted.equals(false) & b.dishId.isNotNull())).get();
+    // Bags this week's own "Pack & label" ticks made are the week's prep, never stock, whatever date they were packed on
+    // (a session ticked the evening before still makes them): a ticked pack task of the week names dish and cook day.
+    final own = <String>{};
+    for (final sess in await (db.select(db.prepSessions)
+          ..where((t) => t.deleted.equals(false) & t.day.isBiggerOrEqualValue(from) & t.day.isSmallerThanValue(to)))
+        .get()) {
+      for (final e in decodeDone(sess.doneJson).entries) {
+        if (!e.value) continue;
+        final pk = parsePackKey(e.key);
+        if (pk != null) own.add('${pk.dishId}|${dayStamp(pk.cookDay)}');
+      }
+    }
     final avail = <String, int>{};
     for (final b in bags) {
       if (!bagIsActive(b) || b.emergencyBuffer) continue;
+      if (b.cookDay != null && own.contains('${b.dishId}|${dayStamp(b.cookDay!)}')) continue;
       final unclaimed = b.cookDay == null && b.location == 'freezer' && b.status == 'frozen';
       final claimed = b.cookDay != null &&
           (b.location == 'freezer' || b.location == 'fridge') &&
