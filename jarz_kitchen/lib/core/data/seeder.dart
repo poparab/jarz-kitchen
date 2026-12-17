@@ -50,6 +50,7 @@ Future<void> _run(AppDatabase db, SeedLoader load, {required bool onlyMissing}) 
     }
   }
   if (files.isEmpty) return;
+  _catalogStamp = await _readCatalogStamp(load);
 
   await db.transaction(() async {
     await _table(db, db.people, 'people.json', files, onlyMissing, _person);
@@ -61,6 +62,30 @@ Future<void> _run(AppDatabase db, SeedLoader load, {required bool onlyMissing}) 
     await _table(db, db.programs, 'programs.json', files, onlyMissing, _program);
     await _refreshChanged(db, files, hashes, onlyMissing);
   });
+}
+
+/// Server-first catalog (push_catalog.py): the moment the bundled dishes/components were last pushed to the backend,
+/// from `assets/seed/catalog_meta.json`. Null when the file is missing (then the seeder behaves as before).
+/// A dish or component row whose updatedAt is after the stamp changed after the bundled copy was made (on the server
+/// or in the app), so the bundled copy must never overwrite it. Rows the seeder writes carry the stamp as their
+/// updatedAt, so they never look newer than the server's copy of the same push and are never pushed back over it.
+DateTime? _catalogStamp;
+
+Future<DateTime?> _readCatalogStamp(SeedLoader load) async {
+  try {
+    final text = await load('catalog_meta.json');
+    if (text == null || text.trim().isEmpty) return null;
+    final m = jsonDecode(text);
+    return m is Map ? DateTime.tryParse('${m['stamp']}') : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// True when [updatedAt] is after the catalog stamp: the row is newer than the bundled copy and is left alone.
+bool _newerThanBundled(DateTime updatedAt) {
+  final s = _catalogStamp;
+  return s != null && updatedAt.isAfter(s);
 }
 
 /// FNV-1a hash of a seed file's text: tells whether the bundled file changed since last applied.
@@ -216,6 +241,8 @@ Future<void> _refreshChanged(
           final id = m['id'];
           if (id is! String || id.isEmpty) continue;
           try {
+            final curC = await (db.select(db.components)..where((t) => t.id.equals(id))).getSingleOrNull();
+            if (curC != null && _newerThanBundled(curC.updatedAt)) continue;
             await (db.update(db.components)..where((t) => t.id.equals(id))).write(_component(m));
           } catch (e) {
             _failedFiles.add('components.json');
@@ -229,6 +256,7 @@ Future<void> _refreshChanged(
           try {
             final cur = await (db.select(db.dishes)..where((t) => t.id.equals(id))).getSingleOrNull();
             if (cur == null) continue;
+            if (_newerThanBundled(cur.updatedAt)) continue;
             final edited = dishUserEdited(cur.serviceJson);
             if (needCatalogSync && !edited) {
               if (m['status'] == 'drop' && cur.status != 'drop' && cur.status != 'keep') {
@@ -482,6 +510,14 @@ Value<DateTime> _updated(Map<String, dynamic> m) {
   return Value(d ?? DateTime.now());
 }
 
+/// Dishes and components: a seed row without its own updatedAt takes the catalog stamp (see [_catalogStamp]), so a
+/// fresh install or a seed refresh never looks newer than the server's copy of the same push.
+Value<DateTime> _updatedCatalog(Map<String, dynamic> m) {
+  final v = m['updatedAt'];
+  final d = v is String ? DateTime.tryParse(v) : null;
+  return Value(d ?? _catalogStamp ?? DateTime.now());
+}
+
 String _req(Map<String, dynamic> m, String k, [String fallback = '']) => _s(m, k) ?? fallback;
 
 // ---- per-table mapping ---------------------------------------------------
@@ -534,7 +570,7 @@ SubstitutionsCompanion _substitution(Map<String, dynamic> m) => SubstitutionsCom
 
 ComponentsCompanion _component(Map<String, dynamic> m) => ComponentsCompanion(
       id: Value(_req(m, 'id')),
-      updatedAt: _updated(m),
+      updatedAt: _updatedCatalog(m),
       name: Value(_req(m, 'name')),
       nameAr: _sn(m, 'nameAr'),
       role: Value(_req(m, 'role', 'sauce')),
@@ -562,7 +598,7 @@ Value<String> _dishService(Map<String, dynamic> m) {
 
 DishesCompanion _dish(Map<String, dynamic> m) => DishesCompanion(
       id: Value(_req(m, 'id')),
-      updatedAt: _updated(m),
+      updatedAt: _updatedCatalog(m),
       name: Value(_req(m, 'name')),
       nameAr: _sn(m, 'nameAr'),
       mealType: Value(_req(m, 'mealType', 'dinner')),

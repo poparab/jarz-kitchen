@@ -93,3 +93,25 @@ Files: `people.json`, `ingredients.json`, `substitutions.json`, `components.json
 ## Report back (keep it under 300 words)
 Files created, what works, what is stubbed and why, test results, contract change requests, and anything
 the orchestrator must wire up (e.g. a call in main.dart).
+
+## Changing dishes without a release (server-first catalog)
+Dish and component changes reach both phones and the web app through the normal backend sync; **no APK, no deploy**.
+Release only for code.
+
+1. Edit the seed (`jarz_kitchen/assets/seed/dishes.json`, `components.json`, built with `seed_tools/`).
+2. Validate: `python seed_tools/validate_seed.py` (push_catalog runs it too and refuses to push on any error).
+3. Preview: `python seed_tools/push_catalog.py --dry-run` (needs `ssh` to the server; env `HOST`, `KEY` override the defaults).
+4. Push: `python seed_tools/push_catalog.py` (optional `--only ID`, `--status-id ID` to also push a seed status change,
+   `--force-id ID` for a library/manual dish). It writes only changed or new rows, in one transaction, with
+   `updated_at = now()`, and records the time in `assets/seed/catalog_meta.json` plus `seed_tools/push_catalog.log.jsonl`.
+5. Commit the seed files and `catalog_meta.json` (no `[release]` needed). The apps pull on open, on resume and every 10 min.
+
+Safety rules: rows saved in the dish editor (`service.userEdited`) or with status `keep` are skipped and reported; status,
+tweak notes, photo and source of an existing dish are never changed (except `--status-id`); library/manual dishes are
+skipped unless forced; plan, ratings, freezer and every other table are never touched. A row changed on the server
+between read and write aborts the whole push. Never edit the database by hand for catalog data.
+
+App side: the seeder (`lib/core/data/seeder.dart`) reads `catalog_meta.json` (`stamp`). A bundled seed never overwrites a
+dish or component whose `updatedAt` is after the stamp, and seed rows get the stamp as `updatedAt`, so an old bundled
+seed can never overwrite a newer server edit or be pushed back over it. Without the file the old behaviour applies.
+Tests: `test/core/catalog_server_first_test.dart`.
