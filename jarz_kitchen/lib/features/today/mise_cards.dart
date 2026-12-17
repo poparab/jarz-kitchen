@@ -177,7 +177,7 @@ class AtThawCard extends ConsumerWidget {
 /// (raw seafood and chicken that would outlive their thawed shelf life wait for the night before). Shown from the
 /// evening, only when a wave of more than one bag is due (a single bag for tomorrow is the "move it" card's job).
 bool thawWaveDue(ThawWavePlan plan, DateTime today) =>
-    plan.moveNow.length > 1 || plan.moveNow.any((b) => b.cookDay != null && dateOnly(b.cookDay!).difference(dateOnly(today)).inDays > 1);
+    plan.moveNow.length > 1 || plan.moveNow.any((b) => b.cookDay != null && daysBetweenDates(today, b.cookDay!) > 1);
 
 class ThawWaveCard extends ConsumerWidget {
   const ThawWaveCard({super.key});
