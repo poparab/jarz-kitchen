@@ -439,6 +439,9 @@ class PrepRepository {
       final m = done[b.session] ?? const {};
       if (m[b.taskKey] ?? false) return true;
       if (!b.frozen) return false;
+      // The freezer part of a split batch is made by the fridge part's tick; when that sibling has left the list (its
+      // first need is already past) the jar the tick made is the proof it was made.
+      if (jars.any((j) => j.componentId == b.componentId && ids.any((sid) => j.id == 'pb-$sid-${b.key}'))) return true;
       return list.batches.any((o) => !o.frozen && o.componentId == b.componentId && o.session == b.session && (m[o.taskKey] ?? false));
     }
 
