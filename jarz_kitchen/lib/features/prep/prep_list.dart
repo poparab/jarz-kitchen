@@ -1049,6 +1049,7 @@ List<MiseNeed> needsFromPlan({
   required List<PlanEntry> entries,
   required Map<String, Dish> dishes,
   required Map<String, MiseComponent> components,
+  Set<String> stockedDishIds = const {},
 }) {
   final out = <MiseNeed>[];
   final from = DateTime(weekStart.year, weekStart.month, weekStart.day);
@@ -1062,9 +1063,15 @@ List<MiseNeed> needsFromPlan({
     final cookDay = reheat ? addDays(e.day, -1) : e.day;
     final cd = DateTime(cookDay.year, cookDay.month, cookDay.day);
     if (cd.isBefore(from) || !cd.isBefore(to)) continue;
+    // A dinner that is already a commissary bag has its marinade or rub in the bag (and a cooked braise its broth):
+    // nothing of those is made again for it.
+    final stocked = stockedDishIds.contains(d.id);
+    final cookedBraise = stocked && decodeStrings(d.tagsJson).any((t) => t.trim().toLowerCase() == 'braise');
     for (final ref in decodeList(d.componentsJson, DishComponentRef.fromJson)) {
       final c = components[ref.componentId];
       if (c == null) continue;
+      if (stocked && (ref.role == 'marinade' || ref.role == 'rub' || c.role == 'marinade' || c.role == 'rub')) continue;
+      if (cookedBraise && ref.role == 'base') continue;
       final base = ref.qty ?? c.yieldQty ?? 0;
       final q = reheat ? base * reheatShare : base;
       if (q <= 0) continue;

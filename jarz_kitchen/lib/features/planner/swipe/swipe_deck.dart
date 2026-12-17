@@ -103,7 +103,10 @@ class SwipeDeck {
             if (needMatches(d, n) && !lockedIds.contains(d.id)) d
         ]..sort((a, b) {
             final r = (input.recentIds.contains(a.id) ? 1 : 0).compareTo(input.recentIds.contains(b.id) ? 1 : 0);
-            return r != 0 ? r : _score[b.id]!.compareTo(_score[a.id]!);
+            if (r != 0) return r;
+            // unclaimed commissary stock first (the planner scores it +0.8; the deck must not bury it under noise)
+            final st = (stockOf(b.id) > 0 ? 1 : 0).compareTo(stockOf(a.id) > 0 ? 1 : 0);
+            return st != 0 ? st : _score[b.id]!.compareTo(_score[a.id]!);
           }),
     };
     _assemblyCount = {for (final n in _rhythmKinds) n: _ranked[n]!.where(isAssembly).length};
@@ -123,6 +126,9 @@ class SwipeDeck {
     final bs = {for (final d in pool) d.id: bscore(d)};
     _bfRanked = pool..sort((a, b) => bs[b.id]!.compareTo(bs[a.id]!));
   }
+
+  /// Unclaimed frozen commissary bags of [dishId] (shown on its card, ranks it first).
+  int stockOf(String dishId) => input.stockedBags[dishId] ?? 0;
 
   static const _rhythmKinds = [ProteinNeed.chicken, ProteinNeed.red, ProteinNeed.fish, ProteinNeed.shrimp];
   late final Map<ProteinNeed, bool> _relaxed;
@@ -211,8 +217,9 @@ class SwipeDeck {
     }
     if (!relaxed && !asmOnly) {
       // fallback mode: assembly dishes first, the rest after (stable)
-      final asm = out.where(isAssembly).toList();
-      return [...asm, ...out.where((d) => !isAssembly(d))];
+      final stocked = out.where((d) => stockOf(d.id) > 0).toList();
+      final rest = out.where((d) => stockOf(d.id) == 0).toList();
+      return [...stocked, ...rest.where(isAssembly), ...rest.where((d) => !isAssembly(d))];
     }
     return out;
   }

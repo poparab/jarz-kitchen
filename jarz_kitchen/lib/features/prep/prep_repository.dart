@@ -16,6 +16,7 @@ import 'freshness.dart';
 import 'prep_constants.dart';
 import 'prep_list.dart';
 import 'prep_reminders.dart';
+import 'prep_stock.dart' show prepBatchesProvider;
 import 'prep_summary.dart' show overrunOf;
 import 'scheduler.dart';
 import 'session_builder.dart';
@@ -220,7 +221,7 @@ class PrepRepository {
     final stocked = await _stockedDishIds(from);
     final fitted = fitPrepList(
       weekStart: from,
-      needs: needsFromPlan(weekStart: from, entries: entries, dishes: dishes, components: comps),
+      needs: needsFromPlan(weekStart: from, entries: entries, dishes: dishes, components: comps, stockedDishIds: stocked),
       components: comps,
       planned: await plannedForWeek(from),
       stock: stock,
@@ -300,6 +301,30 @@ class PrepRepository {
     cache?[week] = list;
     final namesAr = await ingredientNamesAr(db);
     return [for (final k in kinds) ...nightBeforeSoaks(list, k, morrow, namesAr: namesAr)];
+  }
+
+  /// Components that a session not yet done will make before [cookDay]'s dinner, with the day of that session: the pull list of
+  /// the dinner says "planned for Sat" for them (neutral) instead of "no prepped batch" (red). Only sessions from [now]
+  /// on count (the fitter may have moved the job to a later session); a ticked job is made, not planned.
+  Future<Map<String, DateTime>> scheduledBatchDays(DateTime cookDay, {DateTime? now}) async {
+    final cook = dateOnly(cookDay);
+    final week = prepWeekStart(cook);
+    final t = dateOnly(now ?? DateTime.now());
+    final mi = await midweekIndex();
+    final list = await computePrepList(week);
+    final out = <String, DateTime>{};
+    for (final k in sessionKinds) {
+      final day = sessionDayOf(week, k, mi);
+      if (day.isBefore(t) || day.isAfter(cook)) continue;
+      final row = await sessionFor(day, k);
+      final done = row == null ? const <String, bool>{} : decodeDone(row.doneJson);
+      for (final b in list.forSession(k)) {
+        if (b.atThaw || (done[b.taskKey] ?? false)) continue;
+        final seen = out[b.componentId];
+        if (seen == null || day.isBefore(seen)) out[b.componentId] = day;
+      }
+    }
+    return out;
   }
 
   /// True when the week has at least one planned dish: an unplanned week gets no session (no phantom shop walk).
@@ -421,7 +446,16 @@ class PrepRepository {
     if (fresh && (kind == 'friday' || kind == 'midweek')) {
       final repo = FreezerRepository(db);
       final wave = planThawWave(await repo.all(), day, cookedDishIds: await repo.cookedDishIds());
-      extra = [...extra, ...freshnessTasks(kind: kind, thaw: wave)];
+      final here = merged.forSession(kind).where((b) => !b.atThaw);
+      extra = [
+        ...extra,
+        ...freshnessTasks(
+          kind: kind,
+          thaw: wave,
+          hasVegKit: here.any((b) => b.componentId == greensKitId || b.componentId == cutVegKitId),
+          hasPickle: here.any((b) => b.role == 'pickle'),
+        ),
+      ];
     }
     final result = scheduleWeekSession(
       kind: kind,
@@ -772,6 +806,12 @@ String _keptDoneJson(String old, Set<String> keys) {
 Map<String, bool> decodeDone(String json) => doneFlags(json);
 
 final prepRepoProvider = Provider<PrepRepository>((ref) => PrepRepository(ref.watch(dbProvider)));
+
+/// Component id -> the day of the session that will make it before [cookDay]'s dinner (see [PrepRepository.scheduledBatchDays]).
+final scheduledBatchDaysProvider = FutureProvider.autoDispose.family<Map<String, DateTime>, DateTime>((ref, cookDay) {
+  ref.watch(prepBatchesProvider); // a ticked job makes a jar: re-read
+  return ref.watch(prepRepoProvider).scheduledBatchDays(cookDay, now: ref.watch(todayProvider));
+});
 
 /// dishId -> name, for the per-dish view.
 final dishNamesProvider = StreamProvider<Map<String, String>>((ref) {

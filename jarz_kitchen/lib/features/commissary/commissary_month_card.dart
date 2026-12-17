@@ -17,27 +17,33 @@ String _hm(BuildContext context, int min) {
 class MonthPlanCard extends StatelessWidget {
   final MonthPlan month;
   final SessionBudget budget;
-  const MonthPlanCard({super.key, required this.month, required this.budget});
+  final List<Sitting>? split;
+  final ValueChanged<bool>? onIncludeSeafood;
+  const MonthPlanCard({super.key, required this.month, required this.budget, this.split, this.onIncludeSeafood});
 
   @override
   Widget build(BuildContext context) {
     final ar = context.isArabic;
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
+    final frozenDinners = fmtInt(context, month.quota);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.m),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(context.tr('Month plan · $monthDinnerQuota dinners', 'خطة الشهر · $monthDinnerQuota عشا'), style: tt.titleMedium),
+            Text(
+              month.includeSeafood
+                  ? context.tr('Month plan · $frozenDinners dinners', 'خطة الشهر · $frozenDinners عشا')
+                  : context.tr('Month plan · $frozenDinners frozen dinners', 'خطة الشهر · $frozenDinners عشا متجمد'),
+              style: tt.titleMedium,
+            ),
             const SizedBox(height: AppSpace.xs),
             Text(
               context.tr(
-                '${fmtInt(context, month.stocked)} frozen + ${fmtInt(context, month.planned)} planned of ${fmtInt(context, month.quota)}. '
-                    'Fish and shrimp can stay weekly-fresh from the fish shop; frozen raw seafood thaws the night before only.',
-                '${fmtInt(context, month.stocked)} متجمد + ${fmtInt(context, month.planned)} مخطط من ${fmtInt(context, month.quota)}. '
-                    'السمك والجمبري ممكن يفضلوا طازة كل أسبوع من محل السمك؛ السي فود النيء المتجمد بيتفك ليلة الاستخدام بس.',
+                '${fmtInt(context, month.stocked)} frozen + ${fmtInt(context, month.planned)} planned of $frozenDinners.',
+                '${fmtInt(context, month.stocked)} متجمد + ${fmtInt(context, month.planned)} مخطط من $frozenDinners.',
               ),
               style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
@@ -46,10 +52,11 @@ class MonthPlanCard extends StatelessWidget {
             const SizedBox(height: AppSpace.s),
             for (final r in month.rows)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: Text(r.protein.label(ar))),
+                    Text(r.protein.label(ar), style: tt.bodyMedium),
                     Text(
                       context.tr(
                         '${fmtInt(context, r.stocked)} stocked · ${fmtInt(context, r.planned)} planned · need ${fmtInt(context, r.remaining)} of ${fmtInt(context, r.quota)}'
@@ -57,15 +64,39 @@ class MonthPlanCard extends StatelessWidget {
                         '${fmtInt(context, r.stocked)} موجود · ${fmtInt(context, r.planned)} مخطط · ناقص ${fmtInt(context, r.remaining)} من ${fmtInt(context, r.quota)}'
                             '${r.braises > 0 ? ' · ${fmtInt(context, r.braises)} طاجن' : ''}',
                       ),
-                      style: tt.bodySmall?.copyWith(
-                        color: r.covered ? AppColors.herb : (r.protein.freshWeeklyOk ? cs.onSurfaceVariant : null),
-                      ),
+                      style: tt.bodySmall?.copyWith(color: r.covered ? AppColors.herb : cs.onSurfaceVariant),
                     ),
                   ],
                 ),
               ),
+            if (!month.includeSeafood)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(context.tr('Seafood · weekly fresh', 'سي فود · طازة كل أسبوع'), style: tt.bodyMedium),
+                    Text(
+                      context.tr(
+                        '${fmtInt(context, month.seafoodWeeklyFresh)} dinners a month from the fish shop (fish + shrimp / seafood soup), thawed the night before if frozen',
+                        '${fmtInt(context, month.seafoodWeeklyFresh)} عشا في الشهر من محل السمك (سمك + جمبري / شوربة بحرية)، وبيتفك ليلتها لو متجمد',
+                      ),
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+            if (onIncludeSeafood != null)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                value: month.includeSeafood,
+                onChanged: onIncludeSeafood,
+                title: Text(context.tr('Include seafood in the month session', 'ضمّ السي فود لجلسة الشهر')),
+                subtitle: Text(context.tr('Off = buy fish and shrimp fresh each week from the fish shop', 'مقفول = اشتري السمك والجمبري طازة كل أسبوع من محل السمك')),
+              ),
             const Divider(height: AppSpace.l),
-            SessionBudgetBar(budget: budget),
+            SessionBudgetBar(budget: budget, split: split),
           ],
         ),
       ),
@@ -75,29 +106,30 @@ class MonthPlanCard extends StatelessWidget {
 
 class SessionBudgetBar extends StatelessWidget {
   final SessionBudget budget;
-  const SessionBudgetBar({super.key, required this.budget});
+  final List<Sitting>? split;
+  const SessionBudgetBar({super.key, required this.budget, this.split});
 
   @override
   Widget build(BuildContext context) {
     final ar = context.isArabic;
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final ok = budget.withinTarget;
-    final color = ok ? AppColors.herb : AppColors.saffron;
+    // an honest estimate, never an over-budget warning (try it for real, then adjust)
+    const color = AppColors.herb;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            Icon(ok ? Icons.check_circle_outline_rounded : Icons.warning_amber_rounded, color: color, size: 20),
+            Icon(Icons.timer_outlined, color: color, size: 20),
             const SizedBox(width: AppSpace.s),
             Expanded(
               child: Text(
                 budget.isEmpty
                     ? context.tr('Session budget: pick bags to see your time (target 3–4 h)', 'ميزانية الجلسة: اختار أكياس عشان تشوف الوقت (الهدف 3–4 ساعات)')
                     : context.tr(
-                        'Session ~${_hm(context, budget.wallMin)} of 3–4 h target',
-                        'الجلسة ~${_hm(context, budget.wallMin)} من هدف 3–4 ساعات',
+                        'Session ~${_hm(context, budget.wallMin)} (target 3–4 h, try it for real)',
+                        'الجلسة ~${_hm(context, budget.wallMin)} (الهدف 3–4 ساعات، جرّبها فعلاً)',
                       ),
                 style: tt.titleSmall?.copyWith(color: budget.isEmpty ? null : color),
               ),
@@ -114,10 +146,8 @@ class SessionBudgetBar extends StatelessWidget {
           const SizedBox(height: AppSpace.xs),
           Text(
             context.tr(
-              '${_hm(context, budget.activeMin)} hands-on · ${_hm(context, budget.passiveMin)} passive (braise pots overlap other work)'
-                  '${ok ? '' : ' · over budget: split into two sessions or trim the plan'}',
-              '${_hm(context, budget.activeMin)} شغل يدوي · ${_hm(context, budget.passiveMin)} انتظار (الطواجن بتتطبخ وإنت بتجهز الباقي)'
-                  '${ok ? '' : ' · فوق الميزانية: قسّمها جلستين أو قلّل الخطة'}',
+              '${_hm(context, budget.activeMin)} hands-on${budget.batchSavedMin > 0 ? ' (−${budget.batchSavedMin} min batching each wave)' : ''} · ${_hm(context, budget.passiveMin)} passive (braise pots overlap other work)',
+              '${_hm(context, budget.activeMin)} شغل يدوي${budget.batchSavedMin > 0 ? ' (−${budget.batchSavedMin} د بتجميع كل موجة)' : ''} · ${_hm(context, budget.passiveMin)} انتظار (الطواجن بتتطبخ وإنت بتجهز الباقي)',
             ),
             style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           ),
@@ -127,6 +157,17 @@ class SessionBudgetBar extends StatelessWidget {
                 [for (final (w, m) in budget.order) '${w.label(ar)} (${fmtInt(context, m)}${context.tr(' min', ' د')})'].join('  →  '),
             style: tt.bodySmall,
           ),
+          if (split != null) ...[
+            const SizedBox(height: AppSpace.s),
+            Text(context.tr('Tip: you can split it into two sittings', 'نصيحة: ممكن تقسّمها على جلستين'), style: tt.titleSmall),
+            for (var i = 0; i < split!.length; i++)
+              Text(
+                context.tr('Sitting ${i + 1}: ', 'الجلسة ${i + 1}: ') +
+                    split![i].waves.map((w) => w.label(ar)).join(' + ') +
+                    ' · ~${_hm(context, split![i].budget.wallMin)}',
+                style: tt.bodySmall,
+              ),
+          ],
         ],
       ],
     );

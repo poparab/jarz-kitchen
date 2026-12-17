@@ -3,7 +3,7 @@
 // No Flutter UI, no database queries.
 import 'dart:math' as math;
 
-import '../../core/db/database.dart' show Dish, Component, Ingredient, PantryStock;
+import '../../core/db/database.dart' show Dish, Component, FreezerBag, Ingredient, PantryStock;
 import '../../core/models/models.dart';
 import '../../core/providers.dart' show addDays, dateOnly;
 import '../freezer/freezer_logic.dart' show NewBag, atThawNote, bagLabelText, proteinLabel;
@@ -415,8 +415,11 @@ const _commissaryPrepWhen = {'friday', 'saturday'};
 
 /// Total session timing across several wave plans.
 class SessionBudget {
-  /// Hands-on minutes summed over every wave.
+  /// Hands-on minutes summed over every wave (after [batchSavedMin]).
   final int activeMin;
+
+  /// Minutes saved by working a wave as one batch: one board, one marinade bowl, one cleanup per wave.
+  final int batchSavedMin;
 
   /// Passive minutes summed (braise pots, resting).
   final int passiveMin;
@@ -429,6 +432,7 @@ class SessionBudget {
 
   const SessionBudget({
     required this.activeMin,
+    this.batchSavedMin = 0,
     required this.passiveMin,
     required this.wallMin,
     required this.order,
@@ -447,16 +451,25 @@ const sessionWaveOrder = [
   CommissaryWave.basesAndButters,
 ];
 
+/// Share of hands-on time saved on every dish after the biggest one of a wave (shared setup and cleanup).
+const waveBatchSaving = 0.15;
+
 SessionBudget buildSessionBudget(Iterable<CommissaryPlan> plans) {
+  var saved = 0;
   var active = 0;
   var passive = 0;
   var braiseHands = 0;
   var longestBraisePassive = 0;
   final byWave = <CommissaryWave, int>{};
   for (final p in plans) {
-    active += p.totalActiveMin;
+    final bagItems = [for (final i in p.prepItems) if (!i.braise && !i.isComponent) i.activeMin]..sort();
+    final waveSaved = bagItems.length < 2
+        ? 0
+        : (bagItems.sublist(0, bagItems.length - 1).fold(0, (a, b) => a + b) * waveBatchSaving).floor();
+    saved += waveSaved;
+    active += p.totalActiveMin - waveSaved;
     passive += p.totalPassiveMin;
-    if (p.totalActiveMin > 0) byWave[p.wave] = (byWave[p.wave] ?? 0) + p.totalActiveMin;
+    if (p.totalActiveMin > 0) byWave[p.wave] = (byWave[p.wave] ?? 0) + p.totalActiveMin - waveSaved;
     for (final i in p.prepItems) {
       if (!i.braise) continue;
       braiseHands += i.activeMin;
@@ -466,6 +479,7 @@ SessionBudget buildSessionBudget(Iterable<CommissaryPlan> plans) {
   final wall = math.max(active, braiseHands + longestBraisePassive);
   return SessionBudget(
     activeMin: active,
+    batchSavedMin: saved,
     passiveMin: passive,
     wallMin: wall,
     order: [for (final w in sessionWaveOrder) if (byWave.containsKey(w)) (w, byWave[w]!)],
@@ -528,7 +542,13 @@ class MonthQuotaRow {
 
 class MonthPlan {
   final List<MonthQuotaRow> rows;
-  const MonthPlan(this.rows);
+
+  /// True when fish and shrimp/seafood-soup dinners are part of the frozen month plan.
+  final bool includeSeafood;
+  const MonthPlan(this.rows, {this.includeSeafood = true});
+
+  /// Seafood dinners a month that are bought fresh weekly instead (fish shop; raw seafood thaws night-before anyway).
+  int get seafoodWeeklyFresh => includeSeafood ? 0 : MonthProtein.fish.quota + MonthProtein.shrimp.quota;
 
   int get quota => rows.fold(0, (a, r) => a + r.quota);
   int get stocked => rows.fold(0, (a, r) => a + r.stocked);
@@ -545,6 +565,7 @@ MonthPlan buildMonthPlan({
   required Map<String, Dish> dishes,
   required Map<String, int> stockByDish,
   required Map<String, int> plannedByDish,
+  bool includeSeafood = true,
 }) {
   final stocked = {for (final p in MonthProtein.values) p: 0};
   final planned = {for (final p in MonthProtein.values) p: 0};
@@ -564,8 +585,30 @@ MonthPlan buildMonthPlan({
   add(plannedByDish, planned);
   return MonthPlan([
     for (final p in MonthProtein.values)
-      MonthQuotaRow(protein: p, stocked: stocked[p]!, planned: planned[p]!, braises: braises[p]!),
-  ]);
+      if (includeSeafood || !p.freshWeeklyOk)
+        MonthQuotaRow(protein: p, stocked: stocked[p]!, planned: planned[p]!, braises: braises[p]!),
+  ], includeSeafood: includeSeafood);
+}
+
+/// One sitting of a split session.
+class Sitting {
+  final List<CommissaryWave> waves;
+  final SessionBudget budget;
+  const Sitting(this.waves, this.budget);
+}
+
+/// When one session runs past about 4 h, offers (as an optional tip, not a warning) two sittings: braises + red meat first, then seafood,
+/// chicken and bases & butters. Null when the session fits or one sitting would be empty.
+List<Sitting>? proposeSessionSplit(Iterable<CommissaryPlan> plans) {
+  final all = plans.toList();
+  if (buildSessionBudget(all).withinTarget) return null;
+  const first = {CommissaryWave.braise, CommissaryWave.redMeat};
+  final a = [for (final p in all) if (first.contains(p.wave)) p];
+  final b = [for (final p in all) if (!first.contains(p.wave)) p];
+  if (a.every((p) => p.totalActiveMin == 0) || b.every((p) => p.totalActiveMin == 0)) return null;
+  List<CommissaryWave> wavesOf(List<CommissaryPlan> l) =>
+      [for (final w in sessionWaveOrder) if (l.any((p) => p.wave == w && p.totalActiveMin > 0)) w];
+  return [Sitting(wavesOf(a), buildSessionBudget(a)), Sitting(wavesOf(b), buildSessionBudget(b))];
 }
 
 const _assemblyBagRoles = {'marinade', 'rub', 'base', 'protein'};
@@ -925,4 +968,30 @@ String formatCommissaryShopText(CommissaryPlan plan, {bool arabic = false}) {
   }
 
   return b.toString().trimRight();
+}
+
+/// ONE definition of "dinners stocked": frozen raw or braise dinner bags (a bag that belongs to a dish).
+/// Bases, butters and sauce batches are jars, never dinners.
+bool isDinnerBag(FreezerBag b) => !b.deleted && b.status == 'frozen' && b.location == 'freezer' && b.dishId != null;
+
+/// How the Fridge & freezer total splits, so the hub and the freezer screen reconcile.
+class StockTotals {
+  final int dinnerBags; // frozen dinners (= "dinners stocked")
+  final int otherBags; // thawing in the fridge, or a frozen bag with no dish
+  final int jars; // bases, butters and sauces (prep batches)
+  const StockTotals(this.dinnerBags, this.otherBags, this.jars);
+  int get total => dinnerBags + otherBags + jars;
+}
+
+StockTotals stockTotals(Iterable<FreezerBag> bags, int jars) {
+  var dinners = 0, other = 0;
+  for (final b in bags) {
+    if (b.deleted || (b.status != 'frozen' && b.status != 'thawing')) continue;
+    if (isDinnerBag(b)) {
+      dinners++;
+    } else {
+      other++;
+    }
+  }
+  return StockTotals(dinners, other, jars);
 }

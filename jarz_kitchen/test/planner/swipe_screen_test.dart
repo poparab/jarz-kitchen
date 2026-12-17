@@ -50,6 +50,14 @@ void main() {
     }
   }
 
+  testWidgets('a dish with unclaimed freezer stock is the first card and shows the In freezer marker', (tester) async {
+    await db.into(db.freezerBags).insert(FreezerBagsCompanion.insert(id: 'fb-1', label: 'chk3 bag', packedOn: DateTime(2026, 12, 1), dishId: const Value('chk3')));
+    final c = await pump(tester);
+    final deck = c.read(swipeControllerProvider).deck!;
+    expect(deck.currentDinner!.id, 'chk3');
+    expect(find.text('In freezer · 1 bag'), findsOneWidget);
+  });
+
   testWidgets('the three buttons and undo drive the deck', (tester) async {
     final c = await pump(tester);
     final deck = c.read(swipeControllerProvider).deck!;

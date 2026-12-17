@@ -308,4 +308,25 @@ void main() {
     d.autoFill();
     expect(d.assignWeek().dinners.length, 7);
   });
+
+  test('stocked dishes come first in their queue, whatever the noise', () {
+    for (final seed in [1, 2, 3, 4, 5]) {
+      final pool = dinnerPool();
+      final d = SwipeDeck(
+        DraftInput(
+          friday: fri,
+          dinners: pool,
+          breakfasts: breakfastPool(),
+          triedBreakfastIds: const {'b0'},
+          newBreakfastBudget: 1,
+          stockedBags: const {'c2': 2},
+        ),
+        triedDishIds: {for (final x in pool) x.id},
+        seed: seed,
+      );
+      expect(d.queueFor(ProteinNeed.chicken).first.id, 'c2', reason: 'seed $seed');
+      expect(d.stockOf('c2'), 2);
+      expect(d.stockOf('c0'), 0);
+    }
+  });
 }

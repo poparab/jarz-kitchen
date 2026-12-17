@@ -25,6 +25,7 @@ import '../cook/cook_repository.dart' show needQtyByComponent;
 import '../cook/from_fridge.dart';
 import '../cook/service_widgets.dart';
 import '../planner/rules/breakfast_rules.dart' show isHimOnly;
+import '../prep/prep_repository.dart' show scheduledBatchDaysProvider;
 import '../prep/prep_stock.dart' show prepBatchesProvider, stockForPull, stockLeftFor;
 import '../track/track_repository.dart' show dayKey, settingProvider;
 import '../track/track_widgets.dart' show dishTitle;
@@ -85,6 +86,7 @@ class DinnerServiceSection extends ConsumerWidget {
     final fire = fireWithStock(card, (id) => stockForPull(stock, id, day, needQty: needQty[id]) != null);
 
     Future<void> toggle(int i, bool on) => setPullTick(ref.read(dbProvider), key, i, on);
+    final scheduled = ref.watch(scheduledBatchDaysProvider(day)).value ?? const <String, DateTime>{};
     final components = {for (final c in ref.watch(componentsProvider).value ?? const <Component>[]) c.id: MiseComponent.fromRow(c)};
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -108,9 +110,9 @@ class DinnerServiceSection extends ConsumerWidget {
           Builder(builder: (context) {
             final item = card.pull[i];
             final id = item.componentId;
-            final need = pullNeedFor(item: item, dish: dish, components: components, cookDay: day, plannedOnCookDay: true);
+            final need = pullNeedFor(item: item, dish: dish, components: components, cookDay: day, plannedOnCookDay: true, scheduledOn: id == null ? null : scheduled[id]);
             if (need == PullNeed.inBag) return const SizedBox.shrink(); // the marinade is on the protein already (R3-U9)
-            final line = pullStockLine(context, item, id == null ? null : stockForPull(stock, id, day, needQty: needQty[id]), need: need, needQty: id == null ? null : needQty[id], totalLeft: id == null ? null : stockLeftFor(stock, id, day));
+            final line = pullStockLine(context, item, id == null ? null : stockForPull(stock, id, day, needQty: needQty[id]), need: need, needQty: id == null ? null : needQty[id], totalLeft: id == null ? null : stockLeftFor(stock, id, day), plannedOn: id == null ? null : scheduled[id]);
             return PullTile(
               text: serviceText(context, item.text, item.textAr),
               done: ticks.contains(i),

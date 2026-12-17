@@ -13,6 +13,7 @@ import '../shop/shopping_generator.dart' show expandDishLines;
 import 'cook_dedupe.dart';
 import '../../core/models/models.dart';
 import '../freezer/freezer_repository.dart';
+import '../prep/prep_repository.dart' show PrepRepository;
 import '../prep/prep_stock.dart';
 import '../prep/dish_status_service.dart';
 import '../track/track_repository.dart' show ratingId;
@@ -59,12 +60,15 @@ class CookDish {
   /// pull item index -> what stock it expects (W3-01); missing = fromPrep.
   final Map<int, PullNeed> needs;
 
+  /// componentId -> the day of the prep session that will make it before this dinner (not made yet).
+  final Map<String, DateTime> scheduled;
+
   /// componentId -> grams (or ml, pc) of it this dinner takes, so "in stock" can say "only N left, need M".
   final Map<String, double> needQty;
 
   /// componentId -> everything left of it across all its good jars (R8-U6).
   final Map<String, double> totalLeft;
-  const CookDish(this.dish, this.lines, {this.totalLeft = const {}, List<IngredientLine>? stepLines, this.card = const ServiceCard(), this.finishes = const [], this.batches = const {}, this.atThaw, this.atThawAr, this.needs = const {}, this.needQty = const {}}) : stepLines = stepLines ?? lines;
+  const CookDish(this.dish, this.lines, {this.totalLeft = const {}, List<IngredientLine>? stepLines, this.card = const ServiceCard(), this.finishes = const [], this.batches = const {}, this.atThaw, this.atThawAr, this.needs = const {}, this.scheduled = const {}, this.needQty = const {}}) : stepLines = stepLines ?? lines;
 
   PullNeed needOf(int pullIndex) => needs[pullIndex] ?? PullNeed.fromPrep;
 
@@ -152,15 +156,17 @@ class CookRepository {
           ..where((t) => t.deleted.equals(false) & t.dishId.equals(dishId) & t.day.equals(cookDay)))
         .get();
     final mise = {for (final c in comps) c.id: MiseComponent.fromRow(c)};
+    final scheduled = planned.isEmpty ? const <String, DateTime>{} : await PrepRepository(db).scheduledBatchDays(cookDay, now: cookDay);
     final needs = {
       for (var i = 0; i < card.pull.length; i++)
-        i: pullNeedFor(item: card.pull[i], dish: dish, components: mise, cookDay: cookDay, plannedOnCookDay: planned.isNotEmpty),
+        i: pullNeedFor(
+            item: card.pull[i], dish: dish, components: mise, cookDay: cookDay, plannedOnCookDay: planned.isNotEmpty, scheduledOn: scheduled[card.pull[i].componentId]),
     };
     final thawItems = await atThawItemsForDish(db, dish, cookDay, components: mise);
     return CookDish(dish, mergeIngredientLines(raw), totalLeft: totalLeft, stepLines: [...raw, ...finishStepLines], card: card, finishes: finishes, batches: batches,
         // R7-U4: a dinner that was already cooked took its share of the jars: "only 4 g left, need 25 g" is not a shortage
         needQty: planned.any((e) => e.status == 'cooked') ? const {} : needQtyByComponent(dish),
-        atThaw: atThawItemsNote(thawItems), atThawAr: atThawItemsNote(thawItems, arabic: true), needs: needs);
+        atThaw: atThawItemsNote(thawItems), atThawAr: atThawItemsNote(thawItems, arabic: true), needs: needs, scheduled: scheduled);
   }
 
   /// R8-U1: today's dinner of this dish was marked skipped or eaten out (and none is planned): finishing it asks first.

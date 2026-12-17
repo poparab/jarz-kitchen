@@ -613,13 +613,15 @@ class _Summary extends StatelessWidget {
     switch (kind) {
       case 'friday':
         if (mise.freshness) {
-          final end = fridayStartHour * 60 + fridayStartMinute + window;
-          final endText = '${(end ~/ 60 % 24).toString().padLeft(2, '0')}:${(end % 60).toString().padLeft(2, '0')}';
-          return context.tr('Freshness session: $fridayStartText-$endText, $window min (the week runs on freezer stock)',
-              'جلسة الطزاجة: $fridayStartText-$endText، $window دقيقة (الأسبوع على مخزون الفريزر)');
+          return context.tr('freshness week: the dinners are in the freezer, take the time you need (a guide: up to $window min)',
+              'أسبوع طزاجة: العشا في الفريزر، خد وقتك (تقدير: لحد $window دقيقة)');
         }
         return context.tr('$fridayStartText-$fridayEndText, $fridayWindowHoursText h', '$fridayStartText-$fridayEndText، $fridayWindowHoursText ساعة');
       case 'midweek':
+        if (mise.freshness) {
+          return context.tr('freshness week: no hard cap (a guide: about $window min hands-on for both of you)',
+              'أسبوع طزاجة: مفيش حد صارم (تقدير: حوالي $window دقيقة شغل للاتنين)');
+        }
         return context.tr('hands-on cap $window min for both of you', 'حد الشغل $window دقيقة للاتنين');
       default:
         return context.tr('$saturdayWindowMin min', '$saturdayWindowMin دقيقة');
@@ -658,7 +660,7 @@ class _Summary extends StatelessWidget {
             const SizedBox(width: AppSpace.s),
             Expanded(
               child: Text(
-                '${headline(context)}  (${context.tr('window', 'الوقت المتاح')} ${_windowLabel(context)})',
+                '${headline(context)}  (${mise.freshness && kind != 'saturday' ? context.tr('estimate', 'تقدير') : context.tr('window', 'الوقت المتاح')} ${_windowLabel(context)})',
                 style: theme.textTheme.titleMedium,
               ),
             ),

@@ -11,7 +11,7 @@ import 'dart:math' as math;
 import '../../core/providers.dart' show dateOnly;
 import '../../core/models/models.dart' show PrepTask;
 import 'prep_constants.dart' show midweekFreshnessCapMin, midweekHandsCapMin;
-import 'freshness.dart' show isFreshnessWeek;
+import 'freshness.dart' show greensKitId, isFreshnessWeek;
 import 'prep_repository.dart' show sessionDayOf;
 import 'prep_list.dart';
 import 'prep_summary.dart' show overrunOf, summarizeSession;
@@ -41,6 +41,10 @@ ScheduleResult scheduleWeekSession({
   ].where((t) => onlyKeys == null || onlyKeys.contains(t.key)).toList();
   final dinners = planned.where((p) => p.isDinner);
   final allStocked = dinners.isNotEmpty && dinners.every((d) => stockedDishIds.contains(d.dishId));
+  // A freshness week washes the greens through the greens kit: no second "Wash & spin greens" next to it.
+  if (allStocked && list.forSession(kind).any((b) => b.componentId == greensKitId && !b.atThaw)) {
+    tasks.removeWhere((t) => t.key == 'session:greens');
+  }
   return scheduleBest(tasks, config: SchedulerConfig(burners: burners, shopWalkMin: kind == 'friday' && tasks.isNotEmpty && !allStocked ? 30 : 0));
 }
 

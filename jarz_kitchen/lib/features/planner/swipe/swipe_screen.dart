@@ -223,6 +223,7 @@ class _Cards extends ConsumerWidget {
         key: ValueKey('${phase.name}-${card.id}'),
         dish: card,
         isNew: dinnerPhase ? deck.isNewDinner(card) : deck.isNewBreakfast(card),
+        stock: dinnerPhase ? deck.stockOf(card.id) : 0,
         onSwiped: (d) {
           switch (d) {
             case SwipeDir.yes:
@@ -400,8 +401,9 @@ class _DonePanel extends ConsumerWidget {
 class _CardStack extends StatefulWidget {
   final Dish dish;
   final bool isNew;
+  final int stock;
   final void Function(SwipeDir) onSwiped;
-  const _CardStack({super.key, required this.dish, required this.isNew, required this.onSwiped});
+  const _CardStack({super.key, required this.dish, required this.isNew, this.stock = 0, required this.onSwiped});
 
   @override
   State<_CardStack> createState() => _CardStackState();
@@ -488,7 +490,7 @@ class _CardStackState extends State<_CardStack> with SingleTickerProviderStateMi
                           setState(() => _drag = Offset.zero);
                         }
                       },
-                child: _DishCardFace(dish: widget.dish, isNew: widget.isNew),
+                child: _DishCardFace(dish: widget.dish, isNew: widget.isNew, stock: widget.stock),
               ),
             ),
           ),
@@ -572,7 +574,8 @@ class _BigButton extends StatelessWidget {
 class _DishCardFace extends StatelessWidget {
   final Dish dish;
   final bool isNew;
-  const _DishCardFace({required this.dish, required this.isNew});
+  final int stock;
+  const _DishCardFace({required this.dish, required this.isNew, this.stock = 0});
 
   @override
   Widget build(BuildContext context) {
@@ -598,6 +601,24 @@ class _DishCardFace extends StatelessWidget {
             height: photoH,
             child: Stack(fit: StackFit.expand, children: [
               DishPhoto(dishId: dish.id, proteinType: dish.proteinType, aspectRatio: c.maxWidth / photoH, radius: 0),
+              if (stock > 0)
+                PositionedDirectional(
+                  top: 10,
+                  end: 10,
+                  child: Container(
+                    key: const ValueKey('in-freezer-marker'),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(color: AppColors.herb, borderRadius: BorderRadius.circular(12)),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.ac_unit_rounded, size: 14, color: Colors.white),
+                      const SizedBox(width: 4),
+                      Text(
+                        context.tr(stock == 1 ? 'In freezer · 1 bag' : 'In freezer · $stock bags', stock == 1 ? 'في الفريزر · كيس' : 'في الفريزر · $stock أكياس'),
+                        style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white),
+                      ),
+                    ]),
+                  ),
+                ),
               if (isNew)
                 PositionedDirectional(
                   top: 10,

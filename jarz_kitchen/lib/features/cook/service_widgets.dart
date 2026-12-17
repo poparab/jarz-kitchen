@@ -48,7 +48,7 @@ IconData serviceApplianceIcon(String? a) => switch (a) {
     };
 
 /// Why a pull item may have no prepped batch (W3-01): only [fromPrep] is a real shortage.
-enum PullNeed { fromPrep, atThaw, makeFresh, madeTonight, notPlanned, inBag }
+enum PullNeed { fromPrep, atThaw, makeFresh, madeTonight, plannedLater, notPlanned, inBag }
 
 /// Decides what a pull line expects from stock.
 /// - [PullNeed.notPlanned]: the dish is not on the plan for [cookDay] (opened from the Library), so
@@ -56,6 +56,7 @@ enum PullNeed { fromPrep, atThaw, makeFresh, madeTonight, notPlanned, inBag }
 /// - [PullNeed.inBag]: the marinade is already on the protein in its bag (frozen or fridged with it): no jar to pull.
 /// - [PullNeed.atThaw]: the item is a marinade mixed on the cook day (at-thaw rule).
 /// - [PullNeed.makeFresh]: one of the dish's own steps makes the component on the cook day.
+/// - [PullNeed.plannedLater]: not made yet, but a prep session that is not done yet makes it before this dinner ([scheduledOn]).
 /// - otherwise [PullNeed.fromPrep]: it should be a prepped batch in the fridge.
 PullNeed pullNeedFor({
   required PullItem item,
@@ -63,6 +64,7 @@ PullNeed pullNeedFor({
   required Map<String, MiseComponent> components,
   required DateTime cookDay,
   required bool plannedOnCookDay,
+  DateTime? scheduledOn,
 }) {
   final id = item.componentId;
   if (id == null) return PullNeed.fromPrep;
@@ -77,6 +79,8 @@ PullNeed pullNeedFor({
   if (makes) return PullNeed.makeFresh;
   // A Friday dinner's sauces are made in that evening's prep, before it is cooked: not missing, not yet made.
   if (dateOnly(cookDay).weekday == DateTime.friday) return PullNeed.madeTonight;
+  // A session that is not done yet makes it before this dinner: planned, not missing.
+  if (scheduledOn != null) return PullNeed.plannedLater;
   return PullNeed.fromPrep;
 }
 
@@ -95,7 +99,7 @@ String timerLabelText(BuildContext c, {String? label, String? labelAr, required 
 /// Second line of a pull item: the prepped batch it comes from (made, use-by, left), or what is
 /// expected when none is in stock. Null for lines that are not a component, and for dishes not planned
 /// today. Only [PullNeed.fromPrep] can be `missing` (red). Shared by Today and Cook mode.
-({String text, bool missing})? pullStockLine(BuildContext c, PullItem item, PrepBatch? batch, {PullNeed need = PullNeed.fromPrep, double? needQty, double? totalLeft}) {
+({String text, bool missing})? pullStockLine(BuildContext c, PullItem item, PrepBatch? batch, {PullNeed need = PullNeed.fromPrep, double? needQty, double? totalLeft, DateTime? plannedOn}) {
   if (item.componentId == null) return null;
   if (batch == null) {
     return switch (need) {
@@ -103,6 +107,12 @@ String timerLabelText(BuildContext c, {String? label, String? labelAr, required 
       PullNeed.atThaw => (text: c.tr('Mixed when the protein thaws', 'بتتخلط وقت فك البروتين'), missing: false),
       PullNeed.makeFresh => (text: c.tr('Made fresh while cooking', 'بتتعمل طازة وانت بتطبخ'), missing: false),
       PullNeed.madeTonight => (text: c.tr('Made in tonight\'s prep (tick it in Prep when it is made)', 'بتتعمل في تحضير الليلة (علّمها في التحضير لما تخلص)'), missing: false),
+      PullNeed.plannedLater => (
+          text: plannedOn == null
+              ? c.tr('Planned in a prep session before this dinner', 'متخطط في جلسة تحضير قبل العشا ده')
+              : c.tr('Planned: made in Prep on ${fmtDate(c, 'EEE d MMM', plannedOn)} (not made yet)', 'متخطط: بيتعمل في التحضير ${fmtDate(c, 'EEE d MMM', plannedOn)} (لسه ما اتعملش)'),
+          missing: false
+        ),
       PullNeed.notPlanned || PullNeed.inBag => null,
     };
   }

@@ -115,6 +115,8 @@ int overrunOf(String kind, ScheduleResult r, {int? capMin, bool freshness = fals
 
 /// Minutes a session runs over its window (Friday, Saturday: clock; mid-week: hands-on cap).
 int overrunMinOf(String kind, PrepSummary s, {int? capMin, bool freshness = false}) {
+  // A freshness week (every dinner is a bag) has no hard window: 90 / 60 min is a guide, the screen shows an estimate.
+  if (freshness && (kind == 'friday' || kind == 'midweek')) return 0;
   final window = kind == 'midweek' && capMin != null ? capMin : sessionWindowMin(kind, freshness: freshness);
   // Friday: the clock window. Mid-week: hands-on minutes. Saturday (R8-U6): until the last person is free, so a braise
   // that cooks by itself does not count as prep time.

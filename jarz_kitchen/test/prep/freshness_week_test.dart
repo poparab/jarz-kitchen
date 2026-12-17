@@ -122,12 +122,16 @@ void main() {
 
     test('windows: Friday 90 min and mid-week 60 min when fresh, the old ones otherwise', () {
       expect(sessionWindowMin('friday'), fridayWindowMin);
-      expect(sessionWindowMin('friday', freshness: true), fridayFreshnessWindowMin);
+      expect(sessionWindowMin('friday', freshness: true), 240);
       expect(sessionWindowMin('midweek', freshness: true), 60);
       expect(sessionWindowMin('midweek'), midweekHandsCapMin);
       const s = PrepSummary(taskCount: 3, handsMin: 70, makespanMin: 100);
       expect(overrunMinOf('friday', s), 0);
-      expect(overrunMinOf('friday', s, freshness: true), 10);
+      // a freshness week has no hard window: never an "over the window" warning, even far past the guide
+      const big = PrepSummary(taskCount: 9, handsMin: 400, makespanMin: 400);
+      expect(overrunMinOf('friday', big), greaterThan(0));
+      expect(overrunMinOf('friday', big, freshness: true), 0);
+      expect(overrunMinOf('midweek', big, freshness: true), 0);
     });
 
     test('the thaw wave task lists the bags and what waits for the night before', () {

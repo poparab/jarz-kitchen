@@ -23,7 +23,6 @@ import 'package:jarz_kitchen/features/cook/cook_repository.dart';
 import 'package:jarz_kitchen/features/freezer/freezer_logic.dart';
 import 'package:jarz_kitchen/features/freezer/freezer_repository.dart';
 import 'package:jarz_kitchen/features/planner/swipe/swipe_state.dart';
-import 'package:jarz_kitchen/features/prep/prep_list.dart';
 import 'package:jarz_kitchen/features/prep/prep_repository.dart';
 import 'package:jarz_kitchen/features/prep/prep_summary.dart';
 import 'package:jarz_kitchen/features/track/track_repository.dart';
@@ -125,13 +124,6 @@ Future<void> packMonth(Walk k, {Map<String, int> already = const {}}) => k.act((
     });
 
 // ------------------------------------------------------------------------------------------ helpers
-/// The Commissary screen's dish card needs about 440 logical pixels (its stepper + "Pack 1 bag to freezer" row overflows at
-/// 390): that screen is captured on a wider phone. See the bug list in the guide report.
-Future<void> wide(Walk k, bool on) async {
-  k.t.view.physicalSize = Size(on ? 440 * phoneDpr : phoneLogical.width * phoneDpr, 880 * phoneDpr);
-  await k.settle();
-}
-
 /// Taps "Pack 1 bag to freezer" on the dish card whose title contains [name].
 Future<void> packOnCard(Walk k, String name) async {
   final card = find.ancestor(of: find.textContaining(name), matching: find.byType(Card)).first;
@@ -155,7 +147,6 @@ Future<void> sceneMonthly(Walk k) async {
   await k.go('/kitchen');
   await k.step('t01-hub-nudge', () async {}, expect: ['0 dinners stocked', 'Run the monthly commissary']);
   await saveSelections(k);
-  await wide(k, true);
   await k.go('/commissary');
   await k.step('t02-commissary-month-card', () async {}, expect: ['Month plan', 'Session ~']);
   await k.step('t03-commissary-braises', () async {
@@ -186,7 +177,6 @@ Future<void> sceneMonthly(Walk k) async {
   await setLang(k, 'ar');
   await k.step('t07b-ar-commissary', () async {}, needsArabic: true);
   await setLang(k, 'en');
-  await wide(k, false);
   await k.go('/freezer');
   await k.step('t08-freezer-after-month', () async {});
 }

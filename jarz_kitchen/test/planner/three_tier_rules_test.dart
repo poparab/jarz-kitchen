@@ -69,7 +69,7 @@ void main() {
     expect(fridayWindowMin, 210);
     expect(saturdayWindowMin, 60);
     expect(midweekHandsCapMin, 45);
-    expect(fridayFreshnessWindowMin, 90);
+    expect(fridayFreshnessWindowMin, 240); // he gives Friday up to 4 h: a guide, not a cap
     expect(weeknightPreferredActiveMin, 15);
     expect(weeknightMaxActiveMin, 30);
   });

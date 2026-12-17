@@ -8,7 +8,7 @@ import '../../core/clock.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
-import '../commissary/commissary_repository.dart' show commissaryStockCountProvider;
+import '../commissary/commissary_repository.dart' show dinnersStockedProvider;
 
 final _dishCountProvider = StreamProvider<int>((ref) {
   final db = ref.watch(dbProvider);
@@ -53,7 +53,7 @@ final _tiles = <_Tile>[
   _Tile('Library', Icons.menu_book_rounded, '/library', AppColors.ember, (r) => r.watch(_dishCountProvider)),
   _Tile('Shopping list', Icons.shopping_basket_rounded, '/shop', AppColors.herb, (r) => r.watch(_openShoppingProvider)),
   const _Tile('Prep session', Icons.timer_rounded, '/prep', AppColors.charcoal),
-  _Tile('Commissary', Icons.inventory_2_rounded, '/commissary', AppColors.saffron, (r) => r.watch(commissaryStockCountProvider)),
+  _Tile('Commissary', Icons.inventory_2_rounded, '/commissary', AppColors.saffron, (r) => r.watch(dinnersStockedProvider)),
   const _Tile('Prep fridge', Icons.soup_kitchen_rounded, '/prep-fridge', AppColors.herb),
   const _Tile('Prep & storage guide', Icons.eco_rounded, '/prep-guide', AppColors.herb),
   _Tile('Fridge & freezer', Icons.ac_unit_rounded, '/freezer', AppColors.him, (r) => r.watch(_inventoryCountProvider)),

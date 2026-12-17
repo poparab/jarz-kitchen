@@ -638,4 +638,57 @@ void main() {
       expect(componentMatchesWave(coins, CommissaryWave.basesAndButters), isTrue);
     });
   });
+
+  group('seafood toggle, split tip, stock totals', () {
+    test('month plan without seafood drops the fish/shrimp rows and shows 8 weekly-fresh dinners', () {
+      final m = buildMonthPlan(dishes: const {}, stockByDish: const {}, plannedByDish: const {}, includeSeafood: false);
+      expect(m.rows.map((r) => r.protein), [MonthProtein.chicken, MonthProtein.redMeat]);
+      expect(m.quota, 20);
+      expect(m.seafoodWeeklyFresh, 8);
+      final all = buildMonthPlan(dishes: const {}, stockByDish: const {}, plannedByDish: const {});
+      expect(all.quota, 28);
+      expect(all.seafoodWeeklyFresh, 0);
+    });
+
+    CommissaryPlan plan(CommissaryWave w, int active) => CommissaryPlan(
+          wave: w, needs: const [], prepItems: const [], atThawChecklist: const [],
+          totalBags: 0, totalComponentBatches: 0, totalActiveMin: active, totalPassiveMin: 0);
+
+    test('split tip only past 4 h, braises + red meat first', () {
+      expect(proposeSessionSplit([plan(CommissaryWave.chicken, 100), plan(CommissaryWave.redMeat, 100)]), isNull);
+      final s = proposeSessionSplit([
+        plan(CommissaryWave.braise, 60),
+        plan(CommissaryWave.redMeat, 60),
+        plan(CommissaryWave.seafood, 40),
+        plan(CommissaryWave.chicken, 70),
+        plan(CommissaryWave.basesAndButters, 50),
+      ])!;
+      expect(s[0].waves, [CommissaryWave.braise, CommissaryWave.redMeat]);
+      expect(s[1].waves, [CommissaryWave.chicken, CommissaryWave.seafood, CommissaryWave.basesAndButters]);
+      expect(s[0].budget.wallMin, 120);
+      expect(s[1].budget.wallMin, 160);
+    });
+
+    test('one definition of dinners stocked: frozen dish bags only; jars are separate', () {
+      FreezerBag bag(String id, {String? dish, String status = 'frozen', String loc = 'freezer'}) => FreezerBag(
+            id: id, updatedAt: DateTime(2026), deleted: false, dishId: dish, label: id, packedOn: DateTime(2026),
+            location: loc, status: status, emergencyBuffer: false);
+      final t = stockTotals([bag('a', dish: 'd'), bag('b', dish: 'd'), bag('c', dish: 'd', status: 'thawing', loc: 'fridge'), bag('e'), bag('u', dish: 'd', status: 'used')], 3);
+      expect(t.dinnerBags, 2);
+      expect(t.otherBags, 2);
+      expect(t.jars, 3);
+      expect(t.total, 7);
+    });
+
+    test('batching a wave saves hands-on time (shared setup), braises excluded', () {
+      CommissaryPrepItem item(int a, {bool braise = false}) =>
+          CommissaryPrepItem(id: 'i$a', isComponent: false, name: 'x', count: 1, storageLocation: 'freezer', shelfDays: 90, activeMin: a, passiveMin: 0, braise: braise);
+      final p = CommissaryPlan(
+          wave: CommissaryWave.chicken, needs: const [], prepItems: [item(40), item(20), item(20)], atThawChecklist: const [],
+          totalBags: 3, totalComponentBatches: 0, totalActiveMin: 80, totalPassiveMin: 0);
+      final b = buildSessionBudget([p]);
+      expect(b.batchSavedMin, 6); // 15% of 40
+      expect(b.activeMin, 74);
+    });
+  });
 }

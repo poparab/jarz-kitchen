@@ -14,10 +14,35 @@ import '../../core/widgets/tap_guard.dart';
 import '../prep/prep_constants.dart';
 import '../prep/prep_stock.dart' show prepBatchesProvider, jarName, componentNamesProvider;
 import '../track/track_repository.dart' show dishesByIdProvider;
+import '../commissary/commissary_logic.dart' show StockTotals, stockTotals;
 import 'freezer_logic.dart';
 import 'freezer_repository.dart';
 import 'label_widgets.dart';
 import 'thaw_move.dart';
+
+/// Reconciles the hub's count: "23 dinner bags · 3 bases & butters = 26 items".
+class _TotalsLine extends StatelessWidget {
+  const _TotalsLine({required this.totals});
+  final StockTotals totals;
+
+  @override
+  Widget build(BuildContext context) {
+    if (totals.total == 0) return const SizedBox.shrink();
+    final parts = <String>[
+      context.tr('${totals.dinnerBags} dinner bags', '${totals.dinnerBags} كيس عشا'),
+      if (totals.otherBags > 0) context.tr('${totals.otherBags} thawing / other', '${totals.otherBags} بيفك / غيره'),
+      if (totals.jars > 0) context.tr('${totals.jars} bases & butters', '${totals.jars} أساسيات وزبدة'),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(
+        '${parts.join(' · ')} = ${context.tr('${totals.total} items', '${totals.total} عنصر')}',
+        key: const ValueKey('freezer-totals'),
+        style: Theme.of(context).textTheme.bodyMedium,
+      ),
+    );
+  }
+}
 
 class FreezerScreen extends ConsumerWidget {
   const FreezerScreen({super.key});
@@ -90,6 +115,7 @@ class FreezerScreen extends ConsumerWidget {
                           'علّم ${bufferTarget - buffer} عشاء مجمّد كمان كاحتياطي (كباب زيادة، فراخ متبلة).')),
                 ),
               ),
+              _TotalsLine(totals: stockTotals(bags, jars.length)),
               if (wave.moveNow.isNotEmpty) _ThawWaveCard(wave: wave, repo: repo, today: today, after: after),
               if (bags.isEmpty && jars.isEmpty)
                 Card(

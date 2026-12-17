@@ -20,8 +20,9 @@ const saturdayWindowMin = 60;
 /// Mid-week (second freshness session) hands-on cap when the week runs on commissary stock.
 const midweekFreshnessCapMin = 60;
 
-/// Light Friday freshness prep window (greens, quick fresh marinades, sauces when proteins are stocked).
-const fridayFreshnessWindowMin = 90;
+/// Friday freshness guide when every dinner is a stocked bag (greens, kits, sauces, pickles, thaw wave): he is ready to give
+/// Friday up to 4 hours. A soft guide, never a hard cap: freshness weeks show an estimate and no "over the window" warning.
+const fridayFreshnessWindowMin = 240;
 
 /// Weeknight active-time rules: <=15m preferred (info nudge above), <=30m max (warn above).
 /// Passive oven, air-fryer, or pressure-cooker time is unlimited.

@@ -41022,17 +41022,17 @@
   "nameAr": "ضلوع بقر مطهوة على نار هادية بصوص الطماطم والثوم",
   "mealType": "dinner",
   "proteinType": "beef",
-  "tradition": "Italian",
+  "tradition": "Mediterranean",
   "heat": 2,
   "difficulty": "easy",
-  "activeMin": 12,
+  "activeMin": 5,
   "totalMin": 16,
   "status": "active",
   "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Dutch oven or slow cooker + skillet",
-  "summary": "Monthly slow-braise dinner: fall-apart trimmed beef short ribs in a rich roasted tomato, garlic and rosemary jus. Reheats in 15 min on a busy night with greens.",
-  "summaryAr": "طبق طهي بطيء شهري: ضلوع بقري مخلية الدهن الزايد ومطهوة على نار هادية في صوص الطماطم والتوم والروزماري، بتتسخّن في 15 دقيقة.",
+  "summary": "Monthly slow-braise dinner: fall-apart trimmed beef short ribs in a rich roasted tomato, garlic and rosemary jus. Reheats in about 15 min (14 min covered to 74 °C), only 5 of them hands-on, on a busy night with greens.",
+  "summaryAr": "طبق طهي بطيء شهري: ضلوع بقري مخلية الدهن الزايد ومطهوة على نار هادية في صوص الطماطم والتوم والروزماري، بتتسخّن في حوالي 15 دقيقة (14 دقيقة متغطية لحد 74 درجة)، منها 5 دقايق شغل فعلي بس.",
   "components": [
    {
     "role": "base",
@@ -41232,7 +41232,7 @@
   ],
   "tweakNotes": null,
   "service": {
-   "activeMin": 12,
+   "activeMin": 5,
    "pull": [
     {
      "text": "Thawed cooked braised short ribs in tomato-garlic jus, 1.4 kg bone-in",

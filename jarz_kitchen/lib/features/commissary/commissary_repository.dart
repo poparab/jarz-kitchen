@@ -70,6 +70,9 @@ class WaveSelection {
   }
 }
 
+/// Shared setting: '0' keeps fish and shrimp/seafood soup out of the frozen month plan (bought fresh weekly); default is included.
+const monthSeafoodSettingKey = 'commissary.month.seafood';
+
 class CommissaryRepository {
   final AppDatabase db;
   CommissaryRepository(this.db);
@@ -90,6 +93,8 @@ class CommissaryRepository {
         .watchSingleOrNull()
         .map((r) => WaveSelection.decode(r?.value));
   }
+
+  Future<void> setIncludeSeafood(bool on) => setSetting(db, monthSeafoodSettingKey, on ? '1' : '0');
 
   /// Packs one unassigned full-table (3-portion) bag of [d] into the freezer.
   Future<String> packDishBag(Dish d, {DateTime? packedOn}) async {
@@ -200,4 +205,20 @@ final commissaryStockByComponentProvider =
     }
     return out;
   });
+});
+
+/// Whether seafood is part of the frozen month plan (shared setting, default true).
+final commissaryIncludeSeafoodProvider = StreamProvider<bool>((ref) {
+  final db = ref.watch(dbProvider);
+  return (db.select(db.settings)..where((t) => t.key.equals(monthSeafoodSettingKey)))
+      .watchSingleOrNull()
+      .map((r) => r?.value != '0');
+});
+
+/// "Dinners stocked": frozen dinner bags (see [isDinnerBag]); the same number the hub, Commissary and Freezer show.
+final dinnersStockedProvider = StreamProvider<int>((ref) {
+  final db = ref.watch(dbProvider);
+  return (db.select(db.freezerBags)..where((b) => b.deleted.equals(false) & b.status.equals('frozen') & b.location.equals('freezer') & b.dishId.isNotNull()))
+      .watch()
+      .map((rows) => rows.length);
 });
