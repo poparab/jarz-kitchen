@@ -9220,7 +9220,7 @@
     "qty": 500,
     "unit": "g",
     "note": "trimmed of all visible fat, 3 cm cubes",
-    "group": "Meat",
+    "group": "Lamb",
     "nameAr": "لحم بقري قطع",
     "noteAr": "متنضّف من الدهن، مكعبات 3 سم"
    },
@@ -9230,7 +9230,7 @@
     "qty": 500,
     "unit": "g",
     "note": "bone-in, about half is bone and fat; ask the butcher to bone and trim it (about 250 g of meat, a little tail fat is fine)",
-    "group": "Meat",
+    "group": "Lamb",
     "nameAr": "كتف ضاني",
     "noteAr": "بالعضم، حوالي نصه عضم ودهن؛ اطلب من الجزار يفصّله وينضّفه (حوالي 250 جم لحمة، شوية دهن لية مفيش مشكلة)"
    },
