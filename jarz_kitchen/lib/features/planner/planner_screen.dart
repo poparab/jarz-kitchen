@@ -247,11 +247,11 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(context.tr('Plan', 'الخطة')),
-          Text('${df(week)} - ${df(addDays(week, 6))}${isThisWeek ? context.tr(' (this week)', ' (الأسبوع ده)') : (isNextWeek ? context.tr(' (next week)', ' (الأسبوع الجاي)') : '')}', style: Theme.of(context).textTheme.bodySmall),
+          Text('${df(week)} - ${df(addDays(week, 6))}${isThisWeek ? context.tr(' (this week)', ' (الأسبوع ده)') : (isNextWeek ? context.tr(' (next week)', ' (الأسبوع الجاي)') : '')}', style: Theme.of(context).textTheme.bodySmall, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis),
         ]),
         actions: [
           IconButton(tooltip: context.tr('Previous week', 'الأسبوع اللي فات'), icon: const Icon(Icons.chevron_left), onPressed: () => ref.read(planWeekProvider.notifier).shift(-1)),
-          if (!isThisWeek) TextButton(onPressed: () => ref.read(planWeekProvider.notifier).set(prepWeekStart(todayDate)), child: Text(context.tr('Back to this week', 'ارجع للأسبوع ده'))),
+          if (!isThisWeek) IconButton(tooltip: context.tr('Back to this week', 'ارجع للأسبوع ده'), icon: const Icon(Icons.today), onPressed: () => ref.read(planWeekProvider.notifier).set(prepWeekStart(todayDate))),
           IconButton(tooltip: context.tr('Next week', 'الأسبوع الجاي'), icon: const Icon(Icons.chevron_right), onPressed: () => ref.read(planWeekProvider.notifier).shift(1)),
         ],
       ),

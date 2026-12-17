@@ -22,7 +22,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('(next week)'), findsOneWidget);
     expect(find.textContaining('(this week)'), findsNothing);
-    expect(find.text('Back to this week'), findsOneWidget);
+    expect(find.byTooltip('Back to this week'), findsOneWidget);
     await unmountAll(t);
     await db.close();
   });
