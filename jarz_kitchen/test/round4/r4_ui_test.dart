@@ -173,7 +173,7 @@ void main() {
   });
 
   // ------------------------------------------------------------------------------ R4-U4
-  testWidgets('R4-U4: "Move 8 mini kofta from the freezer" only shows with a frozen kofta bag', (t) async {
+  testWidgets('R4-U4: the cheese-only shakshuka cup never asks for mini kofta from the freezer', (t) async {
     final cup = w.dishes['dish-bf-shakshuka-cup']!;
     final tomorrow = DateTime(2026, 12, 20);
     await t.runAsync(() async {
@@ -193,7 +193,7 @@ void main() {
     await t.runAsync(() => w.db.into(w.db.freezerBags).insert(FreezerBagsCompanion.insert(id: 'kb', label: 'kofta', packedOn: DateTime(2026, 12, 18), dishId: Value(cup.id))));
     await pumpScreen(t, w.db, const Scaffold(body: SingleChildScrollView(child: NightBeforeCard())), at: DateTime(2026, 12, 19, 21));
     await settle(t);
-    expect(find.textContaining('mini kofta'), findsOneWidget);
+    expect(find.textContaining('mini kofta'), findsNothing);
     await unmountAll(t);
     await t.runAsync(() async {
       await w.db.delete(w.db.freezerBags).go();

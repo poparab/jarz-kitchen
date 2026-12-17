@@ -202,4 +202,33 @@ void main() {
     final key = await (db.select(db.settings)..where((s) => s.key.equals('seed.catalog.3tier.v2'))).getSingle();
     expect(key.value, '1');
   });
+
+  test('v4 pass drops koobideh and Aleppo kebab unless in use, refreshes shakshuka cup', () async {
+    Map<String, dynamic> d(String id, String status, {String name = 'x'}) =>
+        {'id': id, 'name': name, 'mealType': 'dinner', 'status': status, 'source': 'sprint01'};
+    final old = dishFiles([
+      d('dish-scout-kabab-koobideh', 'want_to_try'),
+      d('dish-lib-main-004', 'want_to_try'),
+      d('dish-bf-shakshuka-cup', 'want_to_try', name: 'Old cup'),
+      d('other', 'want_to_try'),
+    ]);
+    final nu = dishFiles([
+      d('dish-scout-kabab-koobideh', 'drop'),
+      d('dish-lib-main-004', 'drop'),
+      d('dish-bf-shakshuka-cup', 'want_to_try', name: 'Cheese cup'),
+      d('other', 'want_to_try'),
+      d('dish-c-beef-burger', 'active', name: 'Burger'),
+    ]);
+    await seedIfEmpty(db, loader: _loader(old));
+    await (db.delete(db.settings)..where((s) => s.key.equals('seed.catalog.3tier.v4'))).go();
+    final future = DateTime.now().add(const Duration(days: 2));
+    await db.into(db.planEntries).insert(PlanEntriesCompanion.insert(id: 'pe9', day: DateTime(future.year, future.month, future.day), slot: 'dinner', dishId: const Value('dish-lib-main-004')));
+    await reseedMissing(db, loader: _loader(nu));
+    final byId = {for (final x in await db.select(db.dishes).get()) x.id: x};
+    expect(byId['dish-scout-kabab-koobideh']!.status, 'drop');
+    expect(byId['dish-lib-main-004']!.status, 'want_to_try'); // in a future plan
+    expect(byId['dish-bf-shakshuka-cup']!.name, 'Cheese cup');
+    final key = await (db.select(db.settings)..where((s) => s.key.equals('seed.catalog.3tier.v4'))).getSingle();
+    expect(key.value, '1');
+  });
 }

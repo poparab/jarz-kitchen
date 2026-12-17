@@ -82,9 +82,19 @@ String _hashKey(String file) => 'seed.hash.v2.$file';
 const _catalogSyncKey = 'seed.catalog.3tier.v1';
 const _catalogSyncKeyV2 = 'seed.catalog.3tier.v2';
 const _catalogSyncKeyV3 = 'seed.catalog.3tier.v3';
+const _catalogSyncKeyV4 = 'seed.catalog.3tier.v4';
 
 /// v3: dishes whose seed content changed after v2 ran on devices (short ribs: honest times and tradition).
 const catalogV3DishIds = <String>['dish-c-short-ribs'];
+
+/// v4 (mince menu): koobideh and Aleppo kebab dropped, shakshuka cup is cheese-only; the burger and daoud basha are new rows.
+const catalogV4DishIds = <String>[
+  'dish-scout-kabab-koobideh',
+  'dish-lib-main-004',
+  'dish-bf-shakshuka-cup',
+  'dish-c-beef-burger',
+  'dish-c-daoud-basha',
+];
 
 /// Setting that lists the dish ids the v1 catalog pass dropped (so v2 only rescues seed drops, never a user's own drop).
 const _autoDroppedKey = 'seed.catalog.autodropped';
@@ -184,12 +194,13 @@ Future<void> _refreshChanged(
 ) async {
   final stored = <String, String>{
     for (final s in await db.select(db.settings).get())
-      if (s.key.startsWith('seed.hash.v2.') || s.key == _catalogSyncKey || s.key == _catalogSyncKeyV2 || s.key == _catalogSyncKeyV3 || s.key == _autoDroppedKey)
+      if (s.key.startsWith('seed.hash.v2.') || s.key == _catalogSyncKey || s.key == _catalogSyncKeyV2 || s.key == _catalogSyncKeyV3 || s.key == _catalogSyncKeyV4 || s.key == _autoDroppedKey)
         s.key: s.value,
   };
   final needCatalogSync = onlyMissing && stored[_catalogSyncKey] != '1';
   final needCatalogV2 = onlyMissing && stored[_catalogSyncKeyV2] != '1';
   final needCatalogV3 = onlyMissing && stored[_catalogSyncKeyV3] != '1';
+  final needCatalogV4 = onlyMissing && stored[_catalogSyncKeyV4] != '1';
   final autoDropped = <String>{
     if (stored[_autoDroppedKey] != null) ...decodeStrings(stored[_autoDroppedKey]),
   };
@@ -197,7 +208,7 @@ Future<void> _refreshChanged(
   for (final entry in hashes.entries) {
     final key = _hashKey(entry.key);
     final changed = stored[key] != entry.value;
-    final runDishes = entry.key == 'dishes.json' && (changed || needCatalogSync || needCatalogV2 || needCatalogV3);
+    final runDishes = entry.key == 'dishes.json' && (changed || needCatalogSync || needCatalogV2 || needCatalogV3 || needCatalogV4);
     if (onlyMissing && (changed || runDishes)) {
       final rows = files[entry.key] ?? const [];
       if (entry.key == 'components.json') {
@@ -239,7 +250,8 @@ Future<void> _refreshChanged(
             }
             if (!edited &&
                 cur.status != 'keep' &&
-                ((needCatalogV2 && catalogV2DishIds.contains(id)) || (needCatalogV3 && catalogV3DishIds.contains(id)))) {
+                ((needCatalogV2 && catalogV2DishIds.contains(id)) || (needCatalogV3 && catalogV3DishIds.contains(id)) ||
+                    (needCatalogV4 && catalogV4DishIds.contains(id)))) {
               if (await _applyCatalogV2(db, cur, m, autoDropped, hasRecord: stored[_autoDroppedKey] != null)) continue;
             }
             if (!changed) continue;
@@ -284,6 +296,9 @@ Future<void> _refreshChanged(
     }
     if (stored[_catalogSyncKeyV3] != '1') {
       await db.into(db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: _catalogSyncKeyV3, value: '1'));
+    }
+    if (stored[_catalogSyncKeyV4] != '1') {
+      await db.into(db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: _catalogSyncKeyV4, value: '1'));
     }
   }
 }

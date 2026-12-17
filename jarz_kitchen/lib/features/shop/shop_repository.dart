@@ -6,6 +6,7 @@ import 'dart:convert';
 
 import '../../core/data/settings_repo.dart' show getSetting, setSetting;
 import '../../core/db/database.dart';
+import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/serial_queue.dart';
 import '../freezer/freezer_repository.dart' show FreezerRepository;
@@ -142,7 +143,13 @@ class ShopRepository {
     // Component batches of the week's prep list (net of the active prep stock) for assembly dishes.
     final prep = await PrepRepository(db).computePrepList(weekStart, ignoreOwnWeekBatches: true);
     final gen = generateNeeds(ShoppingInputs(
-      componentLines: [for (final b in prep.batches) ...b.lines],
+      // A component the prep engine could not place in any session (its fridge life is too short for that day) is flagged
+      // on Prep: its ingredients stay on the list (one batch), so the household can still make it fresh.
+      componentLines: [
+        for (final b in prep.batches) ...b.lines,
+        for (final c in comps)
+          if (prep.flags.any((f) => f.componentId == c.id)) ...decodeList(c.ingredientsJson, IngredientLine.fromJson),
+      ],
       weekStart: weekStart,
       entries: entries,
       dishes: {for (final d in dishes) d.id: d},

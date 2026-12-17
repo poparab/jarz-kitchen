@@ -6481,7 +6481,7 @@
   "difficulty": "easy",
   "activeMin": 15,
   "totalMin": 25,
-  "status": "want_to_try",
+  "status": "drop",
   "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Stove",
@@ -33554,7 +33554,7 @@
   "heat": 2,
   "activeMin": 15,
   "totalMin": 25,
-  "status": "want_to_try",
+  "status": "drop",
   "source": "scout",
   "sourceUrl": "https://urbanfarmandkitchen.com/kabob-koobideh-persian-beef-kebab-recipe/",
   "equipment": "Electric grill",
@@ -39332,10 +39332,10 @@
  },
  {
   "id": "dish-bf-shakshuka-cup",
-  "name": "Shakshuka cup with white cheese or mini kofta (egg-free base)",
-  "nameAr": "كوب شكشوكة بالجبنة البيضاء أو كفتة صغيرة (قاعدة من غير بيض)",
+  "name": "Shakshuka cup with white cheese and halloumi (egg-free base)",
+  "nameAr": "كوب شكشوكة بالجبنة البيضاء والحلومي (قاعدة من غير بيض)",
   "mealType": "breakfast",
-  "proteinType": "mixed",
+  "proteinType": "dairy",
   "tradition": "Egyptian",
   "heat": 2,
   "difficulty": "easy",
@@ -39345,7 +39345,7 @@
   "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Air fryer, 2 small oven dishes (ramekins)",
-  "summary": "Egg-free shakshuka in cups: tomato base from the mid-week session, white cheese cubes and mini kofta. His plate only gets 2 boiled eggs as an extra.",
+  "summary": "Egg-free shakshuka in cups: tomato base from the mid-week session topped with cubes of white cheese and halloumi. His plate only gets 2 boiled eggs as an extra.",
   "components": [
    {
     "role": "sauce",
@@ -39383,24 +39383,18 @@
    {
     "ingredientId": "ing-domiati",
     "name": "Domiati cheese (pasteurized)",
-    "qty": 80,
+    "qty": 90,
     "unit": "g",
-    "finisher": true,
-    "group": "Cups"
+    "group": "Cups",
+    "finisher": true
    },
    {
-    "ingredientId": "ing-beef-mince",
-    "name": "Beef mince (lean)",
-    "qty": 165,
+    "ingredientId": "ing-halloumi",
+    "name": "Halloumi",
+    "qty": 90,
     "unit": "g",
-    "group": "Cups"
-   },
-   {
-    "ingredientId": "ing-onion",
-    "name": "White / yellow onion",
-    "qty": 20,
-    "unit": "g",
-    "group": "Cups"
+    "group": "Cups",
+    "finisher": true
    },
    {
     "ingredientId": "ing-parsley",
@@ -39413,13 +39407,6 @@
     "ingredientId": "ing-cumin",
     "name": "Cumin (ground)",
     "qty": 1.3,
-    "unit": "g",
-    "group": "Cups"
-   },
-   {
-    "ingredientId": "ing-salt",
-    "name": "Salt",
-    "qty": 2.0,
     "unit": "g",
     "group": "Cups"
    },
@@ -39440,42 +39427,23 @@
   ],
   "steps": [
    {
-    "text": "Fill 2 ramekins with the shakshuka base; top with cubes of white cheese and the mini kofta",
-    "textAr": "املا طبقين فرن صغيرين بقاعدة الشكشوكة؛ وفوقها مكعبات الجبنة البيضاء والكفتة الصغيرة",
+    "text": "Fill 2 ramekins with the shakshuka base; top with cubes of white cheese and halloumi and a pinch of cumin",
+    "textAr": "املا طبقين فرن صغيرين بقاعدة الشكشوكة؛ وفوقها مكعبات الجبنة البيضاء والحلومي وقرصة كمون",
     "minutes": 2
    },
    {
-    "text": "Air fryer 190 °C, 9 min; kofta to 71 °C",
-    "textAr": "قلاية هوائية 190 درجة 9 دقايق؛ الكفتة لحد 71 درجة",
+    "text": "Air fryer 190 °C, 9 min until the base bubbles and the cheese is golden",
+    "textAr": "قلاية هوائية 190 درجة 9 دقايق لحد ما القاعدة تفور والجبنة تحمّر",
     "minutes": 9,
     "timerLabel": "Bake the cups",
-    "tempC": 71,
     "timerLabelAr": "فرن الأكواب"
    }
   ],
   "prepTasks": [
    {
-    "id": "kofta",
-    "title": "Mix and shape the mini kofta (16), freeze flat in a bag",
-    "titleAr": "اخلط وشكّل الكفتة الصغيرة (16) وجمّدها مسطّحة في كيس",
-    "who": "him",
-    "when": "friday",
-    "kind": "hands",
-    "minutes": 15
-   },
-   {
-    "id": "thaw",
-    "title": "Move 8 mini kofta from the freezer to a plate in the fridge",
-    "titleAr": "طلّع 8 كفتة صغيرة من الفريزر للتلاجة",
-    "who": "either",
-    "when": "day_before",
-    "kind": "hands",
-    "minutes": 1
-   },
-   {
     "id": "cook",
-    "title": "Make breakfast: Shakshuka cup with white cheese or mini kofta (no egg)",
-    "titleAr": "اعمل الفطار: كوب شكشوكة بالجبنة البيضاء أو كفتة صغيرة (من غير بيض)",
+    "title": "Make breakfast: Shakshuka cup with white cheese and halloumi (no egg)",
+    "titleAr": "اعمل الفطار: كوب شكشوكة بالجبنة البيضاء والحلومي (من غير بيض)",
     "who": "him",
     "when": "cook_day",
     "kind": "hands",
@@ -39483,15 +39451,12 @@
    }
   ],
   "freezer": {
-   "freezable": true,
-   "acidAtThaw": false,
-   "labelNote": "Mini kofta · 16 · raw",
-   "keepsDaysFridge": 1,
-   "labelNoteAr": "كفتة صغيرة · 16 · نيّ"
+   "freezable": false,
+   "acidAtThaw": false
   },
   "safety": {
-   "note": "Egg-free. Pasteurized white cheese only; the mini kofta (mince) to 71 C.",
-   "herTargetTempC": 71
+   "note": "Egg-free. Pasteurized white cheese and halloumi only.",
+   "noteAr": "من غير بيض. جبنة بيضاء مبسترة أو حلومي بس."
   },
   "splitNote": "One shared plate: her 1 portion; him 1 portion + 2 boiled eggs and a double salad.",
   "carbSide": null,
@@ -39508,10 +39473,6 @@
    "waitMin": 9,
    "activeMin": 3,
    "nightBefore": [
-    {
-     "text": "Move 8 mini kofta from the freezer to a plate in the fridge",
-     "textAr": "طلّع 8 كفتة صغيرة من الفريزر للتلاجة"
-    },
     {
      "text": "Peel 2 boiled eggs for him",
      "textAr": "قشّر 2 بيض مسلوق له"
@@ -39534,16 +39495,12 @@
      "textAr": "صوص بلدي ليمون وكمون (30 جم)"
     },
     {
-     "text": "Domiati cheese (pasteurized) 80 g",
-     "textAr": "جبنة دمياطي 80 جم"
+     "text": "Domiati cheese (pasteurized) 90 g",
+     "textAr": "جبنة دمياطي 90 جم"
     },
     {
-     "text": "Beef mince (lean) 165 g",
-     "textAr": "لحمة مفرومة 165 جم"
-    },
-    {
-     "text": "White / yellow onion 20 g",
-     "textAr": "بصل 20 جم"
+     "text": "Halloumi 90 g",
+     "textAr": "حلومي 90 جم"
     },
     {
      "text": "Parsley (flat-leaf) 5 g",
@@ -39552,10 +39509,6 @@
     {
      "text": "Cumin (ground) 1.3 g",
      "textAr": "كمون 1.3 جم"
-    },
-    {
-     "text": "Salt 2 g",
-     "textAr": "ملح 2 جم"
     },
     {
      "text": "Tomato 150 g",
@@ -39574,17 +39527,16 @@
    "fire": [
     {
      "atMin": 0,
-     "text": "Fill 2 ramekins with the shakshuka base; top with cubes of white cheese and the mini kofta",
-     "textAr": "املا طبقين فرن صغيرين بقاعدة الشكشوكة؛ وفوقها مكعبات الجبنة البيضاء والكفتة الصغيرة",
+     "text": "Fill 2 ramekins with the shakshuka base; top with cubes of white cheese and halloumi and a pinch of cumin",
+     "textAr": "املا طبقين فرن صغيرين بقاعدة الشكشوكة؛ وفوقها مكعبات الجبنة البيضاء والحلومي وقرصة كمون",
      "minutes": 2
     },
     {
      "atMin": 2,
-     "text": "Air fryer 190 °C, 9 min; kofta to 71 °C",
-     "textAr": "قلاية هوائية 190 درجة 9 دقايق؛ الكفتة لحد 71 درجة",
+     "text": "Air fryer 190 °C, 9 min until the base bubbles and the cheese is golden",
+     "textAr": "قلاية هوائية 190 درجة 9 دقايق لحد ما القاعدة تفور والجبنة تحمّر",
      "minutes": 9,
      "timerLabel": "Bake the cups",
-     "tempC": 71,
      "timerLabelAr": "فرن الأكواب"
     }
    ],
@@ -39595,8 +39547,8 @@
      "textAr": "2 بيض مسلوق في طبقه هو بس، مع ملح وكمون (إضافة له بس)."
     }
    ],
-   "herNote": "Her mini kofta to 71 °C (mince); white cheese pasteurized.",
-   "herNoteAr": "الكفتة الصغيرة توصل 71 درجة (مفروم)؛ والجبنة البيضاء مبسترة.",
+   "herNote": "Pasteurized white cheese only; the base bubbles hot.",
+   "herNoteAr": "جبنة بيضاء مبسترة بس؛ والقاعدة تفور سخنة.",
    "himPlate": {
     "portions": 1,
     "extraKcal": 216,
@@ -39605,10 +39557,10 @@
     "extraAr": "2 بيض مسلوق + سلطة دبل"
    }
   },
-  "kcalPerPortion": 421,
-  "proteinPerPortion": 27.1,
-  "carbsPerPortion": 23.5,
-  "fiberPerPortion": 7.3,
+  "kcalPerPortion": 430,
+  "proteinPerPortion": 23.2,
+  "carbsPerPortion": 22.0,
+  "fiberPerPortion": 7.0,
   "splitNoteAr": "طبق واحد مشترك: هي حصة واحدة؛ هو حصة + 2 بيضة مسلوقة وسلطة دبل."
  },
  {
@@ -43056,6 +43008,632 @@
    ],
    "herNote": "Low-mercury sole/pandora to 63 °C; squeeze lime at the table.",
    "herNoteAr": "موسى أو مرجان يستوي لحد 63 درجة؛ عصرة اللايم على السفرة."
+  }
+ },
+ {
+  "id": "dish-c-beef-burger",
+  "name": "Spiced beef burger, no bun",
+  "nameAr": "برجر لحمة متبل من غير عيش",
+  "mealType": "dinner",
+  "proteinType": "beef",
+  "tradition": "Egyptian",
+  "heat": 3,
+  "difficulty": "easy",
+  "activeMin": 10,
+  "totalMin": 14,
+  "status": "active",
+  "source": "sprint01",
+  "sourceUrl": null,
+  "equipment": "Heavy skillet or grill pan, instant-read thermometer",
+  "summary": "Monthly session: lean beef mince (the butcher trimmings) spiced Egyptian-style, shaped into 6 patties and frozen flat. Eat day: sear from thawed 4 min a side to 71 °C, serve in romaine wraps with pickled chilies, tomato, onion and harissa yogurt. No bun.",
+  "summaryAr": "جلسة الشهر: لحمة مفرومة قليلة الدهن (فرمة القصاب) متبّلة على الطريقة المصرية، متشكّلة 6 برجر ومتجمّدة مسطّحة. يوم الأكل: تتحمّر من وهي فاكّة 4 دقايق كل ناحية لحد 71 درجة وتتقدّم في ورق خس رومين مع الشطة المخللة والطماطم والبصل وزبادي الهريسة. من غير عيش.",
+  "components": [
+   {
+    "role": "sauce",
+    "componentId": "cmp-harissa-yogurt",
+    "qty": 60,
+    "unit": "g"
+   },
+   {
+    "role": "pickle",
+    "componentId": "cmp-pickled-chilies",
+    "qty": 45,
+    "unit": "g"
+   }
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-mince",
+    "name": "Beef mince (lean, the butcher trimmings)",
+    "qty": 750,
+    "unit": "g",
+    "group": "Patties"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion (grated, squeezed)",
+    "qty": 60,
+    "unit": "g",
+    "group": "Patties"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 10,
+    "unit": "g",
+    "group": "Patties"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 15,
+    "unit": "g",
+    "group": "Patties"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 3,
+    "unit": "g",
+    "group": "Patties"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Coriander (ground)",
+    "qty": 3,
+    "unit": "g",
+    "group": "Patties"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika",
+    "qty": 4,
+    "unit": "g",
+    "group": "Patties"
+   },
+   {
+    "ingredientId": "ing-allspice",
+    "name": "Allspice (ground)",
+    "qty": 1.5,
+    "unit": "g",
+    "group": "Patties"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 2,
+    "unit": "g",
+    "group": "Patties"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Patties"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 6,
+    "unit": "g",
+    "group": "Patties"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 10,
+    "unit": "g",
+    "group": "Patties",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine lettuce",
+    "qty": 200,
+    "unit": "g",
+    "group": "Salad and wraps"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 250,
+    "unit": "g",
+    "group": "Salad and wraps"
+   },
+   {
+    "ingredientId": "ing-red-onion",
+    "name": "Red onion",
+    "qty": 60,
+    "unit": "g",
+    "group": "Salad and wraps"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Sear the thawed patties in a hot, lightly oiled heavy skillet 4 min per side to 71 °C in the centre. Rest 2 min.",
+    "textAr": "حمّر البرجر الفاكّ في طاسة تقيلة سخنة بزيت خفيف 4 دقايق كل ناحية لحد 71 درجة في النص. سيبه يرتاح دقيقتين.",
+    "minutes": 8,
+    "timerLabel": "Sear patties",
+    "timerLabelAr": "تحمير البرجر",
+    "tempC": 71
+   },
+   {
+    "text": "While they sear, lay romaine leaves, tomato slices and red onion rings on the plates.",
+    "textAr": "وهو بيتحمّر رصّ ورق الخس والطماطم المقطّعة وحلقات البصل الأحمر في الأطباق."
+   },
+   {
+    "text": "Serve each patty on a romaine leaf with pickled chilies, tomato, onion and a spoon of harissa yogurt; fold the leaf around it.",
+    "textAr": "قدّم كل برجر على ورقة خس مع الشطة المخللة والطماطم والبصل ومعلقة زبادي هريسة؛ ولفّ الورقة حواليه."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "shape",
+    "title": "Monthly: mix the spiced mince, shape 6 patties of 125 g (2 cm thick, thumb dimple), freeze flat in a bag with parchment between",
+    "titleAr": "الشهري: اخلط اللحمة المتبّلة وشكّل 6 برجر 125 جم (سمك 2 سم وفي النص بصمة صباع) وفريزها مسطّحة في كيس مع ورق زبدة بينهم",
+    "who": "him",
+    "when": "friday",
+    "kind": "hands",
+    "minutes": 20,
+    "dependsOn": []
+   },
+   {
+    "id": "thaw",
+    "title": "Move the patties bag from freezer to fridge (cook within 1 day)",
+    "titleAr": "انقل كيس البرجر من الفريزر للتلاجة (يتطبخ في خلال يوم)",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2,
+    "dependsOn": []
+   },
+   {
+    "id": "veg",
+    "title": "Separate romaine leaves, slice tomato and red onion",
+    "titleAr": "فصّلي ورق الخس وقطّعي الطماطم والبصل الأحمر",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 7,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Sear the patties 4 min per side to 71 °C",
+    "titleAr": "حمّر البرجر 4 دقايق كل ناحية لحد 71 درجة",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 10,
+    "dependsOn": [
+     "veg"
+    ]
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 1,
+   "labelNote": "Spiced beef patties | 6 | raw | flat with parchment; sear from thawed.",
+   "labelNoteAr": "برجر لحمة متبّل | 6 | نيّ | مسطّح مع ورق زبدة؛ يتحمّر وهو فاكّ."
+  },
+  "safety": {
+   "wholeCut": false,
+   "herTargetTempC": 71,
+   "note": "Minced beef: cook through to 71 °C, no pink centre. Thermometer in the side of the patty.",
+   "noteAr": "اللحمة المفرومة تستوي تماماً لحد 71 درجة من غير وسط وردي."
+  },
+  "splitNote": "4 patties him / 2 patties her (500 g / 250 g)",
+  "splitNoteAr": "4 برجر له / 2 برجر لها (500 جم / 250 جم)",
+  "carbSide": "None for him (romaine wraps). Hers to add: a small baladi bun or half a pita. Optional for him: one 25 g slice of halloumi seared 1 min on his patty.",
+  "carbSideAr": "مفيش له (ورق خس). تضيف هي: عيش بلدي صغير أو نص رغيف. اختياري له: شريحة حلومي 25 جم تتحمّر دقيقة على البرجر.",
+  "kcalPerPortion": 554,
+  "proteinPerPortion": 54.3,
+  "carbsPerPortion": 15.7,
+  "fiberPerPortion": 5.4,
+  "costNote": "$$",
+  "photoUrl": null,
+  "tags": [
+   "assembly",
+   "commissary",
+   "pan",
+   "quick",
+   "beef",
+   "mince"
+  ],
+  "tweakNotes": null,
+  "service": {
+   "activeMin": 10,
+   "pull": [
+    {
+     "text": "Thawed spiced beef patties, 6 (125 g each, 750 g)",
+     "textAr": "برجر لحمة متبّل فاكّ، 6 (125 جم للواحد، 750 جم)"
+    },
+    {
+     "text": "Harissa yogurt (60 g)",
+     "textAr": "زبادي بالهريسة (60 جم)",
+     "componentId": "cmp-harissa-yogurt"
+    },
+    {
+     "text": "Quick-pickled chilies (45 g)",
+     "textAr": "شطة خضرا مخللة سريعة (45 جم)",
+     "componentId": "cmp-pickled-chilies"
+    },
+    {
+     "text": "Veg and wraps: romaine 200 g, tomato 250 g, red onion 60 g",
+     "textAr": "الخضار والورق: خس رومين 200 جم، طماطم 250 جم، بصل أحمر 60 جم"
+    },
+    {
+     "text": "Olive oil 10 g for the pan",
+     "textAr": "زيت زيتون 10 جم للطاسة"
+    }
+   ],
+   "fire": [
+    {
+     "atMin": 0,
+     "text": "Sear the thawed patties in a hot, lightly oiled heavy skillet 4 min per side to 71 °C in the centre. Rest 2 min.",
+     "textAr": "حمّر البرجر الفاكّ في طاسة تقيلة سخنة بزيت خفيف 4 دقايق كل ناحية لحد 71 درجة في النص. سيبه يرتاح دقيقتين.",
+     "minutes": 8,
+     "timerLabel": "Sear patties",
+     "timerLabelAr": "تحمير البرجر",
+     "tempC": 71
+    },
+    {
+     "atMin": 2,
+     "text": "While they sear, lay romaine leaves, tomato slices and red onion rings on the plates.",
+     "textAr": "وهو بيتحمّر رصّ ورق الخس والطماطم المقطّعة وحلقات البصل الأحمر في الأطباق."
+    }
+   ],
+   "finish": [
+    {
+     "text": "Serve each patty on a romaine leaf with pickled chilies, tomato, onion and a spoon of harissa yogurt; fold the leaf around it.",
+     "textAr": "قدّم كل برجر على ورقة خس مع الشطة المخللة والطماطم والبصل ومعلقة زبادي هريسة؛ ولفّ الورقة حواليه."
+    },
+    {
+     "text": "Serve a spoon of the pickled chilies on the side for bold heat.",
+     "textAr": "قدّم معلقة شطة مخللة على الجنب لحرارة عالية."
+    }
+   ],
+   "herNote": "Minced beef to 71 °C: cook her patties through, no pink.",
+   "herNoteAr": "اللحمة المفرومة لحد 71 درجة: برجرها يستوي تماماً من غير وردي."
+  }
+ },
+ {
+  "id": "dish-c-daoud-basha",
+  "name": "Daoud basha: Egyptian meatballs in spicy tomato sauce",
+  "nameAr": "داود باشا: كفتة مصرية بصلصة الطماطم الحارة",
+  "mealType": "dinner",
+  "proteinType": "beef",
+  "tradition": "Egyptian",
+  "heat": 3,
+  "difficulty": "easy",
+  "activeMin": 12,
+  "totalMin": 16,
+  "status": "active",
+  "source": "sprint01",
+  "sourceUrl": null,
+  "equipment": "Skillet and Dutch oven or wide pot",
+  "summary": "Monthly braise: 30 small beef meatballs (25 g) browned and simmered in a spicy tomato-onion sauce with allspice and cinnamon, cooled and frozen flat in the sauce. Eat day: reheat covered 12 min to 74 °C, finish with parsley, serve with sauteed spinach and a crisp salad.",
+  "summaryAr": "براييز الشهر: 30 كفتة صغيرة (25 جم) متحمّرة ومطبوخة في صلصة طماطم وبصل حارة بالبهارات والقرفة، متبرّدة ومتجمّدة مسطّحة في الصلصة. يوم الأكل: تتسخّن متغطية 12 دقيقة لحد 74 درجة، وتتزيّن بالبقدونس وتتقدّم مع سبانخ مسوّتية وسلطة مقرمشة.",
+  "components": [
+   {
+    "role": "base",
+    "componentId": "cmp-bone-broth",
+    "qty": 200,
+    "unit": "ml"
+   },
+   {
+    "role": "dressing",
+    "componentId": "cmp-lemon-vinaigrette",
+    "qty": 35,
+    "unit": "g"
+   }
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-mince",
+    "name": "Beef mince (lean, the butcher trimmings)",
+    "qty": 750,
+    "unit": "g",
+    "group": "Meatballs"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion (grated, squeezed)",
+    "qty": 80,
+    "unit": "g",
+    "group": "Meatballs"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 20,
+    "unit": "g",
+    "group": "Meatballs"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 4,
+    "unit": "g",
+    "group": "Meatballs"
+   },
+   {
+    "ingredientId": "ing-coriander-ground",
+    "name": "Coriander (ground)",
+    "qty": 4,
+    "unit": "g",
+    "group": "Meatballs"
+   },
+   {
+    "ingredientId": "ing-black-pepper",
+    "name": "Black pepper",
+    "qty": 3,
+    "unit": "g",
+    "group": "Meatballs"
+   },
+   {
+    "ingredientId": "ing-salt",
+    "name": "Salt",
+    "qty": 8,
+    "unit": "g",
+    "group": "Meatballs"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 18,
+    "unit": "g",
+    "group": "Meatballs and sauce"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion (sliced)",
+    "qty": 200,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 20,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-tomato-paste",
+    "name": "Tomato paste",
+    "qty": 40,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-canned-tomatoes",
+    "name": "Canned whole tomatoes (crushed)",
+    "qty": 400,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-green-chili",
+    "name": "Green chili",
+    "qty": 20,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-sweet-paprika",
+    "name": "Sweet paprika",
+    "qty": 5,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-allspice",
+    "name": "Allspice (ground)",
+    "qty": 2,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-cinnamon",
+    "name": "Cinnamon",
+    "qty": 1.5,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-cayenne",
+    "name": "Cayenne",
+    "qty": 3,
+    "unit": "g",
+    "group": "Sauce"
+   },
+   {
+    "ingredientId": "ing-spinach",
+    "name": "Spinach",
+    "qty": 450,
+    "unit": "g",
+    "group": "Greens and salad"
+   },
+   {
+    "ingredientId": "ing-garlic",
+    "name": "Garlic",
+    "qty": 5,
+    "unit": "g",
+    "group": "Greens and salad"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 4,
+    "unit": "g",
+    "group": "Greens and salad",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-romaine",
+    "name": "Romaine lettuce",
+    "qty": 150,
+    "unit": "g",
+    "group": "Greens and salad"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 150,
+    "unit": "g",
+    "group": "Greens and salad"
+   }
+  ],
+  "steps": [
+   {
+    "text": "Warm the meatballs in their sauce in a covered pan over medium heat 12 min until steaming hot, 74 °C in the centre of a meatball.",
+    "textAr": "سخّن الكفتة في الصلصة بتاعتها في طاسة متغطية على نار متوسطة 12 دقيقة لحد ما تغلي ويوصل نص الكفتة 74 درجة.",
+    "minutes": 12,
+    "timerLabel": "Reheat meatballs",
+    "timerLabelAr": "تسخين الكفتة",
+    "tempC": 74
+   },
+   {
+    "text": "Meanwhile wilt spinach with a grated garlic clove in a hot pan 3 min; chop romaine and cucumber.",
+    "textAr": "في الوقت ده دبّل السبانخ مع فص توم مبشور في طاسة سخنة 3 دقايق؛ وقطّع الخس والخيار.",
+    "minutes": 3,
+    "timerLabel": "Wilt spinach",
+    "timerLabelAr": "تدبيل السبانخ"
+   },
+   {
+    "text": "Scatter chopped parsley over the meatballs and serve with the spinach and dressed salad.",
+    "textAr": "رشّ البقدونس المفروم على الكفتة وقدّمها مع السبانخ والسلطة."
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "braise",
+    "title": "Monthly: shape about 30 meatballs of 25 g, brown in batches, simmer 25 min in the spicy tomato-onion sauce, cool and freeze flat in the sauce",
+    "titleAr": "الشهري: شكّل حوالي 30 كفتة 25 جم، حمّرها على دفعات، واطبخها 25 دقيقة في صلصة الطماطم والبصل الحارة، برّدها وفريزها مسطّحة في الصلصة",
+    "who": "him",
+    "when": "friday",
+    "kind": "burner",
+    "minutes": 60,
+    "dependsOn": []
+   },
+   {
+    "id": "thaw",
+    "title": "Move the frozen meatball bag from freezer to fridge",
+    "titleAr": "انقل كيس الكفتة من الفريزر للتلاجة",
+    "who": "either",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 2,
+    "dependsOn": []
+   },
+   {
+    "id": "veg",
+    "title": "Wash spinach, chop romaine and cucumber, set out lemon vinaigrette",
+    "titleAr": "اغسلي السبانخ وقطّعي الخس والخيار وطلّعي فينيجريت الليمون",
+    "who": "her",
+    "when": "cook_day",
+    "kind": "hands",
+    "minutes": 8,
+    "dependsOn": []
+   },
+   {
+    "id": "cook",
+    "title": "Reheat meatballs covered and wilt the spinach",
+    "titleAr": "سخّن الكفتة متغطية وبدّل السبانخ",
+    "who": "him",
+    "when": "cook_day",
+    "kind": "burner",
+    "minutes": 12,
+    "dependsOn": [
+     "veg"
+    ]
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 3,
+   "labelNote": "Cooked daoud basha meatballs in tomato sauce | 30 | reheat steaming hot.",
+   "labelNoteAr": "كفتة داود باشا مطبوخة في صلصة الطماطم | 30 | تتسخّن لحد ما تطلع بخار."
+  },
+  "safety": {
+   "wholeCut": false,
+   "herTargetTempC": 74,
+   "note": "Cooked minced beef: reheat steaming hot to 74 °C, centre of a meatball.",
+   "noteAr": "اللحمة المفرومة المطبوخة تتسخّن لحد 74 درجة في نص الكفتة."
+  },
+  "splitNote": "500 g him / 250 g her (20 meatballs / 10 meatballs)",
+  "splitNoteAr": "500 جم له / 250 جم لها (20 كفتة / 10 كفتة)",
+  "carbSide": "Carb night: 150 g cooked basmati for him, hers 75 g.",
+  "carbSideAr": "ليلة الكارب: 150 جم رز بسمتي مطبوخ له و75 جم لها.",
+  "kcalPerPortion": 699,
+  "proteinPerPortion": 61.0,
+  "carbsPerPortion": 35.0,
+  "fiberPerPortion": 12.0,
+  "costNote": "$$",
+  "photoUrl": null,
+  "tags": [
+   "assembly",
+   "commissary",
+   "braise",
+   "reheat_ok",
+   "passive",
+   "beef",
+   "mince"
+  ],
+  "tweakNotes": null,
+  "service": {
+   "activeMin": 12,
+   "pull": [
+    {
+     "text": "Thawed cooked daoud basha meatballs in tomato sauce, 30 meatballs (750 g beef)",
+     "textAr": "كفتة داود باشا مطبوخة في صلصة الطماطم فاكّة، 30 كفتة (750 جم لحمة)"
+    },
+    {
+     "text": "Lemon vinaigrette (35 g)",
+     "textAr": "فينيجريت ليمون (35 جم)",
+     "componentId": "cmp-lemon-vinaigrette"
+    },
+    {
+     "text": "Veg and salad: spinach 450 g, romaine 150 g, cucumber 150 g, garlic 5 g",
+     "textAr": "الخضار والسلطة: سبانخ 450 جم، خس رومين 150 جم، خيار 150 جم، توم 5 جم"
+    }
+   ],
+   "fire": [
+    {
+     "atMin": 0,
+     "text": "Warm the meatballs in their sauce in a covered pan over medium heat 12 min until steaming hot, 74 °C in the centre of a meatball.",
+     "textAr": "سخّن الكفتة في الصلصة بتاعتها في طاسة متغطية على نار متوسطة 12 دقيقة لحد ما تغلي ويوصل نص الكفتة 74 درجة.",
+     "minutes": 12,
+     "timerLabel": "Reheat meatballs",
+     "timerLabelAr": "تسخين الكفتة",
+     "tempC": 74
+    },
+    {
+     "atMin": 8,
+     "text": "Meanwhile wilt spinach with a grated garlic clove in a hot pan 3 min; chop romaine and cucumber.",
+     "textAr": "في الوقت ده دبّل السبانخ مع فص توم مبشور في طاسة سخنة 3 دقايق؛ وقطّع الخس والخيار.",
+     "minutes": 3,
+     "timerLabel": "Wilt spinach",
+     "timerLabelAr": "تدبيل السبانخ"
+    }
+   ],
+   "finish": [
+    {
+     "text": "Scatter chopped parsley over the meatballs and serve with the spinach and dressed salad.",
+     "textAr": "رشّ البقدونس المفروم على الكفتة وقدّمها مع السبانخ والسلطة."
+    },
+    {
+     "text": "Grate 1 small clove garlic (3 g) into 35 g lemon vinaigrette and toss the romaine and cucumber.",
+     "textAr": "ابشر فص توم صغير (3 جم) في 35 جم فينيجريت الليمون وقلّب الخس والخيار.",
+     "componentId": "cmp-lemon-vinaigrette"
+    }
+   ],
+   "herNote": "Reheat steaming hot to 74 °C in the centre of a meatball.",
+   "herNoteAr": "تتسخّن لحد ما تطلع بخار وتوصل 74 درجة في نص الكفتة."
   }
  },
  {
