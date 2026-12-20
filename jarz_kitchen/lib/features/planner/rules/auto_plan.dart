@@ -309,25 +309,59 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     final ranked = [...v2]..sort((a, b) => a.id.compareTo(b.id));
     final sc = {for (final d in ranked) d.id: bscore(d)};
     ranked.sort((a, b) => sc[b.id]!.compareTo(sc[a.id]!));
-    final picked = <Dish>[];
+    bool isOffice(Dish d) => decodeStrings(d.tagsJson).map((e) => e.toLowerCase()).contains('office');
+    final officePool = ranked.where(isOffice).toList();
     var fresh = 0;
     // The week always wants two alternating breakfasts. While fewer than two have been tried
     // (the first weeks), new ones may fill the gap, so no breakfast runs all seven days.
     final triedAvail = ranked.where((d) => inp.triedBreakfastIds.contains(d.id)).length;
     final budget = max(inp.newBreakfastBudget, inp.breakfastsPerWeek - triedAvail);
-    for (final d in ranked) {
-      if (picked.length >= inp.breakfastsPerWeek) break;
-      final isNew = !inp.triedBreakfastIds.contains(d.id);
-      if (isNew && fresh >= budget) continue;
-      if (isNew) fresh++;
-      picked.add(d);
+    // Takes up to [count] dishes from [pool] (already ranked). Never-tried ones draw on the shared
+    // novelty budget, but the pool's first dish is always taken so every pool gets one.
+    List<Dish> pickFrom(List<Dish> pool, int count) {
+      final out = <Dish>[];
+      for (final d in pool) {
+        if (out.length >= count) break;
+        final isNew = !inp.triedBreakfastIds.contains(d.id);
+        if (isNew && fresh >= budget && out.isNotEmpty) continue;
+        if (isNew) fresh++;
+        out.add(d);
+      }
+      if (out.isEmpty && pool.isNotEmpty) out.add(pool.first);
+      return out;
     }
-    if (picked.isEmpty) picked.add(ranked.first);
-    var k = 0;
-    for (final day in days) {
-      if (inp.lockedBreakfastDays.contains(day)) continue;
-      breakfasts[day] = picked[k % picked.length].id;
-      k++;
+
+    if (officePool.isEmpty) {
+      // No office tags anywhere: the same two batches alternate over every day.
+      final picked = <Dish>[];
+      for (final d in ranked) {
+        if (picked.length >= inp.breakfastsPerWeek) break;
+        final isNew = !inp.triedBreakfastIds.contains(d.id);
+        if (isNew && fresh >= budget) continue;
+        if (isNew) fresh++;
+        picked.add(d);
+      }
+      if (picked.isEmpty) picked.add(ranked.first);
+      var k = 0;
+      for (final day in days) {
+        if (inp.lockedBreakfastDays.contains(day)) continue;
+        breakfasts[day] = picked[k % picked.length].id;
+        k++;
+      }
+    } else {
+      // Office dishes carry the Sun-Thu workdays; Fri/Sat take dishes that are not office-only
+      // (home dishes), falling back to the office pool when there are none.
+      final officePicked = pickFrom(officePool, inp.breakfastsPerWeek);
+      final homePool = ranked.where((d) => !isOffice(d)).toList();
+      final homePicked = homePool.isEmpty ? officePicked : pickFrom(homePool, 2);
+      var wk = 0, hk = 0; // by position in the week, so a locked day does not break the alternation
+      for (final day in days) {
+        final workday = day.weekday != DateTime.friday && day.weekday != DateTime.saturday;
+        final idx = workday ? wk++ : hk++;
+        if (inp.lockedBreakfastDays.contains(day)) continue;
+        final pool = workday ? officePicked : homePicked;
+        breakfasts[day] = pool[idx % pool.length].id;
+      }
     }
   } else if (inp.breakfasts.isNotEmpty) {
     bool tag(Dish d, String t) => decodeStrings(d.tagsJson).map((e) => e.toLowerCase()).contains(t);

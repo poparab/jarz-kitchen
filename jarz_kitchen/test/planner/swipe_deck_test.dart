@@ -74,6 +74,48 @@ SwipeDeck deck({
 String needName(SwipeDeck d, Dish x) => needOfDish(x).name;
 
 void main() {
+  group('v2 breakfasts respect office/home tags', () {
+    Dish bf(String id, List<String> tags) => mk(id, mealType: 'breakfast', protein: 'eggs', tags: ['breakfast_v2', ...tags]);
+    bool isWork(DateTime d) => d.weekday != DateTime.friday && d.weekday != DateTime.saturday;
+
+    test('workdays get office dishes (alternating), Fri/Sat get home dishes', () {
+      final pool = [bf('o1', ['office']), bf('o2', ['office']), bf('o3', ['office']), bf('h1', ['home']), bf('h2', ['home'])];
+      for (var seed = 0; seed < 12; seed++) {
+        final r = chooseWeek(DraftInput(friday: fri, dinners: dinnerPool(), breakfasts: pool, triedBreakfastIds: {for (final d in pool) d.id}), seed: seed);
+        final days = r.breakfasts.keys.toList()..sort();
+        expect(days.length, 7);
+        String? prev;
+        for (final day in days) {
+          final id = r.breakfasts[day]!;
+          if (isWork(day)) {
+            expect(id, startsWith('o'), reason: 'seed $seed $day');
+            expect(id == prev, isFalse, reason: 'seed $seed consecutive office $day');
+            prev = id;
+          } else {
+            expect(id, startsWith('h'), reason: 'seed $seed $day');
+          }
+        }
+        expect(r.breakfasts[DateTime(2026, 12, 4)] != r.breakfasts[DateTime(2026, 12, 5)], isTrue);
+      }
+    });
+
+    test('home pool falls back to office dishes when none are home dishes', () {
+      final pool = [bf('o1', ['office']), bf('o2', ['office'])];
+      final r = chooseWeek(DraftInput(friday: fri, dinners: dinnerPool(), breakfasts: pool, triedBreakfastIds: {'o1', 'o2'}), seed: 1);
+      expect(r.breakfasts.length, 7);
+      expect(r.breakfasts.values.every((id) => id.startsWith('o')), isTrue);
+    });
+
+    test('without office tags the two picks alternate over all seven days as before', () {
+      final r = chooseWeek(DraftInput(friday: fri, dinners: dinnerPool(), breakfasts: breakfastPool(), triedBreakfastIds: {'b0', 'b1', 'b2', 'b3'}), seed: 1);
+      final days = r.breakfasts.keys.toList()..sort();
+      expect(r.breakfasts.values.toSet().length, 2);
+      for (var i = 1; i < days.length; i++) {
+        expect(r.breakfasts[days[i]], isNot(r.breakfasts[days[i - 1]]));
+      }
+    });
+  });
+
   test('needs and progress start from the rhythm', () {
     final d = deck();
     expect({for (final p in d.progress) p.need.name: p.target}, {'chicken': 3, 'red': 2, 'fish': 1, 'shrimp': 1});
