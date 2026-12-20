@@ -101,7 +101,7 @@ void main() {
     for (final e in dinners.values.toSet()) {
       await bag('b-$e', e);
     }
-    await SwipeRepository(db).confirm(fri, dinners: dinners, breakfasts: {}, carbDays: {}, reminders: false);
+    await SwipeRepository(db).confirm(fri, dinners: dinners, breakfasts: {}, carbDays: {}, reminders: false, now: DateTime(2026, 12, 17, 12));
     final bags = await db.select(db.freezerBags).get();
     expect(bags.every((b) => b.cookDay != null), isTrue, reason: 'every stock bag is claimed by its dinner');
     // the week is a freshness week: all dinners stocked -> no protein prep or pack task of any dish on Friday

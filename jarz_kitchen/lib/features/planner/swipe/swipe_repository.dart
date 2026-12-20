@@ -205,15 +205,16 @@ class SwipeRepository {
     Set<String> neverIds = const {},
     bool includeBuffer = false,
     bool reminders = true,
+    DateTime? now,
   }) async {
     final fri = dateOnly(week);
     await writeWeek(fri, dinners: dinners, breakfasts: breakfasts, carbDays: carbDays, snacks: snacks);
-    return _finish(fri, dinners: dinners.length, breakfasts: breakfasts.length, neverIds: neverIds, includeBuffer: includeBuffer, reminders: reminders);
+    return _finish(fri, dinners: dinners.length, breakfasts: breakfasts.length, neverIds: neverIds, includeBuffer: includeBuffer, reminders: reminders, now: now);
   }
 
   /// Confirms the week as it is in the plan (a drafted week): house sauces, shopping list, prep
   /// sessions (only those not started yet) and the confirm stamp. The plan entries stay untouched.
-  Future<ConfirmResult> confirmCurrent(DateTime week, {bool includeBuffer = false, bool reminders = true}) async {
+  Future<ConfirmResult> confirmCurrent(DateTime week, {bool includeBuffer = false, bool reminders = true, DateTime? now}) async {
     final fri = dateOnly(week);
     final entries = await weekEntries(fri);
     return _finish(
@@ -222,6 +223,7 @@ class SwipeRepository {
       breakfasts: entries.where((e) => e.slot == 'breakfast' && e.dishId != null).length,
       includeBuffer: includeBuffer,
       reminders: reminders,
+      now: now,
     );
   }
 
@@ -232,6 +234,7 @@ class SwipeRepository {
     Set<String> neverIds = const {},
     bool includeBuffer = false,
     bool reminders = true,
+    DateTime? now,
   }) async {
     await ensureHouseSet(fri);
     // The bags follow the plan BEFORE shopping and prep read it: a bag of commissary stock is claimed by its
@@ -256,7 +259,7 @@ class SwipeRepository {
         kept.add(kind);
         continue;
       }
-      await prep.buildAndSave(weekStart: fri, kind: kind, reminders: reminders);
+      await prep.buildAndSave(weekStart: fri, kind: kind, reminders: reminders, now: now);
       built.add(kind);
     }
     await _stamp(fri);
