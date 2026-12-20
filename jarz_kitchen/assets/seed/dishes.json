@@ -2602,9 +2602,9 @@
     "text": "Grill 10-12 min, turning; baste with the melted saffron butter in the last 2 min",
     "textAr": "اشوي من 10 لـ 12 دقيقة مع القلب؛ ادهن بزبدة الزعفران المدوّبة في آخر دقيقتين",
     "minutes": 12,
-    "timerLabel": "Grill the joojeh",
+    "timerLabel": "Grill the skewers",
     "tempC": 74,
-    "timerLabelAr": "شوي الجوجة"
+    "timerLabelAr": "شوي الأسياخ"
    },
    {
     "text": "Grate the cucumber, squeeze it dry, fold into the yogurt with the mint; walnuts on top (Persian) or a pinch of cumin (raita).",
@@ -2627,8 +2627,8 @@
    },
    {
     "id": "marinate",
-    "title": "Bloom the saffron, cube the chicken, coat it in the joojeh marinade (no lemon), bag flat and freeze",
-    "titleAr": "فتّح الزعفران وقطّع الفراخ مكعبات وغطّيها بتتبيلة الجوجه (من غير ليمون) وكيّس وجمّد مسطّح",
+    "title": "Bloom the saffron, cube the chicken, coat it in the saffron marinade (no lemon), bag flat and freeze",
+    "titleAr": "فتّح الزعفران وقطّع الفراخ مكعبات وغطّيها بتتبيلة الزعفران (من غير ليمون) وكيّس وجمّد مسطّح",
     "who": "him",
     "when": "friday",
     "kind": "hands",
@@ -2645,7 +2645,7 @@
    },
    {
     "id": "cook",
-    "title": "Fire dinner: Joojeh kabab with mast-o-khiar",
+    "title": "Fire dinner: Saffron-lemon chicken skewers with yogurt-cucumber",
     "who": "him",
     "when": "cook_day",
     "kind": "burner",
@@ -2653,15 +2653,15 @@
     "dependsOn": [
      "setout"
     ],
-    "titleAr": "اطبخ العشا: كباب جوجه مع ماست و خيار"
+    "titleAr": "اطبخ العشا: أسياخ فراخ بالزعفران والليمون مع زبادي بالخيار"
    }
   ],
   "freezer": {
    "freezable": true,
    "acidAtThaw": true,
-   "labelNote": "Joojeh in saffron marinade (no lemon) · 750 g · him 2/3, her 1/3 · add 30 g lemon juice at thaw, up to 24 h in the lemon",
+   "labelNote": "Chicken in saffron marinade (no lemon) · 750 g · him 2/3, her 1/3 · add 30 g lemon juice at thaw, up to 24 h in the lemon",
    "keepsDaysFridge": 2,
-   "labelNoteAr": "جوجه في تتبيلة الزعفران (من غير ليمون) · 750 جم · هو ثلثين، هي ثلث · ضيف 30 جم عصير ليمون وقت الفك، لحد 24 ساعة في الليمون"
+   "labelNoteAr": "فراخ في تتبيلة الزعفران (من غير ليمون) · 750 جم · هو ثلثين، هي ثلث · ضيف 30 جم عصير ليمون وقت الفك، لحد 24 ساعة في الليمون"
   },
   "safety": {
    "note": "Chicken to 74 °C.",
@@ -2693,13 +2693,13 @@
    "activeMin": 15,
    "pull": [
     {
-     "text": "Chicken thighs or breast, cubed, in joojeh marinade",
-     "textAr": "فخاد أو صدور فراخ مكعبات في تتبيلة جوجة"
+     "text": "Chicken thighs or breast, cubed, in saffron marinade",
+     "textAr": "فخاد أو صدور فراخ مكعبات في تتبيلة الزعفران"
     },
     {
      "componentId": "cmp-joojeh-marinade",
-     "text": "Joojeh saffron-yogurt marinade (201 g)",
-     "textAr": "تتبيلة جوجة (201 جم)"
+     "text": "Saffron-yogurt marinade (201 g)",
+     "textAr": "تتبيلة الزعفران (201 جم)"
     },
     {
      "componentId": "cmp-mast-o-khiar",
@@ -2735,9 +2735,9 @@
      "text": "Grill 10-12 min, turning; baste with the melted saffron butter in the last 2 min",
      "textAr": "اشوي من 10 لـ 12 دقيقة مع القلب؛ ادهن بزبدة الزعفران المدوّبة في آخر دقيقتين",
      "minutes": 12,
-     "timerLabel": "Grill the joojeh",
+     "timerLabel": "Grill the skewers",
      "tempC": 74,
-     "timerLabelAr": "شوي الجوجة"
+     "timerLabelAr": "شوي الأسياخ"
     }
    ],
    "finish": [
@@ -2932,8 +2932,8 @@
    },
    {
     "id": "bag",
-    "title": "Coat the fillets in the chermoula base, bag, freeze flat",
-    "titleAr": "غطّي الفيليه بقاعدة الشرمولة وكيّس وجمّد مسطّح",
+    "title": "Coat the fillets in the herb-spice marinade, bag, freeze flat",
+    "titleAr": "غطّي الفيليه بتتبيلة الأعشاب والبهارات وكيّس وجمّد مسطّح",
     "who": "him",
     "when": "friday",
     "kind": "hands",
@@ -2950,7 +2950,7 @@
    },
    {
     "id": "cook",
-    "title": "Fire dinner: Chermoula sea bass with harissa",
+    "title": "Fire dinner: Herb-lemon sea bass with harissa",
     "who": "him",
     "when": "cook_day",
     "kind": "oven",
@@ -2958,14 +2958,14 @@
     "dependsOn": [
      "setout"
     ],
-    "titleAr": "اطبخ العشا: قاروص بالشرمولة مع هريسة"
+    "titleAr": "اطبخ العشا: قاروص بالأعشاب والليمون مع هريسة"
    }
   ],
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Sea bass + chermoula (no lemon) · 750 g · him 2/3, her 1/3 · squeeze 25 g lemon juice over the cooked fish at the table",
-   "labelNoteAr": "قاروص مع الشرمولة (من غير ليمون) · 750 جم · هو ثلثين، هي ثلث · اعصر 25 جم ليمون على السمك المطبوخ على السفرة"
+   "labelNote": "Sea bass + herb-spice marinade (no lemon) · 750 g · him 2/3, her 1/3 · squeeze 25 g lemon juice over the cooked fish at the table",
+   "labelNoteAr": "قاروص مع تتبيلة الأعشاب (من غير ليمون) · 750 جم · هو ثلثين، هي ثلث · اعصر 25 جم ليمون على السمك المطبوخ على السفرة"
   },
   "safety": {
    "note": "Fish to 63 °C and flaking.",
@@ -2996,13 +2996,13 @@
    "activeMin": 12,
    "pull": [
     {
-     "text": "Sea bass fillets, skin-on (فيليه قاروص), 750 g, in chermoula base (thawed)",
-     "textAr": "فيليه قاروص بالجلد 750 جم في قاعدة شرمولة (متفلّج)"
+     "text": "Sea bass fillets, skin-on (فيليه قاروص), 750 g, in herb-spice marinade (thawed)",
+     "textAr": "فيليه قاروص بالجلد 750 جم في تتبيلة أعشاب وبهارات (متفلّج)"
     },
     {
      "componentId": "cmp-chermoula",
-     "text": "Chermoula base (herbs at service) (74 g)",
-     "textAr": "قاعدة شرمولة (الأعشاب وقت التقديم) (74 جم)"
+     "text": "Herb-spice marinade (herbs at service) (74 g)",
+     "textAr": "تتبيلة أعشاب وبهارات (الأعشاب وقت التقديم) (74 جم)"
     },
     {
      "componentId": "cmp-harissa",
@@ -6768,7 +6768,7 @@
   "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Oven",
-  "summary": "Chicken roasted over sweet sumac onions in the musakhan spirit, finished with toasted almonds on a bed of romaine.",
+  "summary": "Chicken roasted over sweet sumac onions Palestinian-style, finished with toasted almonds on a bed of romaine.",
   "components": [
    {
     "role": "sauce",
@@ -6985,9 +6985,9 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Musakhan chicken | rubbed, no onions | 1.4 kg bone-in | onions in fridge",
+   "labelNote": "Sumac-onion chicken | rubbed, no onions | 1.4 kg bone-in | onions in fridge",
    "keepsDaysFridge": 2,
-   "labelNoteAr": "مسخن فراخ | مدعوكة، من غير بصل | 1.4 كجم بالعضم | البصل في التلاجة"
+   "labelNoteAr": "فراخ بالسماق والبصل | مدعوكة، من غير بصل | 1.4 كجم بالعضم | البصل في التلاجة"
   },
   "safety": {
    "herTargetTempC": 74,
@@ -14875,7 +14875,7 @@
   "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Stove",
-  "summary": "Hunter-style chicken braised in tomato, olives, rosemary and garlic (no wine), with a romaine salad.",
+  "summary": "Chicken braised in tomato, olives, rosemary and garlic (no wine), with a romaine salad.",
   "components": [
    {
     "role": "oil",
@@ -15034,7 +15034,7 @@
   "prepTasks": [
    {
     "id": "braise",
-    "title": "Brown chicken and simmer cacciatore sauce 28 min, cool and freeze flat",
+    "title": "Brown chicken and simmer tomato-pepper sauce 28 min, cool and freeze flat",
     "titleAr": "حمّر الفراخ واسبك صلصة الكاتشاتوري 28 دقيقة وبرّدها وفريز مسطّح",
     "who": "him",
     "when": "friday",
@@ -15044,7 +15044,7 @@
    },
    {
     "id": "thaw",
-    "title": "Move cooked cacciatore bag from freezer to fridge",
+    "title": "Move cooked tomato-pepper chicken bag from freezer to fridge",
     "titleAr": "انقل كيس الكاتشاتوري المطبوخ من الفريزر للتلاجة",
     "who": "either",
     "when": "day_before",
@@ -15064,7 +15064,7 @@
    },
    {
     "id": "cook",
-    "title": "Reheat pollo alla cacciatora steaming hot",
+    "title": "Reheat the tomato-pepper chicken steaming hot",
     "titleAr": "سخّن الفراخ بالصوص لحد ما تطلع بخار",
     "who": "him",
     "when": "cook_day",
@@ -15078,7 +15078,7 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Cacciatore | chicken in sauce | reheat steaming | eat within 3 days",
+   "labelNote": "Tomato-pepper chicken | in sauce | reheat steaming | eat within 3 days",
    "keepsDaysFridge": 3,
    "labelNoteAr": "كاتشاتوري | فراخ في الصوص | تتسخّن لحد ما يطلع بخار | تتاكل في 3 أيام"
   },
@@ -15110,7 +15110,7 @@
    "activeMin": 12,
    "pull": [
     {
-     "text": "Thawed cooked cacciatore chicken in tomato-olive sauce (1.4 kg bone-in)",
+     "text": "Thawed cooked chicken in tomato-olive sauce (1.4 kg bone-in)",
      "textAr": "فراخ كاتشاتوري مطبوخة في صلصة الطماطم والزيتون فاكّة من الفريزر"
     },
     {
@@ -23505,8 +23505,8 @@
     "timerLabelAr": "خبز الجمبري"
    },
    {
-    "text": "Scatter chopped parsley over the saganaki and serve with dressed romaine and cucumber.",
-    "textAr": "رشّ البقدونس على الساجاناكي وقدّمه مع سلطة الخس والخيار."
+    "text": "Scatter chopped parsley over the shrimp and serve with dressed romaine and cucumber.",
+    "textAr": "رشّ البقدونس على الجمبري وقدّمه مع سلطة الخس والخيار."
    }
   ],
   "prepTasks": [
@@ -23580,7 +23580,7 @@
   ],
   "tweakNotes": null,
   "splitNoteAr": "500 جم له / 250 جم لها",
-  "summaryAr": "جمبري ساجاناكي يوناني مخبوز في صلصة طماطم بالتوم والأوريجانو والشطة تحت جبنة فيتا وبقدونس.",
+  "summaryAr": "جمبري على الطريقة اليونانية مخبوز في صلصة طماطم بالتوم والأوريجانو والشطة تحت جبنة فيتا وبقدونس.",
   "carbSideAr": "اختياري له 150 جم فاصوليا بيضا مطبوخة.",
   "service": {
    "activeMin": 10,
@@ -23623,8 +23623,8 @@
    ],
    "finish": [
     {
-     "text": "Scatter chopped parsley over the saganaki and serve with dressed romaine and cucumber.",
-     "textAr": "رشّ البقدونس على الساجاناكي وقدّمه مع سلطة الخس والخيار."
+     "text": "Scatter chopped parsley over the shrimp and serve with dressed romaine and cucumber.",
+     "textAr": "رشّ البقدونس على الجمبري وقدّمه مع سلطة الخس والخيار."
     },
     {
      "text": "Serve the pickled chilies on the side for bold heat.",

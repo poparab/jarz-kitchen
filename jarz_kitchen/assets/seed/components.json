@@ -443,8 +443,8 @@
  },
  {
   "id": "cmp-mast-o-khiar",
-  "name": "Cucumber yogurt (mast-o-khiar / cacik / raita)",
-  "nameAr": "ماست وخيار (مست أو خيار / جاجيك / رايتا)",
+  "name": "Cucumber yogurt",
+  "nameAr": "زبادي بالخيار",
   "role": "sauce",
   "ingredients": [
    {
@@ -532,8 +532,8 @@
  },
  {
   "id": "cmp-chermoula",
-  "name": "Chermoula base (herbs at service)",
-  "nameAr": "قاعدة شرمولة (الأعشاب وقت التقديم)",
+  "name": "Herb-spice marinade (herbs at service)",
+  "nameAr": "تتبيلة أعشاب وبهارات (الأعشاب وقت التقديم)",
   "role": "sauce",
   "ingredients": [
    {
@@ -3768,8 +3768,8 @@
  },
  {
   "id": "cmp-joojeh-marinade",
-  "name": "Joojeh saffron-yogurt marinade",
-  "nameAr": "تتبيلة جوجة",
+  "name": "Saffron-yogurt marinade",
+  "nameAr": "تتبيلة زبادي بالزعفران",
   "role": "marinade",
   "ingredients": [
    {
