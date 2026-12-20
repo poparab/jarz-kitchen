@@ -2057,7 +2057,7 @@
   "keepsDays": 4,
   "freezable": true,
   "heat": 0,
-  "notes": "Fridge 4 days.",
+  "notes": "Fridge 4 days. Office boxes: portion into box-size bags on Friday; keep up to 4 days in the fridge, freeze the rest and move a bag to the fridge the night before.",
   "prep": {
    "activeMin": 10,
    "passiveMin": 120,
@@ -2201,7 +2201,7 @@
   "keepsDays": 3,
   "freezable": true,
   "heat": 0,
-  "notes": "Eat cooked cold chicken within 3 days (her).",
+  "notes": "Eat cooked cold chicken within 3 days (her). Office boxes: portion into box-size bags on Friday; keep up to 3 days in the fridge, freeze the rest and move a bag to the fridge the night before.",
   "prep": {
    "activeMin": 10,
    "passiveMin": 65,
@@ -7434,7 +7434,7 @@
   "keepsDays": 4,
   "freezable": true,
   "heat": 1,
-  "notes": null,
+  "notes": "Office boxes: portion into box-size bags on Friday; keep up to 4 days in the fridge, freeze the rest and move a bag to the fridge the night before.",
   "prep": {
    "activeMin": 20,
    "passiveMin": 0,
@@ -7524,7 +7524,7 @@
   "keepsDays": 3,
   "freezable": true,
   "heat": 1,
-  "notes": null,
+  "notes": "Office boxes: portion into box-size bags on Friday; keep up to 3 days in the fridge, freeze the rest and move a bag to the fridge the night before.",
   "prep": {
    "activeMin": 20,
    "passiveMin": 0,
@@ -7793,7 +7793,7 @@
   "keepsDays": 3,
   "freezable": true,
   "heat": 1,
-  "notes": "Cooked during Friday prep (same marinade idea as the dinner shawarma/shish dishes).",
+  "notes": "Cooked during Friday prep (same marinade idea as the dinner shawarma/shish dishes). Office boxes: portion into box-size bags on Friday; keep up to 3 days in the fridge, freeze the rest and move a bag to the fridge the night before.",
   "prep": {
    "activeMin": 12,
    "passiveMin": 120,

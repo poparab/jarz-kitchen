@@ -38580,8 +38580,8 @@
   "status": "want_to_try",
   "source": "sprint01",
   "sourceUrl": null,
-  "equipment": "Microwave + electric grill",
-  "summary": "Friday-rolled, frozen wrap. Microwave 1 min then 3 min on the grill. Carb day.",
+  "equipment": "Office boxes, insulated bag + ice pack, office microwave",
+  "summary": "Friday-rolled, frozen wrap. Thaws in the fridge overnight, 3 min in the office microwave. Carb day.",
   "components": [
    {
     "role": "base",
@@ -38662,17 +38662,9 @@
   ],
   "steps": [
    {
-    "text": "Microwave the wraps 1 min (unwrapped from foil)",
-    "textAr": "سخّن الراب في الميكروويف دقيقة (من غير الفويل)",
-    "minutes": 1
-   },
-   {
-    "text": "Electric grill 3 min, turning once, until crisp and steaming",
-    "textAr": "الشواية الكهربا 3 دقايق مع القلب مرة لحد ما تقرمش وتبقى سخنة",
-    "minutes": 3,
-    "timerLabel": "Crisp the wraps",
-    "tempC": 71,
-    "timerLabelAr": "تقميش الالراب"
+    "text": "At the office: unwrap and microwave 2 min, turn, 1 more min until steaming hot all through (71 °C).",
+    "textAr": "في الشغل: شيل الورق وسخّن دقيقتين، اقلبه، ودقيقة كمان لحد ما يبقى سخن جداً في النص (71 درجة).",
+    "minutes": 3
    }
   ],
   "prepTasks": [
@@ -38686,22 +38678,14 @@
     "minutes": 15
    },
    {
-    "id": "thaw",
-    "title": "Move 2 wraps from the freezer to the fridge",
-    "titleAr": "نقل 2 راب من الفريزر للتلاجة",
-    "who": "either",
+    "id": "pack",
+    "title": "Pack tomorrow's office boxes: thawing wraps + salad pot",
+    "titleAr": "عبّي بوكسات الشغل لبكرة: الراب اللي بيفك + علبة سلطة",
+    "who": "her",
     "when": "day_before",
     "kind": "hands",
-    "minutes": 1
-   },
-   {
-    "id": "cook",
-    "title": "Make breakfast: Beef and cheese wrap",
-    "titleAr": "اعمل الفطار: راب لحمة وجبنة",
-    "who": "him",
-    "when": "cook_day",
-    "kind": "hands",
-    "minutes": 3
+    "minutes": 6,
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -38724,22 +38708,23 @@
    "assembly",
    "carb_day",
    "beef",
-   "burrito"
+   "burrito",
+   "office"
   ],
   "tweakNotes": null,
   "service": {
-   "mode": "set_and_forget",
-   "appliance": "electric_grill",
-   "waitMin": 4,
+   "mode": "grab",
+   "appliance": "microwave",
+   "waitMin": 3,
    "activeMin": 3,
    "nightBefore": [
     {
-     "text": "Move 2 wraps from the freezer to the fridge",
-     "textAr": "نقل 2 راب من الفريزر للتلاجة"
+     "text": "Move 2 wraps from the freezer to the fridge, each in its own box; salad in a separate pot.",
+     "textAr": "انقل 2 راب من الفريزر للتلاجة، كل واحد في بوكس لوحده؛ والسلطة في علبة لوحدها."
     },
     {
-     "text": "Peel 2 boiled eggs for him",
-     "textAr": "قشّر 2 بيض مسلوق له"
+     "text": "Peel 2 boiled eggs for his box",
+     "textAr": "قشّر بيضتين مسلوقتين لبوكسه"
     }
    ],
    "pull": [
@@ -38792,19 +38777,10 @@
    ],
    "fire": [
     {
+     "text": "At the office: unwrap, microwave 2 min, turn, then 1 more min until steaming hot all through (71 °C).",
+     "textAr": "في الشغل: شيل الورق، وسخّن دقيقتين، اقلبه، ودقيقة كمان لحد ما يبقى سخن جداً في النص (71 درجة).",
      "atMin": 0,
-     "text": "Microwave the wraps 1 min (unwrapped from foil)",
-     "textAr": "سخّن الراب في الميكروويف دقيقة (من غير الفويل)",
-     "minutes": 1
-    },
-    {
-     "atMin": 1,
-     "text": "Electric grill 3 min, turning once, until crisp and steaming",
-     "textAr": "الشواية الكهربا 3 دقايق مع القلب مرة لحد ما تقرمش وتبقى سخنة",
-     "minutes": 3,
-     "timerLabel": "Crisp the wraps",
-     "tempC": 71,
-     "timerLabelAr": "تقميش الالراب"
+     "minutes": 3
     }
    ],
    "finish": [
@@ -38828,7 +38804,8 @@
   "proteinPerPortion": 31.4,
   "carbsPerPortion": 52.1,
   "fiberPerPortion": 6.4,
-  "splitNoteAr": "طبق واحد مشترك: هي حصة واحدة؛ هو حصة + 2 بيضة مسلوقة وسلطة دبل."
+  "splitNoteAr": "طبق واحد مشترك: هي حصة واحدة؛ هو حصة + 2 بيضة مسلوقة وسلطة دبل.",
+  "summaryAr": "راب بيتلف يوم الجمعة ويتجمّد. يفك في التلاجة بالليل، و3 دقايق في ميكرويف الشغل. يوم نشويات."
  },
  {
   "id": "dish-bf-chicken-burrito",
@@ -38844,8 +38821,8 @@
   "status": "want_to_try",
   "source": "sprint01",
   "sourceUrl": null,
-  "equipment": "Microwave + electric grill",
-  "summary": "Friday-rolled, frozen wrap. Microwave 1 min then 3 min on the grill. Carb day.",
+  "equipment": "Office boxes, insulated bag + ice pack, office microwave",
+  "summary": "Friday-rolled, frozen wrap. Thaws in the fridge overnight, 3 min in the office microwave. Carb day.",
   "components": [
    {
     "role": "base",
@@ -38926,17 +38903,9 @@
   ],
   "steps": [
    {
-    "text": "Microwave the wraps 1 min (unwrapped from foil)",
-    "textAr": "سخّن الراب في الميكروويف دقيقة (من غير الفويل)",
-    "minutes": 1
-   },
-   {
-    "text": "Electric grill 3 min, turning once, until crisp and steaming",
-    "textAr": "الشواية الكهربا 3 دقايق مع القلب مرة لحد ما تقرمش وتبقى سخنة",
-    "minutes": 3,
-    "timerLabel": "Crisp the wraps",
-    "tempC": 74,
-    "timerLabelAr": "تقميش الالراب"
+    "text": "At the office: unwrap and microwave 2 min, turn, 1 more min until steaming hot all through (74 °C).",
+    "textAr": "في الشغل: شيل الورق وسخّن دقيقتين، اقلبه، ودقيقة كمان لحد ما يبقى سخن جداً في النص (74 درجة).",
+    "minutes": 3
    }
   ],
   "prepTasks": [
@@ -38950,22 +38919,14 @@
     "minutes": 15
    },
    {
-    "id": "thaw",
-    "title": "Move 2 wraps from the freezer to the fridge",
-    "titleAr": "نقل 2 راب من الفريزر للتلاجة",
-    "who": "either",
+    "id": "pack",
+    "title": "Pack tomorrow's office boxes: thawing wraps + salad pot",
+    "titleAr": "عبّي بوكسات الشغل لبكرة: الراب اللي بيفك + علبة سلطة",
+    "who": "her",
     "when": "day_before",
     "kind": "hands",
-    "minutes": 1
-   },
-   {
-    "id": "cook",
-    "title": "Make breakfast: Chicken and cheese wrap",
-    "titleAr": "اعمل الفطار: راب فراخ وجبنة",
-    "who": "him",
-    "when": "cook_day",
-    "kind": "hands",
-    "minutes": 3
+    "minutes": 6,
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -38988,22 +38949,23 @@
    "assembly",
    "carb_day",
    "chicken",
-   "burrito"
+   "burrito",
+   "office"
   ],
   "tweakNotes": null,
   "service": {
-   "mode": "set_and_forget",
-   "appliance": "electric_grill",
-   "waitMin": 4,
+   "mode": "grab",
+   "appliance": "microwave",
+   "waitMin": 3,
    "activeMin": 3,
    "nightBefore": [
     {
-     "text": "Move 2 wraps from the freezer to the fridge",
-     "textAr": "نقل 2 راب من الفريزر للتلاجة"
+     "text": "Move 2 wraps from the freezer to the fridge, each in its own box; salad in a separate pot.",
+     "textAr": "انقل 2 راب من الفريزر للتلاجة، كل واحد في بوكس لوحده؛ والسلطة في علبة لوحدها."
     },
     {
-     "text": "Peel 2 boiled eggs for him",
-     "textAr": "قشّر 2 بيض مسلوق له"
+     "text": "Peel 2 boiled eggs for his box",
+     "textAr": "قشّر بيضتين مسلوقتين لبوكسه"
     }
    ],
    "pull": [
@@ -39056,19 +39018,10 @@
    ],
    "fire": [
     {
+     "text": "At the office: unwrap, microwave 2 min, turn, then 1 more min until steaming hot all through (74 °C).",
+     "textAr": "في الشغل: شيل الورق، وسخّن دقيقتين، اقلبه، ودقيقة كمان لحد ما يبقى سخن جداً في النص (74 درجة).",
      "atMin": 0,
-     "text": "Microwave the wraps 1 min (unwrapped from foil)",
-     "textAr": "سخّن الراب في الميكروويف دقيقة (من غير الفويل)",
-     "minutes": 1
-    },
-    {
-     "atMin": 1,
-     "text": "Electric grill 3 min, turning once, until crisp and steaming",
-     "textAr": "الشواية الكهربا 3 دقايق مع القلب مرة لحد ما تقرمش وتبقى سخنة",
-     "minutes": 3,
-     "timerLabel": "Crisp the wraps",
-     "tempC": 74,
-     "timerLabelAr": "تقميش الالراب"
+     "minutes": 3
     }
    ],
    "finish": [
@@ -39092,7 +39045,8 @@
   "proteinPerPortion": 34.2,
   "carbsPerPortion": 51.4,
   "fiberPerPortion": 6.3,
-  "splitNoteAr": "طبق واحد مشترك: هي حصة واحدة؛ هو حصة + 2 بيضة مسلوقة وسلطة دبل."
+  "splitNoteAr": "طبق واحد مشترك: هي حصة واحدة؛ هو حصة + 2 بيضة مسلوقة وسلطة دبل.",
+  "summaryAr": "راب بيتلف يوم الجمعة ويتجمّد. يفك في التلاجة بالليل، و3 دقايق في ميكرويف الشغل. يوم نشويات."
  },
  {
   "id": "dish-bf-halloumi-sogo",
@@ -39225,7 +39179,8 @@
   "photoUrl": null,
   "tags": [
    "breakfast_v2",
-   "assembly"
+   "assembly",
+   "home"
   ],
   "tweakNotes": null,
   "service": {
@@ -39464,7 +39419,8 @@
   "photoUrl": null,
   "tags": [
    "breakfast_v2",
-   "assembly"
+   "assembly",
+   "home"
   ],
   "tweakNotes": null,
   "service": {
@@ -39839,7 +39795,7 @@
   "status": "want_to_try",
   "source": "sprint01",
   "sourceUrl": null,
-  "equipment": "Microwave",
+  "equipment": "Office boxes, insulated bag + ice pack, office microwave",
   "summary": "Ful batch (150 g cooked legumes each) with gebna and the salad kit; counts as a legume carb serving.",
   "components": [
    {
@@ -39906,23 +39862,21 @@
   ],
   "steps": [
    {
-    "text": "Microwave the ful 2 min, stirring once; plate with the gebna",
-    "textAr": "سخّن الفول في الميكروويف دقيقتين مع التقليب مرة؛ وقدّمه مع الجبنة",
-    "minutes": 2,
-    "timerLabel": "Heat the ful",
-    "tempC": 74,
-    "timerLabelAr": "تسخين الفول"
+    "text": "At the office: microwave the ful 2 min, stir in the oil, lemon and cumin; eat with the gebna and salad.",
+    "textAr": "في الشغل: سخّن الفول دقيقتين وضيف الزيت والليمون والكمون؛ وكُله مع الجبنة والسلطة.",
+    "minutes": 2
    }
   ],
   "prepTasks": [
    {
-    "id": "cook",
-    "title": "Make breakfast: Ful with oil, cumin and lemon, gebna and salad",
-    "titleAr": "اعمل الفطار: فول بالزيت والكمون والليمون مع جبنة وسلطة",
-    "who": "him",
-    "when": "cook_day",
+    "id": "pack",
+    "title": "Pack tomorrow's office boxes: ful jar, gebna pot, dressing pot, salad",
+    "titleAr": "عبّي بوكسات الشغل لبكرة: برطمان فول، علبة جبنة، علبة تتبيلة، سلطة",
+    "who": "her",
+    "when": "day_before",
     "kind": "hands",
-    "minutes": 3
+    "minutes": 6,
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -39938,22 +39892,23 @@
   "photoUrl": null,
   "tags": [
    "breakfast_v2",
-   "assembly"
+   "assembly",
+   "office"
   ],
   "tweakNotes": null,
   "service": {
-   "mode": "set_and_forget",
+   "mode": "grab",
    "appliance": "microwave",
    "waitMin": 2,
    "activeMin": 3,
    "nightBefore": [
     {
-     "text": "Cut the tomato and cucumber for the salad (2 min)",
-     "textAr": "قطّع الطماطم والخيار للسلطة (دقيقتين)"
+     "text": "Pack: ful in a microwave jar, gebna in a small pot, tomato + cucumber in the box; oil, lemon and cumin in a mini pot. Ful older than 4 days: use a frozen portion.",
+     "textAr": "عبّي: الفول في برطمان للميكرويف، والجبنة في علبة صغيرة، والطماطم والخيار في البوكس؛ والزيت والليمون والكمون في علبة صغيرة. لو الفول عدّى عليه أكتر من 4 أيام استخدم حصة من الفريزر."
     },
     {
-     "text": "Peel 2 boiled eggs for him",
-     "textAr": "قشّر 2 بيض مسلوق له"
+     "text": "Peel 2 boiled eggs for his box",
+     "textAr": "قشّر بيضتين مسلوقتين لبوكسه"
     }
    ],
    "pull": [
@@ -39997,25 +39952,16 @@
    ],
    "fire": [
     {
+     "text": "At the office: microwave the ful 2 min, stir, then stir in the oil, lemon and cumin; eat with the gebna and salad.",
+     "textAr": "في الشغل: سخّن الفول دقيقتين وقلّب، وبعدين ضيف الزيت والليمون والكمون؛ وكُله مع الجبنة والسلطة.",
      "atMin": 0,
-     "text": "Microwave the ful 2 min, stirring once; plate with the gebna",
-     "textAr": "سخّن الفول في الميكروويف دقيقتين مع التقليب مرة؛ وقدّمه مع الجبنة",
-     "minutes": 2,
-     "timerLabel": "Heat the ful",
-     "tempC": 74,
-     "timerLabelAr": "تسخين الفول"
+     "minutes": 2
     }
    ],
    "finish": [
     {
-     "componentId": "cmp-ful-medames",
-     "text": "Microwave 2 min, then stir in the olive oil, lemon, cumin and chopped parsley.",
-     "textAr": "سخّنه في الميكروويف دقيقتين وقلّب فيه زيت الزيتون والليمون والكمون والبقدونس المفروم."
-    },
-    {
-     "componentId": "cmp-boiled-eggs",
-     "text": "2 boiled eggs on his plate only, salt and cumin.",
-     "textAr": "2 بيض مسلوق في طبقه هو بس، مع ملح وكمون."
+     "text": "2 boiled eggs in his box only, with salt and cumin.",
+     "textAr": "بيضتين مسلوقتين في بوكسه هو بس، بالملح والكمون."
     }
    ],
    "herNote": "Pasteurized white cheese; ful reheated steaming hot.",
@@ -40180,7 +40126,8 @@
   "tags": [
    "breakfast_v2",
    "assembly",
-   "carb_day"
+   "carb_day",
+   "home"
   ],
   "tweakNotes": null,
   "service": {
@@ -40296,7 +40243,7 @@
   "status": "want_to_try",
   "source": "sprint01",
   "sourceUrl": null,
-  "equipment": null,
+  "equipment": "Office boxes, insulated bag + ice pack, office microwave",
   "summary": "Grab plate from the Friday prep: hummus batch, shawarma chicken, pickled turnips and the salad kit.",
   "components": [
    {
@@ -40369,20 +40316,21 @@
   ],
   "steps": [
    {
-    "text": "Plate the hummus, the sliced shawarma chicken and the salad; microwave the chicken 1 min if you like it warm",
-    "textAr": "قدّم الحمص والشاورما المقطّعة والسلطة؛ وسخّن الفراخ دقيقة في الميكروويف لو بتحبها سخنة",
+    "text": "At the office: microwave the shawarma chicken 1½–2 min until steaming hot; eat with the hummus and salad.",
+    "textAr": "في الشغل: سخّن الشاورما دقيقة ونص لدقيقتين لحد ما يطلع بخار؛ وكُلها مع الحمص والسلطة.",
     "minutes": 2
    }
   ],
   "prepTasks": [
    {
-    "id": "cook",
-    "title": "Make breakfast: Hummus and chicken shawarma plate with salad",
-    "titleAr": "اعمل الفطار: حمص وشاورما فراخ مع سلطة",
-    "who": "him",
-    "when": "cook_day",
+    "id": "pack",
+    "title": "Pack tomorrow's office boxes: shawarma pot, hummus pot, pickles and salad",
+    "titleAr": "عبّي بوكسات الشغل لبكرة: علبة شاورما، علبة حمص، مخلل وسلطة",
+    "who": "her",
+    "when": "day_before",
     "kind": "hands",
-    "minutes": 2
+    "minutes": 6,
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -40405,17 +40353,17 @@
   "tweakNotes": null,
   "service": {
    "mode": "grab",
-   "appliance": "none",
-   "waitMin": 0,
+   "appliance": "microwave",
+   "waitMin": 2,
    "activeMin": 2,
    "nightBefore": [
     {
-     "text": "Cut the tomato and cucumber for the salad (2 min)",
-     "textAr": "قطّع الطماطم والخيار للسلطة (دقيقتين)"
+     "text": "Pack: shawarma chicken in a microwave pot, hummus in a small pot (oil and paprika on top), pickles + tomato + cucumber in the box. If the chicken is more than 3 days old, use a frozen portion bag.",
+     "textAr": "عبّي: الشاورما في علبة للميكرويف، والحمص في علبة صغيرة (زيت وبابريكا على الوش)، والمخلل والطماطم والخيار في البوكس. لو الفراخ عدّى عليها أكتر من 3 أيام استخدم كيس من الفريزر."
     },
     {
-     "text": "Peel 2 boiled eggs for him",
-     "textAr": "قشّر 2 بيض مسلوق له"
+     "text": "Peel 2 boiled eggs for his box",
+     "textAr": "قشّر بيضتين مسلوقتين لبوكسه"
     }
    ],
    "pull": [
@@ -40465,9 +40413,9 @@
    ],
    "fire": [
     {
+     "text": "At the office: microwave the shawarma pot 1½–2 min until steaming hot; eat with the hummus and salad.",
+     "textAr": "في الشغل: سخّن علبة الشاورما دقيقة ونص لدقيقتين لحد ما يطلع بخار؛ وكُلها مع الحمص والسلطة.",
      "atMin": 0,
-     "text": "Plate the hummus, the sliced shawarma chicken and the salad; microwave the chicken 1 min if you like it warm",
-     "textAr": "قدّم الحمص والشاورما المقطّعة والسلطة؛ وسخّن الفراخ دقيقة في الميكروويف لو بتحبها سخنة",
      "minutes": 2
     }
    ],
@@ -40626,7 +40574,8 @@
   "tags": [
    "breakfast_v2",
    "assembly",
-   "carb_day"
+   "carb_day",
+   "home"
   ],
   "tweakNotes": null,
   "service": {
@@ -40739,7 +40688,7 @@
   "status": "want_to_try",
   "source": "sprint01",
   "sourceUrl": null,
-  "equipment": null,
+  "equipment": "Office boxes, insulated bag + ice pack",
   "summary": "Him only: one bowl, with 2 boiled eggs on the side.",
   "components": [
    {
@@ -40786,20 +40735,21 @@
   ],
   "steps": [
    {
-    "text": "Spoon the yogurt into a bowl, swirl in the tahini and date molasses, scatter the chopped walnuts",
-    "textAr": "حط الزبادي في طبق وقلّب فيه الطحينة ودبس التمر ورش الجوز المفروم",
-    "minutes": 2
+    "text": "At the office: scatter the walnuts over the yogurt and eat cold.",
+    "textAr": "في الشغل: رشّ عين الجمل على الزبادي وكُله بارد.",
+    "minutes": 1
    }
   ],
   "prepTasks": [
    {
-    "id": "cook",
-    "title": "Make breakfast: Yogurt with tahini, date molasses and walnuts",
-    "titleAr": "اعمل الفطار: زبادي بالطحينة ودبس التمر وعين الجمل",
-    "who": "him",
-    "when": "cook_day",
+    "id": "pack",
+    "title": "Pack tomorrow's office jar: yogurt with tahini and date molasses, walnuts apart",
+    "titleAr": "عبّي برطمان الشغل لبكرة: زبادي بالطحينة ودبس التمر، وعين الجمل لوحده",
+    "who": "either",
+    "when": "day_before",
     "kind": "hands",
-    "minutes": 2
+    "minutes": 6,
+    "dependsOn": []
    }
   ],
   "freezer": {
@@ -40827,8 +40777,12 @@
    "activeMin": 2,
    "nightBefore": [
     {
-     "text": "Peel 2 boiled eggs for him",
-     "textAr": "قشّر 2 بيض مسلوق له"
+     "text": "Pack: yogurt with tahini and date molasses swirled in a jar; walnuts dry in a small bag so they stay crunchy.",
+     "textAr": "عبّي: الزبادي بالطحينة ودبس التمر في برطمان؛ وعين الجمل ناشف في كيس صغير عشان يفضل مقرمش."
+    },
+    {
+     "text": "Peel 2 boiled eggs for his box",
+     "textAr": "قشّر بيضتين مسلوقتين لبوكسه"
     }
    ],
    "pull": [
@@ -40856,10 +40810,10 @@
    ],
    "fire": [
     {
+     "text": "At the office: scatter the walnuts over the yogurt and eat cold.",
+     "textAr": "في الشغل: رشّ عين الجمل على الزبادي وكُله بارد.",
      "atMin": 0,
-     "text": "Spoon the yogurt into a bowl, swirl in the tahini and date molasses, scatter the chopped walnuts",
-     "textAr": "حط الزبادي في طبق وقلّب فيه الطحينة ودبس التمر ورش الجوز المفروم",
-     "minutes": 2
+     "minutes": 1
     }
    ],
    "finish": [
@@ -43650,7 +43604,7 @@
   "status": "active",
   "source": "sprint01",
   "sourceUrl": null,
-  "equipment": "Microwave or small pan",
+  "equipment": "Office boxes, insulated bag + ice pack, office microwave",
   "summary": "3-minute egg-free breakfast plate: pre-cooked spiced lean beef mince from the batch, creamy labneh with za'atar and oil, cucumber, tomato and arugula. His plate only gets 2 boiled eggs as an extra.",
   "summaryAr": "فطار خالي من البيض في 3 دقايق: لحمة مفرومة متبّلة مطبوخة مسبقاً، لبنة بالزعتر وزيت الزيتون، خيار وطماطم وجرجير. طبقه هو بس فيه بيضتين مسلوقتين إضافة.",
   "components": [
@@ -43726,21 +43680,20 @@
   ],
   "steps": [
    {
-    "text": "Microwave pre-cooked spiced beef mince 1-2 min until steaming hot at 71 °C; plate alongside labneh, za'atar, olive oil and crisp veg.",
-    "textAr": "سخّن اللحمة المفرومة المطبوخة دقيقة لدقيقتين في الميكروويف لحد 71 درجة؛ قدّمها جنب اللبنة بالزعتر والزيت والخضار.",
-    "minutes": 3,
-    "tempC": 71
+    "text": "At the office: microwave the spiced beef 1½–2 min until steaming hot (71 °C); eat with the labneh, za'atar and veg.",
+    "textAr": "في الشغل: سخّن اللحمة المتبّلة دقيقة ونص لدقيقتين لحد 71 درجة؛ وكُلها مع اللبنة والزعتر والخضار.",
+    "minutes": 2
    }
   ],
   "prepTasks": [
    {
-    "id": "cook",
-    "title": "Warm spiced beef and plate labneh mezze",
-    "titleAr": "سخّن اللحمة المفرومة وحضّر طبق اللبنة والخضار",
-    "who": "him",
-    "when": "cook_day",
+    "id": "pack",
+    "title": "Pack tomorrow's office boxes: beef pot, labneh pot, salad",
+    "titleAr": "عبّي بوكسات الشغل لبكرة: علبة لحمة، علبة لبنة، سلطة",
+    "who": "her",
+    "when": "day_before",
     "kind": "hands",
-    "minutes": 3,
+    "minutes": 6,
     "dependsOn": []
    }
   ],
@@ -43766,22 +43719,23 @@
   "tags": [
    "breakfast_v2",
    "assembly",
-   "commissary"
+   "commissary",
+   "office"
   ],
   "tweakNotes": null,
   "service": {
    "mode": "grab",
    "appliance": "microwave",
-   "waitMin": 1,
+   "waitMin": 2,
    "activeMin": 3,
    "nightBefore": [
     {
-     "text": "Slice tomato and cucumber for morning plates",
-     "textAr": "قطّع الطماطم والخيار لأطباق الصبح"
+     "text": "Pack: spiced beef in a microwave pot, labneh with za'atar and oil in a small pot, tomato + cucumber + arugula in the box. Beef older than 4 days: use a frozen portion bag.",
+     "textAr": "عبّي: اللحمة المتبّلة في علبة للميكرويف، واللبنة بالزعتر والزيت في علبة صغيرة، والطماطم والخيار والجرجير في البوكس. لو اللحمة عدّى عليها أكتر من 4 أيام استخدم كيس من الفريزر."
     },
     {
-     "text": "Peel 2 boiled eggs for him",
-     "textAr": "قشّر بيضتين مسلوقتين له"
+     "text": "Peel 2 boiled eggs for his box",
+     "textAr": "قشّر بيضتين مسلوقتين لبوكسه"
     }
    ],
    "pull": [
@@ -43812,11 +43766,10 @@
    ],
    "fire": [
     {
+     "text": "At the office: microwave the beef pot 1½–2 min until steaming hot (71 °C); eat with the labneh and veg.",
+     "textAr": "في الشغل: سخّن علبة اللحمة دقيقة ونص لدقيقتين لحد ما يطلع بخار (71 درجة)؛ وكُلها مع اللبنة والخضار.",
      "atMin": 0,
-     "text": "Microwave pre-cooked spiced beef mince 1-2 min until steaming hot at 71 °C; plate with labneh, za'atar, olive oil and crisp veg.",
-     "textAr": "سخّن اللحمة المفرومة المطبوخة دقيقة لدقيقتين لحد 71 درجة؛ قدّمها جنب اللبنة بالزعتر والزيت والخضار.",
-     "minutes": 2,
-     "tempC": 71
+     "minutes": 2
     }
    ],
    "finish": [
@@ -43839,7 +43792,7 @@
  {
   "id": "dish-bf-chicken-halloumi-box",
   "name": "Herbed chicken breast & halloumi breakfast box",
-  "nameAr": "بوكس فراخ بالأعشاب وحلوم مشوي (قاعدة من غير بيض)",
+  "nameAr": "بوكس فراخ بالأعشاب وحلومي مشوي",
   "mealType": "breakfast",
   "proteinType": "chicken",
   "tradition": "Mediterranean",
@@ -43850,7 +43803,7 @@
   "status": "active",
   "source": "sprint01",
   "sourceUrl": null,
-  "equipment": "Office box / skillet",
+  "equipment": "Office boxes, insulated bag + ice pack",
   "summary": "Office-ready egg-free breakfast box: sliced batch herbed chicken breast, seared halloumi with oregano, crisp cucumber, tomatoes and olives. His plate only gets 2 boiled eggs as an extra.",
   "summaryAr": "بوكس فطار للشغل بدون بيض: شرايح فراخ بالأعشاب، حلومي مشوي بالأوريجانو، خيار وطماطم وزيتون. طبقه هو بس فيه بيضتين مسلوقتين إضافة.",
   "components": [
@@ -43927,20 +43880,20 @@
   ],
   "steps": [
    {
-    "text": "Sear halloumi slices 2 min in a dry pan (or pack pre-seared), pair with sliced herbed chicken breast, crisp veg, olives, oregano and olive oil.",
-    "textAr": "شوّح الحلومي دقيقتين في طاسة ناشفة وقدّم مع شرايح الفراخ بالأعشاب والخضار والزيتون والأوريجانو وزيت الزيتون.",
-    "minutes": 3
+    "text": "At the office: eat cold, or microwave the chicken and halloumi 1 min; add olives, oregano and olive oil.",
+    "textAr": "في الشغل: كُله بارد أو سخّن الفراخ والحلومي دقيقة؛ وضيف الزيتون والأوريجانو وزيت الزيتون.",
+    "minutes": 1
    }
   ],
   "prepTasks": [
    {
-    "id": "cook",
-    "title": "Sear halloumi and pack breakfast boxes",
-    "titleAr": "شوّح الحلومي وعبّي بوكسات الفطار",
-    "who": "him",
-    "when": "cook_day",
-    "kind": "burner",
-    "minutes": 3,
+    "id": "pack",
+    "title": "Pack tomorrow's office boxes: sear halloumi, chicken + halloumi pot, olives pot, veg",
+    "titleAr": "عبّي بوكسات الشغل لبكرة: شوّح الحلومي، علبة فراخ وحلومي، علبة زيتون، والخضار",
+    "who": "her",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 6,
     "dependsOn": []
    }
   ],
@@ -43971,17 +43924,17 @@
   "tweakNotes": null,
   "service": {
    "mode": "grab",
-   "appliance": "stove",
-   "waitMin": 2,
+   "appliance": "none",
+   "waitMin": 0,
    "activeMin": 3,
    "nightBefore": [
     {
-     "text": "Sear halloumi slices and pack breakfast box with cold roast chicken, olives and veg",
-     "textAr": "شوّح شرايح الحلومي وعبّي البوكس مع الفراخ والزيتون والخضار"
+     "text": "Sear the halloumi 2 min in a dry pan. Pack: chicken + halloumi in one pot, olives + oregano + oil in a small pot, veg in the box. If the cooked chicken is more than 3 days old, use a frozen portion bag (move it to the fridge the night before).",
+     "textAr": "شوّح الحلومي دقيقتين في طاسة ناشفة. عبّي: الفراخ والحلومي في علبة، والزيتون والأوريجانو والزيت في علبة صغيرة، والخضار في البوكس. لو الفراخ المطبوخة عدّى عليها أكتر من 3 أيام استخدم كيس من الفريزر (انقله التلاجة من الليلة اللي قبلها)."
     },
     {
-     "text": "Peel 2 boiled eggs for him",
-     "textAr": "قشّر بيضتين مسلوقتين له"
+     "text": "Peel 2 boiled eggs for his box",
+     "textAr": "قشّر بيضتين مسلوقتين لبوكسه"
     }
    ],
    "pull": [
@@ -44002,10 +43955,10 @@
    ],
    "fire": [
     {
+     "text": "At the office: eat cold from the fridge, or microwave the chicken and halloumi pot 1 min until hot; add the olives, oregano and oil.",
+     "textAr": "في الشغل: كُله بارد من التلاجة، أو سخّن علبة الفراخ والحلومي دقيقة في الميكرويف؛ وضيف الزيتون والأوريجانو والزيت.",
      "atMin": 0,
-     "text": "Quickly warm halloumi & chicken or pack cold from fridge; dust with dried oregano and drizzle olive oil.",
-     "textAr": "سخّن الحلومي والفراخ دقيقة أو قدّم بارد من التلاجة؛ رشّ أوريجانو وزيت زيتون.",
-     "minutes": 3
+     "minutes": 1
     }
    ],
    "finish": [
@@ -44014,8 +43967,8 @@
      "textAr": "ضيف بيضتين مسلوقتين لبوكسه هو بس (إضافة له بس)."
     }
    ],
-   "herNote": "Eat cold chicken within 3 days of cooking; pasteurized halloumi.",
-   "herNoteAr": "الفراخ الباردة تتاكل في 3 أيام؛ الحلومي مبستر.",
+   "herNote": "Cooked chicken within 3 days of cooking (older: use a frozen bag); warm it steaming hot if she prefers it warm.",
+   "herNoteAr": "الفراخ المطبوخة في خلال 3 أيام (أقدم من كده: استخدم كيس من الفريزر)؛ لو عايزاها سخنة تتسخّن لحد ما يطلع بخار.",
    "himPlate": {
     "portions": 1.5,
     "extraKcal": 220,
@@ -44205,6 +44158,404 @@
     "extraProteinG": 12.6,
     "extra": "2 boiled eggs + double plate",
     "extraAr": "2 بيض مسلوق + طبق دبل"
+   }
+  }
+ },
+ {
+  "id": "dish-bf-kofta-quraish-box",
+  "name": "Kofta and quraish box",
+  "nameAr": "بوكس كفتة وجبنة قريش",
+  "mealType": "breakfast",
+  "proteinType": "beef",
+  "tradition": "Egyptian",
+  "heat": 2,
+  "difficulty": "easy",
+  "activeMin": 3,
+  "totalMin": 5,
+  "status": "want_to_try",
+  "source": "sprint01",
+  "sourceUrl": null,
+  "equipment": "Air fryer (Friday), office boxes, insulated bag + ice pack, office microwave",
+  "summary": "Office box: small baked kofta fingers from the freezer, warmed at the office, with quraish cheese, za'atar, olive oil and crisp veg. His box gets 2 boiled eggs.",
+  "summaryAr": "بوكس للشغل: صوابع كفتة صغيرة متسوية من الفريزر، تتسخّن في الشغل، مع جبنة قريش وزعتر وزيت زيتون وخضار. بوكسه فيه بيضتين مسلوقتين.",
+  "components": [
+   {
+    "role": "rub",
+    "componentId": "cmp-kebab-spice",
+    "qty": 6,
+    "unit": "g"
+   },
+   {
+    "role": "side",
+    "componentId": "cmp-boiled-eggs",
+    "qty": 2,
+    "unit": "pc",
+    "himOnly": true,
+    "note": "Him only: 2 boiled eggs on the side",
+    "noteAr": "له بس: بيضتين مسلوقين"
+   }
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "ing-beef-mince",
+    "name": "Beef mince (lean)",
+    "qty": 250,
+    "unit": "g",
+    "group": "Kofta",
+    "note": "lean; ask the butcher to mince it with some fat trimmed",
+    "noteAr": "قليلة الدهن؛ اطلب من الجزار يفرمها مع شوية دهن متشال"
+   },
+   {
+    "ingredientId": "ing-onion",
+    "name": "White / yellow onion",
+    "qty": 60,
+    "unit": "g",
+    "group": "Kofta",
+    "note": "grated and squeezed dry",
+    "noteAr": "مبشور ومعصور كويس"
+   },
+   {
+    "ingredientId": "ing-parsley",
+    "name": "Parsley (flat-leaf)",
+    "qty": 20,
+    "unit": "g",
+    "group": "Kofta",
+    "note": "finely chopped",
+    "noteAr": "مفروم ناعم"
+   },
+   {
+    "ingredientId": "ing-cottage-cheese",
+    "name": "Cottage cheese (pasteurized)",
+    "qty": 200,
+    "unit": "g",
+    "group": "Box"
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 300,
+    "unit": "g",
+    "group": "Box"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 200,
+    "unit": "g",
+    "group": "Box"
+   },
+   {
+    "ingredientId": "ing-zaatar",
+    "name": "Za'atar (DIY blend)",
+    "qty": 4,
+    "unit": "g",
+    "group": "Box"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 12,
+    "unit": "g",
+    "group": "Box",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "At the office: microwave the kofta pot 1½–2 min until steaming hot (71 °C); eat with the quraish, za'atar, oil and veg.",
+    "textAr": "في الشغل: سخّن علبة الكفتة دقيقة ونص لدقيقتين لحد 71 درجة؛ وكُلها مع القريش والزعتر والزيت والخضار.",
+    "minutes": 2
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "shape",
+    "title": "Mix the kofta (mince, grated onion squeezed dry, parsley, kebab spice), shape 10 small fingers, air-fry 200 °C 10–12 min to 71 °C, cool, bag in box portions and freeze",
+    "titleAr": "اعجن الكفتة (اللحمة والبصل المبشور المعصور والبقدونس وبهارات الكباب)، شكّل 10 صوابع صغيرة، واشويهم في الإير فراير 200 درجة 10–12 دقيقة لحد 71 درجة، برّدهم وكيّسهم حصص بوكس وجمّدهم",
+    "who": "him",
+    "when": "friday",
+    "kind": "oven",
+    "minutes": 25,
+    "dependsOn": []
+   },
+   {
+    "id": "pack",
+    "title": "Pack tomorrow's office boxes: frozen kofta pot, quraish pot with za'atar and oil, veg",
+    "titleAr": "عبّي بوكسات الشغل لبكرة: علبة كفتة من الفريزر، علبة قريش بالزعتر والزيت، والخضار",
+    "who": "her",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 6,
+    "dependsOn": []
+   }
+  ],
+  "freezer": {
+   "freezable": true,
+   "acidAtThaw": false,
+   "keepsDaysFridge": 3,
+   "labelNote": "Kofta fingers | cooked | box portions | thaw overnight in the fridge, reheat steaming",
+   "labelNoteAr": "صوابع كفتة | متسوية | حصص بوكس | تفك في التلاجة بالليل وتتسخّن لحد ما يطلع بخار"
+  },
+  "safety": {
+   "herTargetTempC": 71,
+   "note": "Egg-free. Mince cooked to 71 °C, reheated steaming hot; pasteurized quraish.",
+   "noteAr": "بدون بيض. الكفتة تستوي لحد 71 درجة وتتسخّن لحد ما يطلع بخار؛ قريش مبستر."
+  },
+  "splitNote": "Her 1 box (4 fingers); his box 1½ portions (6 fingers) + 2 boiled eggs.",
+  "splitNoteAr": "هي بوكس (4 صوابع)؛ هو حصة ونص (6 صوابع) + بيضتين مسلوقتين.",
+  "carbSide": null,
+  "kcalPerPortion": 346,
+  "proteinPerPortion": 31.0,
+  "carbsPerPortion": 13.5,
+  "fiberPerPortion": 2.6,
+  "costNote": "$$",
+  "photoUrl": null,
+  "tags": [
+   "breakfast_v2",
+   "assembly",
+   "commissary",
+   "office",
+   "beef"
+  ],
+  "tweakNotes": null,
+  "service": {
+   "mode": "grab",
+   "appliance": "microwave",
+   "waitMin": 2,
+   "activeMin": 2,
+   "nightBefore": [
+    {
+     "text": "Move tomorrow's kofta bag from the freezer to the fridge and pack: kofta in a microwave pot, quraish with za'atar and oil in a small pot, tomato + cucumber in the box.",
+     "textAr": "انقل كيس كفتة بكرة من الفريزر للتلاجة وعبّي: الكفتة في علبة للميكرويف، والقريش بالزعتر والزيت في علبة صغيرة، والطماطم والخيار في البوكس."
+    },
+    {
+     "text": "Peel 2 boiled eggs for his box",
+     "textAr": "قشّر بيضتين مسلوقتين لبوكسه"
+    }
+   ],
+   "pull": [
+    {
+     "text": "Kofta fingers (box portion bag)",
+     "textAr": "صوابع كفتة (كيس حصة بوكس)"
+    },
+    {
+     "text": "Quraish 200 g, tomato 200 g, cucumber 300 g, za'atar 4 g, olive oil 12 g",
+     "textAr": "قريش 200 جم، طماطم 200 جم، خيار 300 جم، زعتر 4 جم، زيت زيتون 12 جم"
+    },
+    {
+     "text": "His extra: 2 boiled eggs (not in her box)",
+     "textAr": "إضافة له بس: بيضتين مسلوقتين (مش في بوكسها)",
+     "componentId": "cmp-boiled-eggs"
+    }
+   ],
+   "fire": [
+    {
+     "text": "At the office: microwave the kofta pot 1½–2 min until steaming hot (71 °C).",
+     "textAr": "في الشغل: سخّن علبة الكفتة دقيقة ونص لدقيقتين لحد ما يطلع بخار (71 درجة).",
+     "atMin": 0,
+     "minutes": 2
+    }
+   ],
+   "finish": [
+    {
+     "text": "Za'atar and a thread of olive oil on the quraish; 2 boiled eggs in his box only.",
+     "textAr": "زعتر وخيط زيت زيتون على القريش؛ وبيضتين مسلوقتين في بوكسه هو بس."
+    }
+   ],
+   "herNote": "Kofta reheated steaming hot (71 °C); pasteurized quraish.",
+   "herNoteAr": "الكفتة تتسخّن لحد ما يطلع بخار (71 درجة)؛ قريش مبستر.",
+   "himPlate": {
+    "portions": 1.5,
+    "extraKcal": 150,
+    "extraProteinG": 12.6,
+    "extra": "2 boiled eggs + extra veg",
+    "extraAr": "2 بيض مسلوق + خضار زيادة"
+   }
+  }
+ },
+ {
+  "id": "dish-bf-yogurt-quraish-box",
+  "name": "Yogurt, quraish and olives box (no heating)",
+  "nameAr": "بوكس زبادي وقريش وزيتون (من غير تسخين)",
+  "mealType": "breakfast",
+  "proteinType": "dairy",
+  "tradition": "Egyptian",
+  "heat": 0,
+  "difficulty": "easy",
+  "activeMin": 2,
+  "totalMin": 2,
+  "status": "want_to_try",
+  "source": "sprint01",
+  "sourceUrl": null,
+  "equipment": "Office boxes, insulated bag + ice pack",
+  "summary": "Zero-cook office box for any day the protein runs out: Greek yogurt with cumin and olive oil, quraish cheese, olives, walnuts and crisp veg. His box gets 2 boiled eggs.",
+  "summaryAr": "بوكس للشغل من غير طبخ لأي يوم البروتين يخلص فيه: زبادي يوناني بالكمون وزيت الزيتون، جبنة قريش، زيتون، عين جمل وخضار. بوكسه فيه بيضتين مسلوقتين.",
+  "components": [
+   {
+    "role": "side",
+    "componentId": "cmp-boiled-eggs",
+    "qty": 2,
+    "unit": "pc",
+    "himOnly": true,
+    "note": "Him only: 2 boiled eggs on the side",
+    "noteAr": "له بس: بيضتين مسلوقين"
+   }
+  ],
+  "ingredients": [
+   {
+    "ingredientId": "ing-greek-yogurt",
+    "name": "Greek yogurt (full-fat)",
+    "qty": 350,
+    "unit": "g",
+    "group": "Box"
+   },
+   {
+    "ingredientId": "ing-cottage-cheese",
+    "name": "Cottage cheese (pasteurized)",
+    "qty": 300,
+    "unit": "g",
+    "group": "Box"
+   },
+   {
+    "ingredientId": "ing-olives-green",
+    "name": "Green olives",
+    "qty": 40,
+    "unit": "g",
+    "group": "Box"
+   },
+   {
+    "ingredientId": "ing-walnuts",
+    "name": "Walnuts",
+    "qty": 15,
+    "unit": "g",
+    "group": "Box",
+    "note": "packed dry, apart",
+    "noteAr": "ناشف في كيس لوحده",
+    "finisher": true
+   },
+   {
+    "ingredientId": "ing-cucumber",
+    "name": "Cucumber",
+    "qty": 300,
+    "unit": "g",
+    "group": "Box"
+   },
+   {
+    "ingredientId": "ing-tomato",
+    "name": "Tomato",
+    "qty": 200,
+    "unit": "g",
+    "group": "Box"
+   },
+   {
+    "ingredientId": "ing-cumin",
+    "name": "Cumin (ground)",
+    "qty": 1,
+    "unit": "g",
+    "group": "Box"
+   },
+   {
+    "ingredientId": "ing-olive-oil",
+    "name": "Olive oil (extra virgin / light)",
+    "qty": 6,
+    "unit": "g",
+    "group": "Box",
+    "finisher": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "At the office: stir the cumin and oil into the yogurt, scatter the walnuts and eat cold with the quraish, olives and veg.",
+    "textAr": "في الشغل: قلّب الكمون والزيت في الزبادي، ورشّ عين الجمل وكُله بارد مع القريش والزيتون والخضار.",
+    "minutes": 1
+   }
+  ],
+  "prepTasks": [
+   {
+    "id": "pack",
+    "title": "Pack tomorrow's office boxes: yogurt jar, quraish pot, olives, walnuts apart, veg",
+    "titleAr": "عبّي بوكسات الشغل لبكرة: برطمان زبادي، علبة قريش، زيتون، عين جمل لوحده، والخضار",
+    "who": "her",
+    "when": "day_before",
+    "kind": "hands",
+    "minutes": 6,
+    "dependsOn": []
+   }
+  ],
+  "freezer": {
+   "freezable": false,
+   "acidAtThaw": false
+  },
+  "safety": {
+   "herTargetTempC": null,
+   "note": "Egg-free. Pasteurized yogurt and quraish only; keep the box in the office fridge.",
+   "noteAr": "بدون بيض. زبادي وقريش مبستر بس؛ البوكس يفضل في تلاجة الشغل."
+  },
+  "splitNote": "Her 1 box; his box 1½ portions + 2 boiled eggs.",
+  "splitNoteAr": "هي بوكس؛ هو حصة ونص + بيضتين مسلوقتين.",
+  "carbSide": null,
+  "kcalPerPortion": 366,
+  "proteinPerPortion": 28.5,
+  "carbsPerPortion": 19.0,
+  "fiberPerPortion": 2.5,
+  "costNote": "$",
+  "photoUrl": null,
+  "tags": [
+   "breakfast_v2",
+   "assembly",
+   "office",
+   "dairy",
+   "no_heat"
+  ],
+  "tweakNotes": null,
+  "service": {
+   "mode": "grab",
+   "appliance": "none",
+   "waitMin": 0,
+   "activeMin": 1,
+   "nightBefore": [
+    {
+     "text": "Pack: yogurt in a jar with the cumin and oil on top, quraish in a small pot, olives + tomato + cucumber in the box, walnuts dry in a small bag.",
+     "textAr": "عبّي: الزبادي في برطمان والكمون والزيت على الوش، والقريش في علبة صغيرة، والزيتون والطماطم والخيار في البوكس، وعين الجمل ناشف في كيس صغير."
+    },
+    {
+     "text": "Peel 2 boiled eggs for his box",
+     "textAr": "قشّر بيضتين مسلوقتين لبوكسه"
+    }
+   ],
+   "pull": [
+    {
+     "text": "Greek yogurt 350 g, quraish 300 g, green olives 40 g, walnuts 15 g, cucumber 300 g, tomato 200 g, cumin 1 g, olive oil 6 g",
+     "textAr": "زبادي يوناني 350 جم، قريش 300 جم، زيتون أخضر 40 جم، عين جمل 15 جم، خيار 300 جم، طماطم 200 جم، كمون 1 جم، زيت زيتون 6 جم"
+    },
+    {
+     "text": "His extra: 2 boiled eggs (not in her box)",
+     "textAr": "إضافة له بس: بيضتين مسلوقتين (مش في بوكسها)",
+     "componentId": "cmp-boiled-eggs"
+    }
+   ],
+   "fire": [
+    {
+     "text": "At the office: stir the yogurt, scatter the walnuts and eat cold.",
+     "textAr": "في الشغل: قلّب الزبادي ورشّ عين الجمل وكُله بارد.",
+     "atMin": 0,
+     "minutes": 1
+    }
+   ],
+   "finish": [
+    {
+     "text": "2 boiled eggs in his box only, with salt and cumin.",
+     "textAr": "بيضتين مسلوقتين في بوكسه هو بس، بالملح والكمون."
+    }
+   ],
+   "herNote": "Pasteurized yogurt and quraish; keep it in the office fridge until eating.",
+   "herNoteAr": "زبادي وقريش مبستر؛ يفضل في تلاجة الشغل لحد الأكل.",
+   "himPlate": {
+    "portions": 1.5,
+    "extraKcal": 150,
+    "extraProteinG": 12.6,
+    "extra": "2 boiled eggs",
+    "extraAr": "2 بيض مسلوق"
    }
   }
  }
