@@ -30357,7 +30357,7 @@
  },
  {
   "id": "dish-lib-snack-011",
-  "name": "Cottage cheese + cucumber",
+  "name": "Quraish cheese and cucumber",
   "nameAr": "جبنة قريش وخيار",
   "mealType": "snack",
   "proteinType": "dairy",
@@ -30398,7 +30398,7 @@
     "textAr": "قطّعي الخيار أصابع."
    },
    {
-    "text": "Spoon the cottage cheese into a tub, pepper it and eat with the cucumber.",
+    "text": "Spoon the quraish cheese into a tub, pepper it and eat with the cucumber.",
     "textAr": "حطي القريش في علبة وفلفل وكليها مع الخيار."
    }
   ],
@@ -38568,8 +38568,8 @@
  },
  {
   "id": "dish-bf-beef-burrito",
-  "name": "Beef and cheese burrito",
-  "nameAr": "بريتو لحمة وجبنة",
+  "name": "Beef and cheese wrap",
+  "nameAr": "راب لحمة وجبنة",
   "mealType": "breakfast",
   "proteinType": "beef",
   "tradition": "Mexican",
@@ -38581,7 +38581,7 @@
   "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Microwave + electric grill",
-  "summary": "Friday-rolled, frozen burrito. Microwave 1 min then 3 min on the grill. Carb day.",
+  "summary": "Friday-rolled, frozen wrap. Microwave 1 min then 3 min on the grill. Carb day.",
   "components": [
    {
     "role": "base",
@@ -38635,7 +38635,7 @@
     "name": "Flour tortilla (30 cm)",
     "qty": 140,
     "unit": "g",
-    "group": "Burrito"
+    "group": "Wrap"
    },
    {
     "ingredientId": "ing-mozzarella",
@@ -38643,7 +38643,7 @@
     "qty": 60,
     "unit": "g",
     "finisher": true,
-    "group": "Burrito"
+    "group": "Wrap"
    },
    {
     "ingredientId": "ing-tomato",
@@ -38662,24 +38662,24 @@
   ],
   "steps": [
    {
-    "text": "Microwave the burritos 1 min (unwrapped from foil)",
-    "textAr": "سخّن البريتو في الميكروويف دقيقة (من غير الفويل)",
+    "text": "Microwave the wraps 1 min (unwrapped from foil)",
+    "textAr": "سخّن الراب في الميكروويف دقيقة (من غير الفويل)",
     "minutes": 1
    },
    {
     "text": "Electric grill 3 min, turning once, until crisp and steaming",
     "textAr": "الشواية الكهربا 3 دقايق مع القلب مرة لحد ما تقرمش وتبقى سخنة",
     "minutes": 3,
-    "timerLabel": "Crisp the burritos",
+    "timerLabel": "Crisp the wraps",
     "tempC": 71,
-    "timerLabelAr": "تقميش البوريتو"
+    "timerLabelAr": "تقميش الالراب"
    }
   ],
   "prepTasks": [
    {
     "id": "roll",
-    "title": "Roll the burritos (cooled filling, cheese, tortilla), wrap in parchment, freeze flat",
-    "titleAr": "لفّ البريتو (حشوة باردة وجبنة وتورتيلا) ولفّه في ورق زبدة وجمّده مسطّح",
+    "title": "Roll the wraps (cooled filling, cheese, tortilla), wrap in parchment, freeze flat",
+    "titleAr": "لفّ الراب (حشوة باردة وجبنة وتورتيلا) ولفّه في ورق زبدة وجمّده مسطّح",
     "who": "her",
     "when": "friday",
     "kind": "hands",
@@ -38687,8 +38687,8 @@
    },
    {
     "id": "thaw",
-    "title": "Move 2 burritos from the freezer to the fridge",
-    "titleAr": "نقل 2 بريتو من الفريزر للتلاجة",
+    "title": "Move 2 wraps from the freezer to the fridge",
+    "titleAr": "نقل 2 راب من الفريزر للتلاجة",
     "who": "either",
     "when": "day_before",
     "kind": "hands",
@@ -38696,8 +38696,8 @@
    },
    {
     "id": "cook",
-    "title": "Make breakfast: Beef and cheese burrito",
-    "titleAr": "اعمل الفطار: بريتو لحمة وجبنة",
+    "title": "Make breakfast: Beef and cheese wrap",
+    "titleAr": "اعمل الفطار: راب لحمة وجبنة",
     "who": "him",
     "when": "cook_day",
     "kind": "hands",
@@ -38707,12 +38707,12 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Burritos · 2 · beef",
+   "labelNote": "Wraps · 2 · beef",
    "keepsDaysFridge": 1,
-   "labelNoteAr": "بوريتو · 2 · لحمة"
+   "labelNoteAr": "الراب · 2 · لحمة"
   },
   "safety": {
-   "note": "Egg-free. Pasteurized cheese only; the beef mince filling reaches 71 C and the frozen burrito is reheated steaming hot.",
+   "note": "Egg-free. Pasteurized cheese only; the beef mince filling reaches 71 C and the frozen wrap is reheated steaming hot.",
    "herTargetTempC": 71
   },
   "splitNote": "One shared plate: her 1 portion; him 1 portion + 2 boiled eggs and a double salad.",
@@ -38734,8 +38734,8 @@
    "activeMin": 3,
    "nightBefore": [
     {
-     "text": "Move 2 burritos from the freezer to the fridge",
-     "textAr": "نقل 2 بريتو من الفريزر للتلاجة"
+     "text": "Move 2 wraps from the freezer to the fridge",
+     "textAr": "نقل 2 راب من الفريزر للتلاجة"
     },
     {
      "text": "Peel 2 boiled eggs for him",
@@ -38745,8 +38745,8 @@
    "pull": [
     {
      "componentId": "cmp-burrito-beef-filling",
-     "text": "Burrito beef filling (235 g)",
-     "textAr": "حشوة بريتو لحمة (235 جم)"
+     "text": "Wrap beef filling (235 g)",
+     "textAr": "حشوة راب لحمة (235 جم)"
     },
     {
      "componentId": "cmp-shatta",
@@ -38793,8 +38793,8 @@
    "fire": [
     {
      "atMin": 0,
-     "text": "Microwave the burritos 1 min (unwrapped from foil)",
-     "textAr": "سخّن البريتو في الميكروويف دقيقة (من غير الفويل)",
+     "text": "Microwave the wraps 1 min (unwrapped from foil)",
+     "textAr": "سخّن الراب في الميكروويف دقيقة (من غير الفويل)",
      "minutes": 1
     },
     {
@@ -38802,9 +38802,9 @@
      "text": "Electric grill 3 min, turning once, until crisp and steaming",
      "textAr": "الشواية الكهربا 3 دقايق مع القلب مرة لحد ما تقرمش وتبقى سخنة",
      "minutes": 3,
-     "timerLabel": "Crisp the burritos",
+     "timerLabel": "Crisp the wraps",
      "tempC": 71,
-     "timerLabelAr": "تقميش البوريتو"
+     "timerLabelAr": "تقميش الالراب"
     }
    ],
    "finish": [
@@ -38814,8 +38814,8 @@
      "textAr": "2 بيض مسلوق في طبقه هو بس، مع ملح وكمون."
     }
    ],
-   "herNote": "Her burrito steaming hot all through (the mince filling is safe at 71 °C).",
-   "herNoteAr": "البوريتو يتسخّن لحد ما يبقى سخن جداً في النص (حشوة اللحمة المفرومة آمنة عند 71 درجة).",
+   "herNote": "Her wrap steaming hot all through (the mince filling is safe at 71 °C).",
+   "herNoteAr": "الالراب يتسخّن لحد ما يبقى سخن جداً في النص (حشوة اللحمة المفرومة آمنة عند 71 درجة).",
    "himPlate": {
     "portions": 1,
     "extraKcal": 235,
@@ -38832,8 +38832,8 @@
  },
  {
   "id": "dish-bf-chicken-burrito",
-  "name": "Chicken and cheese burrito",
-  "nameAr": "بريتو فراخ وجبنة",
+  "name": "Chicken and cheese wrap",
+  "nameAr": "راب فراخ وجبنة",
   "mealType": "breakfast",
   "proteinType": "chicken",
   "tradition": "Mexican",
@@ -38845,7 +38845,7 @@
   "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Microwave + electric grill",
-  "summary": "Friday-rolled, frozen burrito. Microwave 1 min then 3 min on the grill. Carb day.",
+  "summary": "Friday-rolled, frozen wrap. Microwave 1 min then 3 min on the grill. Carb day.",
   "components": [
    {
     "role": "base",
@@ -38899,7 +38899,7 @@
     "name": "Flour tortilla (30 cm)",
     "qty": 140,
     "unit": "g",
-    "group": "Burrito"
+    "group": "Wrap"
    },
    {
     "ingredientId": "ing-cheddar",
@@ -38907,7 +38907,7 @@
     "qty": 60,
     "unit": "g",
     "finisher": true,
-    "group": "Burrito"
+    "group": "Wrap"
    },
    {
     "ingredientId": "ing-tomato",
@@ -38926,24 +38926,24 @@
   ],
   "steps": [
    {
-    "text": "Microwave the burritos 1 min (unwrapped from foil)",
-    "textAr": "سخّن البريتو في الميكروويف دقيقة (من غير الفويل)",
+    "text": "Microwave the wraps 1 min (unwrapped from foil)",
+    "textAr": "سخّن الراب في الميكروويف دقيقة (من غير الفويل)",
     "minutes": 1
    },
    {
     "text": "Electric grill 3 min, turning once, until crisp and steaming",
     "textAr": "الشواية الكهربا 3 دقايق مع القلب مرة لحد ما تقرمش وتبقى سخنة",
     "minutes": 3,
-    "timerLabel": "Crisp the burritos",
+    "timerLabel": "Crisp the wraps",
     "tempC": 74,
-    "timerLabelAr": "تقميش البوريتو"
+    "timerLabelAr": "تقميش الالراب"
    }
   ],
   "prepTasks": [
    {
     "id": "roll",
-    "title": "Roll the burritos (cooled filling, cheese, tortilla), wrap in parchment, freeze flat",
-    "titleAr": "لفّ البريتو (حشوة باردة وجبنة وتورتيلا) ولفّه في ورق زبدة وجمّده مسطّح",
+    "title": "Roll the wraps (cooled filling, cheese, tortilla), wrap in parchment, freeze flat",
+    "titleAr": "لفّ الراب (حشوة باردة وجبنة وتورتيلا) ولفّه في ورق زبدة وجمّده مسطّح",
     "who": "her",
     "when": "friday",
     "kind": "hands",
@@ -38951,8 +38951,8 @@
    },
    {
     "id": "thaw",
-    "title": "Move 2 burritos from the freezer to the fridge",
-    "titleAr": "نقل 2 بريتو من الفريزر للتلاجة",
+    "title": "Move 2 wraps from the freezer to the fridge",
+    "titleAr": "نقل 2 راب من الفريزر للتلاجة",
     "who": "either",
     "when": "day_before",
     "kind": "hands",
@@ -38960,8 +38960,8 @@
    },
    {
     "id": "cook",
-    "title": "Make breakfast: Chicken and cheese burrito",
-    "titleAr": "اعمل الفطار: بريتو فراخ وجبنة",
+    "title": "Make breakfast: Chicken and cheese wrap",
+    "titleAr": "اعمل الفطار: راب فراخ وجبنة",
     "who": "him",
     "when": "cook_day",
     "kind": "hands",
@@ -38971,12 +38971,12 @@
   "freezer": {
    "freezable": true,
    "acidAtThaw": false,
-   "labelNote": "Burritos · 2 · chicken",
+   "labelNote": "Wraps · 2 · chicken",
    "keepsDaysFridge": 1,
-   "labelNoteAr": "بوريتو · 2 · فراخ"
+   "labelNoteAr": "الراب · 2 · فراخ"
   },
   "safety": {
-   "note": "Egg-free. Pasteurized cheese only; the chicken filling reaches 74 C and the frozen burrito is reheated steaming hot.",
+   "note": "Egg-free. Pasteurized cheese only; the chicken filling reaches 74 C and the frozen wrap is reheated steaming hot.",
    "herTargetTempC": 74
   },
   "splitNote": "One shared plate: her 1 portion; him 1 portion + 2 boiled eggs and a double salad.",
@@ -38998,8 +38998,8 @@
    "activeMin": 3,
    "nightBefore": [
     {
-     "text": "Move 2 burritos from the freezer to the fridge",
-     "textAr": "نقل 2 بريتو من الفريزر للتلاجة"
+     "text": "Move 2 wraps from the freezer to the fridge",
+     "textAr": "نقل 2 راب من الفريزر للتلاجة"
     },
     {
      "text": "Peel 2 boiled eggs for him",
@@ -39009,8 +39009,8 @@
    "pull": [
     {
      "componentId": "cmp-burrito-chicken-filling",
-     "text": "Burrito chicken filling (200 g)",
-     "textAr": "حشوة بريتو فراخ (200 جم)"
+     "text": "Wrap chicken filling (200 g)",
+     "textAr": "حشوة راب فراخ (200 جم)"
     },
     {
      "componentId": "cmp-shatta",
@@ -39057,8 +39057,8 @@
    "fire": [
     {
      "atMin": 0,
-     "text": "Microwave the burritos 1 min (unwrapped from foil)",
-     "textAr": "سخّن البريتو في الميكروويف دقيقة (من غير الفويل)",
+     "text": "Microwave the wraps 1 min (unwrapped from foil)",
+     "textAr": "سخّن الراب في الميكروويف دقيقة (من غير الفويل)",
      "minutes": 1
     },
     {
@@ -39066,9 +39066,9 @@
      "text": "Electric grill 3 min, turning once, until crisp and steaming",
      "textAr": "الشواية الكهربا 3 دقايق مع القلب مرة لحد ما تقرمش وتبقى سخنة",
      "minutes": 3,
-     "timerLabel": "Crisp the burritos",
+     "timerLabel": "Crisp the wraps",
      "tempC": 74,
-     "timerLabelAr": "تقميش البوريتو"
+     "timerLabelAr": "تقميش الالراب"
     }
    ],
    "finish": [
@@ -39078,8 +39078,8 @@
      "textAr": "2 بيض مسلوق في طبقه هو بس، مع ملح وكمون."
     }
    ],
-   "herNote": "Her burrito steaming hot all through (74 °C).",
-   "herNoteAr": "البوريتو يتسخّن لحد ما يبقى سخن جداً في النص (74 درجة).",
+   "herNote": "Her wrap steaming hot all through (74 °C).",
+   "herNoteAr": "الالراب يتسخّن لحد ما يبقى سخن جداً في النص (74 درجة).",
    "himPlate": {
     "portions": 1,
     "extraKcal": 235,
@@ -39332,8 +39332,8 @@
  },
  {
   "id": "dish-bf-shakshuka-cup",
-  "name": "Shakshuka cup with white cheese and halloumi (egg-free base)",
-  "nameAr": "كوب شكشوكة بالجبنة البيضاء والحلومي (قاعدة من غير بيض)",
+  "name": "Tomato shakshuka with white cheese and halloumi",
+  "nameAr": "شكشوكة طماطم بالجبنة البيضاء والحلومي",
   "mealType": "breakfast",
   "proteinType": "dairy",
   "tradition": "Egyptian",
@@ -39442,8 +39442,8 @@
   "prepTasks": [
    {
     "id": "cook",
-    "title": "Make breakfast: Shakshuka cup with white cheese and halloumi (no egg)",
-    "titleAr": "اعمل الفطار: كوب شكشوكة بالجبنة البيضاء والحلومي (من غير بيض)",
+    "title": "Make breakfast: Tomato shakshuka with white cheese and halloumi",
+    "titleAr": "اعمل الفطار: شكشوكة طماطم بالجبنة البيضاء والحلومي",
     "who": "him",
     "when": "cook_day",
     "kind": "hands",
@@ -40727,8 +40727,8 @@
  },
  {
   "id": "dish-bf-yogurt-bowl",
-  "name": "Turkish yogurt bowl (him only)",
-  "nameAr": "زبادي تركي بالطحينة ودبس التمر والجوز (له بس)",
+  "name": "Yogurt with tahini, date molasses and walnuts",
+  "nameAr": "زبادي بالطحينة ودبس التمر وعين الجمل",
   "mealType": "breakfast",
   "proteinType": "dairy",
   "tradition": "Turkish",
@@ -40794,8 +40794,8 @@
   "prepTasks": [
    {
     "id": "cook",
-    "title": "Make breakfast: Turkish yogurt bowl (him only)",
-    "titleAr": "اعمل الفطار: زبادي تركي بالطحينة ودبس التمر والجوز (له بس)",
+    "title": "Make breakfast: Yogurt with tahini, date molasses and walnuts",
+    "titleAr": "اعمل الفطار: زبادي بالطحينة ودبس التمر وعين الجمل",
     "who": "him",
     "when": "cook_day",
     "kind": "hands",
@@ -43786,7 +43786,7 @@
    ],
    "pull": [
     {
-     "text": "Burrito beef filling (spiced cooked mince) (220 g)",
+     "text": "Wrap beef filling (spiced cooked mince) (220 g)",
      "textAr": "لحمة مفرومة متبّلة مطبوخة (220 جم)",
      "componentId": "cmp-burrito-beef-filling"
     },
@@ -44036,7 +44036,7 @@
   "difficulty": "easy",
   "activeMin": 3,
   "totalMin": 4,
-  "status": "active",
+  "status": "drop",
   "source": "sprint01",
   "sourceUrl": null,
   "equipment": "Bowl / quick pan",

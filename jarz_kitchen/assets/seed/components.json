@@ -7361,8 +7361,8 @@
  },
  {
   "id": "cmp-burrito-beef-filling",
-  "name": "Burrito beef filling",
-  "nameAr": "حشوة بريتو لحمة",
+  "name": "Spiced beef filling (wraps)",
+  "nameAr": "حشوة لحمة متبّلة (للراب)",
   "role": "base",
   "ingredients": [
    {
@@ -7451,8 +7451,8 @@
  },
  {
   "id": "cmp-burrito-chicken-filling",
-  "name": "Burrito chicken filling",
-  "nameAr": "حشوة بريتو فراخ",
+  "name": "Chicken filling (wraps)",
+  "nameAr": "حشوة فراخ (للراب)",
   "role": "base",
   "ingredients": [
    {
