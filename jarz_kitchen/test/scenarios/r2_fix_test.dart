@@ -59,7 +59,7 @@ Future<List<String>> orphanBags() async {
 Future<Map<int, String>> preppedWeek(int seed) async {
   await w.reset();
   final d = await w.autoWeek(fri, seed, midweek: DateTime.tuesday);
-  await tickAll(PrepRepository(w.db), (await w.buildAll(fri))['friday']!);
+  await tickAll(PrepRepository(w.db, clock: () => fri), (await w.buildAll(fri))['friday']!);
   return d;
 }
 
@@ -68,6 +68,10 @@ void main() {
   tearDownAll(() => w.close());
 
   group('R2-M3 bags follow the plan', () {
+    // The plan's clock is pinned to the prep Friday so the week's days are not "past" whatever the real date is.
+    setUp(() => planClock = () => fri);
+    tearDown(() => planClock = today);
+
     test('swapping Tuesday and Thursday re-links both bags to the new nights; the reminders follow', () async {
       final d = await preppedWeek(3);
       final fr = FreezerRepository(w.db);

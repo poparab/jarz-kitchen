@@ -47,7 +47,7 @@ String desc(FreezerBag b) => '${w.dishes[b.dishId]?.name} cook ${b.cookDay == nu
 Future<void> prepared(int seed) async {
   await w.reset();
   await w.autoWeek(fri, seed, midweek: DateTime.tuesday);
-  final repo = PrepRepository(w.db);
+  final repo = PrepRepository(w.db, clock: () => fri);
   await tickAll(repo, (await w.buildAll(fri))['friday']!);
 }
 
@@ -56,6 +56,10 @@ void main() {
   tearDownAll(() => w.close());
 
   group('R3 swap after Friday prep, then swap back', () {
+    // The plan's clock is pinned to the prep Friday so the week's days are not "past" whatever the real date is.
+    setUp(() => planClock = () => fri);
+    tearDown(() => planClock = today);
+
     test('setSlot away and back: bag follows, no spare, no duplicate', () async {
       await prepared(3);
       final before = await activeBags();

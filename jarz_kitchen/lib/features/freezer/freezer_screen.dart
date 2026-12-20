@@ -479,7 +479,7 @@ class _BagCardState extends ConsumerState<_BagCard> {
               FilledButton.icon(
                 key: const Key('freeze-it-today'),
                 style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: () => run(() => repo.freezeNow(bag.id)),
+                onPressed: () => run(() => repo.freezeNow(bag.id, now: today)),
                 icon: const Icon(Icons.ac_unit),
                 label: Text(context.tr('Freeze it today', 'جمّده النهاردة')),
               ),
