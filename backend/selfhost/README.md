@@ -97,7 +97,7 @@ cd /home/ubuntu/jarz-kitchen
 #    optional: edit VAPID_SUBJECT in .env to mailto:you@example.com (default is https://erp.orderjarz.com/kitchen/)
 docker compose -p jarz-kitchen up -d jk-functions
 
-# 3. Cron (one crontab line for the ubuntu user, idempotent):
+# 3. Cron (two crontab lines for the ubuntu user, reminders + nightly backup, idempotent):
 ./install_cron.sh
 
 # 4. Web build: push to GitHub as usual so CI builds web, then publish it (ships push_sw.js, manifest, index.html):
@@ -144,3 +144,14 @@ Only the `jarz-kitchen` project is affected; the external network `erp_frappe_ne
 ## Pinned images
 `supabase/postgres:15.8.1.135`, `supabase/gotrue:v2.199.0`, `postgrest/postgrest:v14.18`,
 `supabase/edge-runtime:v1.79.2`, `nginx:1.27.5-alpine`.
+
+## Backups
+
+`install_cron.sh` runs `backup.sh` every night at 03:15 UTC. It keeps the newest 14 `jk_public_*` (app data) and
+`jk_auth_*` (logins) dumps in `/home/ubuntu/jarz-kitchen/backups/`; each night adds a line to `backups/backup.log`
+("done" or "FAILED"). The dumps live on the same server as the database, and dish photos (`media/`) are not in them.
+
+Restore order on an empty Supabase database (tested 30 Dec 2026 in a throwaway container, every row count matched):
+start the stack once so jk-auth creates the `auth` tables, load `jk_auth_*`, then `jk_public_*`
+(`zcat FILE | docker exec -i jk-db psql -U supabase_admin -h localhost -d postgres`). `schema "public" already exists`
+is harmless. The dumps carry no grants (`--no-privileges`): re-apply them from the migrations afterwards.

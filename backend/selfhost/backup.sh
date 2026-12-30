@@ -1,18 +1,27 @@
 #!/usr/bin/env bash
 # Runs ON THE SERVER. Dumps the app schema (public) and the login tables (auth.users, auth.identities)
 # to /home/ubuntu/jarz-kitchen/backups/, keeping the newest 14 of each kind.
-# Cron (not installed by us), nightly 03:15:
-#   (crontab -l; echo '15 3 * * * /home/ubuntu/jarz-kitchen/backup.sh >> /home/ubuntu/jarz-kitchen/backups/backup.log 2>&1') | crontab -
+# Nightly 03:15 UTC from cron, installed by install_cron.sh; log in backups/backup.log.
+# A dump is written to a .part file and only gets its real name once it is complete, so a failed night
+# never counts as one of the 14 and never pushes out a good one.
 set -euo pipefail
 cd "$(dirname "$0")"
 set -a; . ./.env; set +a
+umask 077
 mkdir -p backups
 ts=$(date -u +%Y%m%dT%H%M%SZ)
+trap 'rc=$?; rm -f -- "backups/jk_public_$ts.sql.gz.part" "backups/jk_auth_$ts.sql.gz.part"; [ $rc = 0 ] || echo "backup: $ts FAILED (exit $rc)"' EXIT
 PG=(docker exec -e PGPASSWORD="$POSTGRES_PASSWORD" jk-db pg_dump -U supabase_admin -h localhost -d postgres)
 
-"${PG[@]}" -n public --no-owner --no-privileges | gzip -9 > "backups/jk_public_$ts.sql.gz"
-"${PG[@]}" --data-only --no-owner -t auth.users -t auth.identities | gzip -9 > "backups/jk_auth_$ts.sql.gz"
-chmod 600 backups/*.gz
+dump() { # dump <kind> <pg_dump args...>
+  local f="backups/$1_$ts.sql.gz"; shift
+  "${PG[@]}" "$@" | gzip -9 > "$f.part"
+  gzip -t "$f.part"
+  [ "$(zcat "$f.part" | tail -n 10 | grep -c 'PostgreSQL database dump complete')" = 1 ] || { echo "backup: $f is incomplete"; return 1; }
+  mv -- "$f.part" "$f"
+}
+dump jk_public -n public --no-owner --no-privileges
+dump jk_auth --data-only --no-owner -t auth.users -t auth.identities
 
 for kind in jk_public_ jk_auth_; do
   ls -1t backups/${kind}*.sql.gz 2>/dev/null | tail -n +15 | xargs -r rm -f --
