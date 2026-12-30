@@ -54,6 +54,9 @@ docker compose -p jarz-kitchen pull </dev/null
 docker compose -p jarz-kitchen up -d </dev/null
 # nginx.conf is a single-file bind mount: a new file needs a container restart to be seen.
 docker restart jk-web >/dev/null 2>&1 || true
+# functions/ and gateway/ were replaced above: their containers still hold the deleted folders until they restart
+# (every edge function answered 500 after the 30 Dec 2026 deploy).
+docker restart jk-functions jk-gw >/dev/null
 
 echo "deploy: waiting for health..."
 for i in $(seq 1 60); do
