@@ -154,4 +154,4 @@ Only the `jarz-kitchen` project is affected; the external network `erp_frappe_ne
 Restore order on an empty Supabase database (tested 30 Dec 2026 in a throwaway container, every row count matched):
 start the stack once so jk-auth creates the `auth` tables, load `jk_auth_*`, then `jk_public_*`
 (`zcat FILE | docker exec -i jk-db psql -U supabase_admin -h localhost -d postgres`). `schema "public" already exists`
-is harmless. The dumps carry no grants (`--no-privileges`): re-apply them from the migrations afterwards.
+is harmless. The dumps carry no grants (`--no-privileges`): run `db/grants.sql` and the grants in the migrations afterwards (this step was not part of the test).
