@@ -1,0 +1,22 @@
+{
+  "weeks": [
+    {
+      "fri": {"breakfast": "dish-bf-gebna-toastie", "dinner": "dish-scout-singari-sea-bass"},
+      "sat": {"breakfast": "dish-bf-halloumi-sogo", "dinner": "dish-b2"},
+      "sun": {"breakfast": "dish-bf-hummus-shawarma", "dinner": "dish-a3"},
+      "mon": {"breakfast": "dish-bf-hummus-shawarma", "dinner": "dish-a4"},
+      "tue": {"breakfast": "dish-bf-tawook-box", "dinner": "dish-scout-kofta-el-hati"},
+      "wed": {"breakfast": "dish-bf-tawook-box", "dinner": "dish-lib-main-085"},
+      "thu": {"breakfast": "dish-bf-kofta-quraish-box", "dinner": "dish-lib-main-153"}
+    },
+    {
+      "fri": {"breakfast": "dish-bf-shakshuka-cup", "dinner": "dish-b1"},
+      "sat": {"breakfast": "dish-bf-gebna-toastie", "dinner": "dish-a2"},
+      "sun": {"breakfast": "dish-bf-ful-gebna", "dinner": "dish-c-chicken-shawarma"},
+      "mon": {"breakfast": "dish-bf-ful-gebna", "dinner": "dish-lib-main-151"},
+      "tue": {"breakfast": "dish-bf-yogurt-quraish-box", "dinner": "dish-c-daoud-basha"},
+      "wed": {"breakfast": "dish-bf-beef-burrito", "dinner": "dish-c-chicken-pane"},
+      "thu": {"breakfast": "dish-bf-beef-burrito", "dinner": "dish-lib-main-005"}
+    }
+  ]
+}

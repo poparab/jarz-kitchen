@@ -19,6 +19,7 @@ import '../../prep/prep_constants.dart' show weeknightMaxActiveMin, weeknightPre
 import '../../prep/prep_list.dart' show isAssembly;
 import '../../../core/data/settings_repo.dart';
 import 'breakfast_rules.dart';
+import 'calorie_mode.dart';
 import 'household_rules.dart' show weeknightTargetActiveMin;
 import 'plates.dart';
 import 'protein_fix.dart';
@@ -170,6 +171,9 @@ class DraftInput {
 
   /// Frozen unclaimed bags already in stock (dishId -> count), preferred by stock-first scoring.
   final Map<String, int> stockedBags;
+
+  /// Most rich dinners (see calorie_mode.dart) in the week; null = no limit (the strict calorie mode).
+  final int? maxRichDinners;
   const DraftInput({
     required this.friday,
     required this.dinners,
@@ -192,6 +196,7 @@ class DraftInput {
     this.breakfastsPerWeek = 2,
     this.maxWantToTry = 1,
     this.stockedBags = const {},
+    this.maxRichDinners,
   });
 
   /// The same input with another candidate pool (used by the swipe deck to plan only what was picked).
@@ -201,6 +206,10 @@ class DraftInput {
     int? breakfastsPerWeek,
     int? newBreakfastBudget,
     int? maxWantToTry,
+    int? maxRichDinners,
+    Map<DateTime, String>? lockedDinnerDish,
+    Set<DateTime>? lockedBreakfastDays,
+    Map<DateTime, Dish>? lockedBreakfasts,
   }) =>
       DraftInput(
         friday: friday,
@@ -210,8 +219,8 @@ class DraftInput {
         verdictScore: verdictScore,
         recentIds: recentIds,
         lastWeekIds: lastWeekIds,
-        lockedDinnerDish: lockedDinnerDish,
-        lockedBreakfastDays: lockedBreakfastDays,
+        lockedDinnerDish: lockedDinnerDish ?? this.lockedDinnerDish,
+        lockedBreakfastDays: lockedBreakfastDays ?? this.lockedBreakfastDays,
         swimDays: swimDays,
         lockedCarbDays: lockedCarbDays,
         houseIds: houseIds,
@@ -219,11 +228,12 @@ class DraftInput {
         triedBreakfastIds: triedBreakfastIds,
         newBreakfastBudget: newBreakfastBudget ?? this.newBreakfastBudget,
         caps: caps,
-        lockedBreakfasts: lockedBreakfasts,
+        lockedBreakfasts: lockedBreakfasts ?? this.lockedBreakfasts,
         proteinFloors: proteinFloors,
         breakfastsPerWeek: breakfastsPerWeek ?? this.breakfastsPerWeek,
         maxWantToTry: maxWantToTry ?? this.maxWantToTry,
         stockedBags: stockedBags,
+        maxRichDinners: maxRichDinners ?? this.maxRichDinners,
       );
 }
 
@@ -272,6 +282,7 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
   ];
   var limitedUsed = 0;
   var wantUsed = 0;
+  var richUsed = 0;
   final usedIds = <String>{};
   final usedVariants = <String>{};
   for (final id in inp.lockedDinnerDish.values) {
@@ -284,6 +295,7 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     need.remove(n);
     if (_limited.hasMatch(d.name)) limitedUsed++;
     if (d.status == 'want_to_try') wantUsed++;
+    if (isRichDinner(d)) richUsed++;
   }
   // fewer open dinners than rhythm slots (past days, locked days): shrink the rhythm to fit
   final trimmed = trimNeeds(need, open.length);
@@ -469,6 +481,7 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
   }
 
   var allowLastWeek = false; // second round: only when no other dish can take the day
+  var allowRich = false; // past the rich-dinner limit: only when the day's protein class has nothing else
   Dish? best(DateTime day, ProteinNeed n,
       {required bool strictDay, required bool strictRecent, bool strictCap = false, bool strictProtein = false, bool lightest = false}) {
     Dish? top;
@@ -488,6 +501,8 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
       if (!allowLastWeek && inp.lastWeekIds.contains(d.id)) continue;
       if (d.status == 'want_to_try' && wantUsed >= inp.maxWantToTry) continue;
       if (_limited.hasMatch(d.name) && limitedUsed >= 1) continue;
+      final maxRich = inp.maxRichDinners;
+      if (!allowRich && maxRich != null && richUsed >= maxRich && isRichDinner(d)) continue;
       final sc = lightest ? -(d.kcalPerPortion ?? 0) : score(d, day);
       if (sc > topScore) {
         topScore = sc;
@@ -518,18 +533,19 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     // Last week's dish comes back only when nothing else fits, but the day's protein class comes before a
     // different class: the week's rhythm (3 chicken / 2 red / 2 seafood) outranks last week's dish (R3-A3).
     Dish? pick;
-    for (final late in [false, true]) {
-      allowLastWeek = late;
-      pick = classChain();
-      if (pick != null) break;
-    }
-    if (pick == null) {
-      for (final late in [false, true]) {
-        allowLastWeek = late;
-        pick = anyChain();
+    for (final chain in [classChain, anyChain]) {
+      for (final rich in [false, true]) {
+        for (final late in [false, true]) {
+          allowRich = rich;
+          allowLastWeek = late;
+          pick = chain();
+          if (pick != null) break;
+        }
         if (pick != null) break;
       }
+      if (pick != null) break;
     }
+    allowRich = false;
     allowLastWeek = false;
     if (pick == null) continue;
     usedIds.add(pick.id);
@@ -537,11 +553,19 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
     if (pv != null) usedVariants.add(pv);
     if (pick.status == 'want_to_try') wantUsed++;
     if (_limited.hasMatch(pick.name)) limitedUsed++;
+    if (isRichDinner(pick)) richUsed++;
     dinners[day] = pick.id;
   }
 
-  // ---- carb days: 2-3 dinners a week (locked/past ones count). With swim days: on/after them (up
-  // to 3, at least 2); with none: 2, spread (Sat, Mon, Wed). Never more than 3 in total.
+  return DraftResult(dinners, breakfasts, pickCarbDays(inp, dinners));
+}
+
+/// Carb days: 2-3 dinners a week (locked/past ones count). With swim days: on/after them (up
+/// to 3, at least 2); with none: 2, spread (Sat, Mon, Wed). Never more than 3 in total.
+/// Picked among the newly chosen [dinners]; locked and past ones count toward the total.
+Set<DateTime> pickCarbDays(DraftInput inp, Map<DateTime, String> dinners) {
+  final days = [for (var i = 0; i < 7; i++) DateTime(inp.friday.year, inp.friday.month, inp.friday.day + i)];
+  final dishById = {for (final d in inp.dinners) d.id: d};
   final carb = <DateTime>{};
   {
     final all = {...inp.lockedDinnerDish.keys, ...dinners.keys};
@@ -591,8 +615,7 @@ DraftResult chooseWeek(DraftInput inp, {int seed = 0}) {
       }
     }
   }
-
-  return DraftResult(dinners, breakfasts, carb);
+  return carb;
 }
 
 List<ProteinNeed> _rep(ProteinNeed n, int c) => List.filled(c, n);
@@ -783,6 +806,7 @@ Future<DraftContext> loadDraftContext(
     final id = b.dishId!;
     stockedBags[id] = (stockedBags[id] ?? 0) + 1;
   }
+  final relaxed = await readCaloriesRelaxed(db);
   return DraftContext(
     allowedIds: {for (final d in dishes) if (allowed(d)) d.id},
     friday: fri,
@@ -805,7 +829,8 @@ Future<DraftContext> loadDraftContext(
       lockedCarbDays: lockedCarb,
       houseIds: (house ?? const <String>[]).toSet(),
       dishComponents: dishComps,
-      caps: mealCaps(people),
+      caps: relaxed ? null : mealCaps(people),
+      maxRichDinners: relaxed ? maxRichDinnersPerWeek : null,
       proteinFloors: proteinFloors(people),
       lockedBreakfasts: lockedBreakfastDish,
       stockedBags: stockedBags,
@@ -862,6 +887,18 @@ Map<DateTime, String> _fixProtein(DraftContext ctx, DraftResult res, DateTime no
   final past = pastDaysOf(fri, now);
   bool allowedDish(Dish d) => ctx.allowedIds.contains(d.id);
 
+  // a protein swap must not bring a rich dinner past the week's limit
+  bool tooRich(Dish d, DateTime day) {
+    final max = inp.maxRichDinners;
+    if (max == null || d.mealType != 'dinner' || !isRichDinner(d)) return false;
+    var others = 0;
+    for (final x in days) {
+      final other = x == day ? null : byId[res.dinners[x] ?? inp.lockedDinnerDish[x]];
+      if (other != null && isRichDinner(other)) others++;
+    }
+    return others >= max;
+  }
+
   List<PlanEntry> weekEntries() {
     PlanEntry v(DateTime day, String slot, String dishId) =>
         PlanEntry(id: 'v-$slot-$day', updatedAt: DateTime(2026), deleted: false, day: day, slot: slot, dishId: dishId, carbDay: false, status: 'planned');
@@ -889,7 +926,7 @@ Map<DateTime, String> _fixProtein(DraftContext ctx, DraftResult res, DateTime no
           weekEntries: entries,
           dishes: ctx.dishes,
           people: ctx.people,
-          allowed: (d) => allowedDish(d) && fridgeLifeOk(d, day, fri),
+          allowed: (d) => allowedDish(d) && fridgeLifeOk(d, day, fri) && !tooRich(d, day),
           sameTypeOnly: true,
           allowFriSat: true, // the draft picks these dinners itself; only the Fix a person taps leaves them alone
         );

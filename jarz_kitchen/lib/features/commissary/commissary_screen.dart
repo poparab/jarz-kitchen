@@ -12,7 +12,8 @@ import '../../core/l10n/fmt.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/app_theme.dart';
-import '../library/library_repository.dart' show componentsProvider, dishesProvider;
+import '../library/library_repository.dart' show componentsProvider, dishesProvider, ingredientNamesArProvider;
+import '../prep/method_view.dart';
 import '../shop/shop_format.dart' show formatQty, shopLabelsAr, shopLabelsEn;
 import '../shop/shop_repository.dart' show pantryStocksProvider, shopIngredientsProvider;
 import 'commissary_logic.dart';
@@ -307,6 +308,7 @@ class _CommissaryScreenState extends ConsumerState<CommissaryScreen> {
                                     onCompCount: _setComponentCount,
                                     onPackDish: _packDish,
                                     onPackComp: _packComponent,
+                                    namesAr: ref.watch(ingredientNamesArProvider),
                                   )
                                 else
                                   _WaveShoppingListSection(
@@ -601,6 +603,7 @@ class _PlanAndPackSection extends StatelessWidget {
   final Future<void> Function(String id, int next) onCompCount;
   final Future<void> Function(Dish d) onPackDish;
   final Future<void> Function(Component c, int plannedCount) onPackComp;
+  final Map<String, String> namesAr;
 
   const _PlanAndPackSection({
     required this.wave,
@@ -616,6 +619,7 @@ class _PlanAndPackSection extends StatelessWidget {
     required this.onCompCount,
     required this.onPackDish,
     required this.onPackComp,
+    this.namesAr = const {},
   });
 
   @override
@@ -642,6 +646,7 @@ class _PlanAndPackSection extends StatelessWidget {
                 packing: packingIds.contains(d.id),
                 onChanged: (v) => onDishCount(d.id, v),
                 onPack: () => onPackDish(d),
+                namesAr: namesAr,
               ),
           ];
 
@@ -689,6 +694,7 @@ class _DishCard extends StatelessWidget {
   final bool packing;
   final ValueChanged<int> onChanged;
   final VoidCallback onPack;
+  final Map<String, String> namesAr;
 
   const _DishCard({
     required this.dish,
@@ -697,6 +703,7 @@ class _DishCard extends StatelessWidget {
     required this.packing,
     required this.onChanged,
     required this.onPack,
+    this.namesAr = const {},
   });
 
   @override
@@ -704,6 +711,7 @@ class _DishCard extends StatelessWidget {
     final ar = context.isArabic;
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
+    final method = tasksWithSteps(decodeList(dish.prepTasksJson, PrepTask.fromJson));
     final name = ar && (dish.nameAr ?? '').isNotEmpty ? dish.nameAr! : dish.name;
     final svc = ServiceCard.parse(dish.serviceJson);
     final split = ar && (svc.splitNoteAr ?? '').isNotEmpty ? svc.splitNoteAr : dish.splitNote;
@@ -751,6 +759,22 @@ class _DishCard extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ],
+            if (method.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.s),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: MethodButton(
+                  onPressed: () => showMethodSheet(
+                    context,
+                    title: name,
+                    tasks: method,
+                    lines: decodeList(dish.ingredientsJson, IngredientLine.fromJson),
+                    namesAr: namesAr,
+                    meals: math.max(1, plannedCount),
+                  ),
+                ),
               ),
             ],
             const SizedBox(height: AppSpace.m),

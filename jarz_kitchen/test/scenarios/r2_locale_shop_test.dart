@@ -98,8 +98,9 @@ void main() {
           g += l.qty! * f;
           names.add(l.name);
         }
+        // 1100 g = the seafood soup: 600 g fish and calamari + 500 g shrimp in the shell (about 300 g peeled)
         if (g == 0) continue; // assembly dish: its protein is a component batch
-        final ok = const [750, 1400, 1500, 1700, 900].contains(g.round());
+        final ok = const [750, 1400, 1500, 1700, 900, 1100].contains(g.round());
         if (!ok) bad.add('${d.id} ${d.name}: ${g.round()} g of ${names.join(' + ')}');
       }
       expect(bad, isEmpty, reason: bad.join('\n'));

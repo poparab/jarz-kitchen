@@ -9,9 +9,9 @@ import '../../core/providers.dart';
 import '../planner/rules/auto_plan.dart' show planClock;
 import '../prep/at_thaw.dart';
 import '../prep/prep_constants.dart' show freezerShelfDays;
-import '../prep/prep_list.dart' show MiseComponent, PrepList;
-import '../prep/prep_repository.dart' show PrepRepository;
-import '../prep/prep_reminders.dart' show guardedReminderRun, planSoakReminders, soakFirstId, soakLastId;
+import '../prep/prep_list.dart' show MiseComponent;
+import '../prep/prep_reminders.dart' show guardedReminderRun, soakFirstId, soakLastId;
+import 'evening_reminder.dart';
 import 'freezer_logic.dart';
 
 /// Settings key holding the day a bag was thawed.
@@ -305,56 +305,21 @@ final cookedDishIdsProvider = FutureProvider<Set<String>>((ref) {
 });
 final freezerBagsProvider = StreamProvider<List<FreezerBag>>((ref) => ref.watch(freezerRepoProvider).watchAll());
 
-/// Call on app start/resume, after a sync, and after bags or plans change: schedules a 21:00
-/// notification on the evening before the cook day of every frozen bag (next 7 nights), plus the
-/// breakfast "night before" steps of the next 7 mornings. Ids 1200-1299 (thaw) and 1800-1899
-/// (breakfast); both ranges are cleared first, so it is idempotent and leaves nothing stale.
+/// Call on app start/resume, after a sync, and after bags or plans change: schedules ONE 21:00
+/// notification per evening (next 7 nights) that carries the thaw moves, the breakfast to pack and the
+/// soaks of that night. Ids 1200-1299; the old breakfast (1800-1899) and soak (1900-1929) ranges are
+/// cleared too, so it is idempotent and leaves nothing stale.
 Future<void> scheduleThawReminders(AppDatabase db, {DateTime? now}) async {
   final n = NotificationsService.instance;
   final t = now ?? DateTime.now();
   // Reminders read the current plan: bags of dinners that are gone are re-linked or freed first.
   await FreezerRepository(db).reconcileWithPlan();
+  final reminders = await buildEveningReminders(db, now: t);
   await n.cancelRange(thawReminderFirstId, thawReminderLastId);
   await n.cancelRange(breakfastReminderFirstId, breakfastReminderLastId);
-  final bags = await FreezerRepository(db).all();
-  for (final r in planThawReminders(bags, t, nightNotes: await thawNightNotes(db, bags))) {
-    await n.scheduleAt(r.id, r.at, r.title, r.body, payload: 'freezer:${r.bagId}');
-  }
-  final first = DateTime(t.year, t.month, t.day + 1);
-  final end = DateTime(t.year, t.month, t.day + reminderNightsAhead + 1);
-  final entries = await (db.select(db.planEntries)
-        ..where((e) =>
-            e.deleted.equals(false) &
-            e.slot.equals('breakfast') &
-            e.day.isBiggerOrEqualValue(first) &
-            e.day.isSmallerThanValue(end) &
-            e.dishId.isNotNull()))
-      .get();
-  final stepsByMorning = <DateTime, List<String>>{};
-  final serviceCache = <String, List<String>>{};
-  for (final e in entries) {
-    final id = e.dishId!;
-    if (!serviceCache.containsKey(id)) {
-      final d = await (db.select(db.dishes)..where((x) => x.id.equals(id))).getSingleOrNull();
-      serviceCache[id] = d == null ? const [] : ServiceCard.parse(d.serviceJson).nightBefore.map((b) => b.text).toList();
-    }
-    stepsByMorning.putIfAbsent(DateTime(e.day.year, e.day.month, e.day.day), () => []).addAll(serviceCache[id]!);
-  }
-  for (final r in planBreakfastReminders(stepsByMorning, t)) {
-    await n.scheduleAt(r.id, r.at, r.title, r.body, payload: 'breakfast');
-  }
-  // R3-U6: the 21:00 "soak the beans" reminder the night before a session that starts with a soak
   await n.cancelRange(soakFirstId, soakLastId);
-  final prepRepo = PrepRepository(db);
-  final cache = <DateTime, PrepList>{};
-  final soaks = <DateTime, List<String>>{};
-  for (var i = 0; i <= reminderNightsAhead; i++) {
-    final night = DateTime(t.year, t.month, t.day + i);
-    final notes = await prepRepo.soakNotesForNight(night, cache: cache);
-    if (notes.isNotEmpty) soaks[night] = [for (final x in notes) x.name];
-  }
-  for (final r in planSoakReminders(soaks, t)) {
-    await n.scheduleAt(r.id, r.at, r.title, r.body, payload: 'prep');
+  for (final r in reminders) {
+    await n.scheduleAt(r.id, r.at, r.title, r.body, payload: r.payload);
   }
 }
 

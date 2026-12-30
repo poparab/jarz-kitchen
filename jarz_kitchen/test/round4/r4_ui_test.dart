@@ -279,7 +279,7 @@ void main() {
     testWidgets('the picker words a repeat for the choice, not as an existing count', (t) async {
       final entries = (await t.runAsync(() async {
         await w.reset();
-        await w.entry(day(3), 'dinner', 'dish-a6');
+        await w.entry(day(3), 'dinner', 'dish-scout-kofta-el-hati');
         return w.db.select(w.db.planEntries).get();
       }))!;
       for (final pickDay in [day(3), day(4)]) {
@@ -287,7 +287,7 @@ void main() {
             at: DateTime(2026, 12, 19, 10), size: const Size(500, 2400));
         await t.tap(find.text('open'));
         await settle(t);
-        await t.enterText(find.byType(TextField).first, 'Adana-style kebab');
+        await t.enterText(find.byType(TextField).first, 'Kofta el Hati with tahini sauce and tomato-onion salad');
         await settle(t);
         if (pickDay == day(3)) {
           expect(find.textContaining('this would be time'), findsNothing, reason: 'the dish already in this slot counts once');

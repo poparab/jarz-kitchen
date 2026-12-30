@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/clock.dart';
 import '../../core/data/settings_repo.dart';
+import '../../core/data/shared_id.dart';
 import '../../core/db/database.dart';
 import '../../core/sync/done_merge.dart';
 import '../../core/models/models.dart';
@@ -354,12 +355,16 @@ class PrepRepository {
   }
 
   Stream<PrepSession?> watchSession(DateTime day, String kind) =>
-      (db.select(db.prepSessions)..where((s) => s.deleted.equals(false) & s.kind.equals(kind) & s.day.equals(dateOnly(day))))
-          .watchSingleOrNull();
+      _sessionQuery(day, kind).watchSingleOrNull();
 
   Future<PrepSession?> sessionFor(DateTime day, String kind) =>
-      (db.select(db.prepSessions)..where((s) => s.deleted.equals(false) & s.kind.equals(kind) & s.day.equals(dateOnly(day))))
-          .getSingleOrNull();
+      _sessionQuery(day, kind).getSingleOrNull();
+
+  /// The newest one: two phones that built the same session before they synced can leave two rows.
+  SimpleSelectStatement<$PrepSessionsTable, PrepSession> _sessionQuery(DateTime day, String kind) => db.select(db.prepSessions)
+    ..where((s) => s.deleted.equals(false) & s.kind.equals(kind) & s.day.equals(dateOnly(day)))
+    ..orderBy([(s) => OrderingTerm.desc(s.updatedAt), (s) => OrderingTerm.asc(s.id)])
+    ..limit(1);
 
   /// The session [kind] of the week of [weekStart] as the live plan builds it. When the week is opened
   /// after a session's day (Thursday planning is fine; Saturday planning is not), that past session's
@@ -569,7 +574,7 @@ class PrepRepository {
     final start = startAt ?? (isCatchUpSession(dateOnly(weekStart), kind, mi, today) ? defaultStart(today, kind) : defaultStart(day, kind));
     final json = encodeList(result.tasks);
     final existing = await sessionFor(day, kind);
-    final id = existing?.id ?? newId();
+    final id = existing?.id ?? await sharedRowId(db, 'prep_sessions', 'prep-${dateOnly(day).toIso8601String().substring(0, 10)}-$kind');
     // R6-U2: the fingerprint is saved BEFORE the row changes, so whoever reacts to the row write reads the new one.
     await setSetting(db, prepFingerprintKey(id), await planFingerprint(weekStart));
     if (existing == null) {

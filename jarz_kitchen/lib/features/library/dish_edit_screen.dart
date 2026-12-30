@@ -173,12 +173,18 @@ class _PrepRow {
   }
   Map<String, dynamic>? toJsonMap() {
     final t = toTask();
-    return t == null ? null : overlayJson(raw, t.toJson(), _taskKeys);
+    if (t == null) return null;
+    final m = overlayJson(raw, t.toJson(), _taskKeys);
+    // the editor has no UI for the method: the saved steps stay as they are (raw), or come from the model
+    if (raw == null && t.steps.isNotEmpty) m['steps'] = t.toJson()['steps'];
+    // an explicit empty list in the data stays as written
+    if (t.dependsOn.isEmpty && raw?['dependsOn'] is List) m['dependsOn'] = <String>[];
+    return m;
   }
 
   PrepTask? toTask() => title.text.trim().isEmpty
       ? null
-      : PrepTask(id: id, title: title.text.trim(), titleAr: src != null && src!.title == title.text.trim() ? src?.titleAr : null, who: who, when: when, kind: kind, minutes: int.tryParse(minutes.text) ?? 10, dependsOn: dependsOn, maxWaitMin: maxWaitMin);
+      : PrepTask(id: id, title: title.text.trim(), titleAr: src != null && src!.title == title.text.trim() ? src?.titleAr : null, who: who, when: when, kind: kind, minutes: int.tryParse(minutes.text) ?? 10, dependsOn: dependsOn, maxWaitMin: maxWaitMin, steps: src?.steps ?? const []);
   void dispose() {
     title.dispose();
     minutes.dispose();

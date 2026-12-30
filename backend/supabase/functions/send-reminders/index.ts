@@ -8,8 +8,8 @@ import { corsHeaders, errorResponse, HttpError } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/handler.ts";
 import { deliver, SUB_COLUMNS, type SubRow, vapidFromEnv } from "../_shared/push_io.ts";
 import {
-  addDays, breakfastMsg, type DishLite, type Due, dinnerMsg, fixedDue, type Kind, type Lang, type Msg, planWeekMsg,
-  prepDue, type PrepDue, prepMsg, type SessionRow, thawMsg, ymdOfStored, type BagLite,
+  addDays, type BagLite, type DishLite, type Due, dinnerMsg, eveningMsg, fixedDue, type Lang, type Msg, planWeekMsg,
+  prepDue, type PrepDue, prepMsg, type SessionRow, wantsDue, ymdOfStored,
 } from "../_shared/reminders.ts";
 
 function sameSecret(a: string, b: string): boolean {
@@ -19,8 +19,8 @@ function sameSecret(a: string, b: string): boolean {
   return d === 0;
 }
 
-/** Builds the per-language messages of one due item, or null when there is nothing to say. */
-type Builder = (lang: Lang) => Msg | null;
+/** Builds the message of one due item for a device's language and chosen kinds, or null when there is nothing to say. */
+type Builder = (lang: Lang, kinds: readonly string[]) => Msg | null;
 
 async function builderFor(admin: SupabaseClient, hid: string, due: Due | PrepDue): Promise<Builder | null> {
   const target = due.target;
@@ -44,7 +44,7 @@ async function builderFor(admin: SupabaseClient, hid: string, due: Due | PrepDue
     return { rows, dishes };
   };
 
-  switch (due.kind as Kind) {
+  switch (due.kind) {
     case "dinner_setout": {
       const { rows, dishes } = await plannedDishes("dinner");
       const row = rows.find((r) => r.dish_id && dishes.some((d) => d.id === r.dish_id)) ?? rows.find((r) => r.free_text);
@@ -52,20 +52,16 @@ async function builderFor(admin: SupabaseClient, hid: string, due: Due | PrepDue
       const dish = dishes.find((d) => d.id === row.dish_id) ?? null;
       return (lang) => dinnerMsg(lang, dish, row.free_text);
     }
-    case "breakfast": {
-      const { dishes } = await plannedDishes("breakfast");
-      if (!dishes.length) return null;
-      return (lang) => breakfastMsg(lang, dishes);
-    }
-    case "thaw": {
+    case "evening": {
       const w = near("cook_day");
       const { data, error } = await admin.from("freezer_bags").select("label, at_thaw, cook_day")
         .eq("household_id", hid).eq("status", "frozen").eq("location", "freezer").eq("deleted", false)
         .not("cook_day", "is", null).gte("cook_day", w.from).lte("cook_day", w.to);
       if (error) throw new HttpError(500, "db", error.message);
       const bags = (data ?? []).filter((b: { cook_day: string }) => ymdOfStored(b.cook_day) === target) as BagLite[];
-      if (!bags.length) return null;
-      return (lang) => thawMsg(lang, bags);
+      const { dishes } = await plannedDishes("breakfast");
+      if (!bags.length && !dishes.length) return null;
+      return (lang, kinds) => eveningMsg(lang, kinds.includes("thaw") ? bags : [], kinds.includes("breakfast") ? dishes : []);
     }
     case "prep_start": {
       const p = due as PrepDue;
@@ -114,7 +110,7 @@ Deno.serve(async (req) => {
     for (const hid of households) {
       const hsubs = subs.filter((s) => s.household_id === hid);
       const dues: Array<Due | PrepDue> = [...fixed, ...prepDue(now, sessions.filter((s) => s.household_id === hid))]
-        .filter((d) => hsubs.some((s) => s.kinds.includes(d.kind)));
+        .filter((d) => hsubs.some((s) => wantsDue(s.kinds, d.kind)));
       for (const due of dues) {
         const build = await builderFor(admin, hid, due);
         if (!build) {
@@ -122,18 +118,20 @@ Deno.serve(async (req) => {
           continue;
         }
         for (const person of ["him", "her"] as const) {
-          const targets = hsubs.filter((s) => s.person === person && s.kinds.includes(due.kind));
-          if (!targets.length) continue;
-          const msgs: Partial<Record<Lang, Msg>> = {};
-          for (const l of ["en", "ar"] as const) {
-            if (targets.some((s) => s.lang === l)) {
-              const m = build(l);
-              if (m) msgs[l] = m;
-            }
+          const targets = hsubs.filter((s) => s.person === person && wantsDue(s.kinds, due.kind));
+          // Devices that get the same text are sent together.
+          const groups = new Map<string, { msg: Msg; subs: SubRow[] }>();
+          for (const s of targets) {
+            const msg = build(s.lang === "ar" ? "ar" : "en", s.kinds);
+            if (!msg) continue;
+            const key = JSON.stringify(msg);
+            const g = groups.get(key);
+            if (g) g.subs.push(s);
+            else groups.set(key, { msg, subs: [s] });
           }
-          if (!msgs.en && !msgs.ar) continue;
+          if (!groups.size) continue;
           if (dry) {
-            report.push({ kind: due.kind, ref: due.ref, person, devices: targets.length, messages: msgs });
+            report.push({ kind: due.kind, ref: due.ref, person, devices: targets.length, messages: [...groups.values()].map((g) => g.msg) });
             continue;
           }
           // Claim first (unique key), so overlapping ticks cannot double-send.
@@ -147,11 +145,8 @@ Deno.serve(async (req) => {
             continue;
           }
           let ok = 0, gone = 0, transient = 0;
-          for (const l of ["en", "ar"] as const) {
-            const group = targets.filter((s) => s.lang === l);
-            const m = msgs[l];
-            if (!group.length || !m) continue;
-            const r = await deliver(admin, group, m, vapid!);
+          for (const g of groups.values()) {
+            const r = await deliver(admin, g.subs, g.msg, vapid!);
             ok += r.ok;
             gone += r.gone;
             transient += r.transient;

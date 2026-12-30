@@ -35,6 +35,7 @@ String serviceApplianceLabel(BuildContext c, String a) => switch (a) {
       'toaster' => c.tr('Toaster', 'محمصة'),
       'electric_grill' => c.tr('Electric grill', 'شواية كهربائية'),
       'stove' => c.tr('Stove', 'البوتجاز'),
+      'oven' => c.tr('Oven', 'الفرن'),
       _ => c.tr('No appliance', 'من غير جهاز'),
     };
 
@@ -44,6 +45,7 @@ IconData serviceApplianceIcon(String? a) => switch (a) {
       'toaster' => Icons.bakery_dining_outlined,
       'electric_grill' => Icons.outdoor_grill_outlined,
       'stove' => Icons.local_fire_department_outlined,
+      'oven' => Icons.countertops_outlined,
       _ => Icons.back_hand_outlined,
     };
 

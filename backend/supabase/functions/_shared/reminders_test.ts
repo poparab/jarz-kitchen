@@ -1,7 +1,7 @@
 import { assertEquals } from "jsr:@std/assert@1";
 import {
-  addDays, breakfastMsg, cairoParts, cairoToDate, defaultPrepStart, dinnerMsg, fixedDue, parseService, prepDue,
-  thawMsg, ymdOfStored,
+  addDays, cairoParts, cairoToDate, defaultPrepStart, dinnerMsg, eveningMsg, fixedDue, parseService, prepDue,
+  wantsDue, ymdOfStored,
 } from "./reminders.ts";
 
 // Cairo is UTC+2 in winter (Dec 2026) and UTC+3 in summer (Egypt observes DST, Apr-Oct).
@@ -26,14 +26,14 @@ Deno.test("fixed reminders fire only inside their window", () => {
   assertEquals(kinds("2026-12-11T15:00:00Z"), "dinner_setout"); // Friday 17:00
   assertEquals(kinds("2026-12-11T15:10:00Z"), "dinner_setout");
   assertEquals(kinds("2026-12-11T15:15:00Z"), "");
-  assertEquals(kinds("2026-12-11T19:00:00Z"), "thaw,breakfast"); // 21:00 Cairo
+  assertEquals(kinds("2026-12-11T19:00:00Z"), "evening"); // 21:00 Cairo
   assertEquals(kinds("2026-12-10T17:00:00Z"), "plan_week"); // Thursday 19:00
   assertEquals(kinds("2026-12-09T17:00:00Z"), ""); // Wednesday 19:00
 });
 
-Deno.test("thaw and breakfast target tomorrow, dinner targets today", () => {
+Deno.test("the evening reminder targets tomorrow, dinner targets today", () => {
   const d = fixedDue(new Date("2026-12-11T19:00:00Z"));
-  assertEquals(d.map((x) => x.target), ["2026-12-12", "2026-12-12"]);
+  assertEquals(d.map((x) => x.target), ["2026-12-12"]);
   assertEquals(fixedDue(new Date("2026-12-11T15:00:00Z"))[0].target, "2026-12-11");
 });
 
@@ -75,17 +75,17 @@ Deno.test("dinner message: first 3 pull items and her note, in both languages", 
   assertEquals(dinnerMsg("en", null, "Eat out").title, "Tonight: Eat out — set out");
 });
 
-Deno.test("thaw message", () => {
-  assertEquals(thawMsg("en", [{ label: "Kofta", at_thaw: "Add lemon" }]).title, "Move to the fridge: Kofta");
-  assertEquals(thawMsg("en", [{ label: "Kofta", at_thaw: "Add lemon" }]).body, "Add lemon");
-  const many = thawMsg("en", [{ label: "A" }, { label: "B", at_thaw: "x" }]);
-  assertEquals(many.title, "Move to the fridge: 2 bags");
-  assertEquals(many.body, "A: Cooks tomorrow\nB: x");
-});
-
-Deno.test("breakfast message needs nightBefore steps", () => {
-  assertEquals(breakfastMsg("en", [{ name: "x", service_json: "{}" }]), null);
-  const m = breakfastMsg("ar", [{ name: "x", service_json: JSON.stringify({ nightBefore: [{ text: "Move burritos", textAr: "انقل البوريتو" }] }) }]);
-  assertEquals(m?.body, "انقل البوريتو");
+Deno.test("one evening message: thaw lines first, then breakfast, each only when the device chose it", () => {
+  const bags = [{ label: "Kofta", at_thaw: "Add lemon" }, { label: "Shrimp" }];
+  const dishes = [{ name: "x", service_json: JSON.stringify({ nightBefore: [{ text: "Move burritos", textAr: "انقل البوريتو" }] }) }];
+  const both = eveningMsg("en", bags, dishes);
+  assertEquals(both?.title, "Tonight in 2 minutes");
+  assertEquals(both?.body, "Thaw: Kofta. Add lemon\nThaw: Shrimp\nMove burritos");
+  assertEquals(both?.url, "#/freezer");
+  const breakfastOnly = eveningMsg("ar", [], dishes);
+  assertEquals([breakfastOnly?.body, breakfastOnly?.url], ["انقل البوريتو", "#/"]);
+  assertEquals(eveningMsg("en", [], [{ name: "x", service_json: "{}" }]), null);
   assertEquals(parseService("not json").pull, []);
+  assertEquals([["thaw"], ["breakfast"], ["prep_start"]].map((k) => wantsDue(k, "evening")), [true, true, false]);
+  assertEquals(wantsDue(["dinner_setout"], "dinner_setout"), true);
 });

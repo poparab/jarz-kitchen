@@ -45,7 +45,7 @@ const dinners = <int, String>{
   23: 'dish-c-seabass-herb-butter',
   24: 'dish-chicken-burrito-bowl',
 };
-const breakfasts = ['dish-bf-hummus-shawarma', 'dish-bf-chicken-halloumi-box', 'dish-bf-halloumi-sogo'];
+const breakfasts = ['dish-bf-hummus-shawarma', 'dish-bf-tawook-box', 'dish-bf-halloumi-sogo'];
 
 Future<void> main() async {
   late LoadedFonts fonts;

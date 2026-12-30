@@ -733,7 +733,7 @@
  {
   "id": "cmp-mint-coriander-chutney",
   "name": "Mint-coriander chutney base (herbs at service)",
-  "nameAr": "قاعدة شطنية نعناع وكزبرة (الأعشاب وقت التقديم)",
+  "nameAr": "قاعدة تشاتني النعناع والكزبرة (الأعشاب وقت التقديم)",
   "role": "sauce",
   "ingredients": [
    {
@@ -2025,33 +2025,56 @@
     "note": "dry, soaked overnight"
    },
    {
+    "ingredientId": "ing-water",
+    "name": "Water",
+    "qty": 2200,
+    "unit": "ml",
+    "note": "for the pressure cooker; about 3000 ml in a pot"
+   },
+   {
     "ingredientId": "ing-garlic",
     "name": "Garlic",
-    "unit": "to_taste"
+    "qty": 15,
+    "unit": "g"
    },
    {
     "ingredientId": "ing-cumin",
-    "name": "Cumin",
-    "unit": "to_taste"
+    "name": "Cumin (ground)",
+    "qty": 8,
+    "unit": "g"
    },
    {
     "ingredientId": "ing-salt",
     "name": "Salt",
-    "unit": "to_taste"
+    "qty": 18,
+    "unit": "g",
+    "note": "after cooking"
    }
   ],
   "steps": [
    {
-    "text": "Soak the beans overnight.",
-    "textAr": "انقع الفول بالليل."
+    "text": "Soak 1000 g dry beans overnight in plenty of water, then drain and rinse.",
+    "textAr": "انقع 1000 جم فول ناشف في مية كتير طول الليل، وبعدين صفّيه واشطفه."
    },
    {
-    "text": "Pressure cook 30 min with water, garlic, cumin and salt.",
-    "textAr": "استوي الفول في حلة الضغط 30 دقيقة مع المية والثوم والكمون والملح."
+    "text": "Pressure cooker: beans, 2200 ml water (about 4 cm above them), 15 g crushed garlic and 8 g cumin. Bring to pressure on high, then low: 45 min, and let the pressure drop by itself 15 min.",
+    "textAr": "حلة الضغط: الفول و2200 مل مية (حوالي 4 سم فوقه) و15 جم ثوم مهروس و8 جم كمون. على نار عالية لحد ما تصفّر، وبعدين نار هادية 45 دقيقة، وسيب الضغط ينزل لوحده 15 دقيقة."
    },
    {
-    "text": "Portion into 150 g tubs; fridge 4 days, freezer 3 months.",
-    "textAr": "قسّمه علب 150 جم؛ التلاجة 4 أيام والفريزر 3 شهور."
+    "text": "Or in a pot: 3000 ml water, boil, skim, cover on the lowest heat 3-4 h; add hot water if the beans show.",
+    "textAr": "أو في حلة عادية: 3000 مل مية، تغلي وتشيل الريم، وتتغطّى على أهدى نار من 3 لـ 4 ساعات؛ زوّد مية سخنة لو الفول ظهر."
+   },
+   {
+    "text": "Done when a bean crushes easily between two fingers. Add 18 g salt, mash a few spoons into the liquid and simmer 5 min until creamy.",
+    "textAr": "يبقى استوى لما الحباية تتفعص بسهولة بين صباعين. ضيف 18 جم ملح، اهرس كام معلقة في السايل وسيبه يغلي 5 دقايق لحد ما يبقى كريمي."
+   },
+   {
+    "text": "Cool in shallow trays and fridge within 2 hours. Box in 160 g portions with some liquid: 4 days in the fridge, 3 months frozen.",
+    "textAr": "برّده في صواني مفرودة وحطه في التلاجة خلال ساعتين. عبّيه حصص 160 جم ومعاها شوية من ميته: 4 أيام في التلاجة و3 شهور في الفريزر."
+   },
+   {
+    "text": "Lemon, olive oil, cumin and parsley go on only after reheating, at serving.",
+    "textAr": "الليمون وزيت الزيتون والكمون والبقدونس بيتحطوا بعد التسخين بس، وقت الأكل."
    }
   ],
   "keepsDays": 4,
@@ -2353,33 +2376,39 @@
    {
     "ingredientId": "ing-garlic",
     "name": "Garlic",
-    "qty": 8,
+    "qty": 6,
     "unit": "g",
-    "note": "2 cloves"
+    "note": "1-2 cloves"
    },
    {
     "ingredientId": "ing-lemon-juice",
     "name": "Lemon juice",
-    "unit": "to_taste",
-    "note": "juice of 1 lemon"
+    "qty": 40,
+    "unit": "g",
+    "note": "about 1 big lemon"
    },
    {
     "ingredientId": "ing-olive-oil",
     "name": "Olive oil",
-    "qty": 2,
-    "unit": "tbsp",
+    "qty": 27,
+    "unit": "g",
     "finisher": true
    },
    {
     "ingredientId": "ing-salt",
     "name": "Salt",
-    "unit": "to_taste"
+    "qty": 4,
+    "unit": "g"
    }
   ],
   "steps": [
    {
-    "text": "Blend everything with an ice cube until very smooth.",
-    "textAr": "اضرب كل حاجة مع مكعب تلج لحد ما تبقى ناعمة جداً."
+    "text": "Blend 6 g garlic, 40 g lemon juice and 4 g salt and leave 5 min to soften the garlic.",
+    "textAr": "اضرب 6 جم ثوم مع 40 جم عصير ليمون و4 جم ملح وسيبهم 5 دقايق عشان حدة الثوم تهدى."
+   },
+   {
+    "text": "Add 80 g tahini, 330 g chickpeas, 27 g olive oil and an ice cube; blend 3-4 min until very smooth, with a spoon of cold water if thick.",
+    "textAr": "ضيف 80 جم طحينة و330 جم حمص و27 جم زيت زيتون ومكعب تلج؛ اضرب من 3 لـ 4 دقايق لحد ما يبقى ناعم جداً، ومعلقة مية ساقعة لو تقيل."
    }
   ],
   "keepsDays": 4,
@@ -3654,6 +3683,13 @@
     "finisher": true
    },
    {
+    "ingredientId": "ing-butter",
+    "name": "Butter",
+    "qty": 30,
+    "unit": "g",
+    "finisher": true
+   },
+   {
     "ingredientId": "ing-onion",
     "name": "Onion",
     "qty": 200,
@@ -3723,29 +3759,36 @@
    {
     "ingredientId": "ing-shellfish-stock",
     "name": "Strained shellfish stock",
-    "qty": 1.2,
-    "unit": "pc",
-    "note": "L"
+    "qty": 1200,
+    "unit": "ml"
    },
    {
     "ingredientId": "ing-salt",
     "name": "Salt",
-    "qty": 8,
+    "qty": 12,
     "unit": "g"
    }
   ],
   "steps": [
    {
-    "text": "Sauté the aromatics in oil.",
-    "textAr": "حمّر الخضار العطرية في الزيت."
+    "text": "Melt the butter with the oil in a big pot on medium; cook the onion, carrot and pepper until soft and golden, about 8 min.",
+    "textAr": "سيّح الزبدة مع الزيت في حلة كبيرة على نار متوسطة؛ شوّح البصل والجزر والفلفل لحد ما يطروا ويدهّبوا، حوالي 8 دقايق."
    },
    {
-    "text": "Add paste and spices, then tomatoes and stock.",
-    "textAr": "ضيف المعجون والتوابل وبعدين الطماطم والمرق."
+    "text": "Add the garlic, 30 g tomato paste, cumin, coriander, paprika and chili flakes; stir until the paste darkens.",
+    "textAr": "ضيف التوم و30 جم صلصة وكمون وكزبرة وبابريكا وشطة مجروشة؛ قلّب لحد ما الصلصة تغمق."
    },
    {
-    "text": "Simmer 20 min.",
-    "textAr": "سيّحها 20 دقيقة."
+    "text": "Add the 500 g grated tomato and cook until thick and the oil shows.",
+    "textAr": "ضيف 500 جم طماطم مبشورة وسيبها لحد ما تتقل والسمنة تظهر على الوش."
+   },
+   {
+    "text": "Add the 1200 ml shell stock, bay leaves and 12 g salt. Boil, then simmer on low with the lid half on. Take out the bay leaves.",
+    "textAr": "ضيف 1200 مل مرق القشر وورق اللورا و12 جم ملح. سيبها تغلي وبعدين هدّي النار والغطا نص مقفول. شيل ورق اللورا."
+   },
+   {
+    "text": "Cool in shallow tubs and get them in the fridge or freezer within 2 hours; 4 days fridge, 3 months frozen.",
+    "textAr": "برّدها في علب مفرودة ودخّلها التلاجة أو الفريزر في خلال ساعتين؛ 4 أيام تلاجة، 3 شهور فريزر."
    }
   ],
   "keepsDays": 4,

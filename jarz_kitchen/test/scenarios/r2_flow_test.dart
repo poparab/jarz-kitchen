@@ -194,23 +194,23 @@ void main() {
   group('R2-M6 plan edited after the jar was made', () {
     test('a ticked component whose need grew is topped up or flagged', () async {
       await w.reset();
-      await w.entry(day(1), 'dinner', 'dish-b4');
+      await w.entry(day(1), 'dinner', 'dish-c-seabass-herb-butter');
       final repo = PrepRepository(w.db, clock: () => day(1));
       final built = await w.buildAll(fri);
       for (final k in sessionKinds) {
         await tickAll(repo, built[k]!);
       }
-      await w.entry(day(3), 'dinner', 'dish-a4'); // also uses the lemon vinaigrette
+      await w.entry(day(3), 'dinner', 'dish-a4'); // also uses the baladi dressing
       await w.entry(day(5), 'dinner', 'dish-b1');
-      final planned = (await repo.computePrepList(fri)).batches.where((b) => b.componentId == 'cmp-lemon-vinaigrette').fold<double>(0, (a, b) => a + b.qty);
-      final made = (await w.db.select(w.db.prepBatches).get()).where((b) => b.componentId == 'cmp-lemon-vinaigrette' && !b.deleted).fold<double>(0, (a, b) => a + b.qty);
+      final planned = (await repo.computePrepList(fri)).batches.where((b) => b.componentId == 'cmp-baladi-dressing').fold<double>(0, (a, b) => a + b.qty);
+      final made = (await w.db.select(w.db.prepBatches).get()).where((b) => b.componentId == 'cmp-baladi-dressing' && !b.deleted).fold<double>(0, (a, b) => a + b.qty);
       var offered = false;
       for (final k in sessionKinds) {
         final live = await repo.liveSession(fri, k, now: day(2));
         // R5-B3: offered as a task, or named in the "too much for Tuesday" line (the dish's coat / bag tasks are pinned)
-        offered = offered || (live.result.tasks.any((t) => t.key.contains('cmp-lemon-vinaigrette')) && k != 'friday') || live.tooMuch.any((m) => m.name.contains('Lemon vinaigrette'));
+        offered = offered || (live.result.tasks.any((t) => t.key.contains('cmp-baladi-dressing')) && k != 'friday') || live.tooMuch.any((m) => m.name.contains('Baladi lemon-cumin dressing'));
       }
-      expect(made + 0.5 >= planned || offered, isTrue, reason: 'lemon vinaigrette: ${made.round()} g made and ticked, ${planned.round()} g now needed; no later task or flag offers the extra ${(planned - made).round()} g');
+      expect(made + 0.5 >= planned || offered, isTrue, reason: 'baladi dressing: ${made.round()} g made and ticked, ${planned.round()} g now needed; no later task or flag offers the extra ${(planned - made).round()} g');
     });
   });
 

@@ -22,6 +22,7 @@ import '../planner/plan_repository.dart';
 import '../planner/rules/fridge_life.dart';
 import '../planner/rules/household_rules.dart';
 import '../planner/rules/plates.dart';
+import '../prep/method_view.dart';
 import 'library_repository.dart';
 import 'library_widgets.dart';
 
@@ -274,7 +275,7 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
         if (prep.isNotEmpty) ...[
           const Divider(height: 32),
           Text(context.tr('Prep tasks', 'مهام التحضير'), style: t.titleMedium),
-          for (final p in prep)
+          for (final p in prep) ...[
             ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
@@ -282,6 +283,16 @@ class _DishDetailScreenState extends ConsumerState<DishDetailScreen> {
               title: Text(serviceText(context, p.title, p.titleAr)),
               subtitle: Text('${tlabel(context, p.when)} · ${tlabel(context, p.kind)} · ${context.tr('${p.minutes} min', '${p.minutes} دقيقة')}'),
             ),
+            if (p.steps.isNotEmpty)
+              ExpansionTile(
+                key: PageStorageKey('method-${p.id}'),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.menu_book_outlined),
+                title: Text(context.tr('How to make it', 'طريقة العمل')),
+                children: [MethodSteps(p.steps)],
+              ),
+          ],
         ],
         const Divider(height: 32),
         Text(context.tr('Freezer and safety', 'الفريزر والأمان'), style: t.titleMedium),

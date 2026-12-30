@@ -31,7 +31,7 @@ Set<String> parseAppliances(String? raw) {
 /// True when the dish's service card needs no appliance the kitchen lacks.
 bool applianceAvailable(ServiceCard card, Set<String> have) {
   final a = (card.appliance ?? '').trim();
-  if (a.isEmpty || a == 'none' || a == 'stove') return true;
+  if (a.isEmpty || a == 'none' || a == 'stove' || a == 'oven') return true; // the office has an oven
   return have.contains(a);
 }
 

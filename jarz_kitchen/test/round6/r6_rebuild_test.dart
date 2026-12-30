@@ -88,10 +88,15 @@ void main() {
   test('R5-U1: the later sessions keep their ticks through the cascade', () async {
     final repo = PrepRepository(w.db);
     final before = addDays(fri, -1);
-    await w.reset();
-    await w.autoWeek(fri, 2);
-    final built = await w.buildAll(fri, now: before);
-    final sat = built['saturday']!;
+    // the first week whose Saturday session holds a real job (with few house sauces some weeks have none)
+    late BuiltSession sat;
+    for (var seed = 0; ; seed++) {
+      expect(seed, lessThan(20), reason: 'no drafted week gives Saturday a job');
+      await w.reset();
+      await w.autoWeek(fri, seed);
+      sat = (await w.buildAll(fri, now: before))['saturday']!;
+      if (sat.result.tasks.any((t) => !t.key.startsWith('session:'))) break;
+    }
     final first = sat.result.tasks.firstWhere((t) => !t.key.startsWith('session:'));
     await repo.setDone(sat.row, first.key, true);
     await repo.buildAndSave(weekStart: fri, kind: 'friday', reminders: false, now: before);

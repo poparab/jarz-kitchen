@@ -19,7 +19,8 @@ import '../../core/widgets/tap_guard.dart';
 import '../cook/cook_timer.dart';
 import '../cook/cook_timers_provider.dart';
 import '../freezer/label_widgets.dart';
-import '../library/library_repository.dart' show ingredientNamesArProvider;
+import '../library/library_repository.dart' show dishesProvider, ingredientNamesArProvider;
+import 'method_view.dart';
 import 'midweek_day_picker.dart';
 import 'prep_list.dart';
 import 'prep_constants.dart';
@@ -42,6 +43,16 @@ final prepDishDaysProvider = FutureProvider.autoDispose.family<Map<String, DateT
   for (final p in planned) {
     final cur = out[p.dishId];
     if (cur == null || p.day.isBefore(cur)) out[p.dishId] = p.day;
+  }
+  return out;
+});
+
+/// dish id -> how many meals of it the prep week plans (the method's amounts are multiplied by it).
+final prepDishMealsProvider = FutureProvider.autoDispose.family<Map<String, int>, DateTime>((ref, week) async {
+  ref.watch(prepPlanTickProvider(week));
+  final out = <String, int>{};
+  for (final p in await ref.watch(prepRepoProvider).plannedForWeek(week)) {
+    out[p.dishId] = (out[p.dishId] ?? 0) + 1;
   }
   return out;
 });
@@ -399,6 +410,34 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
     }
 
     void toggle(String key) => setTask(key, !(done[key] ?? false));
+
+    // The written method of a cook-ahead task comes from the dish (the timeline row holds only its key).
+    final dishes = {for (final d in ref.watch(dishesProvider).value ?? const <Dish>[]) d.id: d};
+    final meals = ref.watch(prepDishMealsProvider(_weekStart)).value ?? const <String, int>{};
+    final keys = {for (final t in tasks) t.key};
+    final methods = <String, List<PrepTask>>{};
+    for (final t in tasks) {
+      final d = dishes[t.dishId];
+      if (d == null) continue;
+      final m = methodTasksFor(key: t.key, title: t.title, dishTasks: decodeList(d.prepTasksJson, PrepTask.fromJson), sessionKeys: keys);
+      if (m.isNotEmpty) methods[t.key] = m;
+    }
+    void method(ScheduledTask t) {
+      final d = dishes[t.dishId]!;
+      final wanted = !(done[t.key] ?? false);
+      showMethodSheet(
+        context,
+        title: names[t.dishId] ?? d.name,
+        tasks: methods[t.key]!,
+        lines: decodeList(d.ingredientsJson, IngredientLine.fromJson),
+        namesAr: ref.read(ingredientNamesArProvider),
+        meals: meals[t.dishId] ?? 1,
+        breakfast: d.mealType == 'breakfast',
+        done: !wanted,
+        onSet: () => setTask(t.key, wanted),
+      );
+    }
+
     void info(ScheduledTask t) {
       // The same total as the task title (fridge part + freezer part), from one function (R2-U9).
       final shown = mise.displayFor(t.key);
@@ -433,9 +472,9 @@ class _PrepScreenState extends ConsumerState<PrepScreen> {
     // scale and scroll sideways so a short task keeps a readable width.
     final Widget lanes = wide
         ? _Gantt(tasks: tasks, done: done, start: start, nowMin: isToday ? nowMin : null, onTap: toggle, pxPerMin: maxWidth < 1200 ? 4.5 : 3.2)
-        : _Agenda(tasks: tasks, done: done, start: start, nowMin: isToday ? nowMin : null, onTap: toggle);
-    final nextUp = _NextUp(tasks: tasks, done: done, start: start, onTap: toggle, batches: batches, onInfo: info, onTimer: _startTimer, timerRunning: timerRunning);
-    final byDish = _ByDish(tasks: tasks, done: done, start: start, names: names, dishDays: dishDays, onTap: toggle, batches: batches, onInfo: info, onTimer: _startTimer, timerRunning: timerRunning);
+        : _Agenda(tasks: tasks, done: done, start: start, nowMin: isToday ? nowMin : null, onTap: toggle, methods: methods.keys.toSet(), onMethod: method);
+    final nextUp = _NextUp(tasks: tasks, done: done, start: start, onTap: toggle, batches: batches, onInfo: info, onTimer: _startTimer, timerRunning: timerRunning, methods: methods.keys.toSet(), onMethod: method);
+    final byDish = _ByDish(tasks: tasks, done: done, start: start, names: names, dishDays: dishDays, onTap: toggle, batches: batches, onInfo: info, onTimer: _startTimer, timerRunning: timerRunning, methods: methods.keys.toSet(), onMethod: method);
     final flags = _Flags(flags: mise.flags);
 
     if (wide) {
@@ -917,7 +956,8 @@ class _TaskTile extends StatelessWidget {
   final VoidCallback? onInfo;
   final void Function(ScheduledTask t, {bool edit})? onTimer;
   final bool timerRunning;
-  const _TaskTile({required this.task, required this.done, required this.start, required this.onTap, this.onInfo, this.onTimer, this.timerRunning = false});
+  final VoidCallback? onMethod;
+  const _TaskTile({required this.task, required this.done, required this.start, required this.onTap, this.onInfo, this.onTimer, this.timerRunning = false, this.onMethod});
 
   @override
   Widget build(BuildContext context) {
@@ -946,6 +986,7 @@ class _TaskTile extends StatelessWidget {
                       : '${_clock(start, task.startMin)}-${_clock(start, task.endMin)}  (${task.endMin - task.startMin} ${ar ? 'د' : 'min'})$res',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
+                if (onMethod != null) MethodButton(onPressed: onMethod!),
                 // The timer sits under the title so the title keeps the full width.
                 if (showTimer)
                   Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: AppSpace.xs, children: [
@@ -994,7 +1035,9 @@ class _Agenda extends StatelessWidget {
   final DateTime start;
   final int? nowMin;
   final void Function(String key) onTap;
-  const _Agenda({required this.tasks, required this.done, required this.start, required this.nowMin, required this.onTap});
+  final Set<String> methods;
+  final void Function(ScheduledTask t) onMethod;
+  const _Agenda({required this.tasks, required this.done, required this.start, required this.nowMin, required this.onTap, required this.methods, required this.onMethod});
 
   @override
   Widget build(BuildContext context) {
@@ -1041,6 +1084,7 @@ class _Agenda extends StatelessWidget {
                         : '${whoName(t)} · $dur ${ar ? 'د' : 'min'}${kn.isEmpty ? '' : ' · $kn'}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
+                  if (methods.contains(t.key)) MethodButton(onPressed: () => onMethod(t)),
                 ]),
               ),
             ),
@@ -1067,7 +1111,9 @@ class _NextUp extends StatelessWidget {
   final void Function(ScheduledTask t) onInfo;
   final void Function(ScheduledTask t, {bool edit}) onTimer;
   final bool Function(ScheduledTask t) timerRunning;
-  const _NextUp({required this.tasks, required this.done, required this.start, required this.onTap, required this.batches, required this.onInfo, required this.onTimer, required this.timerRunning});
+  final Set<String> methods;
+  final void Function(ScheduledTask t) onMethod;
+  const _NextUp({required this.tasks, required this.done, required this.start, required this.onTap, required this.batches, required this.onInfo, required this.onTimer, required this.timerRunning, required this.methods, required this.onMethod});
 
   @override
   Widget build(BuildContext context) {
@@ -1082,7 +1128,7 @@ class _NextUp extends StatelessWidget {
               child: Text(context.tr('$label next up', 'التالي: $label'), style: TextStyle(fontWeight: FontWeight.w700, color: _whoColor(who), fontSize: 16)),
             ),
             if (mine.isEmpty) Padding(padding: const EdgeInsets.all(AppSpace.s), child: Text(context.tr('Nothing left. Nice.', 'خلصنا. برافو.'))),
-            for (final t in mine.take(5)) _TaskTile(task: t, done: false, start: start, onTap: () => onTap(t.key), onInfo: batches.containsKey(t.key) ? () => onInfo(t) : null, onTimer: onTimer, timerRunning: timerRunning(t)),
+            for (final t in mine.take(5)) _TaskTile(task: t, done: false, start: start, onTap: () => onTap(t.key), onInfo: batches.containsKey(t.key) ? () => onInfo(t) : null, onTimer: onTimer, timerRunning: timerRunning(t), onMethod: methods.contains(t.key) ? () => onMethod(t) : null),
           ]),
         ),
       );
@@ -1105,7 +1151,9 @@ class _ByDish extends StatelessWidget {
   final void Function(ScheduledTask t) onInfo;
   final void Function(ScheduledTask t, {bool edit}) onTimer;
   final bool Function(ScheduledTask t) timerRunning;
-  const _ByDish({required this.tasks, required this.done, required this.start, required this.names, this.dishDays = const {}, required this.onTap, required this.batches, required this.onInfo, required this.onTimer, required this.timerRunning});
+  final Set<String> methods;
+  final void Function(ScheduledTask t) onMethod;
+  const _ByDish({required this.tasks, required this.done, required this.start, required this.names, this.dishDays = const {}, required this.onTap, required this.batches, required this.onInfo, required this.onTimer, required this.timerRunning, required this.methods, required this.onMethod});
 
   @override
   Widget build(BuildContext context) {
@@ -1133,7 +1181,7 @@ class _ByDish extends StatelessWidget {
             subtitle: Text(context.tr('${countedTasks(groups[id]!).where((t) => done[t.key] ?? false).length} of ${countedTasks(groups[id]!).length} done', 'تم ${countedTasks(groups[id]!).where((t) => done[t.key] ?? false).length} من ${countedTasks(groups[id]!).length}')), // R4-U1: the same count as the header
             children: [
               for (final t in groups[id]!)
-                _TaskTile(task: t, done: done[t.key] ?? false, start: start, onTap: () => onTap(t.key), onInfo: batches.containsKey(t.key) ? () => onInfo(t) : null, onTimer: onTimer, timerRunning: timerRunning(t)),
+                _TaskTile(task: t, done: done[t.key] ?? false, start: start, onTap: () => onTap(t.key), onInfo: batches.containsKey(t.key) ? () => onInfo(t) : null, onTimer: onTimer, timerRunning: timerRunning(t), onMethod: methods.contains(t.key) ? () => onMethod(t) : null),
             ],
           ),
         ),

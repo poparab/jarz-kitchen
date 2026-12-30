@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/data/settings_repo.dart' show settingProvider;
 import '../../core/clock.dart';
 import '../../core/db/database.dart';
 import '../../core/l10n/fmt.dart';
@@ -20,6 +21,8 @@ import 'dish_picker.dart';
 import 'fix_feedback.dart';
 import 'house_row.dart';
 import 'plan_repository.dart';
+import 'rich_note.dart';
+import 'rules/calorie_mode.dart';
 import 'rules/auto_plan.dart';
 import 'rules/household_rules.dart';
 import 'rules/plates.dart';
@@ -166,6 +169,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     final dishes = ref.watch(dishesProvider).value ?? const <Dish>[];
     final people = ref.watch(peopleProvider).value ?? const <Person>[];
     final swim = ref.watch(swimDaysProvider).value ?? const <int>[];
+    final relaxed = caloriesRelaxed(ref.watch(settingProvider(calorieModeKey)).value);
     final dishById = {for (final d in dishes) d.id: d};
     final issues = [...checkWeek(entries, dishes, swimDays: swim), ...proteinIssues(entries, dishById, people, today: planClock())]..sort(compareIssues);
     final rhythm = weekRhythm(entries, dishes);
@@ -227,6 +231,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
           dishById: dishById,
           people: people,
           swim: swim,
+          relaxed: relaxed,
           onPick: (slot) => _pick(d, slot, entries, swim),
           repo: repo,
           weekDays: days,
@@ -479,7 +484,11 @@ class _DayCard extends StatelessWidget {
     required this.allEntries,
     required this.compact,
     required this.todayDate,
+    required this.relaxed,
   });
+
+  /// Taste-first calorie mode: going over the daily kcal is information, not a warning.
+  final bool relaxed;
 
   PlanEntry? _entry(String slot) {
     for (final e in entries) {
@@ -519,7 +528,7 @@ class _DayCard extends StatelessWidget {
                 Text.rich(TextSpan(style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600), children: [
                   TextSpan(
                       text: context.tr('${personLabelById(context, 'him')} ${fmtInt(context, himK)} kcal', '${personLabelById(context, 'him')} ${fmtInt(context, himK)} سعرة'),
-                      style: TextStyle(color: himMax != null && himK > himMax ? AppColors.chili : AppColors.him)),
+                      style: TextStyle(color: !relaxed && himMax != null && himK > himMax ? AppColors.chili : AppColors.him)),
                   TextSpan(
                       text: context.tr(' · ${fmtInt(context, himP)} g${snackNote ? ' (with a snack)' : ''}', ' · ${fmtInt(context, himP)} جم${snackNote ? ' (مع سناك)' : ''}'),
                       style: TextStyle(color: himShort != null ? AppColors.saffron : AppColors.him)),
@@ -548,14 +557,20 @@ class _DayCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
-                context.tr(
-                  '${personLabelById(context, 'him')} is about ${fmtInt(context, himOver)} kcal over ${fmtInt(context, himMax ?? defaultHimKcalMax)}: go lighter on the finishers',
-                  '${personLabelById(context, 'him')} زايد حوالي ${fmtInt(context, himOver)} سعرة عن ${fmtInt(context, himMax ?? defaultHimKcalMax)}: خفف التشطيبات',
-                ),
+                relaxed
+                    ? context.tr(
+                        '${personLabelById(context, 'him')}: about ${fmtInt(context, himOver)} kcal over ${fmtInt(context, himMax ?? defaultHimKcalMax)}',
+                        '${personLabelById(context, 'him')}: حوالي ${fmtInt(context, himOver)} سعرة فوق ${fmtInt(context, himMax ?? defaultHimKcalMax)}',
+                      )
+                    : context.tr(
+                        '${personLabelById(context, 'him')} is about ${fmtInt(context, himOver)} kcal over ${fmtInt(context, himMax ?? defaultHimKcalMax)}: go lighter on the finishers',
+                        '${personLabelById(context, 'him')} زايد حوالي ${fmtInt(context, himOver)} سعرة عن ${fmtInt(context, himMax ?? defaultHimKcalMax)}: خفف التشطيبات',
+                      ),
                 key: const ValueKey('him-kcal-note'),
-                style: const TextStyle(fontSize: 12, color: AppColors.saffron),
+                style: TextStyle(fontSize: 12, color: relaxed ? null : AppColors.saffron),
               ),
             ),
+          if (dishById[_entry('dinner')?.dishId] case final d? when isRichDinner(d)) const RichDinnerNote(),
           for (final slot in [..._slots, if (_entry('lunch') != null) 'lunch'])
             _SlotTile(
               day: day,

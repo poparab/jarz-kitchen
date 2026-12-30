@@ -70,6 +70,7 @@ class BackendState {
     this.email,
     this.householdId,
     this.person,
+    this.permanent = false,
   });
   final BackendStatus status;
   final bool checking;
@@ -78,10 +79,25 @@ class BackendState {
   final String? householdId;
   final String? person;
 
+  /// An error that retrying cannot fix (settings changed, account not in a household).
+  final bool permanent;
+
   bool get ready => status == BackendStatus.ready;
 }
 
 String? _initializedWith;
+
+const householdUserKey = 'supabase.householdUser';
+const householdPersonKey = 'supabase.householdPerson';
+
+/// The household resolved earlier for [userId], or null when it was never resolved or belongs to another account.
+Future<({String householdId, String? person})?> cachedHousehold(SettingsRepo s, String userId) async {
+  if (await s.get(householdUserKey) != userId) return null;
+  final hid = await s.get('supabase.householdId');
+  if (hid == null || hid.isEmpty) return null;
+  final p = await s.get(householdPersonKey);
+  return (householdId: hid, person: p == null || p.isEmpty ? null : p);
+}
 
 class BackendController extends Notifier<BackendState> {
   @override
@@ -108,8 +124,13 @@ class BackendController extends Notifier<BackendState> {
     await refresh();
   }
 
+  Future<void> _chain = Future.value();
+
   /// Re-reads config, initialises Supabase if needed and resolves session + household.
-  Future<void> refresh() async {
+  /// Calls run one after the other (a retry can coincide with a sign-in or a resume).
+  Future<void> refresh() => _chain = _chain.then((_) => _refresh());
+
+  Future<void> _refresh() async {
     state = BackendState(status: state.status, checking: true, email: state.email, householdId: state.householdId, person: state.person);
     try {
       final cfg = await loadBackendConfig(_settings);
@@ -123,7 +144,10 @@ class BackendController extends Notifier<BackendState> {
         _initializedWith = sig;
       } else if (_initializedWith != sig) {
         state = const BackendState(
-            status: BackendStatus.error, checking: false, message: 'Backend settings changed. Restart the app to apply them.');
+            status: BackendStatus.error,
+            checking: false,
+            permanent: true,
+            message: 'Backend settings changed. Restart the app to apply them.');
         return;
       }
       final user = Supabase.instance.client.auth.currentUser;
@@ -131,7 +155,16 @@ class BackendController extends Notifier<BackendState> {
         state = const BackendState(status: BackendStatus.signedOut, checking: false);
         return;
       }
-      await _resolveHousehold(user);
+      try {
+        await _resolveHousehold(user);
+      } catch (e) {
+        // Offline start: reuse the household resolved earlier, but only for the very same account.
+        if (authFailureCode(e) != AuthFailure.offline) rethrow;
+        final cached = await cachedHousehold(_settings, user.id);
+        if (cached == null) rethrow;
+        state = BackendState(
+            status: BackendStatus.ready, checking: false, email: user.email, householdId: cached.householdId, person: cached.person);
+      }
     } catch (e) {
       state = BackendState(status: BackendStatus.error, checking: false, message: e.toString());
     }
@@ -145,6 +178,7 @@ class BackendController extends Notifier<BackendState> {
       state = BackendState(
           status: BackendStatus.error,
           checking: false,
+          permanent: true,
           email: user.email,
           message: 'Signed in, but this account is not in a household yet. Ask the project owner to add it.');
       return;
@@ -153,6 +187,8 @@ class BackendController extends Notifier<BackendState> {
     final hid = m['household_id'].toString();
     final person = m['person']?.toString();
     await _settings.set('supabase.householdId', hid);
+    await _settings.set(householdUserKey, user.id);
+    await _settings.set(householdPersonKey, person ?? '');
     if (person != null && (person == 'him' || person == 'her')) {
       // Signed in as a named person: this phone belongs to them.
       await _settings.set('device.person', person);

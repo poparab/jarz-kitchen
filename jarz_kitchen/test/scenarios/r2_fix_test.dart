@@ -70,7 +70,7 @@ void main() {
   group('R2-M3 bags follow the plan', () {
     // The plan's clock is pinned to the prep Friday so the week's days are not "past" whatever the real date is.
     setUp(() => planClock = () => fri);
-    tearDown(() => planClock = today);
+    tearDown(() => planClock = () => fri); // not the real date: the groups below would start failing once it passes the test week
 
     test('swapping Tuesday and Thursday re-links both bags to the new nights; the reminders follow', () async {
       final d = await preppedWeek(3);
@@ -294,38 +294,38 @@ void main() {
   group('R2-M6 a ticked component whose need grew gets a top-up', () {
     test('the difference is offered in the next session; ticking it adds one jar and ends the offer', () async {
       await w.reset();
-      await w.entry(day(1), 'dinner', 'dish-b4');
+      await w.entry(day(1), 'dinner', 'dish-c-seabass-herb-butter');
       final repo = PrepRepository(w.db);
       final built = await w.buildAll(fri);
       for (final k in sessionKinds) {
         await tickAll(repo, built[k]!);
       }
-      final before = (await w.db.select(w.db.prepBatches).get()).where((b) => b.componentId == 'cmp-lemon-vinaigrette' && !b.deleted).fold<double>(0, (a, b) => a + b.qty);
+      final before = (await w.db.select(w.db.prepBatches).get()).where((b) => b.componentId == 'cmp-baladi-dressing' && !b.deleted).fold<double>(0, (a, b) => a + b.qty);
       await w.entry(day(3), 'dinner', 'dish-a4');
       // R5-B3: one added dinner, so the top-up fits Tuesday next to the coat / bag tasks the fitter now never drops
       // (with two added dinners it is named in "too much for Tuesday" instead, see the next test)
-      final need = (await repo.computePrepList(fri)).batches.where((b) => b.componentId == 'cmp-lemon-vinaigrette' && !b.isTopUp).fold<double>(0, (a, b) => a + b.needQty);
+      final need = (await repo.computePrepList(fri)).batches.where((b) => b.componentId == 'cmp-baladi-dressing' && !b.isTopUp).fold<double>(0, (a, b) => a + b.needQty);
       expect(need, greaterThan(before + 5));
       final live = await repo.liveSession(fri, 'midweek', now: day(2));
-      final top = live.result.tasks.where((t) => t.key.contains('cmp-lemon-vinaigrette') && t.key.contains(topUpSuffix)).toList();
+      final top = live.result.tasks.where((t) => t.key.contains('cmp-baladi-dressing') && t.key.contains(topUpSuffix)).toList();
       expect(top, hasLength(1), reason: 'one top-up task for the shortfall');
       expect(top.single.title, startsWith('Top up'));
-      final batch = live.list.batches.firstWhere((b) => b.isTopUp && b.componentId == 'cmp-lemon-vinaigrette');
+      final batch = live.list.batches.firstWhere((b) => b.isTopUp && b.componentId == 'cmp-baladi-dressing');
       expect(batch.qty, closeTo(need - before, 1));
       // build the mid-week session, tick the top-up: the jar total now covers the need
       final mid = await repo.buildAndSave(weekStart: fri, kind: 'midweek', reminders: false, now: day(2));
       await repo.setDone(mid.row, top.single.key, true);
-      final jars = (await w.db.select(w.db.prepBatches).get()).where((b) => b.componentId == 'cmp-lemon-vinaigrette' && !b.deleted).toList();
+      final jars = (await w.db.select(w.db.prepBatches).get()).where((b) => b.componentId == 'cmp-baladi-dressing' && !b.deleted).toList();
       expect(jars.fold<double>(0, (a, b) => a + b.qty), greaterThanOrEqualTo(need - 0.5));
       final again = await repo.liveSession(fri, 'midweek', now: day(2));
-      expect(again.list.batches.where((b) => b.isTopUp && b.componentId == 'cmp-lemon-vinaigrette'), isEmpty, reason: 'nothing more to top up');
+      expect(again.list.batches.where((b) => b.isTopUp && b.componentId == 'cmp-baladi-dressing'), isEmpty, reason: 'nothing more to top up');
       final topJar = jars.firstWhere((b) => b.id.endsWith(topUpSuffix));
       expect(topJar.useBy.isAfter(topJar.madeOn), isTrue, reason: 'the top-up jar keeps a shelf life');
     });
 
     test('a dinner cooked from the jar is not a shortfall', () async {
       await w.reset();
-      await w.entry(day(1), 'dinner', 'dish-b4');
+      await w.entry(day(1), 'dinner', 'dish-c-seabass-herb-butter');
       await w.entry(day(3), 'dinner', 'dish-a4');
       final repo = PrepRepository(w.db);
       final built = await w.buildAll(fri);

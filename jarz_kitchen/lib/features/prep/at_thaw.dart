@@ -88,6 +88,7 @@ PrepTask withShortWindowNote(PrepTask t, int hours, int minHours) {
     minutes: t.minutes,
     dependsOn: t.dependsOn,
     maxWaitMin: t.maxWaitMin,
+    steps: t.steps,
   );
 }
 
@@ -113,6 +114,7 @@ PrepTask splitMarinateTask(PrepTask t, {required String dishName, String? dishNa
     minutes: t.minutes,
     dependsOn: t.dependsOn,
     maxWaitMin: t.maxWaitMin,
+    steps: t.steps,
   );
 }
 

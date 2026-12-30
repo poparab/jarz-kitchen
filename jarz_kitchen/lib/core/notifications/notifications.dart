@@ -3,11 +3,11 @@
 // On web (and in tests) every method is a safe no-op.
 //
 // Notification id ranges (avoid collisions):
-//   1000–1099 weigh-in · 1100–1199 rate dinner · 1200–1299 thaw/move bag
+//   1000–1099 weigh-in · 1100–1199 rate dinner
+//   1200–1299 the one 21:00 "tonight" reminder: thaw, pack, soak (1200 + nights from today)
 //   1300–1399 marinade heads-up · 1400–1499 prep session · 1500–1599 training
 //   1600–1699 cook timers · 1700–1799 weekly review / planning
-//   1800–1899 breakfast night-before (1800 + nights from today, 7 nights ahead)
-//   1900–1929 soak the night before a prep session (21:00)
+//   1800–1899 and 1900–1929: retired (old breakfast and soak reminders); only cancelled
 //
 // Tap navigation: payloads are app routes ("/track") or short tags ("freezer:<id>", "prep",
 // "breakfast"); main.dart maps them with routeForPayload (payload_routes.dart) for [onTap] and
@@ -118,7 +118,7 @@ class NotificationsService {
     }
   }
 
-  NotificationDetails _details(int id) {
+  NotificationDetails _details(int id, String body) {
     final timer = id >= 1600 && id < 1700;
     return NotificationDetails(
       android: AndroidNotificationDetails(
@@ -126,6 +126,7 @@ class NotificationsService {
         timer ? 'Timers' : 'Reminders',
         importance: timer ? Importance.max : Importance.high,
         priority: Priority.high,
+        styleInformation: body.contains('\n') ? BigTextStyleInformation(body) : null,
         category: timer ? AndroidNotificationCategory.alarm : AndroidNotificationCategory.reminder,
       ),
     );
@@ -137,7 +138,7 @@ class NotificationsService {
     await init();
     if (!_ready) return;
     try {
-      await _plugin.show(id: id, title: title, body: body, notificationDetails: _details(id), payload: payload);
+      await _plugin.show(id: id, title: title, body: body, notificationDetails: _details(id, body), payload: payload);
     } catch (e) {
       debugPrint('Notification show failed: $e');
     }
@@ -170,7 +171,7 @@ class NotificationsService {
         await _plugin.zonedSchedule(
           id: id,
           scheduledDate: when,
-          notificationDetails: _details(id),
+          notificationDetails: _details(id, body),
           androidScheduleMode: mode,
           title: title,
           body: body,

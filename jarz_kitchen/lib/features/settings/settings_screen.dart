@@ -27,6 +27,7 @@ import '../auth/sign_in_panel.dart';
 import '../coach/sprint.dart';
 import '../coach/sprint_repository.dart' show sprintListProvider;
 import '../coach/sprint_screen.dart' show sprintName;
+import '../planner/rules/calorie_mode.dart';
 import '../planner/rules/breakfast_rules.dart';
 import '../prep/midweek_day_picker.dart';
 import '../prep/prep_list.dart' show weekdayOfDayIndex;
@@ -58,6 +59,7 @@ class SettingsScreen extends ConsumerWidget {
         const _SecurityCard(),
         const _PeopleCard(),
         const _KitchenCard(),
+        const _CaloriesCard(),
         const _BackendCard(),
         // Web: reminders arrive as web push (the on-device scheduler below only exists in the Android app).
         if (kIsWeb) const WebPushCard() else const _RemindersCard(),
@@ -89,6 +91,29 @@ class _Section extends StatelessWidget {
 }
 
 void _snack(BuildContext c, String m) => ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));
+
+// ------------------------------------------------------------------ calories
+
+/// Relaxed (default): the draft cooks for taste and only limits rich dinners. Off: it keeps to the daily kcal cap.
+class _CaloriesCard extends ConsumerWidget {
+  const _CaloriesCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final relaxed = caloriesRelaxed(ref.watch(settingProvider(calorieModeKey)).value);
+    return _Section(context.tr('Meals', 'الوجبات'), icon: Icons.restaurant_menu, [
+      SwitchListTile(
+        key: const Key('calorie-mode'),
+        contentPadding: EdgeInsets.zero,
+        title: Text(context.tr('Taste first (relaxed calories)', 'الطعم الأول (سعرات مرنة)')),
+        subtitle: Text(context.tr('At most $maxRichDinnersPerWeek rich dinners a week. Off: keep to the daily calories.',
+            'أقصى حاجة $maxRichDinnersPerWeek عشا دسم في الأسبوع. مقفول: التزم بسعرات اليوم.')),
+        value: relaxed,
+        onChanged: (v) => setSetting(ref.read(dbProvider), calorieModeKey, v ? calorieRelaxed : calorieStrict),
+      ),
+    ]);
+  }
+}
 
 // ------------------------------------------------------------------ language
 

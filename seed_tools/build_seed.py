@@ -112,9 +112,9 @@ def build_substitutions(subs):
 
 
 # =============================================================== nutrition
-# edible share of bone-in / whole weights (CLAUDE.md: lamb about half bone and fat)
-EDIBLE = {'lamb-chops': 0.5, 'lamb-shank': 0.5, 'chicken-thigh-bone-in': 0.65, 'chicken-thigh-bone-in-skin-on': 0.65, 'chicken-leg-quarter': 0.65,
-          'chicken-wings': 0.65, 'whole-chicken': 0.65, 'sea-bream': 0.45, 'sea-bass': 0.45}
+# Bone-in and whole items in catalog.py are already per 100 g AS PURCHASED (bone, head and trim counted), so no edible
+# share is applied here. It used to be applied a second time, which hid 150-260 kcal per portion (fixed 30 Dec 2026).
+EDIBLE = {}
 
 
 def nutrition(lines):

@@ -46,7 +46,7 @@ class _ServiceTabState extends ConsumerState<ServiceTab> {
         if (card.activeMin != null)
           activeTimeChip(context, card.activeMin!, dishTotalMin(widget.cd.dish, card)),
         if ((card.mode ?? '').isNotEmpty) Chip(label: Text(serviceModeLabel(context, card.mode!))),
-        if ((card.appliance ?? '').isNotEmpty && card.appliance != 'none') Chip(avatar: const Icon(Icons.microwave_outlined, size: 18), label: Text(serviceApplianceLabel(context, card.appliance!))),
+        if ((card.appliance ?? '').isNotEmpty && card.appliance != 'none') Chip(avatar: Icon(serviceApplianceIcon(card.appliance), size: 18), label: Text(serviceApplianceLabel(context, card.appliance!))),
         if (card.waitMin != null) Chip(avatar: const Icon(Icons.hourglass_bottom, size: 18), label: Text(context.tr('${card.waitMin} min hands-off', '${card.waitMin} د من غير تدخل'))),
       ]),
       if ((widget.cd.atThaw ?? '').isNotEmpty) ...[

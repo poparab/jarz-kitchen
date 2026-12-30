@@ -242,7 +242,7 @@ class ServiceCard implements JsonModel {
   /// Breakfast extras: grab | set_and_forget | fresh.
   final String? mode;
 
-  /// none | microwave | air_fryer | toaster | electric_grill | stove.
+  /// none | microwave | oven | air_fryer | toaster | electric_grill | stove.
   final String? appliance;
 
   /// Hands-off minutes while the appliance works.
@@ -428,6 +428,10 @@ class PrepTask implements JsonModel {
   final List<String> dependsOn; // ids within the same dish
   /// Max minutes allowed between the end of a dependency and this task's start.
   final int? maxWaitMin;
+
+  /// The full cooking method of a cook-ahead task (braise, sauce, soup base): heat, order, liquid,
+  /// times. Empty for simple tasks whose title says it all.
+  final List<CookStep> steps;
   const PrepTask({
     required this.id,
     required this.title,
@@ -438,6 +442,7 @@ class PrepTask implements JsonModel {
     this.minutes = 10,
     this.dependsOn = const [],
     this.maxWaitMin,
+    this.steps = const [],
   });
   factory PrepTask.fromJson(Map<String, dynamic> j) => PrepTask(
         id: j['id'] as String? ?? '',
@@ -449,6 +454,7 @@ class PrepTask implements JsonModel {
         minutes: _i(j['minutes']) ?? 10,
         dependsOn: (j['dependsOn'] as List?)?.map((e) => e.toString()).toList() ?? const [],
         maxWaitMin: _i(j['maxWaitMin']),
+        steps: (j['steps'] as List?)?.whereType<Map>().map((e) => CookStep.fromJson(Map<String, dynamic>.from(e))).toList() ?? const [],
       );
   @override
   Map<String, dynamic> toJson() => {
@@ -461,6 +467,7 @@ class PrepTask implements JsonModel {
         'minutes': minutes,
         if (dependsOn.isNotEmpty) 'dependsOn': dependsOn,
         if (maxWaitMin != null) 'maxWaitMin': maxWaitMin,
+        if (steps.isNotEmpty) 'steps': [for (final s in steps) s.toJson()],
       };
 }
 

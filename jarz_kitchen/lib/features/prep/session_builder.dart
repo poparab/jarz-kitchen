@@ -101,6 +101,7 @@ PrepTask _rewire(PrepTask t, String from, String to) => PrepTask(
       minutes: t.minutes,
       dependsOn: [for (final d in t.dependsOn) d == from ? to : d],
       maxWaitMin: t.maxWaitMin,
+      steps: t.steps,
     );
 
 PrepTask _withDeps(PrepTask t, List<String> deps) => PrepTask(
@@ -113,6 +114,7 @@ PrepTask _withDeps(PrepTask t, List<String> deps) => PrepTask(
       minutes: t.minutes,
       dependsOn: deps,
       maxWaitMin: t.maxWaitMin,
+      steps: t.steps,
     );
 
 // ------------------------------------------------------------------ storage wording (fridge vs freezer)
@@ -168,7 +170,7 @@ PrepTask _fridgeTask(PrepTask t) {
   final ar = t.titleAr == null ? null : fridgeWordingAr(t.titleAr!);
   if (title == t.title && ar == t.titleAr) return t;
   return PrepTask(
-      id: t.id, title: title, titleAr: ar, who: t.who, when: t.when, kind: t.kind, minutes: t.minutes, dependsOn: t.dependsOn, maxWaitMin: t.maxWaitMin);
+      id: t.id, title: title, titleAr: ar, who: t.who, when: t.when, kind: t.kind, minutes: t.minutes, dependsOn: t.dependsOn, maxWaitMin: t.maxWaitMin, steps: t.steps);
 }
 
 String _normTitle(String s) => s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9\u0600-\u06ff ]'), '').replaceAll(RegExp(r'\s+'), ' ').trim();
@@ -291,7 +293,8 @@ List<SessionTask> buildSessionTasks({
               kind: t.kind,
               minutes: t.minutes,
               dependsOn: t.dependsOn,
-              maxWaitMin: t.maxWaitMin);
+              maxWaitMin: t.maxWaitMin,
+              steps: t.steps);
         }
       }
       // The same job on another dish ("Boil 12 eggs for the week") is done once. Only a job nothing
@@ -325,7 +328,8 @@ List<SessionTask> buildSessionTasks({
             kind: s.task.kind,
             minutes: s.task.minutes,
             dependsOn: s.task.dependsOn,
-            maxWaitMin: s.task.maxWaitMin),
+            maxWaitMin: s.task.maxWaitMin,
+            steps: s.task.steps),
         rank: s.rank);
   });
 
@@ -415,6 +419,7 @@ List<SessionTask> buildSessionTasks({
             kind: t.kind,
             minutes: t.minutes + _packMin,
             maxWaitMin: t.maxWaitMin,
+            steps: t.steps,
             // The other last tasks of the dish still finish before the bag is packed.
             dependsOn: [...t.dependsOn, for (final d in dependsOn) if (d != t.id && d != id) d],
           ),

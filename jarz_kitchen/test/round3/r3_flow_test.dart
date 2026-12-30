@@ -58,7 +58,7 @@ void main() {
   group('R3 swap after Friday prep, then swap back', () {
     // The plan's clock is pinned to the prep Friday so the week's days are not "past" whatever the real date is.
     setUp(() => planClock = () => fri);
-    tearDown(() => planClock = today);
+    tearDown(() => planClock = () => fri); // not the real date: the groups below would start failing once it passes the test week
 
     test('setSlot away and back: bag follows, no spare, no duplicate', () async {
       await prepared(3);
@@ -251,7 +251,7 @@ void main() {
         await w.autoWeek(fri, 3, midweek: DateTime.tuesday);
         final cd = day(cookIdx);
         await PlanRepository(w.db).setSlot(cd, 'dinner', 'dish-scout-carne-asada');
-        final repo = PrepRepository(w.db);
+        final repo = PrepRepository(w.db, clock: () => fri);
         final built = await w.buildAll(fri);
         for (final e in built.entries) {
           final bad = e.value.result.tasks.where((t) => t.dishId == 'dish-scout-carne-asada' && RegExp(r'citrus|orange|lime|vinegar', caseSensitive: false).hasMatch(t.title.replaceAll('Citrus-cilantro carne asada', '')) ).toList();
@@ -324,7 +324,7 @@ void main() {
   group('R3 top-up after adding a dinner, then removing it', () {
     test('top-up task appears, and disappears again when the dinner is removed (untouched jar)', () async {
       await w.reset();
-      await w.entry(day(1), 'dinner', 'dish-b4');
+      await w.entry(day(1), 'dinner', 'dish-c-seabass-herb-butter');
       final repo = PrepRepository(w.db, clock: () => day(1));
       final built = await w.buildAll(fri);
       for (final k in sessionKinds) {
@@ -335,7 +335,7 @@ void main() {
       bool hasTop(LiveSession l) => l.result.tasks.any((t) => t.key.contains(topUpSuffix));
       final withExtra = await repo.liveSession(fri, 'midweek', now: day(2));
       // R5-B3: with the coat / bag tasks of both dinners pinned, the top-up may not fit Tuesday: then it is named in "too much"
-      expect(hasTop(withExtra) || withExtra.tooMuch.any((m) => m.name.contains('Lemon vinaigrette')), isTrue, reason: 'top-up should be offered or named after adding two dinners that use the vinaigrette');
+      expect(hasTop(withExtra) || withExtra.tooMuch.any((m) => m.name.contains('Baladi lemon-cumin dressing')), isTrue, reason: 'top-up should be offered or named after adding two dinners that use the dressing');
       final entries = await (w.db.select(w.db.planEntries)..where((t) => t.deleted.equals(false) & (t.dishId.equals('dish-a4') | t.dishId.equals('dish-b1')))).get();
       for (final e in entries) {
         await PlanRepository(w.db).setSlot(e.day, 'dinner', null);
@@ -350,7 +350,7 @@ void main() {
 
     test('top-up ticked, then the dinner is removed: nothing is asked again and no negative need', () async {
       await w.reset();
-      await w.entry(day(1), 'dinner', 'dish-b4');
+      await w.entry(day(1), 'dinner', 'dish-c-seabass-herb-butter');
       final repo = PrepRepository(w.db, clock: () => day(1));
       final built = await w.buildAll(fri);
       for (final k in sessionKinds) {
@@ -396,7 +396,7 @@ void main() {
     test('top-up, catch-up and swapped-dinner tasks carry Arabic titles', () async {
       final bad = <String>[];
       await w.reset();
-      await w.entry(day(1), 'dinner', 'dish-b4');
+      await w.entry(day(1), 'dinner', 'dish-c-seabass-herb-butter');
       final repo = PrepRepository(w.db, clock: () => day(1));
       final built = await w.buildAll(fri);
       for (final k in sessionKinds) {

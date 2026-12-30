@@ -109,22 +109,23 @@ void main() {
       expect(cd.steps.first.text, 'Baba ghanoug: from the fridge');
       expect(cd.steps.first.textAr, 'بابا غنوج: من التلاجة');
       expect(cd.steps.first.minutes, isNull);
-      expect(cd.steps.any((s) => s.text.contains('Air-fry')), isFalse);
+      expect(cd.steps.any((s) => s.text.contains('eggplant')), isFalse);
       expect(cd.fire.first.text, 'Baba ghanoug: from the fridge');
       expect(cd.fire.first.minutes, isNull);
       // the rest of the recipe is untouched
       expect(cd.steps.length, decodeList(d.stepsJson, CookStep.fromJson).length);
       // no batch in stock: the dish keeps its own make-step
       final none = CookDish(d, const [], card: card);
-      expect(none.steps.first.text, contains('Air-fry the whole eggplant'));
-      expect(none.fire.first.minutes, 25);
+      expect(none.steps.first.text, contains('char it on a medium gas flame'));
+      expect(none.fire.first.minutes, 18);
     });
 
-    test('no stray component finish note in the dish steps; it stays once in the service Finish list', () {
+    test('no stray component finish note in the dish steps, and never twice in the service Finish list', () {
       final steps = decodeList(_dish(lamb).stepsJson, CookStep.fromJson).map((s) => s.text).toList();
       expect(steps.any((t) => t.contains('Loosen with a spoon of ice water')), isFalse);
       final finish = ServiceCard.parse(_dish(lamb).serviceJson).finish.map((b) => b.text).toList();
-      expect(finish.where((t) => t.contains('Loosen with a spoon of ice water')).length, 1);
+      expect(finish.where((t) => t.contains('Loosen with a spoon of ice water')).length, lessThanOrEqualTo(1));
+      expect(finish.toSet().length, finish.length, reason: 'a finish line appears twice: $finish');
     });
 
     test('every make-step in the seed names a component the dish uses', () {

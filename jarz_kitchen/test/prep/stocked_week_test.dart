@@ -18,7 +18,7 @@ const _dinners = <int, String>{
   9: 'dish-c-short-ribs',
   10: 'dish-c-seabass-herb-butter',
   11: 'dish-a3',
-  12: 'dish-a6',
+  12: 'dish-scout-kofta-el-hati',
   13: 'dish-a4',
   14: 'dish-c-moroccan-chicken-chickpea',
 };
@@ -63,7 +63,7 @@ void main() {
     // the sauces, kits and pickles of the week are still made
     expect(keys.any((k) => k.contains('greens-kit')), isTrue);
     expect(keys.any((k) => k.contains('pickled-turnips')), isTrue);
-    expect(keys.any((k) => k.contains('toum')), isTrue);
+    expect(keys.any((k) => k.contains('garlic-yogurt')), isTrue);
   });
 
   test('Friday carries the thaw wave, no stray "Make ... (freeze)" and no over-the-window warning; Tuesday stays short', () {
@@ -81,16 +81,16 @@ void main() {
   test('a job a session that is not done yet will make is "planned", a ticked or unscheduled one is not', () async {
     final sat = DateTime(2027, 1, 9);
     final planned = await repo.scheduledBatchDays(sat, now: DateTime(2027, 1, 8));
-    expect(planned.keys, contains('cmp-harissa'));
-    expect(planned.keys, contains('cmp-lemon-vinaigrette'));
-    expect(planned['cmp-harissa']!.isAfter(sat), isFalse);
+    expect(planned.keys, contains('cmp-shatta'));
+    expect(planned.keys, contains('cmp-baladi-dressing'));
+    expect(planned['cmp-shatta']!.isAfter(sat), isFalse);
     // after the session is ticked the jars exist: nothing is planned any more
     final fri = built['friday']!;
     for (final t in fri.result.tasks) {
       await repo.setDone(fri.row, t.key, true);
     }
     final after = await repo.scheduledBatchDays(sat, now: DateTime(2027, 1, 8));
-    expect(after.keys, isNot(contains('cmp-harissa')));
+    expect(after.keys, isNot(contains('cmp-shatta')));
   });
 
   testWidgets('pull line: planned later is neutral, nothing planned stays red', (t) async {
@@ -99,7 +99,7 @@ void main() {
       ctx = c;
       return const SizedBox();
     })));
-    const item = PullItem(componentId: 'cmp-harissa', text: 'Harissa');
+    const item = PullItem(componentId: 'cmp-shatta', text: 'Shatta');
     final later = pullStockLine(ctx, item, null, need: PullNeed.plannedLater, plannedOn: DateTime(2027, 1, 9))!;
     expect(later.missing, isFalse);
     expect(later.text, contains('Planned'));

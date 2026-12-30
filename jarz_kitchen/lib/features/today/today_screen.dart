@@ -18,6 +18,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/tap_guard.dart';
 import '../../core/widgets/person_chip.dart';
 import '../../core/sync/backend.dart';
+import '../../core/sync/sync_warning_card.dart';
 import '../auth/sign_in_panel.dart';
 import '../coach/sprint.dart' show sprintProgress;
 import '../coach/sprint_repository.dart' show sprintAutoStartProvider, sprintListProvider;
@@ -33,12 +34,15 @@ import '../track/trend_math.dart';
 import '../cook/dish_status.dart';
 import '../cook/service_widgets.dart' show serviceText;
 import '../../core/l10n/fmt.dart' show fmtInt, fmtList, fmtTime;
+import '../planner/rich_note.dart';
+import '../planner/rules/calorie_mode.dart' show isRichDinner;
 import '../planner/swipe/swipe_repository.dart';
 import '../planner/swipe/swipe_state.dart' show nextUnconfirmedWeek, swipeRoute;
 import '../prep/prep_constants.dart';
 import '../prep/prep_summary.dart';
 import 'active_time_chip.dart';
 import 'mise_cards.dart';
+import 'quick_fill_button.dart';
 import 'sprint_today_card.dart';
 import 'service_on_today.dart';
 import 'today_logic.dart';
@@ -70,6 +74,7 @@ class TodayScreen extends ConsumerWidget {
 
     final cards = <Widget>[
       if (ref.watch(backendStatusProvider) == BackendStatus.signedOut) const _SignInCard(),
+      if (ref.watch(syncWarningVisibleProvider)) const SyncWarningCard(),
       if (device.hasValue && device.value == null) const DevicePersonCard(),
       if (_planNextWeekDue(now)) const _PlanNextWeekCard(),
       const _DinnerCard(),
@@ -132,13 +137,16 @@ class _PlanNextWeekCard extends ConsumerWidget {
       title: context.tr('Plan next week', 'خطط الأسبوع الجاي'),
       icon: Icons.swipe,
       onTap: () => context.push(swipeRoute(week)),
-      child: Row(children: [
-        Expanded(child: Text(context.tr('About 3 minutes: swipe the dinners and breakfasts, then confirm.', 'حوالي 3 دقايق: اسحب العشاوات والفطار وبعدين أكد.'))),
-        const SizedBox(width: 8),
-        FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(context.tr('One tap fills the dinners and breakfasts and builds the shopping list. Or swipe and choose, about 3 minutes.',
+            'ضغطة واحدة تملا العشا والفطار وتعمل قائمة التسوق. أو اسحب واختار بنفسك، حوالي 3 دقايق.')),
+        const SizedBox(height: AppSpace.s),
+        QuickFillButton(week: week, label: context.tr('Fill and confirm my week', 'املا الأسبوع وأكده')),
+        TextButton(
+          key: const Key('choose-myself'),
+          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
           onPressed: () => context.push(swipeRoute(week)),
-          child: Text(context.tr('Plan', 'خطط')),
+          child: Text(context.tr('Choose myself', 'أختار بنفسي')),
         ),
       ]),
     );
@@ -161,7 +169,13 @@ class _DinnerCard extends ConsumerWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(context.tr('No dinner planned for tonight.', 'مفيش عشاء متخطط له النهارده.')),
           const SizedBox(height: AppSpace.s),
-          FilledButton.tonal(onPressed: () => context.go('/plan'), child: Text(context.tr('Plan it', 'خطّطه'))),
+          // Wed-Fri the plan card already offers next week; this one fills the rest of the current week.
+          QuickFillButton(week: prepWeekStart(today), label: context.tr('Fill and confirm this week', 'املا الأسبوع ده وأكده')),
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: () => context.go('/plan'),
+            child: Text(context.tr('Plan it', 'خطّطه')),
+          ),
         ]),
       );
     }
@@ -301,6 +315,7 @@ class _DinnerEntryCard extends ConsumerWidget {
           if (e.status != 'planned') Chip(avatar: const Icon(Icons.check_circle_outline, size: 18), label: Text(switch (e.status) { 'cooked' => context.tr('Cooked', 'اتطبخ'), 'eaten_out' => context.tr('Ate out', 'أكلنا برّه'), _ => context.tr('Skipped', 'اتخطّى') }), visualDensity: VisualDensity.compact),
           if (e.carbDay) Chip(label: Text(context.tr('Carb side day', 'يوم النشويات')), visualDensity: VisualDensity.compact),
         ]),
+        if (dish != null && isRichDinner(dish)) const RichDinnerNote(),
         // The Cook button comes first: it is the one action, and it must not sit below the checklist.
         if (cook != null) ...[const SizedBox(height: AppSpace.s), cook],
         if (dish != null && cook == null) ...[

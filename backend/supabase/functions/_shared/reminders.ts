@@ -79,8 +79,16 @@ export function defaultPrepStart(dayYmd: string, kind: string): Date {
   return cairoToDate(dayYmd, 10, 0);
 }
 
+/** What the cron sends. "evening" is the one 21:00 message for devices that chose thaw, breakfast or both. */
+export type DueKind = Exclude<Kind, "thaw" | "breakfast"> | "evening";
+
+/** Whether a device with these chosen kinds gets this reminder. */
+export function wantsDue(kinds: readonly string[], due: DueKind): boolean {
+  return due === "evening" ? kinds.includes("thaw") || kinds.includes("breakfast") : kinds.includes(due);
+}
+
 export interface Due {
-  kind: Kind;
+  kind: DueKind;
   ref: string; // dedupe key within the kind (a date or a session id + start)
   target: string; // the Cairo date the data to look up belongs to
 }
@@ -93,8 +101,7 @@ export function fixedDue(now: Date): Due[] {
   if (inWindow(17)) out.push({ kind: "dinner_setout", ref: p.ymd, target: p.ymd });
   if (inWindow(21)) {
     const t = addDays(p.ymd, 1);
-    out.push({ kind: "thaw", ref: t, target: t });
-    out.push({ kind: "breakfast", ref: t, target: t });
+    out.push({ kind: "evening", ref: t, target: t });
   }
   if (p.dow === 4 && inWindow(19)) out.push({ kind: "plan_week", ref: p.ymd, target: p.ymd });
   return out;
@@ -195,33 +202,24 @@ export interface BagLite {
   at_thaw?: string | null;
 }
 
-export function thawMsg(lang: Lang, bags: BagLite[]): Msg {
-  const one = bags.length === 1;
-  const title = lang === "ar"
-    ? `انقل للتلاجة: ${one ? bags[0].label : `${bags.length} أكياس`}`
-    : `Move to the fridge: ${one ? bags[0].label : `${bags.length} bags`}`;
-  const dflt = lang === "ar" ? "هتتطبخ بكرة" : "Cooks tomorrow";
-  const lines = bags.slice(0, 4).map((b) => {
-    const note = (b.at_thaw ?? "").trim() || dflt;
-    return one ? note : `${b.label}: ${note}`;
+/** Same title and line order as the app's 21:00 reminder: bags to move first, then tomorrow's breakfast. */
+export function eveningMsg(lang: Lang, bags: BagLite[], dishes: DishLite[]): Msg | null {
+  const lines = bags.map((b) => {
+    const note = (b.at_thaw ?? "").trim();
+    return `${lang === "ar" ? "للتلاجة" : "Thaw"}: ${b.label}${note ? `. ${note}` : ""}`;
   });
-  return { title, body: lines.join("\n"), url: "#/freezer", tag: "thaw" };
-}
-
-export function breakfastMsg(lang: Lang, dishes: DishLite[]): Msg | null {
-  const steps: string[] = [];
   for (const d of dishes) {
     for (const s of parseService(d.service_json).nightBefore) {
       const t = pick(lang, s.text, s.textAr);
-      if (t && !steps.includes(t)) steps.push(t);
+      if (t && !lines.includes(t)) lines.push(t);
     }
   }
-  if (!steps.length) return null;
+  if (!lines.length) return null;
   return {
-    title: lang === "ar" ? "الليلة، جهّز فطار بكرة" : "Tonight: set up tomorrow's breakfast",
-    body: steps.slice(0, 4).join("\n"),
-    url: "#/",
-    tag: "breakfast",
+    title: lang === "ar" ? "الليلة في دقيقتين" : "Tonight in 2 minutes",
+    body: lines.slice(0, 6).join("\n"),
+    url: bags.length ? "#/freezer" : "#/",
+    tag: "evening",
   };
 }
 

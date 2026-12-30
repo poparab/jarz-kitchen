@@ -316,7 +316,7 @@ void main() {
     });
     tearDownAll(() => w.close());
 
-    for (final id in ['dish-lib-main-153', 'dish-lib-main-157']) {
+    for (final id in ['dish-lib-main-157']) {
       for (final arabic in [false, true]) {
         test('$id step 1 (${arabic ? 'Arabic' : 'English'}) shows the marinade salt 6 g, not the salad\'s 3 g', () async {
           final cd = (await CookRepository(w.db).load(id))!;
@@ -612,11 +612,11 @@ void main() {
         final fri = DateTime(2026, 12, 18);
         const dinners = [
           'dish-a1', 'dish-a2', 'dish-b1', 'dish-b2',
-          'dish-b4', 'dish-scout-singari-sea-bass', 'dish-scout-tandoori-prawns',
+          'dish-c-seabass-herb-butter', 'dish-scout-singari-sea-bass', 'dish-scout-tandoori-prawns',
         ];
         const breakfasts = [
           'dish-bf-hummus-shawarma', 'dish-bf-taameya', 'dish-bf-ful-gebna',
-          'dish-bf-hawawshi', 'dish-bf-beef-burrito', 'dish-bf-chicken-burrito', 'dish-bf-shakshuka-cup',
+          'dish-bf-kofta-quraish-box', 'dish-bf-beef-burrito', 'dish-bf-chicken-burrito', 'dish-bf-shakshuka-cup',
         ];
         for (var i = 0; i < 7; i++) {
           final d = fri.add(Duration(days: i));

@@ -6,6 +6,7 @@
 // The candidate pools, scores and caps all come from auto_plan.dart (`DraftInput`,
 // `dinnerScore`, `needOfDish`...); `assignWeek()` hands ONLY the accepted dishes to
 // `chooseWeek`, so the existing day rules decide which dish goes on which day.
+import '../rules/calorie_mode.dart';
 import 'dart:math';
 
 import '../../../core/db/database.dart';
@@ -356,27 +357,42 @@ class SwipeDeck {
         _history.add(DeckAction(DeckActionKind.extra, DeckPhase.dinners, dishId: d.id, need: n));
         continue;
       }
-      _record(DeckActionKind.yes, q.first.id, phase: DeckPhase.dinners);
+      _record(DeckActionKind.yes, q.firstWhere((d) => !_overRich(d), orElse: () => q.first).id, phase: DeckPhase.dinners);
     }
+  }
+
+  /// Auto-fill only: [d] would be one rich dinner more than the week allows.
+  bool _overRich(Dish d) {
+    final most = input.maxRichDinners;
+    if (most == null || !isRichDinner(d)) return false;
+    final locked = [for (final id in input.lockedDinnerDish.values) ?_dinnerById[id]];
+    return [...locked, ...acceptedDinners].where(isRichDinner).length >= most;
   }
 
   Dish? _bestAny() {
     final acted = _actedDinners;
     final locked = input.lockedDinnerDish.values.toSet();
     final limitedUsed = _limitedUsed, wantUsed = _wantUsed;
-    Dish? top;
-    var topScore = -1e9;
+    Dish? top, rich;
+    var topScore = -1e9, richScore = -1e9;
     for (final d in input.dinners) {
       if (acted.contains(d.id) || locked.contains(d.id)) continue;
       if (isLimitedFish(d) && limitedUsed >= 1) continue;
       if (d.status == 'want_to_try' && wantUsed >= newDinnerBudget) continue;
       final s = _score[d.id] ?? 0;
+      if (_overRich(d)) {
+        if (s > richScore) {
+          richScore = s;
+          rich = d;
+        }
+        continue;
+      }
       if (s > topScore) {
         topScore = s;
         top = d;
       }
     }
-    return top;
+    return top ?? rich;
   }
 
   /// Dishes that could replace [dishId] in the review (same protein, not used, not refused),
@@ -421,6 +437,8 @@ class SwipeDeck {
         breakfastsPerWeek: max(1, bfs.length),
         newBreakfastBudget: bfs.length,
         maxWantToTry: max(1, dinners.where((d) => d.status == 'want_to_try').length),
+        // what the user picked by hand is placed, however rich
+        maxRichDinners: input.maxRichDinners == null ? null : max(input.maxRichDinners!, pool.where(isRichDinner).length),
       ),
       seed: seed ?? this.seed,
     );
