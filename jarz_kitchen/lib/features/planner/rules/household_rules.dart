@@ -90,7 +90,10 @@ final _highMercury = RegExp(
     caseSensitive: false);
 final _limitedFish = RegExp(r'grouper|emperor|hamour|وقار|شعور', caseSensitive: false);
 final _cheese = RegExp(r'cheese|feta|halloumi|mozzarella|parmesan|ricotta|cheddar|جبن|حلومي|فيتا', caseSensitive: false);
-final _mince = RegExp(r'kofta|mince|ground|kebab|burger|meatball|كفتة|مفروم', caseSensitive: false);
+// "ground" only with a meat: "Cumin (ground)" in a stew is not mince.
+final _mince = RegExp(r'kofta|mince|ground (?:beef|lamb|meat|veal)|(?:beef|lamb|meat|veal)[ ,(]+ground|kebab|burger|meatball|كفتة|مفروم', caseSensitive: false);
+// Minced MEAT in an ingredient line (not "garlic, minced"): decides for a dish that was never marked whole cut or not.
+final _mincedMeat = RegExp(r'(?:beef|lamb|meat|veal) minced?\b|\bminced? (?:beef|lamb|meat|veal)|ground (?:beef|lamb|meat|veal)|(?:beef|lamb|meat|veal)[ ,(]+ground|لحم\S* مفروم', caseSensitive: false);
 
 /// All text of a dish that exclusion/safety checks look at (lowercased).
 class _Text {
@@ -214,7 +217,9 @@ List<RuleIssue> checkDish(
     final type = dish.proteinType ?? '';
     final safety = SafetyInfo.parse(dish.safetyJson);
     // A whole cut (chops, steak, tenderloin) is never mince: "ground cumin" in its marinade must not trigger 71 C.
-    final isMince = !isWholeRedMeatCut(dish) && (_mince.hasMatch(dish.name) || _mince.hasMatch(t.ingredientTexts.join(' ')));
+    final texts = t.ingredientTexts.join(' ');
+    final isMince = (safety.wholeCut == null && _mincedMeat.hasMatch(texts)) ||
+        !isWholeRedMeatCut(dish) && (_mince.hasMatch(dish.name) || _mince.hasMatch(texts));
     int? needed;
     String? why;
     String? whyAr;
@@ -226,6 +231,11 @@ List<RuleIssue> checkDish(
       needed = 71;
       why = 'Mince to 71 C for her';
       whyAr = 'اللحمة المفرومة لحد 71 درجة لها';
+    } else if (redMeatTypes.contains(type) && !isWholeRedMeatCut(dish) && (safety.herTargetTempC ?? 0) >= 74) {
+      // a braise or stew: cooked through long ago, the only temperature that matters is the reheat
+      needed = 74;
+      why = 'Cooked stew: reheat steaming hot, 74 C, for both';
+      whyAr = 'أكل مطبوخ: يتسخّن لحد ما يطلع بخار، 74 درجة، للاتنين';
     } else if (redMeatTypes.contains(type)) {
       needed = 63;
       why = 'Beef/lamb to at least 63 C + 3 min rest for her (pull hers later than his)';

@@ -23,6 +23,22 @@ void main() {
 
   bool has(List<RuleIssue> l, String code, [Severity? s]) => l.any((i) => i.code == code && (s == null || i.severity == s));
 
+  test('ground spices do not make a stew mince; mince and ground beef still do', () async {
+    Future<String> temp(String id, List<String> names, {int? target}) async {
+      await addDish(db, id, protein: 'beef', ingredients: [for (final x in names) {'name': x}]);
+      await (db.update(db.dishes)..where((d) => d.id.equals(id)))
+          .write(DishesCompanion(safetyJson: Value(target == null ? '{}' : '{"wholeCut":false,"herTargetTempC":$target}')));
+      return (await check(id)).firstWhere((i) => i.code == 'ttc_temp').message;
+    }
+
+    expect(await temp('stew', ['Boneless beef cubes', 'Allspice (ground)', 'Cumin (ground)'], target: 74), allOf(contains('74'), contains('reheat')));
+    expect(await temp('cubes', ['Beef cubes', 'Coriander (ground)']), contains('63'));
+    expect(await temp('garlic', ['Beef cubes', 'Garlic, minced']), contains('63'));
+    for (final m in ['Beef mince', 'Lean ground beef', 'Beef (ground)', 'لحمة مفرومة']) {
+      expect(await temp('m${m.hashCode}', [m, 'Cumin (ground)']), contains('71'), reason: m);
+    }
+  });
+
   group('checkDish exclusions', () {
     test('allergen flag blocks', () async {
       await addIng(db, 'ing-oats', 'Rolled oats', flags: ['allergen:oats']);
